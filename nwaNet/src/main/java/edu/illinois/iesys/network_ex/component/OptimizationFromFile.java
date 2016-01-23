@@ -136,14 +136,12 @@ public class OptimizationFromFile {
         }
 
         ///Read from file and create lists: nodenumber list, connection arc list for each NWa
-
         try {
             fp = new FileReader("connection_arcs.txt");
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }
         BufferedReader br = new BufferedReader(fp);
-
         String line = null;
         try {
             line = br.readLine();
@@ -155,7 +153,6 @@ public class OptimizationFromFile {
         List<TopConnectionArc> connectionArcList;
         connectionArcList = new ArrayList<>();
         String tailNum=null;
-
         //bufferedWriter.close();
         //for(String type:HashSet)
         //2nd constraint : updated (5/20/2015)
