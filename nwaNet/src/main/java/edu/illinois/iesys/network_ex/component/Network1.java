@@ -1,0 +1,367 @@
+package edu.illinois.iesys.network_ex.component;
+
+import com.sun.org.apache.xpath.internal.SourceTree;
+import org.apache.log4j.Logger;
+
+import java.io.*;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public class Network1 {
+    private static Logger logger = Logger.getLogger(Network1.class);
+    private int totalNumConnArcs;
+    int number_of_flightlegs;
+    int leg_count;
+    int leg_not_count;
+    int maxCopyNum;
+    TopNetworkFlightLeg f_leg[];
+    List<TopNetworkArc> arcs;
+    //edu.illinois.iesys.network_ex.component.Node nodes[];
+    int max_window;
+    int interv;
+
+    Map<String, SortedSet<Integer>> ciMap; //map for Cost Index with different origin + destination + aircraft type
+    Map<String, List<Integer>> fpMap; // map for flight plan including fuel burn and flight time
+    Map<String,List<TopNetworkArc>> typeFlightMap; //map for flight legs : key is aircraft type and value is list of original arcs(flight legs)
+    Map<String, SortedSet<String>> typeTailMap; // map for tail number: key is aircraft type and value is set of tail number
+    Map<String, NWa> tailNWaMap; // key is tail number and values is NWa
+    Map<Integer, Integer> counterMap; //store counter for each flight leg
+    Map<Integer, TopConnectionArc> reverseLookupForConnectionArc; //store connection arc reverse lookup
+    Map<String, Set<String>> tailNumberCiMap; //map for tail Number and set of  different origin + destination + aircraft type
+
+    public Network1() {
+        counterMap = new HashMap<Integer, Integer>();
+        tailNWaMap = new HashMap<String, NWa>();
+        ciMap = new HashMap<String, SortedSet<Integer>>();
+        tailNumberCiMap = new HashMap<String, Set<String>>();
+        fpMap = new HashMap<String, List<Integer>>();
+        typeFlightMap = new HashMap<String, List<TopNetworkArc>>();
+        typeTailMap = new HashMap<String, SortedSet<String>>();
+    }
+
+    public int getTotalNumConnArcs() {
+        return totalNumConnArcs;
+    }
+
+    public void setTotalNumConnArcs(int totalNumConnArcs) {
+        this.totalNumConnArcs = totalNumConnArcs;
+    }
+    public int readTopSortedNetwork() {
+
+        FileReader fp = null;
+        FileReader fp1 = null;
+        FileWriter fileWriterForConnectionArcs = null;
+        try {
+            fp = new FileReader("SimpleTwoFlightLegs.txt");// 207002.0
+            //fp = new FileReader("NewInputs_17_18_add.csv");
+            //fp = new FileReader("TypeMD90.csv");
+            //fp = new FileReader("TypeB763_292.csv");
+            //fp = new FileReader("TypeA320.csv");//obj= 1.4400596E7
+            //fp = new FileReader("TypeB739_188.csv");
+            //fp = new FileReader("TypeB738.csv");
+            //fp = new FileReader("NewInputs_4.txt"); //obj= 152609.0
+            //fp = new FileReader("NewInputs_1007.txt");
+            //fp1 = new FileReader("sample_flight_plan.txt");
+            //fp1 = new FileReader("BothMedLong.txt");
+            //fp1 = new FileReader("LongHaul.txt");
+            fp1 = new FileReader("FP_Simple_TwoFlightLegs.txt");
+            //fp1 = new FileReader("FP_4FlightLegs.txt");
+        } catch (FileNotFoundException e1) {
+            // TODO Auto-generated catch block
+            e1.printStackTrace();
+        }
+
+        try {
+            fileWriterForConnectionArcs = new FileWriter( "connection_arcs.txt");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        //BufferedReader br0 = new BufferedReader(fp0);
+        BufferedReader br = new BufferedReader(fp);
+        BufferedReader br1 = new BufferedReader(fp1);
+
+        Pattern p = Pattern.compile("(number_of_flightlegs = )(\\d+)");
+
+        try {
+            String line = br.readLine();
+            Matcher m = p.matcher(line);
+            m.find();
+            number_of_flightlegs = Integer.parseInt(m.group(2));
+
+
+            String line1;// = br1.readLine();
+            while ((line1  = br1.readLine() )   != null) {
+                String[] temp = line1.trim().split("\\s*,\\s*");
+                String[] parts = temp[0].split("_"); //the first column contains string split by '_'
+                //String airline = parts[0]; // airline
+                String orgAirpt = parts[0]; //origin airport
+                String destAirpt = parts[1]; //destination airport
+                String atype = parts[2]; // aircraft type
+                String costInx = parts[3]; //cost index
+
+                String ciKey = parts[0] + parts[1] + parts[2]; //origin + destination + fleet type
+                String fpKey = parts[0] + parts[1] + parts[2] + "CI"+parts[3]; //origin + destination + fleet type + cost index
+                Integer ciVal = Integer.parseInt(temp[1]);
+
+                Integer fuelBurn = Integer.parseInt(temp[10]); //fuel burn
+                Integer flightTime = Integer.parseInt(temp[11]); // flight time
+                //We can add more column info if needed....
+
+                interv = 5;//Integer.parseInt(splitV[0]);
+                max_window = 10; //Integer.parseInt(splitV[1]);
+//			line1 = br2.readLine();
+//          String[] splitV = line1.split("\\t");
+
+
+                // created set of ciValues for each flight leg
+                //System.out.println("ci
+                // key "+ciKey);
+                // if (ciVal != 0) { // only when ci is not zero which is the default
+                SortedSet<Integer> a = ciMap.get(ciKey);
+                if (a == null) {
+                    SortedSet<Integer> b = new TreeSet<Integer>();
+                    b.add(ciVal);
+                    ciMap.put(ciKey, b);
+                } else {
+                    a.add(ciVal);
+                }
+
+                List<Integer> fuelBurnFlightTime=fpMap.get(fpKey);
+                if(fuelBurnFlightTime == null){
+                    List<Integer> fuelBurnFlightTimeNew = new ArrayList<Integer>();
+                    fuelBurnFlightTimeNew.add(fuelBurn);
+                    fuelBurnFlightTimeNew.add(flightTime);
+                    fpMap.put(fpKey, fuelBurnFlightTimeNew);
+                    //System.out.println(fpKey);
+                    // System.out.println("fpKey:"+fpKey +" "+"fpValue"+fpMap.get(fpKey));
+                }
+            }
+
+            // default CI value is set to zero and we remove zero in the list of CI
+            for(Map.Entry <String, SortedSet<Integer>> entry:ciMap.entrySet()) {
+                boolean jane = entry.getValue().remove(0);
+                if(jane==false){
+                    throw new RuntimeException("ciKey 0 is missing:" + entry.getKey());
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("File opening error " + e);
+        }
+    /*   for(HashMap.Entry entry:fpMap.entrySet()) {
+            System.out.println(" fpKey: " + entry.getKey() + " fpValue: " + ((List<Integer>)entry.getValue()).get(0) +" " +((List<Integer>)entry.getValue()).get(1) );
+        }*/
+
+/*       for(HashMap.Entry entry:ciMap.entrySet()) {
+            System.out.println(" ciKey: " + entry.getKey() + " ciValue: " + entry.getValue() );
+        }*/
+        arcs = new ArrayList<TopNetworkArc>();
+        reverseLookupForConnectionArc = new HashMap<Integer, TopConnectionArc>();
+        //nodes = new edu.illinois.iesys.network_ex.component.Node[2 * number_of_flightlegs];
+
+        f_leg = new TopNetworkFlightLeg[number_of_flightlegs];
+        for (int ic =0; ic < number_of_flightlegs; ic++) {
+            f_leg[ic] = new TopNetworkFlightLeg();
+        }
+		/*
+		 * This loop is used to populate the variables of the arcs nodes and
+		 * flight legs 1 4 203 MSY 253 IAH 985 1095 1
+		 */
+        for (int i1 = 0; i1 < number_of_flightlegs; i1++) {
+            String line = null;
+            try {
+                line = br.readLine();
+            } catch (IOException e) {
+                // TODO Auto-generated catch block
+                e.printStackTrace();
+            }
+
+            String splitValues[] = line.trim().split("\\s*,\\s*");
+            //System.out.println(splitValues[6] + " " + splitValues[7]);
+            f_leg[i1].FlightLinkID = Integer.parseInt(splitValues[0]) - 1; //we want to start from 0 instead of one
+            f_leg[i1].f_num = Integer.parseInt(splitValues[1]);
+            f_leg[i1].org_num = Integer.parseInt(splitValues[2]);
+            f_leg[i1].org = splitValues[3];
+            f_leg[i1].des_num = Integer.parseInt(splitValues[4]);
+            f_leg[i1].des = splitValues[5];
+            f_leg[i1].dept_t = Integer.parseInt(splitValues[6]);
+            f_leg[i1].arrv_t = Integer.parseInt(splitValues[7]);
+            f_leg[i1].day = Integer.parseInt(splitValues[8]);
+            f_leg[i1].aircraft = splitValues[9]; //aircraft type
+            String tailNum = splitValues[10]; //tail number
+            f_leg[i1].tail_num = tailNum; //tail number
+            f_leg[i1].isOriginOfTimeNet = Integer.parseInt(splitValues[11]); // does it belong to the origin of time space network
+            f_leg[i1].isDestinationOfTImeNet = Integer.parseInt(splitValues[12]); // does it belong to the destination of time space network
+            //f_leg[i1].flightTime = Double.parseDouble(splitValues[13]); // flight time in minutes
+            f_leg[i1].delay1 = Integer.parseInt(splitValues[15]); // delay from scenario 1
+
+
+            
+            if(tailNumberCiMap.get(tailNum) == null){
+                Set<String> setOfCIOrgDest=new HashSet<String>();
+                setOfCIOrgDest.add(f_leg[i1].org + f_leg[i1].des + f_leg[i1].aircraft);
+                tailNumberCiMap.put(tailNum,setOfCIOrgDest);
+            } else {
+                tailNumberCiMap.get(tailNum).add(f_leg[i1].org + f_leg[i1].des + f_leg[i1].aircraft);
+            }
+
+            /*if (ciMap.keySet().contains(f_leg[i1].org + f_leg[i1].des + f_leg[i1].aircraft) == false) {
+                //System.out.println(f_leg[i1].org+f_leg[i1].des+f_leg[i1].aircraft);
+                leg_not_count = leg_not_count + 1;
+            }
+            leg_count = leg_count + 1;*/
+            // Do for all
+            //NEW CHANGE: March/26/2015
+
+            TopNetworkArc tempArc = new TopNetworkArc();
+
+
+            NetworkUtils.copyFlightLeg(f_leg[i1], tempArc, fpMap);
+            arcs.add(tempArc); //add to the list
+            leg_count = leg_count + 1;
+
+        }
+/*
+      List <TopNetworkArc> newListOfArcs = new ArrayList<TopNetworkArc>();
+        for(TopNetworkArc arc: arcs) {
+            boolean flag = true;
+            String tailNum = arc.tailNum;
+            Set<String> setOfCiOD = tailNumberCiMap.get(tailNum);
+            for(String CiOD: setOfCiOD) {
+                if (ciMap.get(CiOD) == null ) {
+                    flag = false;
+                    continue;
+                }
+            }
+            if (flag) {
+                newListOfArcs.add(arc);
+            }
+        }
+        arcs = newListOfArcs;
+*/
+        for(Map.Entry <String, SortedSet<Integer>> entry:ciMap.entrySet()) {
+            String entryKey = entry.getKey();
+            logger.debug("CI Here " + entryKey + " " + entry.getValue());
+        }
+
+        for(Map.Entry <String, List<Integer>> entry:fpMap.entrySet()) {
+            String entryKey = entry.getKey();
+            logger.debug("FP Here " + entryKey + " "  + entry.getValue());
+        }
+
+        // typeFlightMap get values from list of original arcs
+        for(TopNetworkArc f:arcs) {
+            List<TopNetworkArc> arcs0=typeFlightMap.get(f.airType);
+            if(arcs0 == null){
+                List<TopNetworkArc> arcs1=new ArrayList<TopNetworkArc>();
+                arcs1.add(f);
+                typeFlightMap.put(f.airType,arcs1);
+            } else {
+                arcs0.add(f);
+            }
+        }
+
+        for(TopNetworkArc f:arcs) {
+            logger.info("arcs Here: " + f.originalArcNumber);
+        }
+
+        // typeTailMap get values from list of original arcs
+        for(TopNetworkArc f:arcs) {
+            SortedSet<String> t0=typeTailMap.get(f.airType);
+            if(t0 == null){
+                SortedSet<String> t1=new TreeSet<String>();
+                t1.add(f.tailNum);
+                typeTailMap.put(f.airType,t1);
+            } else {
+                t0.add(f.tailNum);
+            }
+        }
+
+        //initialize of copy number in counterMap
+        for(TopNetworkArc f:arcs) {
+            counterMap.put(f.originalArcNumber, 0);
+        }
+
+
+
+        for(String type:typeTailMap.keySet()) { //for each aircraft type
+            Set<String> tailSet = typeTailMap.get(type); //get the set of tailnumbers for this aircraft type
+            List<TopNetworkArc> topNetworkArcList = typeFlightMap.get(type); //get the list of arcs for this aircraft type
+            //create new arcs of copies
+            NetworkUtils.createNewArcs(topNetworkArcList, max_window, interv, ciMap, fpMap);
+            for(String tail:tailSet) {
+                NWa newNWa = new NWa(tail, topNetworkArcList , max_window, interv, ciMap, fpMap, counterMap,fileWriterForConnectionArcs );
+                tailNWaMap.put(tail, newNWa);
+            }
+        }
+        try {
+            fileWriterForConnectionArcs.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        this.setTotalNumConnArcs(NWa.connectionArcNumber1);
+
+
+        for(Map.Entry<Integer, Integer>entry0:counterMap.entrySet()){
+            Integer numOfCopy=entry0.getValue();
+            if(maxCopyNum<=numOfCopy)
+            {
+                maxCopyNum = numOfCopy;
+            }
+        }
+        System.out.println("max_copy_number="+maxCopyNum);
+
+        File fout3 = new File("tail.txt");
+        FileOutputStream fos3 = null;
+        try {
+            fos3 = new FileOutputStream(fout3);
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        }
+        BufferedWriter bw3 = new BufferedWriter(new OutputStreamWriter(fos3));
+
+
+        for(Map.Entry<String,NWa>entry1:tailNWaMap.entrySet()){
+            List<TopNetworkArcContainer> arcContainers=entry1.getValue().getTopNetworkArcContainerList();
+            String tailNum1 = entry1.getKey();
+            for (int i = 0; i < arcContainers.size(); i++) {
+                logger.debug("tail num: " + entry1.getKey() + " " + arcContainers.get(i).copyNum + " " +  arcContainers.get(i).arc1.flight_num + " " + arcContainers.get(i).arc1.tailNum);
+                try {
+                    bw3.write("tail num: " + entry1.getKey() + " " + "flight number: " + arcContainers.get(i).arc1.flight_num + " " + "flight-tail number: " + arcContainers.get(i).arc1.tailNum);
+                    bw3.write("\n");
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+
+            }
+        }
+
+        try {
+            bw3.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        for(String type:typeTailMap.keySet()) { //for each aircraft type
+            String airType = type;
+            Set<String> tailSet = typeTailMap.get(type); //get the set of tailnumbers for this aircraft type
+            //List<TopNetworkArc> topNetworkArcList = typeFlightMap.get(type); //get the list of arcs for this aircraft type
+            if(airType.contains("B764"))
+                for(String tail:tailSet) {
+                    logger.debug("type: " + airType + " " + tailSet);
+                }
+        }
+
+/*        for(Map.Entry<String,NWa>entry1:tailNWaMap.entrySet()){
+            String tailNum2 = entry1.getKey();
+            List<TopConnectionArc> aa=entry1.getValue().getConnectionArcList1();
+            for(int i=0; i<aa.size();i++) {
+                logger.debug("conn arc tail num: " + tailNum2 + " " + aa.get(i).arcnumber );
+            }
+        }*/
+        return 1;
+    }
+
+}
