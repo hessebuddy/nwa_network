@@ -167,7 +167,6 @@ public class OptimizationFromFile {
             }
             if(temp != null  && Integer.parseInt(temp[0])==counter){
                 //System.out.println("temp[0]=" + temp[0]);
-
                 TopConnectionArc connectionArc = new TopConnectionArc();
                 connectionArc.arcnumber = Integer.parseInt(temp[2]);
                 connectionArc.orig_top_number=Integer.parseInt(temp[3]);
