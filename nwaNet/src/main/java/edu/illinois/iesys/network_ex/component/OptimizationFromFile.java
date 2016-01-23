@@ -256,7 +256,6 @@ public class OptimizationFromFile {
                 objectiveFunction.addTerm(cost_swap[ii][j], x[ii][j]);
             }
         }
-
         File fout1 = new File("fuel_cost.txt");
         FileOutputStream fos1 = null;
         try {
