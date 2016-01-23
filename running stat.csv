@@ -1,0 +1,18 @@
+,flight leg,tail number,running
+B772,17,,
+B77L,27,,
+A332,28,,
+B744,31,,
+B764,71,,
+A333,75,,
+B737,76,11,total solving within 1 min
+B753,114,17,total solving within 6 min
+B739,188,26,50 min - total solving time 
+B763,292,76,15 min - Root relaxation solution time 
+B712,444,39,less than 1 hour - total solving time
+B738,518,92,7 min - total solving time
+A319,563,64,23 min - Root relaxation solution time
+A320,574,73,136 min - Root relaxation solution time
+MD90,604,70,more thatn 12 hours -Root relaxation solution time
+B752,924,139,out of memory
+MD88,1206,122,out of memory

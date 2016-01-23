@@ -171,7 +171,6 @@ public class OptimizationFromFile {
                 connectionArcList.add(connectionArc);
                 tailNum = temp[1];
             }
-
             else if((line==null) || (Integer.parseInt(temp[0])!=counter)){
                 NWa nwa=network.tailNWaMap.get(tailNum);
                 List<Node> nodesList = nwa.getNodeList();
@@ -244,7 +243,6 @@ public class OptimizationFromFile {
                 e.printStackTrace();
             }
         }
-
         logger.info("Creating the objective function");
         //Objective function
         IloLinearNumExpr objectiveFunction = cplex.linearNumExpr();
@@ -256,7 +254,6 @@ public class OptimizationFromFile {
                 objectiveFunction.addTerm(cost_swap[ii][j], x[ii][j]);
             }
         }
-
         File fout1 = new File("fuel_cost.txt");
         FileOutputStream fos1 = null;
         try {
@@ -324,12 +321,6 @@ public class OptimizationFromFile {
         else{
             System.out.println("Model not solved " + cplex.getStatus() + cplex.isPrimalFeasible() + cplex.isDualFeasible());
         }
-            /*
-        if(res) {
-            double obj = cplex.getObjValue();
-            cplex.end();
-            System.out.println("obj="+obj);
-        }*/
     }
 
 
