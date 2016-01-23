@@ -171,7 +171,6 @@ public class OptimizationFromFile {
                 connectionArcList.add(connectionArc);
                 tailNum = temp[1];
             }
-
             else if((line==null) || (Integer.parseInt(temp[0])!=counter)){
                 NWa nwa=network.tailNWaMap.get(tailNum);
                 List<Node> nodesList = nwa.getNodeList();
