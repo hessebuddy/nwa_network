@@ -256,7 +256,6 @@ public class OptimizationFromFile {
                 objectiveFunction.addTerm(cost_swap[ii][j], x[ii][j]);
             }
         }
-
         File fout1 = new File("fuel_cost.txt");
         FileOutputStream fos1 = null;
         try {
@@ -324,12 +323,6 @@ public class OptimizationFromFile {
         else{
             System.out.println("Model not solved " + cplex.getStatus() + cplex.isPrimalFeasible() + cplex.isDualFeasible());
         }
-            /*
-        if(res) {
-            double obj = cplex.getObjValue();
-            cplex.end();
-            System.out.println("obj="+obj);
-        }*/
     }
 
 
