@@ -244,7 +244,6 @@ public class OptimizationFromFile {
                 e.printStackTrace();
             }
         }
-
         logger.info("Creating the objective function");
         //Objective function
         IloLinearNumExpr objectiveFunction = cplex.linearNumExpr();
