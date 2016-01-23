@@ -324,12 +324,6 @@ public class OptimizationFromFile {
         else{
             System.out.println("Model not solved " + cplex.getStatus() + cplex.isPrimalFeasible() + cplex.isDualFeasible());
         }
-            /*
-        if(res) {
-            double obj = cplex.getObjValue();
-            cplex.end();
-            System.out.println("obj="+obj);
-        }*/
     }
 
 
