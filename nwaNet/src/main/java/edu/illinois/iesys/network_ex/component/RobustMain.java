@@ -8,10 +8,11 @@ import java.io.*;
 public class RobustMain {
 
     public static void main(String[] args) {
-        int scenario = Integer.parseInt(args[0]);
+        for(int i=0;i<14;i++) {
+            int scenario = Integer.parseInt(args[i]);
 
-        NetworkForDisruption network1 = new NetworkForDisruption(scenario);
-        network1.readTopSortedNetwork();
+            NetworkForDisruption network1 = new NetworkForDisruption(scenario);
+            network1.readTopSortedNetwork();
 
         // TODO Auto-generated method stub
         //System.out.println("The number of flight legs total is " + network1.number_of_flightlegs);
@@ -24,6 +25,7 @@ public class RobustMain {
             e.printStackTrace();
         }
 
+        }
     }
 
 }
