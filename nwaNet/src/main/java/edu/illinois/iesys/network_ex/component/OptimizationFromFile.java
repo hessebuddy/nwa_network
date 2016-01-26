@@ -11,11 +11,12 @@ public class OptimizationFromFile {
     private static Logger logger = Logger.getLogger(Optimization.class);
     static FileReader fp = null;
 
-    public static void solveModel2(NetworkForDisruption network) throws IloException, IOException {
+    public static void solveModel2(NetworkForDisruption network, int scenario) throws IloException, IOException {
         int numberOfConnectionArcs = network.getTotalNumConnArcs();
         System.out.println("numConnArcs="+numberOfConnectionArcs);
         final int k = network.maxCopyNum; //# of flight copies
         final int f = network.number_of_flightlegs; //# of flight legs
+
         System.out.println("number_of_flightlegs_considered f = "+ f + " max_copies k = " +k);
 
         Map<String, NWa> tailNWaMap =network.tailNWaMap;
@@ -28,7 +29,7 @@ public class OptimizationFromFile {
 
         IloCplex cplex = new IloCplex();
         cplex.setParam(IloCplex.Param.MIP.Display, 4); //Decides what CPLEX reports to the screen
-        cplex.setParam(IloCplex.Param.TimeLimit, 3600); //  seconds
+        cplex.setParam(IloCplex.Param.TimeLimit, 360); //  seconds
 //        cplex.setParam(IloCplex.Param.NodeAlgorithm,1);
 //        cplex.setParam(IloCplex.IntParam.DPriInd,2);
         /* IloCplex.Param.RootAlgorithm : 0 let CPLEX choose; default, 1	Primal simplex, 2	Dual simplex, 3 Network simplex, 4	Barrier, 5	Sifting,
@@ -281,7 +282,7 @@ public class OptimizationFromFile {
         boolean res =  cplex.solve();
         long end = System.currentTimeMillis();
         logger.info("Total time taken for solve : " + (end-start)/(1000) + " secs" );
-        File fout2 = new File("x_ij_B763_4.txt");
+        File fout2 = new File("x_ij_B763_"+scenario+".txt");
         FileOutputStream fos2 = null;
         try {
             fos2 = new FileOutputStream(fout2);

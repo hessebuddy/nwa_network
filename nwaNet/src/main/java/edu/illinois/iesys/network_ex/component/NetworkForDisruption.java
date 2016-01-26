@@ -60,7 +60,7 @@ public class NetworkForDisruption {
             //fp = new FileReader("TypeMD90.csv");
             //fp = new FileReader("TypeB763_292.csv");//obj= 1.4400596E7
             //fp = new FileReader("TypeB764_dis.csv");
-            fp = new FileReader("TypeB763_dis.csv");
+            fp = new FileReader("TypeB763_dis1.csv");
             //fp = new FileReader("TypeMD88_dis.csv");
             //fp = new FileReader("TypeB739_188.csv");
             //fp = new FileReader("NewInputs_4.txt"); //obj= 152609.0
