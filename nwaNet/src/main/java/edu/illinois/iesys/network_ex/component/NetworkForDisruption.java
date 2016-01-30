@@ -1,6 +1,5 @@
 package edu.illinois.iesys.network_ex.component;
 
-import com.sun.org.apache.xpath.internal.SourceTree;
 import org.apache.log4j.Logger;
 
 import java.io.*;
@@ -39,6 +38,9 @@ public class NetworkForDisruption {
         typeTailMap = new HashMap<String, SortedSet<String>>();
         reverseLookUpForTailNumber = new HashMap<String, String>();
         scenario = scenarioPassed;
+        NWa.connectionArcNumber = 0; //setting to zero every time a new network is created
+        NWa.counterForNWa = 0; //setting to zero every time a new network is created
+        NWa.nodeNum = 0; //setting to zero every time a new network is created
 
     }
 
@@ -57,10 +59,11 @@ public class NetworkForDisruption {
         try {
             //fp = new FileReader("SimpleTwoFlightLegs.txt");// 207002.0
             //fp = new FileReader("NewInputs_17_18_add.csv");
+            fp = new FileReader("TypeMD88_day17.csv");
             //fp = new FileReader("TypeMD90.csv");
             //fp = new FileReader("TypeB763_292.csv");//obj= 1.4400596E7
             //fp = new FileReader("TypeB764_dis.csv");
-            fp = new FileReader("TypeB763_dis1.csv");
+            //fp = new FileReader("TypeB763_dis1.csv");
             //fp = new FileReader("TypeMD88_dis.csv");
             //fp = new FileReader("TypeB739_188.csv");
             //fp = new FileReader("NewInputs_4.txt"); //obj= 152609.0
@@ -281,7 +284,7 @@ public class NetworkForDisruption {
             e.printStackTrace();
         }
 
-        this.setTotalNumConnArcs(NWa.connectionArcNumber1);
+        this.setTotalNumConnArcs(NWa.connectionArcNumber);
 
         //populating reverseLookUpForTailNumber Map
         for(Map.Entry <String, NWa> entry:tailNWaMap.entrySet()) {

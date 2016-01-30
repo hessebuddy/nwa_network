@@ -1,6 +1,5 @@
 package edu.illinois.iesys.network_ex.component;
 
-import com.sun.org.apache.xpath.internal.SourceTree;
 import org.apache.log4j.Logger;
 
 import java.io.*;
@@ -38,6 +37,9 @@ public class Network1 {
         fpMap = new HashMap<String, List<Integer>>();
         typeFlightMap = new HashMap<String, List<TopNetworkArc>>();
         typeTailMap = new HashMap<String, SortedSet<String>>();
+        NWa.connectionArcNumber = 0; //setting to zero every time a new network is created
+        NWa.counterForNWa = 0; //setting to zero every time a new network is created
+        NWa.nodeNum = 0; //setting to zero every time a new network is created
     }
 
     public int getTotalNumConnArcs() {
@@ -301,7 +303,7 @@ public class Network1 {
             e.printStackTrace();
         }
 
-        this.setTotalNumConnArcs(NWa.connectionArcNumber1);
+        this.setTotalNumConnArcs(NWa.connectionArcNumber);
 
 
         for(Map.Entry<Integer, Integer>entry0:counterMap.entrySet()){
