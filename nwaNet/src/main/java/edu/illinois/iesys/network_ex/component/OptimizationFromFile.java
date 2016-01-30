@@ -9,9 +9,9 @@ import java.util.*;
 
 public class OptimizationFromFile {
     private static Logger logger = Logger.getLogger(Optimization.class);
-    static FileReader fp = null;
 
     public static void solveModel2(NetworkForDisruption network, int scenario) throws IloException, IOException {
+        FileReader fp = null;
         int numberOfConnectionArcs = network.getTotalNumConnArcs();
         System.out.println("numConnArcs="+numberOfConnectionArcs);
         final int k = network.maxCopyNum; //# of flight copies
@@ -29,7 +29,7 @@ public class OptimizationFromFile {
 
         IloCplex cplex = new IloCplex();
         cplex.setParam(IloCplex.Param.MIP.Display, 4); //Decides what CPLEX reports to the screen
-        cplex.setParam(IloCplex.Param.TimeLimit, 360); //  seconds
+        cplex.setParam(IloCplex.Param.TimeLimit, 600); //  seconds
 //        cplex.setParam(IloCplex.Param.NodeAlgorithm,1);
 //        cplex.setParam(IloCplex.IntParam.DPriInd,2);
         /* IloCplex.Param.RootAlgorithm : 0 let CPLEX choose; default, 1	Primal simplex, 2	Dual simplex, 3 Network simplex, 4	Barrier, 5	Sifting,
@@ -283,6 +283,7 @@ public class OptimizationFromFile {
         long end = System.currentTimeMillis();
         logger.info("Total time taken for solve : " + (end-start)/(1000) + " secs" );
         File fout2 = new File("x_ij_B763_"+scenario+".txt");
+
         FileOutputStream fos2 = null;
         try {
             fos2 = new FileOutputStream(fout2);
@@ -300,7 +301,7 @@ public class OptimizationFromFile {
                     //System.out.println(temp + " " +i + " " + j + " " + network.arcs.size());
                     //System.out.println("i:"+i + " j:"+j+" x[i][j]="+finalConst[j]);
                     if(finalConst[j] > 0) {
-                        String key = i + "-" +j;
+                        String key = forIter + "-" +j;
                         String tail=network.reverseLookUpForTailNumber.get(key);
                         //bw2.write("i: " + forIter+ " j: " + j + " x[i][j]= " + finalConst[j] +" Tail Number:       " + tail );
                         bw2.write(tail );

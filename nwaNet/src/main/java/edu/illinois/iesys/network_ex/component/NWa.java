@@ -10,8 +10,7 @@ import java.util.*;
  * Class representing the Time Space network for each tail number
  */
 public class NWa {
-    static int connectionArcNumber=0;
-    static int connectionArcNumber1=0;
+    static int connectionArcNumber =0;
     static int nodeNum=0;
     static int counterForNWa=0;
     //private List<TopNetworkArc> connectionArcList;
@@ -143,9 +142,9 @@ public class NWa {
         }*/
 
         for(TopConnectionArc carc : connectionArcList1) {
-            carc.arcnumber = connectionArcNumber1;
+            carc.arcnumber = connectionArcNumber;
             //reverseConnLookup.put(carc.arcnumber, carc);
-            connectionArcNumber1++;
+            connectionArcNumber++;
         }
 
         BufferedWriter bw1 = null;
