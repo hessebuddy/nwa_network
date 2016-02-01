@@ -256,7 +256,7 @@ public class OptimizationFromFile {
         IloLinearNumExpr objectiveFunction = cplex.linearNumExpr();
         for (int ii = 0; ii < f; ii++) {
             objectiveFunction.addTerm(cost_cancel[ii], z[ii]);
-            int numCopies = network.counterMap.get(i);
+            int numCopies = network.counterMap.get(ii);
             for (int j = 0; j < numCopies; j++) {
                 objectiveFunction.addTerm(cost_fuel[ii][j], x[ii][j]);
                 objectiveFunction.addTerm(cost_delay[ii][j], x[ii][j]);
@@ -274,7 +274,7 @@ public class OptimizationFromFile {
 
         BufferedWriter bw1 = new BufferedWriter(new OutputStreamWriter(fos1));
         for (int arcNum = 0; arcNum < f; arcNum++) {
-            int numCopies = network.counterMap.get(i);
+            int numCopies = network.counterMap.get(arcNum);
             for (int col = 0; col < numCopies; col++) {
                 bw1.write(cost_fuel[arcNum][col] + " ");
             }
