@@ -181,8 +181,8 @@ public class OptimizationFromFile {
                     IloLinearNumExpr sumOfyx = cplex.linearNumExpr();
                     List<Integer> index1 = edu.illinois.iesys.network_ex.component.NetworkUtils.getConnectionArcIndexFromMap(node, connectionArcList, nodeToOutgoingArcMap); // ground arc which this node is origin
                     List<Integer> index2 = edu.illinois.iesys.network_ex.component.NetworkUtils.getConnectionArcIndexFromMap(node, connectionArcList, nodeToIncomingArcMap); // node is destination
-                    System.out.println( " index1 " + index1.size() + " index2 " + index2.size() +" node flag "+node.flagSn
-                         +" arc num "+node.arcNumber +" flight tail "+node.nodenum + " loc " + node.loc);
+                    logger.trace(" index1 " + index1.size() + " index2 " + index2.size() + " node flag " + node.flagSn
+                            + " arc num " + node.arcNumber + " flight tail " + node.nodenum + " loc " + node.loc);
                     //if node is tail then add it to the rhs
                     //if node is head then add it to lhs
                     int index3 = node.arcNumber;
@@ -307,7 +307,7 @@ public class OptimizationFromFile {
                         List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
                         TopNetworkArcContainer resultArc = null;
                         for(TopNetworkArcContainer container:containerList) {
-                            if(container.copyNum == j && container.arc1.originalArcNumber == i) {
+                            if(container.copyNum == j && container.arc1.originalArcNumber == forIter) {
                                 resultArc = container;
                                 break;
                             }
