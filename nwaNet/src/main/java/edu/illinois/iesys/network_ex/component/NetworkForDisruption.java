@@ -59,7 +59,7 @@ public class NetworkForDisruption {
         try {
             //fp = new FileReader("SimpleTwoFlightLegs.txt");// 207002.0
             //fp = new FileReader("NewInputs_17_18_add.csv");
-            fp = new FileReader("inputs"+ File.separator + "TypeMD88_day17.csv");
+            fp = new FileReader("inputs"+ File.separator + "TypeMD90_day17.csv");
             //fp = new FileReader("TypeMD90.csv");
             //fp = new FileReader("TypeB763_292.csv");//obj= 1.4400596E7
             //fp = new FileReader("TypeB764_dis.csv");
@@ -69,8 +69,8 @@ public class NetworkForDisruption {
             //fp = new FileReader("NewInputs_4.txt"); //obj= 152609.0
             //fp = new FileReader("NewInputs_1007.txt");
             //fp1 = new FileReader("sample_flight_plan.txt");
-            //fp1 = new FileReader("BothMedLong.txt");
-            fp1 = new FileReader("inputs"+ File.separator + "LongHaul.txt");
+            fp1 = new FileReader("inputs"+ File.separator +"BothMedLong.txt");
+            //fp1 = new FileReader("inputs"+ File.separator + "LongHaul.txt");
             //fp1 = new FileReader("FP_Simple_TwoFlightLegs.txt");
             //fp1 = new FileReader("FP_4FlightLegs.txt");
         } catch (FileNotFoundException e1) {
