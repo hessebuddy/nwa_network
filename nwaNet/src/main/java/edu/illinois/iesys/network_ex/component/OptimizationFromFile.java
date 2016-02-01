@@ -217,7 +217,6 @@ public class OptimizationFromFile {
                             logger.trace("y[" + index + "] is incoming connection arc");
                             sumOfyx.addTerm(1, y[index]);
                         }
-                        System.out.println(sumOfyx.toString());
                         cplex.addEq(sumOfyx, 0);
                     }
                 }
