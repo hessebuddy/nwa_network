@@ -22,9 +22,9 @@ public class OptimizationFromFile {
         Map<String, NWa> tailNWaMap =network.tailNWaMap;
 
         //final int f=network.leg_count ; //# of flight legs
-        int[][] cost_fuel = new int[f][k];
-        int[][] cost_delay = new int[f][k];
-        int[][] cost_swap = new int[f][k];
+        int[][] cost_fuel = new int[f][];
+        int[][] cost_delay = new int[f][];
+        int[][] cost_swap = new int[f][];
         int[] cost_cancel = new int[f];
 
         IloCplex cplex = new IloCplex();
@@ -54,16 +54,21 @@ public class OptimizationFromFile {
         IloNumVar[] y = cplex.boolVarArray(numberOfConnectionArcs);
 
         //x_fk binary variable
-        IloNumVar[][] x = new IloNumVar[f][k];
+        IloNumVar[][] x = new IloNumVar[f][];
         for (int i = 0; i < f; i++) {
-            x[i] = cplex.boolVarArray(k);
+            int numCopies = network.counterMap.get(i);
+            x[i] = cplex.boolVarArray(numCopies);
+            cost_fuel[i] =  new int[numCopies];
+            cost_swap[i] = new int[numCopies];
+            cost_delay[i] = new int[numCopies];
         }
 
 
         logger.info("Done creating x[i], y[i] and assigning fuel and swap costs");
         // initialization of fuel swapping cost
         for (int arcNum = 0; arcNum < f; arcNum++) {
-            for (int col = 0; col < k; col++) {
+            int numCopies = network.counterMap.get(arcNum);
+            for (int col = 0; col < numCopies; col++) {
                 cost_fuel[arcNum][col] = 1000000;
                 cost_swap[arcNum][col] = 500;
             }
@@ -121,7 +126,8 @@ public class OptimizationFromFile {
         //1st constraint
         for (int i = 0; i < f; i++) {
             IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
-            for (int j = 0; j < k; j++) {
+            int numCopies = network.counterMap.get(i);
+            for (int j = 0; j < numCopies; j++) {
                 sumOfxz.addTerm(1, x[i][j]);
                /* if (k < network.counterMap.get(i)) {
                     bufferedWriter.write("1 ");
@@ -250,7 +256,8 @@ public class OptimizationFromFile {
         IloLinearNumExpr objectiveFunction = cplex.linearNumExpr();
         for (int ii = 0; ii < f; ii++) {
             objectiveFunction.addTerm(cost_cancel[ii], z[ii]);
-            for (int j = 0; j < k; j++) {
+            int numCopies = network.counterMap.get(i);
+            for (int j = 0; j < numCopies; j++) {
                 objectiveFunction.addTerm(cost_fuel[ii][j], x[ii][j]);
                 objectiveFunction.addTerm(cost_delay[ii][j], x[ii][j]);
                 objectiveFunction.addTerm(cost_swap[ii][j], x[ii][j]);
@@ -267,7 +274,8 @@ public class OptimizationFromFile {
 
         BufferedWriter bw1 = new BufferedWriter(new OutputStreamWriter(fos1));
         for (int arcNum = 0; arcNum < f; arcNum++) {
-            for (int col = 0; col < k; col++) {
+            int numCopies = network.counterMap.get(i);
+            for (int col = 0; col < numCopies; col++) {
                 bw1.write(cost_fuel[arcNum][col] + " ");
             }
             bw1.write("\n");
@@ -297,13 +305,17 @@ public class OptimizationFromFile {
 
             for (int forIter = 0; forIter < f; forIter++) {
                 double[] finalConst = cplex.getValues(x[forIter]);//verify
-                for (int j = 0; j < k; j++) {
+                int numCopies = network.counterMap.get(i);
+                for (int j = 0; j < numCopies; j++) {
                     //System.out.println(temp + " " +i + " " + j + " " + network.arcs.size());
                     //System.out.println("i:"+i + " j:"+j+" x[i][j]="+finalConst[j]);
                     if(finalConst[j] > 0) {
                         String key = forIter + "-" +j;
                         String tail=network.reverseLookUpForTailNumber.get(key);
                         NWa nwa = network.tailNWaMap.get(tail);
+                        if ( nwa == null ) {
+                            System.out.println( tail + " is null " + key);
+                        }
                         List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
                         TopNetworkArcContainer resultArc = null;
                         for(TopNetworkArcContainer container:containerList) {
