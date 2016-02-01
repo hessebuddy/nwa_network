@@ -59,7 +59,7 @@ public class NetworkForDisruption {
         try {
             //fp = new FileReader("SimpleTwoFlightLegs.txt");// 207002.0
             //fp = new FileReader("NewInputs_17_18_add.csv");
-            fp = new FileReader("inputs\\TypeMD88_day17.csv");
+            fp = new FileReader("inputs\\TypeB753_day17.csv");
             //fp = new FileReader("TypeMD90.csv");
             //fp = new FileReader("TypeB763_292.csv");//obj= 1.4400596E7
             //fp = new FileReader("TypeB764_dis.csv");
@@ -119,9 +119,6 @@ public class NetworkForDisruption {
                 max_window = 10; //Integer.parseInt(splitV[1]);
 
                 // created set of ciValues for each flight leg
-                //System.out.println("ci
-                // key "+ciKey);
-                // if (ciVal != 0) { // only when ci is not zero which is the default
                 SortedSet<Integer> a = ciMap.get(ciKey);
                 if (a == null) {
                     SortedSet<Integer> b = new TreeSet<Integer>();

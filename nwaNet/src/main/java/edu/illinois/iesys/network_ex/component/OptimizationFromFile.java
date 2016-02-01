@@ -181,8 +181,8 @@ public class OptimizationFromFile {
                     IloLinearNumExpr sumOfyx = cplex.linearNumExpr();
                     List<Integer> index1 = edu.illinois.iesys.network_ex.component.NetworkUtils.getConnectionArcIndexFromMap(node, connectionArcList, nodeToOutgoingArcMap); // ground arc which this node is origin
                     List<Integer> index2 = edu.illinois.iesys.network_ex.component.NetworkUtils.getConnectionArcIndexFromMap(node, connectionArcList, nodeToIncomingArcMap); // node is destination
-                    //System.out.println( " index1 " + index1.size() + " index2 " + index2.size() +" node flag "+node.flagSn
-                    //     +" arc num "+node.arcNumber +" flight tail "+node.nodenum + " loc " + node.loc);
+                    System.out.println( " index1 " + index1.size() + " index2 " + index2.size() +" node flag "+node.flagSn
+                         +" arc num "+node.arcNumber +" flight tail "+node.nodenum + " loc " + node.loc);
                     //if node is tail then add it to the rhs
                     //if node is head then add it to lhs
                     int index3 = node.arcNumber;
@@ -217,6 +217,7 @@ public class OptimizationFromFile {
                             logger.trace("y[" + index + "] is incoming connection arc");
                             sumOfyx.addTerm(1, y[index]);
                         }
+                        System.out.println(sumOfyx.toString());
                         cplex.addEq(sumOfyx, 0);
                     }
                 }
@@ -303,8 +304,18 @@ public class OptimizationFromFile {
                     if(finalConst[j] > 0) {
                         String key = forIter + "-" +j;
                         String tail=network.reverseLookUpForTailNumber.get(key);
+                        NWa nwa = network.tailNWaMap.get(tail);
+                        List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
+                        TopNetworkArcContainer resultArc = null;
+                        for(TopNetworkArcContainer container:containerList) {
+                            if(container.copyNum == j && container.arc1.originalArcNumber == i) {
+                                resultArc = container;
+                                break;
+                            }
+                        }
+                        int resultDelay = resultArc.arc1.delay;
                         //bw2.write("i: " + forIter+ " j: " + j + " x[i][j]= " + finalConst[j] +" Tail Number:       " + tail );
-                        bw2.write(tail );
+                        bw2.write(tail + "   " +resultDelay) ;
                         bw2.write("\n");
                     }
                     //bw3.write(network.arcs.get(temp + (cpArc.size() - 1) * i + j).originalArcNumber + " " + network.arcs.get(temp + (cpArc.size()  - 1) * i + j).copyNumber);
@@ -333,7 +344,12 @@ public class OptimizationFromFile {
         }*/
     }
 
-
+    /**
+     * This function creates a map with key as the node number and value as the list of
+     * connection arc's arc number which are incoming to this node
+     * @param connectionArcList
+     * @return
+     */
     public  static Map<Integer, List<Integer>> nodeToIncomingArc(List<TopConnectionArc> connectionArcList) {
         Map<Integer, List<Integer>> nodeToIncomingArcMap = new HashMap<>();
         for(TopConnectionArc connectionArc:connectionArcList){
@@ -349,6 +365,12 @@ public class OptimizationFromFile {
         return nodeToIncomingArcMap;
     }
 
+    /**
+     * This function creates a map with key as the node number and value as the list of
+     * connection arc's arc number which are outgoing from this node
+     * @param connectionArcList
+     * @return
+     */
     public static Map<Integer, List<Integer>>  nodeToOutgoingArc(List<TopConnectionArc> connectionArcList) {
         Map<Integer, List<Integer>> nodeToOutgoingArcMap = new HashMap<>();
         for(TopConnectionArc connectionArc:connectionArcList){

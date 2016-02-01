@@ -163,7 +163,7 @@ public class NetworkUtils {
             origin.loc = t.orig_ASQP;
             origin.time = t.orig_time;
 
-            origin.flight_tail = 1;
+            origin.flight_tail = 1; // origin is a tail node
             //origin.outdegree = 1;
 //            origin.outadjlist[origin.outdegree - 1] = t.arcnumber;
             origin.nodenum = t.orig_top_number;
@@ -179,7 +179,7 @@ public class NetworkUtils {
             destination.loc = t.dest_ASQP;
             destination.time = t.dest_time;
 
-            destination.flight_tail = 0;
+            destination.flight_tail = 0; // destination is a head node
             //destination.outdegree = 0;
             destination.nodenum = t.dest_top_number;
             //nodeArray[t.dest_top_number] = destination; //this was missing - added April 14.
@@ -194,7 +194,7 @@ public class NetworkUtils {
                 sn.loc = t.orig_ASQP;
                 sn.time = 0;//t.orig_time - 30; // create node after 30 min for buffter time
 
-                sn.flight_tail = 0;
+                sn.flight_tail = 0; // we are delibrately making it a head node for creating connection arcs
                 //sn.outdegree = 1;
 //                sn.outadjlist[sn.outdegree - 1] = t.arcnumber;
                 sn.nodenum = t.orig_top_number;
@@ -211,7 +211,7 @@ public class NetworkUtils {
                 dn.loc = t.dest_ASQP;
                 dn.time = 80000000;//t.dest_time + 120; // create nodes after 2 hours for buffer time
                 dn.arcNumber =  t.originalArcNumber;
-                dn.flight_tail = 1;
+                dn.flight_tail = 1; //// we are delibrately making it a tail node for creating connection arcs
                 //dn.outdegree = 0;
                 dn.nodenum = t.dest_top_number;
                 //nodeArray[t.dest_top_number] = destination; //this was missing - added April 14.
@@ -232,12 +232,12 @@ public class NetworkUtils {
     public static int populateConnectionArcs(List<Node> nodesList, List<TopNetworkArc> connectionArcList) {
         for (int i = 0; i < nodesList.size(); i++) {
             Node nodeOrigin = nodesList.get(i);
-            if (nodeOrigin.flight_tail == 0)
+            if (nodeOrigin.flight_tail == 0) //if it is a head node
             {
                 for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
                 {
                     Node nodeDest = nodesList.get(j);
-                    if ((nodeDest.flight_tail == 1) && (nodeDest.loc.equals(nodeOrigin.loc))) {
+                    if ((nodeDest.flight_tail == 1) && (nodeDest.loc.equals(nodeOrigin.loc))) { //if tail node on the same loc we create a connection arc
                         int arcNumberOfNewArcCreated = createConnectionArc(i, j, connectionArcList, nodesList); //should return new arc number, updated (5/20/2015)
                         //nodesList.get(i).outdegree++; // Update the outdegree of the node
 //                            nodesList.get(i).outadjlist[nodesList.get(i).outdegree - 1] = arcNumberOfNewArcCreated;// Creating adjacency list
