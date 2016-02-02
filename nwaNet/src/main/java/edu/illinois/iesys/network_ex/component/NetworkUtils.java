@@ -7,8 +7,6 @@ import java.io.*;
 import java.util.*;
 
 public class NetworkUtils {
-    NetworkForDisruption network0;
-
 	/*
 	 * This function takes in source Flight leg as first parameter and arc as
 	 * second parameter and creates the arc from the flight leg
@@ -24,7 +22,7 @@ public class NetworkUtils {
         arc.dest_top_number = F1.des_num;
         arc.orig_ASQP = F1.org;
         arc.dest_ASQP = F1.des;
-        arc.orig_time = F1.dept_t ;// already relative time + (F1.day - 1) * 1440;
+        arc.orig_time = F1.dept_t + F1.delay1*60;// already relative time + (F1.day - 1) * 1440;
         if (F1.arrv_t < F1.dept_t)
             l = 1;
         else

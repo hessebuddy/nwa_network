@@ -29,7 +29,7 @@ public class OptimizationFromFile {
 
         IloCplex cplex = new IloCplex();
         cplex.setParam(IloCplex.Param.MIP.Display, 4); //Decides what CPLEX reports to the screen
-        cplex.setParam(IloCplex.Param.TimeLimit, 600); //  seconds
+        //cplex.setParam(IloCplex.Param.TimeLimit, 600); //  seconds
 //        cplex.setParam(IloCplex.Param.NodeAlgorithm,1);
 //        cplex.setParam(IloCplex.IntParam.DPriInd,2);
         /* IloCplex.Param.RootAlgorithm : 0 let CPLEX choose; default, 1	Primal simplex, 2	Dual simplex, 3 Network simplex, 4	Barrier, 5	Sifting,
@@ -290,7 +290,7 @@ public class OptimizationFromFile {
         boolean res =  cplex.solve();
         long end = System.currentTimeMillis();
         logger.info("Total time taken for solve : " + (end-start)/(1000) + " secs" );
-        File fout2 = new File("x_ij_B763_"+scenario+".txt");
+        File fout2 = new File("x_ij_MD90_"+scenario+".txt");
 
         FileOutputStream fos2 = null;
         try {
@@ -325,8 +325,9 @@ public class OptimizationFromFile {
                             }
                         }
                         int resultDelay = resultArc.arc1.delay;
+                        int CI = resultArc.arc1.CI;
                         //bw2.write("i: " + forIter+ " j: " + j + " x[i][j]= " + finalConst[j] +" Tail Number:       " + tail );
-                        bw2.write(tail + "   " +resultDelay) ;
+                        bw2.write(tail + "   " +resultDelay+"  " + CI) ;
                         bw2.write("\n");
                     }
                     //bw3.write(network.arcs.get(temp + (cpArc.size() - 1) * i + j).originalArcNumber + " " + network.arcs.get(temp + (cpArc.size()  - 1) * i + j).copyNumber);
