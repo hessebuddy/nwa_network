@@ -60,13 +60,13 @@ public class NetworkForDisruptionReducedNWa {
         FileWriter fileWriterForConnectionArcs = null;
         try {
             //fp = new FileReader("SimpleTwoFlightLegs.txt");// 207002.0
-            fp = new FileReader("NewInputs_17_18_add.csv");
+            //fp = new FileReader("NewInputs_17_18_add.csv");
             //fp = new FileReader("inputs"+ File.separator + "TypeMD90.csv");
             //fp = new FileReader("TypeMD90.csv");
             //fp = new FileReader("TypeB763_292.csv");//obj= 1.4400596E7
             //fp = new FileReader("TypeB764_dis.csv");
             //fp = new FileReader("TypeB763_dis1.csv");
-            //fp = new FileReader("TypeMD88_dis.csv");
+            fp = new FileReader("inputs"+ File.separator +"TypeMD88_dis.csv");
             //fp = new FileReader("TypeB739_188.csv");
             //fp = new FileReader("NewInputs_4.txt"); //obj= 152609.0
             //fp = new FileReader("NewInputs_1007.txt");
@@ -196,7 +196,7 @@ public class NetworkForDisruptionReducedNWa {
             f_leg[i1].isOriginOfTimeNet = Integer.parseInt(splitValues[11]); // does it belong to the origin of time space network
             f_leg[i1].isDestinationOfTImeNet = Integer.parseInt(splitValues[12]); // does it belong to the destination of time space network
             //f_leg[i1].flightTime = Double.parseDouble(splitValues[13]); // flight time in minutes
-            f_leg[i1].delay1 = 0;//Integer.parseInt(splitValues[14+scenario])*60; // delay from scenario 1
+            f_leg[i1].delay1 = Integer.parseInt(splitValues[14+scenario]); // delay from scenario 1 in min
 
             if(tailNumberCiMap.get(tailNum) == null){
                 Set<String> setOfCIOrgDest=new HashSet<String>();
