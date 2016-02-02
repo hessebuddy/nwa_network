@@ -11,7 +11,7 @@ public class RobustMain {
         for (int i=1;i<2;i++) {
             int scenario = i;
 
-            NetworkForDisruption network1 = new NetworkForDisruption(scenario);
+            NetworkForDisruptionReducedNWa network1 = new NetworkForDisruptionReducedNWa(scenario);
             network1.readTopSortedNetwork();
 
         // TODO Auto-generated method stub

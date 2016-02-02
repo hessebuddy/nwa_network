@@ -10,7 +10,7 @@ import java.util.*;
 public class OptimizationFromFile {
     private static Logger logger = Logger.getLogger(Optimization.class);
 
-    public static void solveModel2(NetworkForDisruption network, int scenario) throws IloException, IOException {
+    public static void solveModel2(NetworkForDisruptionReducedNWa network, int scenario) throws IloException, IOException {
         FileReader fp = null;
         int numberOfConnectionArcs = network.getTotalNumConnArcs();
         System.out.println("numConnArcs="+numberOfConnectionArcs);
@@ -305,7 +305,7 @@ public class OptimizationFromFile {
 
             for (int forIter = 0; forIter < f; forIter++) {
                 double[] finalConst = cplex.getValues(x[forIter]);//verify
-                int numCopies = network.counterMap.get(i);
+                int numCopies = network.counterMap.get(forIter);
                 for (int j = 0; j < numCopies; j++) {
                     //System.out.println(temp + " " +i + " " + j + " " + network.arcs.size());
                     //System.out.println("i:"+i + " j:"+j+" x[i][j]="+finalConst[j]);
