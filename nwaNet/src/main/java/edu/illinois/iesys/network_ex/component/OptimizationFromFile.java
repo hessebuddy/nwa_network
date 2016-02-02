@@ -10,7 +10,7 @@ import java.util.*;
 public class OptimizationFromFile {
     private static Logger logger = Logger.getLogger(Optimization.class);
 
-    public static void solveModel2(NetworkForDisruption network, int scenario) throws IloException, IOException {
+    public static void solveModel2(NetworkForDisruptionReducedNWa network, int scenario) throws IloException, IOException {
         FileReader fp = null;
         int numberOfConnectionArcs = network.getTotalNumConnArcs();
         System.out.println("numConnArcs="+numberOfConnectionArcs);
@@ -256,7 +256,7 @@ public class OptimizationFromFile {
         IloLinearNumExpr objectiveFunction = cplex.linearNumExpr();
         for (int ii = 0; ii < f; ii++) {
             objectiveFunction.addTerm(cost_cancel[ii], z[ii]);
-            int numCopies = network.counterMap.get(i);
+            int numCopies = network.counterMap.get(ii);
             for (int j = 0; j < numCopies; j++) {
                 objectiveFunction.addTerm(cost_fuel[ii][j], x[ii][j]);
                 objectiveFunction.addTerm(cost_delay[ii][j], x[ii][j]);
@@ -274,7 +274,7 @@ public class OptimizationFromFile {
 
         BufferedWriter bw1 = new BufferedWriter(new OutputStreamWriter(fos1));
         for (int arcNum = 0; arcNum < f; arcNum++) {
-            int numCopies = network.counterMap.get(i);
+            int numCopies = network.counterMap.get(arcNum);
             for (int col = 0; col < numCopies; col++) {
                 bw1.write(cost_fuel[arcNum][col] + " ");
             }
@@ -305,7 +305,7 @@ public class OptimizationFromFile {
 
             for (int forIter = 0; forIter < f; forIter++) {
                 double[] finalConst = cplex.getValues(x[forIter]);//verify
-                int numCopies = network.counterMap.get(i);
+                int numCopies = network.counterMap.get(forIter);
                 for (int j = 0; j < numCopies; j++) {
                     //System.out.println(temp + " " +i + " " + j + " " + network.arcs.size());
                     //System.out.println("i:"+i + " j:"+j+" x[i][j]="+finalConst[j]);
