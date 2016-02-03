@@ -10,7 +10,8 @@ import java.util.*;
 public class OptimizationFromFile {
     private static Logger logger = Logger.getLogger(Optimization.class);
 
-    public static void solveModel2(NetworkForDisruptionReducedNWa network, int scenario) throws IloException, IOException {
+    //public static void solveModel2(NetworkForDisruptionReducedNWa network, int scenario) throws IloException, IOException {
+    public static void solveModel2(NetworkForDisruption network, int scenario) throws IloException, IOException {
         FileReader fp = null;
         int numberOfConnectionArcs = network.getTotalNumConnArcs();
         System.out.println("numConnArcs="+numberOfConnectionArcs);
@@ -285,12 +286,13 @@ public class OptimizationFromFile {
         logger.info("Going to solve the model now");
         cplex.addMinimize(objectiveFunction);
         long start = System.currentTimeMillis();
-        cplex.exportModel("lpex1.lp");
+        cplex.exportModel("lpex1_B764.lp");
         logger.info("Wrote the lp output file");
         boolean res =  cplex.solve();
         long end = System.currentTimeMillis();
         logger.info("Total time taken for solve : " + (end-start)/(1000) + " secs" );
-        File fout2 = new File("x_ij_MD90_"+scenario+".txt");
+        //File fout2 = new File("x_ij_MD90_"+scenario+".txt");
+        File fout2 = new File("x_ij_B764_"+scenario+".txt");
 
         FileOutputStream fos2 = null;
         try {
@@ -326,8 +328,9 @@ public class OptimizationFromFile {
                         }
                         int resultDelay = resultArc.arc1.delay;
                         int CI = resultArc.arc1.CI;
+                        int fuel = resultArc.arc1.fuelBurn;
                         //bw2.write("i: " + forIter+ " j: " + j + " x[i][j]= " + finalConst[j] +" Tail Number:       " + tail );
-                        bw2.write(tail + "   " +resultDelay+"  " + CI) ;
+                        bw2.write(tail + "   " +resultDelay+"  " + CI + "  " + fuel + "  " + cplex.getValue(z[forIter]));
                         bw2.write("\n");
                     }
                     //bw3.write(network.arcs.get(temp + (cpArc.size() - 1) * i + j).originalArcNumber + " " + network.arcs.get(temp + (cpArc.size()  - 1) * i + j).copyNumber);
