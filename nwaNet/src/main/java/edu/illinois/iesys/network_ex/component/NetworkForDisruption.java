@@ -17,7 +17,7 @@ public class NetworkForDisruption {
     List<TopNetworkArc> arcs;
     int max_window;
     int interv;
-    int scenario = 1; // which scenario to run
+    int scenario = 0; // which scenario to run
     Map<String, SortedSet<Integer>> ciMap; //map for Cost Index with different origin + destination + aircraft type
     Map<String, List<Integer>> fpMap; // map for flight plan including fuel burn and flight time
     Map<String,List<TopNetworkArc>> typeFlightMap; //map for flight legs : key is aircraft type and value is list of original arcs(flight legs)
@@ -57,12 +57,13 @@ public class NetworkForDisruption {
         FileReader fp1 = null;
         FileWriter fileWriterForConnectionArcs = null;
         try {
-            //fp = new FileReader("SimpleTwoFlightLegs.txt");// 207002.0
-            //fp = new FileReader("NewInputs_17_18_add.csv");
-            fp = new FileReader("inputs"+ File.separator + "TypeMD88_day17.csv");
+            //fp = new FileReader("inputs"+ File.separator + "SimpleTwoFlightLegs.txt");// 207002.0
+            //fp = new FileReader("inputs"+ File.separator + +"NewInputs_17_18_add.csv");
+            //fp = new FileReader("inputs"+ File.separator + "TypeMD88_day17.csv");
             //fp = new FileReader("TypeMD90.csv");
             //fp = new FileReader("TypeB763_292.csv");//obj= 1.4400596E7
-            //fp = new FileReader("TypeB764_dis.csv");
+            //fp = new FileReader("inputs"+ File.separator +"TypeB764_day17.csv");
+            fp = new FileReader("inputs"+ File.separator +"a.csv");
             //fp = new FileReader("TypeB763_dis1.csv");
             //fp = new FileReader("TypeMD88_dis.csv");
             //fp = new FileReader("TypeB739_188.csv");
@@ -194,7 +195,7 @@ public class NetworkForDisruption {
             f_leg[i1].isOriginOfTimeNet = Integer.parseInt(splitValues[11]); // does it belong to the origin of time space network
             f_leg[i1].isDestinationOfTImeNet = Integer.parseInt(splitValues[12]); // does it belong to the destination of time space network
             //f_leg[i1].flightTime = Double.parseDouble(splitValues[13]); // flight time in minutes
-            f_leg[i1].delay1 = Integer.parseInt(splitValues[14+scenario]); // delay from scenario 1
+            f_leg[i1].delay1 = Integer.parseInt(splitValues[13+scenario]); // delay from scenario 1 -14
 
             if(tailNumberCiMap.get(tailNum) == null){
                 Set<String> setOfCIOrgDest=new HashSet<String>();
