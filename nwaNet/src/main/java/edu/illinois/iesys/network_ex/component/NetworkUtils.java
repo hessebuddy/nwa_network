@@ -33,7 +33,7 @@ public class NetworkUtils {
         arc.distance = F1.distance;
         arc.airType = F1.aircraft; //added to incorporate aircraft info
         arc.tailNum = F1.tail_num;
-        arc.CI = 30; // Cost Index for original flight leg is set to 30
+        arc.CI = 0; // Cost Index for original flight leg is set to 0
         // added September/17/2016
         arc.isDestinationOfNWA =  F1.isDestinationOfTImeNet;
         arc.isOriginOfNWA = F1.isOriginOfTimeNet;
