@@ -224,29 +224,6 @@ public class NetworkUtils {
 
     }
 
-
-    // This function creates connection Arcs, which will be called in main function after creating all the copied arcs and nodes
-    // Going through for all nodes and their next node(in time-wise)
-    public static int populateConnectionArcs(List<Node> nodesList, List<TopNetworkArc> connectionArcList) {
-        for (int i = 0; i < nodesList.size(); i++) {
-            Node nodeOrigin = nodesList.get(i);
-            if (nodeOrigin.flight_tail == 0) //if it is a head node
-            {
-                for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
-                {
-                    Node nodeDest = nodesList.get(j);
-                    if ((nodeDest.flight_tail == 1) && (nodeDest.loc.equals(nodeOrigin.loc))) { //if tail node on the same loc we create a connection arc
-                        int arcNumberOfNewArcCreated = createConnectionArc(i, j, connectionArcList, nodesList); //should return new arc number, updated (5/20/2015)
-                        //nodesList.get(i).outdegree++; // Update the outdegree of the node
-//                            nodesList.get(i).outadjlist[nodesList.get(i).outdegree - 1] = arcNumberOfNewArcCreated;// Creating adjacency list
-                    }
-                }
-            }
-        }
-
-        return 1;
-    }
-
     public static int populateConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
         for (int i = 0; i < nodesList.size(); i++) {
             Node nodeOrigin = nodesList.get(i);
@@ -274,32 +251,6 @@ public class NetworkUtils {
      * @param arcList the list of groundArcs
      * @return
      */
-    public static int createConnectionArc(int origin, int dest, List<TopNetworkArc> arcList, List<Node> nodesList) {
-        //System.out.println("creating connection arc betwtween " + origin + " " + dest + " " + nodesList.get(origin).flagSn + " " + nodesList.get(dest).flagSn);
-        TopNetworkArc tempArc = new TopNetworkArc();
-        tempArc.arcnumber = arcList.size() + 1;
-        tempArc.day = 9999;
-        tempArc.tailNum = nodesList.get(origin).tailNumber;
-        tempArc.dest_ASQP = nodesList.get(dest).loc;
-        tempArc.dest_time = nodesList.get(dest).time;
-        tempArc.dest_top_number = dest; // node position in the top sorted list
-        tempArc.flight_arc = 0;
-        tempArc.flight_num = 9999;
-        tempArc.orig_ASQP = nodesList.get(origin).loc;
-        tempArc.orig_time = nodesList.get(origin).time;
-        tempArc.orig_top_number = origin; // node position in the top sorted list
-        tempArc.count = 0;
-        arcList.add(tempArc);
-        return tempArc.arcnumber;
-    }
-
-    /**
-     * This function reads origin node, destination node, and create arc between these two nodes
-     * @param origin The origin node
-     * @param dest The destination node
-     * @param arcList the list of groundArcs
-     * @return
-     */
     public static int createConnectionArcNew(int origin, int dest, List<TopConnectionArc> arcList, List<Node> nodesList) {
         //System.out.println("creating connection arc betwtween " + origin + " " + dest + " " + nodesList.get(origin).flagSn + " " + nodesList.get(dest).flagSn);
         TopConnectionArc tempArc = new TopConnectionArc();
@@ -309,25 +260,6 @@ public class NetworkUtils {
 
         arcList.add(tempArc);
         return tempArc.arcnumber;
-    }
-
-
-    //This function returns the ground arc number of which this node is org or destination depending on type parameter
-    //updated (5/20/2015)
-    public static List<Integer> getConnectionArcIndex(Node n, List<TopNetworkArc> listArcs, String orgOrDest){
-        String loc = n.loc;
-        List<Integer> listOfResults = new ArrayList<Integer>(); //empty list
-
-        for(int i=0; i<listArcs.size(); i++){
-            if((orgOrDest.equals("origin")) && (listArcs.get(i).orig_top_number  == n.nodenum ) ){
-                listOfResults.add(listArcs.get(i).arcnumber);
-
-            } else if ((orgOrDest.equals("dest")) && (listArcs.get(i).dest_top_number == n.nodenum) ){
-                listOfResults.add(listArcs.get(i).arcnumber);
-            }
-
-        }
-        return listOfResults ;
     }
 
     //This function returns the ground arc number of which this node is org or destination depending on type parameter
