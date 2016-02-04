@@ -27,8 +27,8 @@ public class NetworkForDisruption {
     Map<Integer, TopConnectionArc> reverseLookupForConnectionArc; //store connection arc reverse lookup
     Map<String, Set<String>> tailNumberCiMap; //map for tail Number and set of  different origin + destination + aircraft type
     Map<String, String> reverseLookUpForTailNumber; //map to get tail number from arc number and copy number
-
-    public NetworkForDisruption(int scenarioPassed) {
+    String fileName;
+    public NetworkForDisruption(String file, int scenarioPassed) {
         counterMap = new HashMap<Integer, Integer>();
         tailNWaMap = new HashMap<String, NWa>();
         ciMap = new HashMap<String, SortedSet<Integer>>();
@@ -41,7 +41,7 @@ public class NetworkForDisruption {
         NWa.connectionArcNumber = 0; //setting to zero every time a new network is created
         NWa.counterForNWa = 0; //setting to zero every time a new network is created
         NWa.nodeNum = 0; //setting to zero every time a new network is created
-
+        fileName = file;
     }
 
     public int getTotalNumConnArcs() {
@@ -63,7 +63,7 @@ public class NetworkForDisruption {
             //fp = new FileReader("TypeMD90.csv");
             //fp = new FileReader("TypeB763_292.csv");//obj= 1.4400596E7
             //fp = new FileReader("inputs"+ File.separator +"TypeB764_day17.csv");
-            fp = new FileReader("inputs"+ File.separator +"a.csv");
+            fp = new FileReader("inputs"+ File.separator + fileName);
             //fp = new FileReader("TypeB763_dis1.csv");
             //fp = new FileReader("TypeMD88_dis.csv");
             //fp = new FileReader("TypeB739_188.csv");

@@ -11,7 +11,7 @@ public class OptimizationFromFile {
     private static Logger logger = Logger.getLogger(Optimization.class);
 
     //public static void solveModel2(NetworkForDisruptionReducedNWa network, int scenario) throws IloException, IOException {
-    public static void solveModel2(NetworkForDisruption network, int scenario) throws IloException, IOException {
+    public static void solveModel2(String fileName, NetworkForDisruption network, int scenario) throws IloException, IOException {
         FileReader fp = null;
         int numberOfConnectionArcs = network.getTotalNumConnArcs();
         System.out.println("numConnArcs="+numberOfConnectionArcs);
@@ -114,7 +114,7 @@ public class OptimizationFromFile {
 
         logger.info("Done assiging all the costs");
 
-        File file = new File("constraint.txt");
+        File file = new File("outputs"+ File.separator  + "constraint.txt");
         FileOutputStream outputStream = null;
         try {
             outputStream = new FileOutputStream(file);
@@ -265,7 +265,7 @@ public class OptimizationFromFile {
             }
         }
 
-        File fout1 = new File("fuel_cost.txt");
+        File fout1 = new File("outputs"+ File.separator + "fuel_cost.txt");
         FileOutputStream fos1 = null;
         try {
             fos1 = new FileOutputStream(fout1);
@@ -286,13 +286,13 @@ public class OptimizationFromFile {
         logger.info("Going to solve the model now");
         cplex.addMinimize(objectiveFunction);
         long start = System.currentTimeMillis();
-        cplex.exportModel("lpex1_B764.lp");
+        cplex.exportModel("lpex1.lp");
         logger.info("Wrote the lp output file");
         boolean res =  cplex.solve();
         long end = System.currentTimeMillis();
         logger.info("Total time taken for solve : " + (end-start)/(1000) + " secs" );
         //File fout2 = new File("x_ij_MD90_"+scenario+".txt");
-        File fout2 = new File("x_ij_B764_"+scenario+".txt");
+        File fout2 = new File("outputs"+ File.separator  + "x_ij_"+ fileName + "_" +scenario+".txt");
 
         FileOutputStream fos2 = null;
         try {
