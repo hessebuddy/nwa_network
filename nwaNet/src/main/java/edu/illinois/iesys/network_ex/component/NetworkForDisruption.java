@@ -57,22 +57,22 @@ public class NetworkForDisruption {
         FileReader fp1 = null;
         FileWriter fileWriterForConnectionArcs = null;
         try {
-            //fp = new FileReader("inputs"+ File.separator + "SimpleTwoFlightLegs.txt");// 207002.0
+            fp = new FileReader("inputs"+ File.separator + "SimpleTwoFlightLegs.txt");// 207002.0
             //fp = new FileReader("inputs"+ File.separator + +"NewInputs_17_18_add.csv");
             //fp = new FileReader("inputs"+ File.separator + "TypeMD88_day17.csv");
             //fp = new FileReader("TypeMD90.csv");
             //fp = new FileReader("TypeB763_292.csv");//obj= 1.4400596E7
             //fp = new FileReader("inputs"+ File.separator +"TypeB764_day17.csv");
-            fp = new FileReader("inputs"+ File.separator + fileName);
+            //fp = new FileReader("inputs"+ File.separator + fileName);
             //fp = new FileReader("TypeB763_dis1.csv");
             //fp = new FileReader("TypeMD88_dis.csv");
             //fp = new FileReader("TypeB739_188.csv");
             //fp = new FileReader("NewInputs_4.txt"); //obj= 152609.0
             //fp = new FileReader("NewInputs_1007.txt");
             //fp1 = new FileReader("sample_flight_plan.txt");
-            fp1 = new FileReader("inputs"+ File.separator +"BothMedLong.txt");
+            //fp1 = new FileReader("inputs"+ File.separator +"BothMedLong.txt");
             //fp1 = new FileReader("inputs"+ File.separator + "LongHaul.txt");
-            //fp1 = new FileReader("FP_Simple_TwoFlightLegs.txt");
+            fp1 = new FileReader("inputs"+ File.separator +"FP_Simple_TwoFlightLegs.txt");
             //fp1 = new FileReader("FP_4FlightLegs.txt");
         } catch (FileNotFoundException e1) {
             // TODO Auto-generated catch block
@@ -293,7 +293,7 @@ public class NetworkForDisruption {
                 Integer copyNumber = topNetworkArcContainer.copyNum;
                 String keyForReverseLookUp =  arcNumber.toString() + "-" + copyNumber.toString();
                 String valueForReverseLookUp = nwa.getTailNumber();
-                reverseLookUpForTailNumber.put(keyForReverseLookUp,valueForReverseLookUp);
+                reverseLookUpForTailNumber.put(keyForReverseLookUp,valueForReverseLookUp); //this is storing the arc's copy belongs to which tail number's nwa
             }
 
         }
