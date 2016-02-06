@@ -90,7 +90,7 @@ public class OptimizationFromFile {
             String tailNum= entry1.getKey();
             List<TopNetworkArcContainer> arc=entry1.getValue().getTopNetworkArcContainerList();
             for(int i=0; i<arc.size();i++) {
-                if(tailNum == arc.get(i).arc1.tailNum) {
+                if(tailNum.equals(arc.get(i).arc1.tailNum)) {
                     cost_swap[arc.get(i).arc1.originalArcNumber][arc.get(i).copyNum] =0;
                 }
             }
@@ -109,7 +109,7 @@ public class OptimizationFromFile {
 
         //cancellation cost
         for (int row = 0; row < f; row++) {
-            cost_cancel[row] = 60000000; // fixed cost
+            cost_cancel[row] = -60000000; // fixed cost
         }
 
         logger.info("Done assiging all the costs");
@@ -233,9 +233,9 @@ public class OptimizationFromFile {
                     break;
                 }
                 logger.info("tailNum: " + tailNum);
-                //nwa.setNodeList(null); //making node list null
+                nwa.setNodeList(null); //making node list null
                 //nwa.setTopNetworkArcContainerList(null); // set container list null
-                //nwa.setSetOfFlightLegs(null); // make flight legs null
+                nwa.setSetOfFlightLegs(null); // make flight legs null
                 connectionArcList = new ArrayList<>();
                 TopConnectionArc connectionArc = new TopConnectionArc();
                 connectionArc.arcnumber = Integer.parseInt(temp[2]);
@@ -308,15 +308,17 @@ public class OptimizationFromFile {
             for (int forIter = 0; forIter < f; forIter++) {
                 double[] finalConst = cplex.getValues(x[forIter]);//verify
                 int numCopies = network.counterMap.get(forIter);
+                boolean flagSelected = false;
                 for (int j = 0; j < numCopies; j++) {
                     //System.out.println(temp + " " +i + " " + j + " " + network.arcs.size());
                     //System.out.println("i:"+i + " j:"+j+" x[i][j]="+finalConst[j]);
                     if(finalConst[j] > 0) {
+                        flagSelected = true;
                         String key = forIter + "-" +j;
-                        String tail=network.reverseLookUpForTailNumber.get(key);
-                        NWa nwa = network.tailNWaMap.get(tail);
+                        String tailFromRev=network.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
+                        NWa nwa = network.tailNWaMap.get(tailFromRev);
                         if ( nwa == null ) {
-                            System.out.println( tail + " is null " + key);
+                            System.out.println( tailFromRev + " is null " + key);
                         }
                         List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
                         TopNetworkArcContainer resultArc = null;
@@ -330,11 +332,21 @@ public class OptimizationFromFile {
                         int CI = resultArc.arc1.CI;
                         int fuel = resultArc.arc1.fuelBurn;
                         //bw2.write("i: " + forIter+ " j: " + j + " x[i][j]= " + finalConst[j] +" Tail Number:       " + tail );
-                        bw2.write(tail + "   " +resultDelay+"  " + CI + "  " + fuel + "  " + cplex.getValue(z[forIter]));
-                        bw2.write("\n");
+                        int swapHappened = 0;
+                        if (!nwa.getTailNumber().equals(tailFromRev)) {
+                            swapHappened = 1;
+                        }
+                        bw2.write(tailFromRev + "   " +resultDelay+"  " + CI + "  " + fuel + " " + swapHappened);
                     }
                     //bw3.write(network.arcs.get(temp + (cpArc.size() - 1) * i + j).originalArcNumber + " " + network.arcs.get(temp + (cpArc.size()  - 1) * i + j).copyNumber);
                 }
+                if (flagSelected) {
+                    bw2.write( "  " + cplex.getValue(z[forIter]));
+                } else {
+                    bw2.write( network.arcs.get(i).tailNum + "  " + cplex.getValue(z[forIter]));
+                }
+
+                bw2.write("\n");
             }
 /*            for (int i1 = 0; i1 < network.getTotalNumConnArcs(); i1++) {
                 if (cplex.getValue(y[i1]) > 0) {

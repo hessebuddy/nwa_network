@@ -40,12 +40,12 @@ public class NetworkUtils {
         String fpKey = arc.orig_ASQP.trim() + arc.dest_ASQP.trim() + arc.airType.trim() + "CI"+arc.CI;
         List<Integer> fpVal = fpMap.get(fpKey);
         if (fpVal == null) {
-            System.out.println("This is missing from the second file " + arc.orig_ASQP + "_" + arc.dest_ASQP + "_" + arc.airType + "_" + arc.CI);
-            arc.fuelBurn = 0;
+            //System.out.println("This is missing from the second file " + arc.orig_ASQP + "_" + arc.dest_ASQP + "_" + arc.airType + "_" + arc.CI);
+            arc.fuelBurn = 10000;
             arc.delay =0;
         } else {
             Integer fuelBurn = fpVal.get(0);
-            System.out.println("The fuel burnt for ciO " + fuelBurn);
+            //System.out.println("The fuel burnt for ciO " + fuelBurn);
             arc.fuelBurn = fuelBurn;
             arc.delay =0;
         }
