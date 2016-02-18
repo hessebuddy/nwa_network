@@ -347,7 +347,6 @@ public class OptimizationFromFile {
                 } else {
                     bw2.write( network.arcs.get(forIter).tailNum + "  " + cplex.getValue(z[forIter]));
                 }
-
                 bw2.write("\n");
             }
 /*            for (int i1 = 0; i1 < network.getTotalNumConnArcs(); i1++) {
