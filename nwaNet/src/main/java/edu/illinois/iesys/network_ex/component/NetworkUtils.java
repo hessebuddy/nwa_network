@@ -33,7 +33,7 @@ public class NetworkUtils {
         arc.distance = F1.distance;
         arc.airType = F1.aircraft; //added to incorporate aircraft info
         arc.tailNum = F1.tail_num;
-        arc.CI = 0; // Cost Index for original flight leg is set to 0
+        arc.CI = 30; // Cost Index for original flight leg is set to 0
         // added September/17/2016
         arc.isDestinationOfNWA =  F1.isDestinationOfTImeNet;
         arc.isOriginOfNWA = F1.isOriginOfTimeNet;
@@ -87,6 +87,7 @@ public class NetworkUtils {
             for (int k = interval; k <= maxWindow; k = k + interval) {
                 TopNetworkArc a1 = createArcCopy(arcList.get(i), k, 0, arcList.size(), arcList.get(i).CI, arcList.get(i).fuelBurn);
                 a1.delay = k*100;
+                //System.out.println("delay= " + a1.delay );
                 arcList.add(a1); // adding the original shifted
                 if(a1.dest_time - a1.orig_time > 0){
                     longHaul++;
@@ -225,7 +226,7 @@ public class NetworkUtils {
     }
 
     public static int populateConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
-        for (int i = 0; i < nodesList.size(); i++) {
+        for (int i = 0; i < nodesList.size()-1; i++) {
             Node nodeOrigin = nodesList.get(i);
             if (nodeOrigin.flight_tail == 0)
             {

@@ -57,10 +57,11 @@ public class NetworkForDisruption {
         FileReader fp1 = null;
         FileWriter fileWriterForConnectionArcs = null;
         try {
-            fp = new FileReader("inputs"+ File.separator + "SimpleTwoFlightLegs.txt");// 207002.0
-            //fp = new FileReader("inputs"+ File.separator + +"NewInputs_17_18_add.csv");
-            //fp = new FileReader("inputs"+ File.separator + "TypeMD88_day17.csv");
-            //fp = new FileReader("TypeMD90.csv");
+            //fp = new FileReader("inputs"+ File.separator + "SimpleTwoFlightLegs.txt");// 207002.0
+            //fp = new FileReader("inputs"+ File.separator +"TypeMD90_dis.csv");
+            fp = new FileReader("inputs"+ File.separator +"TypeB764_dis.csv");
+            //fp = new FileReader("inputs"+ File.separator + "TypeMD90_day17.csv");
+            //fp = new FileReader("inputs"+ File.separator +"TypeMD90_dis.csv");
             //fp = new FileReader("TypeB763_292.csv");//obj= 1.4400596E7
             //fp = new FileReader("inputs"+ File.separator +"TypeB764_day17.csv");
             //fp = new FileReader("inputs"+ File.separator + fileName);
@@ -70,9 +71,9 @@ public class NetworkForDisruption {
             //fp = new FileReader("NewInputs_4.txt"); //obj= 152609.0
             //fp = new FileReader("NewInputs_1007.txt");
             //fp1 = new FileReader("sample_flight_plan.txt");
-            //fp1 = new FileReader("inputs"+ File.separator +"BothMedLong.txt");
+            fp1 = new FileReader("inputs"+ File.separator +"BothMedLongNew.txt");
             //fp1 = new FileReader("inputs"+ File.separator + "LongHaul.txt");
-            fp1 = new FileReader("inputs"+ File.separator +"FP_Simple_TwoFlightLegs.txt");
+            //fp1 = new FileReader("inputs"+ File.separator +"FP_Simple_TwoFlightLegs.txt");
             //fp1 = new FileReader("FP_4FlightLegs.txt");
         } catch (FileNotFoundException e1) {
             // TODO Auto-generated catch block
@@ -100,6 +101,7 @@ public class NetworkForDisruption {
 
             String line1;// = br1.readLine();
             while ((line1  = br1.readLine() )   != null) {
+                //LegId,CI,type,custAircraft,subType,arrivalFuel,payLoad,maxPayLoad,cruiseMode,planNumber,depWeight,arrWeight,depFuel,fuelBurn,flightTime,costInUSD
                 String[] temp = line1.trim().split("\\s*,\\s*");
                 String[] parts = temp[0].split("_"); //the first column contains string split by '_'
                 //String airline = parts[0]; // airline
@@ -112,8 +114,8 @@ public class NetworkForDisruption {
                 String fpKey = parts[0] + parts[1] + parts[2] + "CI"+parts[3]; //origin + destination + fleet type + cost index
                 Integer ciVal = Integer.parseInt(temp[1]);
 
-                Integer fuelBurn = Integer.parseInt(temp[10]); //fuel burn
-                Integer flightTime = Integer.parseInt(temp[11]); // flight time
+                Integer fuelBurn = Integer.parseInt(temp[13]); //fuel burn
+                Integer flightTime = Integer.parseInt(temp[14]); // flight time
                 //We can add more column info if needed....
 
                 interv = 5;//Integer.parseInt(splitV[0]);
@@ -140,11 +142,12 @@ public class NetworkForDisruption {
                 }
             }
 
-            // default CI value is set to zero and we remove zero in the list of CI
+            // default CI value is set to 30 and we remove 30 in the list of CI
             for(Map.Entry <String, SortedSet<Integer>> entry:ciMap.entrySet()) {
-                boolean jane = entry.getValue().remove(0);
+                boolean jane = entry.getValue().remove(30);
                 if(jane==false){
-                    throw new RuntimeException("ciKey 0 is missing:" + entry.getKey());
+                    throw new RuntimeException("ciKey 30 is missing:" + entry.getKey());
+                    //System.out.println(("ciKey 100 is missing:" + entry.getKey()));
                 }
             }
         } catch (IOException e) {

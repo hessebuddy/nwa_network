@@ -109,7 +109,7 @@ public class OptimizationFromFile {
 
         //cancellation cost
         for (int row = 0; row < f; row++) {
-            cost_cancel[row] = -60000000; // fixed cost
+            cost_cancel[row] = 20000; // fixed cost
         }
 
         logger.info("Done assiging all the costs");
@@ -292,7 +292,8 @@ public class OptimizationFromFile {
         long end = System.currentTimeMillis();
         logger.info("Total time taken for solve : " + (end-start)/(1000) + " secs" );
         //File fout2 = new File("x_ij_MD90_"+scenario+".txt");
-        File fout2 = new File("outputs"+ File.separator  + "x_ij_"+ fileName + "_" +scenario+".txt");
+       File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B764"+File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
+       // File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B752"+File.separator  +"cancel_20000"+ File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
 
         FileOutputStream fos2 = null;
         try {
@@ -329,6 +330,7 @@ public class OptimizationFromFile {
                             }
                         }
                         int resultDelay = resultArc.arc1.delay;
+                        System.out.println("resultDelay" + resultDelay);
                         int CI = resultArc.arc1.CI;
                         int fuel = resultArc.arc1.fuelBurn;
                         //bw2.write("i: " + forIter+ " j: " + j + " x[i][j]= " + finalConst[j] +" Tail Number:       " + tail );
@@ -336,14 +338,14 @@ public class OptimizationFromFile {
                         if (!nwa.getTailNumber().equals(tailFromRev)) {
                             swapHappened = 1;
                         }
-                        bw2.write(tailFromRev + "   " +resultDelay+"  " + CI + "  " + fuel + " " + swapHappened);
+                        bw2.write(tailFromRev + "   " +resultDelay+"  " + CI + "  " + fuel + " " + swapHappened+" ");
                     }
                     //bw3.write(network.arcs.get(temp + (cpArc.size() - 1) * i + j).originalArcNumber + " " + network.arcs.get(temp + (cpArc.size()  - 1) * i + j).copyNumber);
                 }
                 if (flagSelected) {
-                    bw2.write( "  " + cplex.getValue(z[forIter]));
+                    bw2.write( network.arcs.get(forIter).tailNum +"  " + cplex.getValue(z[forIter]));
                 } else {
-                    bw2.write( network.arcs.get(i).tailNum + "  " + cplex.getValue(z[forIter]));
+                    bw2.write( network.arcs.get(forIter).tailNum + "  " + cplex.getValue(z[forIter]));
                 }
 
                 bw2.write("\n");
