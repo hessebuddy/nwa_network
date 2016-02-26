@@ -32,10 +32,16 @@ public class OptimizationFromFile {
         cplex.setParam(IloCplex.Param.MIP.Display, 4); //Decides what CPLEX reports to the screen
         //cplex.setParam(IloCplex.Param.TimeLimit, 600); //  seconds
 //        cplex.setParam(IloCplex.Param.NodeAlgorithm,1);
-//        cplex.setParam(IloCplex.IntParam.DPriInd,2);
+        cplex.setParam(IloCplex.IntParam.DPriInd,2);
         /* IloCplex.Param.RootAlgorithm : 0 let CPLEX choose; default, 1	Primal simplex, 2	Dual simplex, 3 Network simplex, 4	Barrier, 5	Sifting,
         6 Concurrent (Dual, Barrier, and Primal in opportunistic parallel mode; Dual and Barrier in deterministic parallel mode)*/
         cplex.setParam(IloCplex.Param.RootAlgorithm, 0);
+        cplex.setParam(IloCplex.Param.MIP.Strategy.NodeSelect, 0);
+        cplex.setParam(IloCplex.Param.MIP.Strategy.Branch, 1);
+        //cplex.setParam(IloCplex.Param.MIP.Strategy.File.NodeFileInd,3);
+        cplex.setParam(IloCplex.Param.MIPList.MIPCutList.Cliques, 2);
+        cplex.setParam(IloCplex.Param.MIPList.MIPCutList.Covers,2);
+        //cplex.getNcuts(IloCplex.CutType.CliqueCover);
         //cplex.setParam(IloCplex.BooleanParam.Threads, 1);
         //cplex.setParam(IloCplex.BooleanParam.Parallel, -1);
         //cplex.setParam(IloCplex.IntParam.VarSel, 4); //Branch based on pseudo reduced costs
@@ -109,7 +115,7 @@ public class OptimizationFromFile {
 
         //cancellation cost
         for (int row = 0; row < f; row++) {
-            cost_cancel[row] = -60000000; // fixed cost
+            cost_cancel[row] = 20000; // fixed cost
         }
 
         logger.info("Done assiging all the costs");
@@ -292,9 +298,11 @@ public class OptimizationFromFile {
         long end = System.currentTimeMillis();
         logger.info("Total time taken for solve : " + (end-start)/(1000) + " secs" );
         //File fout2 = new File("x_ij_MD90_"+scenario+".txt");
-        File fout2 = new File("outputs"+ File.separator  + "x_ij_"+ fileName + "_" +scenario+".txt");
-
-        FileOutputStream fos2 = null;
+       //File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B763"+File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
+       //File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B763"+File.separator  +"depth"+ File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
+        //File fout2 = new File("outputs"+File.separator  +"2days" +File.separator  +"B752"+File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
+        File fout2 = new File("outputs"+File.separator  +"1day"+File.separator +"B753"+File.separator+"B753_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
+                FileOutputStream fos2 = null;
         try {
             fos2 = new FileOutputStream(fout2);
         } catch (FileNotFoundException e) {
@@ -329,6 +337,7 @@ public class OptimizationFromFile {
                             }
                         }
                         int resultDelay = resultArc.arc1.delay;
+                        System.out.println("resultDelay" + resultDelay);
                         int CI = resultArc.arc1.CI;
                         int fuel = resultArc.arc1.fuelBurn;
                         //bw2.write("i: " + forIter+ " j: " + j + " x[i][j]= " + finalConst[j] +" Tail Number:       " + tail );
@@ -336,16 +345,15 @@ public class OptimizationFromFile {
                         if (!nwa.getTailNumber().equals(tailFromRev)) {
                             swapHappened = 1;
                         }
-                        bw2.write(tailFromRev + "   " +resultDelay+"  " + CI + "  " + fuel + " " + swapHappened);
+                        bw2.write(tailFromRev + "   " +resultDelay+"  " + CI + "  " + fuel + " " + swapHappened+" ");
                     }
                     //bw3.write(network.arcs.get(temp + (cpArc.size() - 1) * i + j).originalArcNumber + " " + network.arcs.get(temp + (cpArc.size()  - 1) * i + j).copyNumber);
                 }
                 if (flagSelected) {
                     bw2.write( "  " + cplex.getValue(z[forIter]));
                 } else {
-                    bw2.write( network.arcs.get(i).tailNum + "  " + cplex.getValue(z[forIter]));
+                    bw2.write( network.arcs.get(forIter).tailNum + "  " + cplex.getValue(z[forIter]));
                 }
-
                 bw2.write("\n");
             }
 /*            for (int i1 = 0; i1 < network.getTotalNumConnArcs(); i1++) {
