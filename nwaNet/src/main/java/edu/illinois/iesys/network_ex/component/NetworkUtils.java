@@ -74,11 +74,20 @@ public class NetworkUtils {
             if(ciSet != null) {
                 for (Integer ci : ciSet) {
                     String fpKey = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + ci.toString();
+                    //getting CI 30 value
+                    String fpKeyCI30 = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + 30;
+                    List<Integer> fpValCI30 = fpMap.get(fpKeyCI30);
+                    Integer flightTimeCI30 = fpValCI30.get(1);
+
+                    Integer bufferTime =  (topNetworkArc.dest_time - topNetworkArc.orig_time) - flightTimeCI30;
+                    if(bufferTime<0){
+                        throw new RuntimeException("buffer time is negative");
+                    }
                     //System.out.println(fpKey + "coming here");
                     List<Integer> fpVal = fpMap.get(fpKey);
                     Integer fuelBurn = fpVal.get(0);
                     Integer newFlightTime = fpVal.get(1);
-                    Integer twistOffset = newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time);
+                    Integer twistOffset =  (newFlightTime - flightTimeCI30);
                     TopNetworkArc a1 = createArcCopy(arcList.get(i), 0, twistOffset, arcList.size(), ci, fuelBurn);
                     arcList.add(a1);
                 }
@@ -101,7 +110,7 @@ public class NetworkUtils {
                             System.out.println("new flight " + Integer.toString(newFlightTime-(topNetworkArc.dest_time - topNetworkArc.orig_time )));
                         }*/
                             a1 = createArcCopy(arcList.get(i), k, newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time), arcList.size(), ci, fuelBurn);
-                            a1.delay = k*100;
+                            a1.delay = k*10;
                             arcList.add(a1);
                         }
                     }
@@ -224,7 +233,8 @@ public class NetworkUtils {
         }
 
     }
-
+/*
+    //connection arcs
     public static int populateConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
         for (int i = 0; i < nodesList.size()-1; i++) {
             Node nodeOrigin = nodesList.get(i);
@@ -240,6 +250,29 @@ public class NetworkUtils {
                     }
                 }
             }
+        }
+
+        return 1;
+    }
+*/
+
+    //ground arcs
+   public static int populateConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
+        for (int i = 0; i < nodesList.size()-1; i++) {
+            Node nodeOrigin = nodesList.get(i);
+            //if (nodeOrigin.flight_tail == 0)
+            //{
+                for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
+                {
+                    Node nodeDest = nodesList.get(j);
+                    if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
+                        int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList, nodesList); //should return new arc number, updated (5/20/2015)
+                        break;
+                        //nodesList.get(i).outdegree++; // Update the outdegree of the node
+//                            nodesList.get(i).outadjlist[nodesList.get(i).outdegree - 1] = arcNumberOfNewArcCreated;// Creating adjacency list
+                    }
+                }
+            //}
         }
 
         return 1;
