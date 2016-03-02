@@ -23,7 +23,9 @@ public class RobustMain {
         //System.out.println("The number of flight legs total is " + network1.number_of_flightlegs);
         // System.out.println("The number of flight legs read is "+ network1.leg_count);
         try {
-            edu.illinois.iesys.network_ex.component.OptimizationFromFile.solveModel2(fileName, network1,scenario);
+            String temp = fileName.trim();
+            String[] fleetType = temp.split("_"); //the first column contains string split by '_'
+            edu.illinois.iesys.network_ex.component.OptimizationFromFile.solveModel2(fileName, network1,scenario,fleetType[0]);
         } catch (IloException e) {
             e.printStackTrace();
         } catch (IOException e) {

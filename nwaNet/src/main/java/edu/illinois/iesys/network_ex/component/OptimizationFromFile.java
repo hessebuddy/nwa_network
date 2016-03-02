@@ -11,7 +11,7 @@ public class OptimizationFromFile {
     private static Logger logger = Logger.getLogger(Optimization.class);
 
     //public static void solveModel2(NetworkForDisruptionReducedNWa network, int scenario) throws IloException, IOException {
-    public static void solveModel2(String fileName, NetworkForDisruption network, int scenario) throws IloException, IOException {
+    public static void solveModel2(String fileName, NetworkForDisruption network, int scenario, String fleetType) throws IloException, IOException {
         FileReader fp = null;
         int numberOfConnectionArcs = network.getTotalNumConnArcs();
         System.out.println("numConnArcs="+numberOfConnectionArcs);
@@ -64,7 +64,7 @@ public class OptimizationFromFile {
         IloNumVar[][] x = new IloNumVar[f][];
         for (int i = 0; i < f; i++) {
             int numCopies = network.counterMap.get(i);
-            
+
             x[i] = cplex.boolVarArray(numCopies);
             cost_fuel[i] =  new int[numCopies];
             cost_swap[i] = new int[numCopies];
@@ -301,7 +301,7 @@ public class OptimizationFromFile {
         //File fout2 = new File("x_ij_MD90_"+scenario+".txt");
        //File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B763"+File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
        //File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B763"+File.separator  +"depth"+ File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
-        File fout2 = new File("outputs"+File.separator  +"2days" +File.separator  +"B77L"+File.separator  +"B77L_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
+        File fout2 = new File("outputs"+File.separator  +"2days" +File.separator  +fleetType+File.separator  +fleetType+"_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
         //File fout2 = new File("outputs"+File.separator  +"1day"+File.separator +"B753"+File.separator+"B753_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
                 FileOutputStream fos2 = null;
         try {
