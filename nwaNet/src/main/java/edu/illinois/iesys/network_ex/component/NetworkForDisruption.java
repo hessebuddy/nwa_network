@@ -28,7 +28,6 @@ public class NetworkForDisruption {
     Map<String, Set<String>> tailNumberCiMap; //map for tail Number and set of  different origin + destination + aircraft type
     Map<String, String> reverseLookUpForTailNumber; //map to get tail number from arc number and copy number
     String fileName;
-    Integer flightLegConsidered = 0;
     public NetworkForDisruption(String file, int scenarioPassed) {
         counterMap = new HashMap<Integer, Integer>();
         tailNWaMap = new HashMap<String, NWa>();
@@ -62,18 +61,20 @@ public class NetworkForDisruption {
             //fp = new FileReader("inputs"+ File.separator + "FP_Simple_7FlightLegs.txt");
             //fp = new FileReader("inputs"+ File.separator +"TypeB753_day17.csv");
             //fp = new FileReader("inputs"+ File.separator +"TypeB752_dis.csv");
-            //fp = new FileReader("inputs"+ File.separator + "TypeMD90_day17.csv");
-            fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"TypeB77L_dis.csv");
+           // fp = new FileReader("TypeB752_dis.csv");
+            //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"TypeB77L_dis.csv");
             //fp = new FileReader("TypeB763_292.csv");//obj= 1.4400596E7
             //fp = new FileReader("inputs"+ File.separator +"TypeB764_day17.csv");
             //fp = new FileReader("inputs"+ File.separator + fileName);
+            fp = new FileReader(fileName);
             //fp = new FileReader("TypeB763_dis1.csv");
             //fp = new FileReader("TypeMD88_dis.csv");
             //fp = new FileReader("TypeB739_188.csv");
             //fp = new FileReader("NewInputs_4.txt"); //obj= 152609.0
             //fp = new FileReader("NewInputs_1007.txt");
             //fp1 = new FileReader("sample_flight_plan.txt");
-            fp1 = new FileReader("inputs"+ File.separator +"BothMedLongNew.txt");
+            //fp1 = new FileReader("inputs"+ File.separator +"BothMedLongNew.txt");
+            fp1 = new FileReader("BothMedLongNew.txt");
             //fp1 = new FileReader("inputs"+ File.separator + "LongHaul.txt");
             //fp1 = new FileReader("inputs"+ File.separator +"FP_Simple_TwoFlightLegs.txt");
             //fp1 = new FileReader("FP_4FlightLegs.txt");
@@ -222,15 +223,11 @@ public class NetworkForDisruption {
 
 
             boolean created = NetworkUtils.copyFlightLeg(f_leg[i1], tempArc, fpMap);
-           //if (created == true) {
-                arcs.add(tempArc); //add to the list
-                leg_count = leg_count + 1;
-                flightLegConsidered++;
-            //}
+            arcs.add(tempArc); //add to the list
+            leg_count = leg_count + 1;
 
         }
 
-        number_of_flightlegs = flightLegConsidered;
         for(Map.Entry <String, SortedSet<Integer>> entry:ciMap.entrySet()) {
             String entryKey = entry.getKey();
             logger.debug("CI Here " + entryKey + " " + entry.getValue());
@@ -360,5 +357,6 @@ public class NetworkForDisruption {
         }
      return 1;
     }
+
 
 }
