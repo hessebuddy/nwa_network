@@ -63,7 +63,10 @@ public class OptimizationFromFile {
         //x_fk binary variable
         IloNumVar[][] x = new IloNumVar[f][];
         for (int i = 0; i < f; i++) {
+            System.out.println("coming here1");
             int numCopies = network.counterMap.get(i);
+            System.out.println("coming here2");
+
             x[i] = cplex.boolVarArray(numCopies);
             cost_fuel[i] =  new int[numCopies];
             cost_swap[i] = new int[numCopies];
@@ -300,8 +303,8 @@ public class OptimizationFromFile {
         //File fout2 = new File("x_ij_MD90_"+scenario+".txt");
        //File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B763"+File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
        //File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B763"+File.separator  +"depth"+ File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
-        //File fout2 = new File("outputs"+File.separator  +"2days" +File.separator  +"B752"+File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
-        File fout2 = new File("outputs"+File.separator  +"1day"+File.separator +"B753"+File.separator+"B753_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
+        File fout2 = new File("outputs"+File.separator  +"2days" +File.separator  +"B77L"+File.separator  +"B77L_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
+        //File fout2 = new File("outputs"+File.separator  +"1day"+File.separator +"B753"+File.separator+"B753_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
                 FileOutputStream fos2 = null;
         try {
             fos2 = new FileOutputStream(fout2);
@@ -342,17 +345,17 @@ public class OptimizationFromFile {
                         int fuel = resultArc.arc1.fuelBurn;
                         //bw2.write("i: " + forIter+ " j: " + j + " x[i][j]= " + finalConst[j] +" Tail Number:       " + tail );
                         int swapHappened = 0;
-                        if (!nwa.getTailNumber().equals(tailFromRev)) {
+                        if (!network.arcs.get(forIter).tailNum.equals(tailFromRev)) {
                             swapHappened = 1;
                         }
-                        bw2.write(tailFromRev + "   " +resultDelay+"  " + CI + "  " + fuel + " " + swapHappened+" ");
+                        bw2.write((resultArc.arc1.originalArcNumber+1) + " " + tailFromRev + "   " +resultDelay+"  " + CI + "  " + fuel + " " + swapHappened+" ");
                     }
                     //bw3.write(network.arcs.get(temp + (cpArc.size() - 1) * i + j).originalArcNumber + " " + network.arcs.get(temp + (cpArc.size()  - 1) * i + j).copyNumber);
                 }
                 if (flagSelected) {
                     bw2.write( "  " + cplex.getValue(z[forIter]));
                 } else {
-                    bw2.write( network.arcs.get(forIter).tailNum + "  " + cplex.getValue(z[forIter]));
+                    bw2.write( (network.arcs.get(forIter).originalArcNumber +1 )+ " " + network.arcs.get(forIter).tailNum + "  " + cplex.getValue(z[forIter]));
                 }
                 bw2.write("\n");
             }
