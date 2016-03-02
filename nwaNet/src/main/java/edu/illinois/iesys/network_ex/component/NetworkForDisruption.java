@@ -28,6 +28,7 @@ public class NetworkForDisruption {
     Map<String, Set<String>> tailNumberCiMap; //map for tail Number and set of  different origin + destination + aircraft type
     Map<String, String> reverseLookUpForTailNumber; //map to get tail number from arc number and copy number
     String fileName;
+    Integer flightLegConsidered = 0;
     public NetworkForDisruption(String file, int scenarioPassed) {
         counterMap = new HashMap<Integer, Integer>();
         tailNWaMap = new HashMap<String, NWa>();
@@ -59,10 +60,10 @@ public class NetworkForDisruption {
         try {
             //fp = new FileReader("inputs"+ File.separator + "SimpleTwoFlightLegs.txt");// 207002.0
             //fp = new FileReader("inputs"+ File.separator + "FP_Simple_7FlightLegs.txt");
-            fp = new FileReader("inputs"+ File.separator +"TypeB753_day17.csv");
+            //fp = new FileReader("inputs"+ File.separator +"TypeB753_day17.csv");
             //fp = new FileReader("inputs"+ File.separator +"TypeB752_dis.csv");
             //fp = new FileReader("inputs"+ File.separator + "TypeMD90_day17.csv");
-            //fp = new FileReader("inputs"+ File.separator +"TypeMD90_dis.csv");
+            fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"TypeB77L_dis.csv");
             //fp = new FileReader("TypeB763_292.csv");//obj= 1.4400596E7
             //fp = new FileReader("inputs"+ File.separator +"TypeB764_day17.csv");
             //fp = new FileReader("inputs"+ File.separator + fileName);
@@ -220,11 +221,16 @@ public class NetworkForDisruption {
             TopNetworkArc tempArc = new TopNetworkArc();
 
 
-            NetworkUtils.copyFlightLeg(f_leg[i1], tempArc, fpMap);
-            arcs.add(tempArc); //add to the list
-            leg_count = leg_count + 1;
+            boolean created = NetworkUtils.copyFlightLeg(f_leg[i1], tempArc, fpMap);
+           //if (created == true) {
+                arcs.add(tempArc); //add to the list
+                leg_count = leg_count + 1;
+                flightLegConsidered++;
+            //}
 
         }
+
+        number_of_flightlegs = flightLegConsidered;
         for(Map.Entry <String, SortedSet<Integer>> entry:ciMap.entrySet()) {
             String entryKey = entry.getKey();
             logger.debug("CI Here " + entryKey + " " + entry.getValue());

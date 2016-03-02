@@ -12,7 +12,7 @@ public class NetworkUtils {
 	 * second parameter and creates the arc from the flight leg
 	 */
 
-    public static int copyFlightLeg(TopNetworkFlightLeg F1, TopNetworkArc arc, Map<String, List<Integer>> fpMap) {
+    public static boolean copyFlightLeg(TopNetworkFlightLeg F1, TopNetworkArc arc, Map<String, List<Integer>> fpMap) {
         int l;
         arc.arcnumber = F1.FlightLinkID;
         arc.originalArcNumber = F1.FlightLinkID;
@@ -40,16 +40,17 @@ public class NetworkUtils {
         String fpKey = arc.orig_ASQP.trim() + arc.dest_ASQP.trim() + arc.airType.trim() + "CI"+arc.CI;
         List<Integer> fpVal = fpMap.get(fpKey);
         if (fpVal == null) {
-            //System.out.println("This is missing from the second file " + arc.orig_ASQP + "_" + arc.dest_ASQP + "_" + arc.airType + "_" + arc.CI);
-            arc.fuelBurn = 10000;
+            System.out.println("This is missing from the second file " + arc.orig_ASQP + "_" + arc.dest_ASQP + "_" + arc.airType + "_" + arc.CI);
+            arc.fuelBurn = 0;
             arc.delay =0;
+            return false;
         } else {
             Integer fuelBurn = fpVal.get(0);
             //System.out.println("The fuel burnt for ciO " + fuelBurn);
             arc.fuelBurn = fuelBurn;
             arc.delay =0;
         }
-        return 1;
+        return true;
     }
 
 
@@ -95,7 +96,7 @@ public class NetworkUtils {
             //shifting and twisting
             for (int k = interval; k <= maxWindow; k = k + interval) {
                 TopNetworkArc a1 = createArcCopy(arcList.get(i), k, 0, arcList.size(), arcList.get(i).CI, arcList.get(i).fuelBurn);
-                a1.delay = k*100;
+                a1.delay = k*10;
                 //System.out.println("delay= " + a1.delay );
                 arcList.add(a1); // adding the original shifted
                 if(a1.dest_time - a1.orig_time > 0){
