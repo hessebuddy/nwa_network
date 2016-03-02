@@ -63,10 +63,8 @@ public class OptimizationFromFile {
         //x_fk binary variable
         IloNumVar[][] x = new IloNumVar[f][];
         for (int i = 0; i < f; i++) {
-            System.out.println("coming here1");
             int numCopies = network.counterMap.get(i);
-            System.out.println("coming here2");
-
+            
             x[i] = cplex.boolVarArray(numCopies);
             cost_fuel[i] =  new int[numCopies];
             cost_swap[i] = new int[numCopies];
