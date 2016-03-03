@@ -302,7 +302,7 @@ public class OptimizationFromFile {
        //File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B763"+File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
        //File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B763"+File.separator  +"depth"+ File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
         //File fout2 = new File("outputs"+File.separator  +"2days" +File.separator  +fleetType+File.separator  +fleetType+"_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
-        File fout2 = new File(fleetType+File.separator  +fleetType+"_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
+        File fout2 = new File(fleetType+File.separator+"totalDelay"+File.separator+"_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
         //File fout2 = new File("outputs"+File.separator  +"1day"+File.separator +"B753"+File.separator+"B753_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
                 FileOutputStream fos2 = null;
         try {
@@ -366,7 +366,7 @@ public class OptimizationFromFile {
                 bw2.write("\n");
             }
 
-            bw2.write("total delay:"+sum_delay+"  " +"total fuel burn:"+sum_fuel+"  " +"total swap:"+ sum_swap+"  "+"total cancel cost:"+total_cost_cancel);
+            bw2.write("total delay:"+sum_delay+"  " +"total fuel burn:"+sum_fuel+"  " +"total swap:"+ sum_swap+"  "+"total cancel cost:"+total_cost_cancel/20000);
 /*            for (int i1 = 0; i1 < network.getTotalNumConnArcs(); i1++) {
                 if (cplex.getValue(y[i1]) > 0) {
                     TopConnectionArc conArc = network.reverseLookupForConnectionArc.get(i1);
