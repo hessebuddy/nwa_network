@@ -59,7 +59,7 @@ public class NetworkForDisruption {
         try {
             //fp = new FileReader("inputs"+ File.separator + "SimpleTwoFlightLegs.txt");// 207002.0
             //fp = new FileReader("inputs"+ File.separator + "FP_Simple_7FlightLegs.txt");
-            //fp = new FileReader("inputs"+ File.separator +"TypeB753_day17.csv");
+            //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"TypeMD88_dis.csv");
             //fp = new FileReader("inputs"+ File.separator +"TypeB752_dis.csv");
            // fp = new FileReader("TypeB752_dis.csv");
             //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"TypeB77L_dis.csv");

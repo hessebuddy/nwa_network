@@ -22,6 +22,7 @@ public class TopNetworkArc   {
     int isOriginOfNWA;//will be one if this arc is originating  for that fight tail number, otherwise 0
     int isDestinationOfNWA; // will be one if this arc is destinating for the flight tail number, otherwise 0
     int delay;
+    int arrDelay; //arrival delay
 
 
 }

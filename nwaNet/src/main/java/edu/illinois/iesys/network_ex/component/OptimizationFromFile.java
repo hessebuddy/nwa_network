@@ -317,6 +317,7 @@ public class OptimizationFromFile {
             int sum_fuel=0;
             int sum_swap=0;
             int sum_delay=0;
+            int sum_arrDelay=0;
             int total_cost_cancel=0;
             for (int forIter = 0; forIter < f; forIter++) {
                 double[] finalConst = cplex.getValues(x[forIter]);//verify
@@ -342,8 +343,9 @@ public class OptimizationFromFile {
                             }
                         }
                         int resultDelay = resultArc.arc1.delay;
+                        int resultarrDelay = resultArc.arc1.arrDelay;
                         sum_delay = sum_delay + resultDelay;
-                        System.out.println("resultDelay" + resultDelay);
+                        sum_arrDelay = sum_arrDelay + resultarrDelay;
                         int CI = resultArc.arc1.CI;
                         int fuel = resultArc.arc1.fuelBurn;
                         sum_fuel = sum_fuel +fuel;
@@ -366,7 +368,7 @@ public class OptimizationFromFile {
                 bw2.write("\n");
             }
 
-            bw2.write("total delay:"+sum_delay+"  " +"total fuel burn:"+sum_fuel+"  " +"total swap:"+ sum_swap+"  "+"total cancel cost:"+total_cost_cancel/20000);
+            bw2.write("total delay:"+sum_delay+"  "+"total arrival delay:"+sum_arrDelay+" "+"total fuel burn:"+sum_fuel+"  " +"total swap:"+ sum_swap+"  "+"total cancel cost:"+total_cost_cancel/20000);
 /*            for (int i1 = 0; i1 < network.getTotalNumConnArcs(); i1++) {
                 if (cplex.getValue(y[i1]) > 0) {
                     TopConnectionArc conArc = network.reverseLookupForConnectionArc.get(i1);

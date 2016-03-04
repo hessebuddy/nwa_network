@@ -90,6 +90,8 @@ public class NetworkUtils {
                     Integer newFlightTime = fpVal.get(1);
                     Integer twistOffset =  (newFlightTime - flightTimeCI30);
                     TopNetworkArc a1 = createArcCopy(arcList.get(i), 0, twistOffset, arcList.size(), ci, fuelBurn);
+                    //a1.delay = (twistOffset)*10;
+                    a1.arrDelay = twistOffset;
                     arcList.add(a1);
                 }
             }
@@ -111,7 +113,9 @@ public class NetworkUtils {
                             System.out.println("new flight " + Integer.toString(newFlightTime-(topNetworkArc.dest_time - topNetworkArc.orig_time )));
                         }*/
                             a1 = createArcCopy(arcList.get(i), k, newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time), arcList.size(), ci, fuelBurn);
+                            //a1.delay = (k+newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time))*10;
                             a1.delay = k*10;
+                            a1.arrDelay = newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time);
                             arcList.add(a1);
                         }
                     }
