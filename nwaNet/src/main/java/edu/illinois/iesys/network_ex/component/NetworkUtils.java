@@ -2,17 +2,19 @@ package edu.illinois.iesys.network_ex.component;
 
 import edu.illinois.iesys.network_ex.component.Node;
 import ilog.cplex.IloCplex;
+import org.apache.log4j.Logger;
 
 import java.io.*;
 import java.util.*;
 
 public class NetworkUtils {
+    private static Logger logger = Logger.getLogger(NetworkUtils.class);
 	/*
 	 * This function takes in source Flight leg as first parameter and arc as
 	 * second parameter and creates the arc from the flight leg
 	 */
 
-    public static int copyFlightLeg(TopNetworkFlightLeg F1, TopNetworkArc arc, Map<String, List<Integer>> fpMap) {
+    public static boolean copyFlightLeg(TopNetworkFlightLeg F1, TopNetworkArc arc, Map<String, List<Integer>> fpMap) {
         int l;
         arc.arcnumber = F1.FlightLinkID;
         arc.originalArcNumber = F1.FlightLinkID;
@@ -22,12 +24,26 @@ public class NetworkUtils {
         arc.dest_top_number = F1.des_num;
         arc.orig_ASQP = F1.org;
         arc.dest_ASQP = F1.des;
-        arc.orig_time = F1.dept_t + F1.delay1*60;// already relative time + (F1.day - 1) * 1440;
+        arc.orig_time = F1.dept_t + F1.delay1*60;// origin time in secondes
         if (F1.arrv_t < F1.dept_t)
             l = 1;
         else
             l = 0;
-        arc.dest_time = F1.arrv_t; //already relative time + (F1.day - 1 + l) * 1440;
+        arc.dest_time = arc.orig_time + (F1.arrv_t-F1.dept_t); //origin time + flight time
+
+
+        //classify which haul the flight leg belong to
+
+        logger.debug("flight_time=" +F1.flightTime);
+        if(F1.flightTime < 180.0) {
+            arc.haulType = 1 ; //short haul
+        }
+        else if(F1.flightTime >= 180.0 && F1.flightTime <360.0) {
+            arc.haulType = 2; //medium haul
+        } else {
+            arc.haulType = 3 ; //long haul
+        }
+
         arc.flight_arc = 1;
         arc.count = 0;
         arc.distance = F1.distance;
@@ -40,16 +56,17 @@ public class NetworkUtils {
         String fpKey = arc.orig_ASQP.trim() + arc.dest_ASQP.trim() + arc.airType.trim() + "CI"+arc.CI;
         List<Integer> fpVal = fpMap.get(fpKey);
         if (fpVal == null) {
-            //System.out.println("This is missing from the second file " + arc.orig_ASQP + "_" + arc.dest_ASQP + "_" + arc.airType + "_" + arc.CI);
-            arc.fuelBurn = 10000;
+            System.out.println("This is missing from the second file " + arc.orig_ASQP + "_" + arc.dest_ASQP + "_" + arc.airType + "_" + arc.CI);
+            arc.fuelBurn = 0;
             arc.delay =0;
+            return false;
         } else {
             Integer fuelBurn = fpVal.get(0);
             //System.out.println("The fuel burnt for ciO " + fuelBurn);
             arc.fuelBurn = fuelBurn;
             arc.delay =0;
         }
-        return 1;
+        return true;
     }
 
 
@@ -79,23 +96,26 @@ public class NetworkUtils {
                     List<Integer> fpValCI30 = fpMap.get(fpKeyCI30);
                     Integer flightTimeCI30 = fpValCI30.get(1);
 
-                    Integer bufferTime =  (topNetworkArc.dest_time - topNetworkArc.orig_time) - flightTimeCI30;
+                    Integer bufferTime =  (topNetworkArc.dest_time - topNetworkArc.orig_time) - flightTimeCI30*60; //make ci time in seconds
                     if(bufferTime<0){
-                        throw new RuntimeException("buffer time is negative");
+                        topNetworkArc.dest_time =  topNetworkArc.orig_time + flightTimeCI30*60; //when CI30 time is greater than original flight time in 1st file, we replace the original flight time to CI30 time
+                        logger.debug("buffer time is negative " + bufferTime / 60 + fpKeyCI30);
                     }
                     //System.out.println(fpKey + "coming here");
                     List<Integer> fpVal = fpMap.get(fpKey);
                     Integer fuelBurn = fpVal.get(0);
                     Integer newFlightTime = fpVal.get(1);
-                    Integer twistOffset =  (newFlightTime - flightTimeCI30);
+                    Integer twistOffset =  (newFlightTime - flightTimeCI30); // twistOffset is in minutes
                     TopNetworkArc a1 = createArcCopy(arcList.get(i), 0, twistOffset, arcList.size(), ci, fuelBurn);
+                    //a1.delay = (twistOffset)*10;
+                    a1.arrDelay = twistOffset;
                     arcList.add(a1);
                 }
             }
             //shifting and twisting
             for (int k = interval; k <= maxWindow; k = k + interval) {
                 TopNetworkArc a1 = createArcCopy(arcList.get(i), k, 0, arcList.size(), arcList.get(i).CI, arcList.get(i).fuelBurn);
-                a1.delay = k*100;
+                a1.delay = k*10;
                 //System.out.println("delay= " + a1.delay );
                 arcList.add(a1); // adding the original shifted
                 if(a1.dest_time - a1.orig_time > 0){
@@ -105,12 +125,17 @@ public class NetworkUtils {
                             String fpKey = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + ci.toString();
                             List<Integer> fpVal = fpMap.get(fpKey);
                             Integer fuelBurn = fpVal.get(0);
-                            Integer newFlightTime = fpVal.get(1);
+                            Integer newFlightTime = fpVal.get(1); // in minutes
                     /*    if (topNetworkArc.flight_num == 67) {
                             System.out.println("new flight " + Integer.toString(newFlightTime-(topNetworkArc.dest_time - topNetworkArc.orig_time )));
                         }*/
-                            a1 = createArcCopy(arcList.get(i), k, newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time), arcList.size(), ci, fuelBurn);
+                            a1 = createArcCopy(arcList.get(i), k, newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time)/60, arcList.size(), ci, fuelBurn);
+                            //a1.delay = (k+newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time))*10;
+                            if(newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time)/60 <0) {
+                                logger.debug("When is it negative:" + topNetworkArc.originalArcNumber + " " + newFlightTime + " " + (topNetworkArc.dest_time - topNetworkArc.orig_time) / 60 + " " + arcList.get(i).CI);
+                            }
                             a1.delay = k*10;
+                            a1.arrDelay = newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time)/60;
                             arcList.add(a1);
                         }
                     }
@@ -128,7 +153,7 @@ public class NetworkUtils {
      * last position arc is the last position of arclist -NEW CHANGE: March/26/2015
      */
     //NEW CHANGE: March/26/2015: add parameter - lastPositionArc
-    static TopNetworkArc createArcCopy(TopNetworkArc originalArc, int timeInMinutes, int blockChange, int lastPositionArc, int ci, int fuelBurn) {
+    static TopNetworkArc createArcCopy(TopNetworkArc originalArc, int timeInMinutes, int blockChangeMin, int lastPositionArc, int ci, int fuelBurn) {
         TopNetworkArc copyArc = new TopNetworkArc();
         //NEW CHANGE: March/26/2015
         //current arcnumber of copyarc is the last position of arclist + 1
@@ -140,9 +165,10 @@ public class NetworkUtils {
         copyArc.orig_ASQP = originalArc.orig_ASQP;
         copyArc.dest_ASQP = originalArc.dest_ASQP;
 
-        copyArc.orig_time = originalArc.orig_time + timeInMinutes;
+        copyArc.orig_time = originalArc.orig_time + timeInMinutes*60; //orig_time is in seconds and timeInMinutes is is in minutes
         //copyArc.dest_time = originalArc.dest_time + timeInMinutes + blockChange;
-        copyArc.dest_time = originalArc.dest_time + timeInMinutes + blockChange;
+        copyArc.dest_time = originalArc.dest_time + (timeInMinutes + blockChangeMin)*60; //dest_time is in seconds and timeInMinutes is is in minutes
+        copyArc.haulType=originalArc.haulType; //short haul = 1, medium haul =2 , long haul = 3
 
         copyArc.flight_arc = originalArc.flight_arc;
         copyArc.count = originalArc.count;

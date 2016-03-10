@@ -11,7 +11,7 @@ public class OptimizationFromFile {
     private static Logger logger = Logger.getLogger(Optimization.class);
 
     //public static void solveModel2(NetworkForDisruptionReducedNWa network, int scenario) throws IloException, IOException {
-    public static void solveModel2(String fileName, NetworkForDisruption network, int scenario) throws IloException, IOException {
+    public static void solveModel2(String fileName, NetworkForDisruption network, int scenario, String fleetType) throws IloException, IOException {
         FileReader fp = null;
         int numberOfConnectionArcs = network.getTotalNumConnArcs();
         System.out.println("numConnArcs="+numberOfConnectionArcs);
@@ -63,9 +63,7 @@ public class OptimizationFromFile {
         //x_fk binary variable
         IloNumVar[][] x = new IloNumVar[f][];
         for (int i = 0; i < f; i++) {
-            System.out.println("coming here1");
             int numCopies = network.counterMap.get(i);
-            System.out.println("coming here2");
 
             x[i] = cplex.boolVarArray(numCopies);
             cost_fuel[i] =  new int[numCopies];
@@ -303,7 +301,8 @@ public class OptimizationFromFile {
         //File fout2 = new File("x_ij_MD90_"+scenario+".txt");
        //File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B763"+File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
        //File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B763"+File.separator  +"depth"+ File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
-        File fout2 = new File("outputs"+File.separator  +"2days" +File.separator  +"B77L"+File.separator  +"B77L_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
+        //File fout2 = new File("outputs"+File.separator  +"2days" +File.separator  +fleetType+File.separator  +fleetType+"_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
+        File fout2 = new File(fleetType+File.separator+"totalDelay"+File.separator+"_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
         //File fout2 = new File("outputs"+File.separator  +"1day"+File.separator +"B753"+File.separator+"B753_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
                 FileOutputStream fos2 = null;
         try {
@@ -315,7 +314,11 @@ public class OptimizationFromFile {
 
         if (res) {
             System.out.println("obj= " + cplex.getObjValue());
-
+            int sum_fuel=0;
+            int sum_swap=0;
+            int sum_delay=0;
+            int sum_arrDelay=0;
+            int total_cost_cancel=0;
             for (int forIter = 0; forIter < f; forIter++) {
                 double[] finalConst = cplex.getValues(x[forIter]);//verify
                 int numCopies = network.counterMap.get(forIter);
@@ -340,13 +343,17 @@ public class OptimizationFromFile {
                             }
                         }
                         int resultDelay = resultArc.arc1.delay;
-                        System.out.println("resultDelay" + resultDelay);
+                        int resultarrDelay = resultArc.arc1.arrDelay;
+                        sum_delay = sum_delay + resultDelay;
+                        sum_arrDelay = sum_arrDelay + resultarrDelay;
                         int CI = resultArc.arc1.CI;
                         int fuel = resultArc.arc1.fuelBurn;
+                        sum_fuel = sum_fuel +fuel;
                         //bw2.write("i: " + forIter+ " j: " + j + " x[i][j]= " + finalConst[j] +" Tail Number:       " + tail );
                         int swapHappened = 0;
                         if (!network.arcs.get(forIter).tailNum.equals(tailFromRev)) {
                             swapHappened = 1;
+                            sum_swap = sum_swap + swapHappened;
                         }
                         bw2.write((resultArc.arc1.originalArcNumber+1) + " " + tailFromRev + "   " +resultDelay+"  " + CI + "  " + fuel + " " + swapHappened+" ");
                     }
@@ -356,9 +363,12 @@ public class OptimizationFromFile {
                     bw2.write( "  " + cplex.getValue(z[forIter]));
                 } else {
                     bw2.write( (network.arcs.get(forIter).originalArcNumber +1 )+ " " + network.arcs.get(forIter).tailNum + "  " + cplex.getValue(z[forIter]));
+                    total_cost_cancel = total_cost_cancel +  cost_cancel[forIter];
                 }
                 bw2.write("\n");
             }
+
+            bw2.write("total delay:"+sum_delay+"  "+"total arrival delay:"+sum_arrDelay+" "+"total fuel burn:"+sum_fuel+"  " +"total swap:"+ sum_swap+"  "+"total cancel cost:"+total_cost_cancel/20000);
 /*            for (int i1 = 0; i1 < network.getTotalNumConnArcs(); i1++) {
                 if (cplex.getValue(y[i1]) > 0) {
                     TopConnectionArc conArc = network.reverseLookupForConnectionArc.get(i1);
