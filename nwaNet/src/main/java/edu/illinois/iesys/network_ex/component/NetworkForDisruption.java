@@ -59,14 +59,14 @@ public class NetworkForDisruption {
         try {
             //fp = new FileReader("inputs"+ File.separator + "SimpleTwoFlightLegs.txt");// 207002.0
             //fp = new FileReader("inputs"+ File.separator + "FP_Simple_7FlightLegs.txt");
-            //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"TypeMD88_dis.csv");
+            //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"TypeB753_dis.csv");
             //fp = new FileReader("inputs"+ File.separator +"TypeB752_dis.csv");
            // fp = new FileReader("TypeB752_dis.csv");
             //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"TypeB77L_dis.csv");
             //fp = new FileReader("TypeB763_292.csv");//obj= 1.4400596E7
             //fp = new FileReader("inputs"+ File.separator +"TypeB764_day17.csv");
             //fp = new FileReader("inputs"+ File.separator + fileName);
-            fp = new FileReader(fileName);
+           fp = new FileReader(fileName);
             //fp = new FileReader("TypeB763_dis1.csv");
             //fp = new FileReader("TypeMD88_dis.csv");
             //fp = new FileReader("TypeB739_188.csv");
@@ -121,8 +121,8 @@ public class NetworkForDisruption {
                 Integer flightTime = Integer.parseInt(temp[14]); // flight time
                 //We can add more column info if needed....
 
-                interv = 5;//Integer.parseInt(splitV[0]);
-                max_window = 10; //Integer.parseInt(splitV[1]);
+                interv = 10;//Integer.parseInt(splitV[0]);
+                max_window = 60; //Integer.parseInt(splitV[1]);
 
                 // created set of ciValues for each flight leg
                 SortedSet<Integer> a = ciMap.get(ciKey);
@@ -200,7 +200,7 @@ public class NetworkForDisruption {
             f_leg[i1].tail_num = tailNum; //tail number
             f_leg[i1].isOriginOfTimeNet = Integer.parseInt(splitValues[11]); // does it belong to the origin of time space network
             f_leg[i1].isDestinationOfTImeNet = Integer.parseInt(splitValues[12]); // does it belong to the destination of time space network
-            //f_leg[i1].flightTime = Double.parseDouble(splitValues[13]); // flight time in minutes
+            f_leg[i1].flightTime = Double.parseDouble(splitValues[13]); // flight time in minutes
             f_leg[i1].delay1 = Integer.parseInt(splitValues[13+scenario]); // delay from scenario 1 -14
 
             if(tailNumberCiMap.get(tailNum) == null){
