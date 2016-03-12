@@ -34,7 +34,7 @@ public class NetworkUtils {
 
         //classify which haul the flight leg belong to
 
-        logger.debug("flight_time=" +F1.flightTime);
+        logger.debug("flight_time=" + F1.flightTime);
         if(F1.flightTime < 180.0) {
             arc.haulType = 1 ; //short haul
         }
@@ -98,8 +98,10 @@ public class NetworkUtils {
 
                     Integer bufferTime =  (topNetworkArc.dest_time - topNetworkArc.orig_time) - flightTimeCI30*60; //make ci time in seconds
                     if(bufferTime<0){
-                        topNetworkArc.dest_time =  topNetworkArc.orig_time + flightTimeCI30*60; //when CI30 time is greater than original flight time in 1st file, we replace the original flight time to CI30 time
-                        logger.debug("buffer time is negative " + bufferTime / 60 + fpKeyCI30);
+                        //topNetworkArc.dest_time =  topNetworkArc.orig_time + flightTimeCI30*60; //when CI30 time is greater than original flight time in 1st file, we replace the original flight time to CI30 time
+                        flightTimeCI30 =  (topNetworkArc.dest_time-topNetworkArc.orig_time)/60;
+                        logger.info("buffer time is negative " + bufferTime / 60 + fpKeyCI30);
+                        logger.info("CI30:"+flightTimeCI30 );
                     }
                     //System.out.println(fpKey + "coming here");
                     List<Integer> fpVal = fpMap.get(fpKey);
@@ -107,7 +109,7 @@ public class NetworkUtils {
                     Integer newFlightTime = fpVal.get(1);
                     Integer twistOffset =  (newFlightTime - flightTimeCI30); // twistOffset is in minutes
                     TopNetworkArc a1 = createArcCopy(arcList.get(i), 0, twistOffset, arcList.size(), ci, fuelBurn);
-                    //a1.delay = (twistOffset)*10;
+                    a1.delay = (twistOffset)*10;
                     a1.arrDelay = twistOffset;
                     arcList.add(a1);
                 }
@@ -118,7 +120,7 @@ public class NetworkUtils {
                 a1.delay = k*10;
                 //System.out.println("delay= " + a1.delay );
                 arcList.add(a1); // adding the original shifted
-                if(a1.dest_time - a1.orig_time > 0){
+                if(a1.dest_time - a1.orig_time >0){
                     longHaul++;
                     if(ciSet != null) {
                         for (Integer ci : ciSet) {
@@ -129,8 +131,17 @@ public class NetworkUtils {
                     /*    if (topNetworkArc.flight_num == 67) {
                             System.out.println("new flight " + Integer.toString(newFlightTime-(topNetworkArc.dest_time - topNetworkArc.orig_time )));
                         }*/
-                            a1 = createArcCopy(arcList.get(i), k, newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time)/60, arcList.size(), ci, fuelBurn);
-                            //a1.delay = (k+newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time))*10;
+                            //a1 = createArcCopy(arcList.get(i), k, newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time)/60, arcList.size(), ci, fuelBurn);
+                            String fpKeyCI30 = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + 30;
+                            List<Integer> fpValCI30 = fpMap.get(fpKeyCI30);
+                            Integer flightTimeCI30 = fpValCI30.get(1);
+                            Integer bufferTime =  (topNetworkArc.dest_time - topNetworkArc.orig_time) - flightTimeCI30*60; //make ci time in seconds
+                            if(bufferTime<0){
+                                //topNetworkArc.dest_time =  topNetworkArc.orig_time + flightTimeCI30*60; //when CI30 time is greater than original flight time in 1st file, we replace the original flight time to CI30 time
+                                flightTimeCI30 =  (topNetworkArc.dest_time-topNetworkArc.orig_time)/60;
+                            }
+                            a1 = createArcCopy(arcList.get(i), k, newFlightTime - flightTimeCI30, arcList.size(), ci, fuelBurn);
+                            a1.delay = (k+newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time))*10;
                             if(newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time)/60 <0) {
                                 logger.debug("When is it negative:" + topNetworkArc.originalArcNumber + " " + newFlightTime + " " + (topNetworkArc.dest_time - topNetworkArc.orig_time) / 60 + " " + arcList.get(i).CI);
                             }
