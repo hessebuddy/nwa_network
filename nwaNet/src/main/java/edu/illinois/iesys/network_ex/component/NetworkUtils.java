@@ -93,16 +93,24 @@ public class NetworkUtils {
                     String fpKey = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + ci.toString();
                     //getting CI 30 value
                     String fpKeyCI30 = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + 30;
+                    String fpKeyCI0 = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + 0;
+                    String fpKeyCI70 = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + 70;
                     List<Integer> fpValCI30 = fpMap.get(fpKeyCI30);
+                    List<Integer> fpValCI0 = fpMap.get(fpKeyCI0);
+                    List<Integer> fpValCI70 = fpMap.get(fpKeyCI70);
                     Integer flightTimeCI30 = fpValCI30.get(1);
+                    Integer flightTimeCI70 = fpValCI70.get(1);
+                    Integer flightTimeCI0 = fpValCI0.get(1);
 
                     Integer bufferTime =  (topNetworkArc.dest_time - topNetworkArc.orig_time) - flightTimeCI30*60; //make ci time in seconds
-                    if(bufferTime<0){
-                        //topNetworkArc.dest_time =  topNetworkArc.orig_time + flightTimeCI30*60; //when CI30 time is greater than original flight time in 1st file, we replace the original flight time to CI30 time
+                   /*if(bufferTime<0){
+                        Integer flightTimeCI30_org = flightTimeCI30;
                         flightTimeCI30 =  (topNetworkArc.dest_time-topNetworkArc.orig_time)/60;
+                        //fpValCI30.set(1, flightTimeCI30) ;
                         logger.info("buffer time is negative " + bufferTime / 60 + fpKeyCI30);
-                        logger.info("CI30:"+flightTimeCI30 );
-                    }
+                        logger.info("CI30_org:" + flightTimeCI30_org + " " + "CI30:" + flightTimeCI30 + " " + "CI0:" + flightTimeCI0 + " " + "CI70:" + flightTimeCI70);
+                    }*/
+                    logger.info("CI0:" + flightTimeCI0 + " " +"CI30:" + flightTimeCI30 + " " +  "CI70:" + flightTimeCI70);
                     //System.out.println(fpKey + "coming here");
                     List<Integer> fpVal = fpMap.get(fpKey);
                     Integer fuelBurn = fpVal.get(0);
@@ -125,23 +133,18 @@ public class NetworkUtils {
                     if(ciSet != null) {
                         for (Integer ci : ciSet) {
                             String fpKey = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + ci.toString();
+                            String fpKeyCI30 = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + 30;
                             List<Integer> fpVal = fpMap.get(fpKey);
+                            List<Integer> fpValCI30 = fpMap.get(fpKeyCI30);
+                            Integer flightTimeCI30 = fpValCI30.get(1);
+
                             Integer fuelBurn = fpVal.get(0);
                             Integer newFlightTime = fpVal.get(1); // in minutes
                     /*    if (topNetworkArc.flight_num == 67) {
                             System.out.println("new flight " + Integer.toString(newFlightTime-(topNetworkArc.dest_time - topNetworkArc.orig_time )));
                         }*/
                             //a1 = createArcCopy(arcList.get(i), k, newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time)/60, arcList.size(), ci, fuelBurn);
-                            String fpKeyCI30 = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + 30;
-                            List<Integer> fpValCI30 = fpMap.get(fpKeyCI30);
-                            Integer flightTimeCI30 = fpValCI30.get(1);
-                            Integer bufferTime =  (topNetworkArc.dest_time - topNetworkArc.orig_time) - flightTimeCI30*60; //make ci time in seconds
-                            if(bufferTime<0){
-                                //topNetworkArc.dest_time =  topNetworkArc.orig_time + flightTimeCI30*60; //when CI30 time is greater than original flight time in 1st file, we replace the original flight time to CI30 time
-                                flightTimeCI30 =  (topNetworkArc.dest_time-topNetworkArc.orig_time)/60;
-                            }
                             a1 = createArcCopy(arcList.get(i), k, newFlightTime - flightTimeCI30, arcList.size(), ci, fuelBurn);
-                            a1.delay = (k+newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time))*10;
                             if(newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time)/60 <0) {
                                 logger.debug("When is it negative:" + topNetworkArc.originalArcNumber + " " + newFlightTime + " " + (topNetworkArc.dest_time - topNetworkArc.orig_time) / 60 + " " + arcList.get(i).CI);
                             }
