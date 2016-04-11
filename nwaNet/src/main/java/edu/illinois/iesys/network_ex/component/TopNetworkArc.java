@@ -23,6 +23,8 @@ public class TopNetworkArc   {
     int isDestinationOfNWA; // will be one if this arc is destinating for the flight tail number, otherwise 0
     int delay;
     int arrDelay; //arrival delay
+    int haulType;
+    int connectTime;
 
 
 }

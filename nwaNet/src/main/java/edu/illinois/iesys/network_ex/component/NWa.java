@@ -161,7 +161,7 @@ public class NWa {
         }catch (IOException e) {
             e.printStackTrace();
         }
-        logger.info("The number of connection arcs created for NWA " + tailNumber + " is " + connectionArcList1.size() + " for nodes " + nodeList.size());
+        logger.debug("The number of connection arcs created for NWA " + tailNumber + " is " + connectionArcList1.size() + " for nodes " + nodeList.size());
         connectionArcList1 = null;
         counterForNWa=counterForNWa+1;
     }
