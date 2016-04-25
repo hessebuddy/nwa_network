@@ -118,7 +118,7 @@ public class OptimizationFromFile {
 
         //cancellation cost
         for (int row = 0; row < f; row++) {
-            cost_cancel[row] = 43315; // set to 8:fixed cost B728=43315, B763 =61453, A320=41961, MD90=43315 A319=34922 B738=43315
+            cost_cancel[row] = 34922; // set to 8:fixed cost B728=43315, B763 =61453, A320=41961, MD90=43315 A319=34922 B738=43315
             // MD88=40337, B739=48729; B752=48729 B753=63348; B737=33569; B77L=78779 A333=79320 B744=101790 B764=66597 B772=78779
             //set to 6: A319=26192
             //set to 4: A319=17461
@@ -308,7 +308,7 @@ public class OptimizationFromFile {
        //File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B763"+File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
        //File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B763"+File.separator  +"depth"+ File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
         //File fout2 = new File("outputs"+File.separator  +"2days" +File.separator  +fleetType+File.separator  +fleetType+"_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
-        File fout2 = new File(fleetType+File.separator+"modifiedWithoutFP_cancellationChange_newFuel0.128"+File.separator+"_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
+        File fout2 = new File(fleetType+File.separator+"baseWithFP_cancellationChange_newFuel0.128_delta"+File.separator+"_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
         //File fout2 = new File(fleetType+File.separator+"modified"+File.separator+"_haulType"+ fileName + "_" +scenario+".txt");
         //File fout2 = new File("outputs"+File.separator  +"1day"+File.separator +"B753"+File.separator+"B753_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
                 FileOutputStream fos2 = null;

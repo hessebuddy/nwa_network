@@ -57,16 +57,17 @@ public class NetworkUtils {
         arc.isOriginOfNWA = F1.isOriginOfTimeNet;
         String fpKey = arc.orig_ASQP.trim() + arc.dest_ASQP.trim() + arc.airType.trim() + "CI"+arc.CI;
         List<Integer> fpVal = fpMap.get(fpKey);
+        arc.delay = F1.delay1;
         if (fpVal == null) {
             //System.out.println("This is missing from the second file " + arc.orig_ASQP + "_" + arc.dest_ASQP + "_" + arc.airType + "_" + arc.CI);
             arc.fuelBurn = 0;
-            arc.delay =0;
+            //arc.delay =0;
             return false;
         } else {
             Integer fuelBurn = fpVal.get(0);
             //System.out.println("The fuel burnt for ciO " + fuelBurn);
             arc.fuelBurn = fuelBurn;
-            arc.delay =0;
+            //arc.delay =0;
         }
         return true;
     }
@@ -144,16 +145,16 @@ public class NetworkUtils {
                     Integer newFlightTime = fpVal.get(1);
                     Integer twistOffset =  (newFlightTime - flightTimeCI30); // twistOffset is in minutes
                     TopNetworkArc a1 = createArcCopy(arcList.get(i), 0, twistOffset, arcList.size(), ci, fuelBurn);
-                    a1.delay = 0;
-                    a1.arrDelay = twistOffset;
+                    //a1.delay = 0;
+                    a1.arrDelay = a1.delay+twistOffset;
                     arcList.add(a1);
                 }
             }
             //shifting and twisting
             for (int k = interval; k <= maxWindow; k = k + interval) {
                 TopNetworkArc a1 = createArcCopy(arcList.get(i), k, 0, arcList.size(), arcList.get(i).CI, arcList.get(i).fuelBurn);
-                a1.delay = k;
-                a1.arrDelay = k;
+                a1.delay = a1.delay+k;
+                a1.arrDelay =a1.delay;
                 //System.out.println("delay= " + a1.delay );
                 arcList.add(a1); // adding the original shifted
                 if(a1.dest_time - a1.orig_time >0){
@@ -179,8 +180,8 @@ public class NetworkUtils {
                             Integer newFlightTime = fpVal.get(1); // in minutes
                             Integer twistOffset =  (newFlightTime - flightTimeCI30); // twistOffset is in minutes
                             a1 = createArcCopy(arcList.get(i), k, twistOffset, arcList.size(), ci, fuelBurn);
-                            a1.delay = k;
-                            a1.arrDelay = k+twistOffset;
+                            a1.delay = a1.delay+k;
+                            a1.arrDelay = a1.delay+twistOffset;
                             arcList.add(a1);
                         }
                     }

@@ -79,10 +79,10 @@ public class NetworkForDisruption {
         FileReader fp1 = null;
         FileWriter fileWriterForConnectionArcs = null;
         try {
-            doTwisting = false;
+            doTwisting = true;
             //fp = new FileReader("inputs"+ File.separator + "SimpleTwoFlightLegs.txt");// 207002.0
             //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"FP_Simple_7FlightLegs.csv"); //to check if turn time addition is working
-            fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"TypeMD90_dis_modified.csv"); //local
+            fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"TypeA319_dis.csv"); //local
             //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator +"TypeMD88_dis.csv");
            //fp = new FileReader("TypeMD88_dis.csv"); //server
             //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"TypeB752_dis.csv");//local
@@ -97,8 +97,8 @@ public class NetworkForDisruption {
             //fp = new FileReader("NewInputs_1007.txt");
             //fp1 = new FileReader("sample_flight_plan.txt");
             //fp1 = new FileReader("inputs"+ File.separator  + "2days" + File.separator+"fp_MD88.csv"); //local
-           //fp1 = new FileReader("inputs"+ File.separator  + "2days" + File.separator+"fp_B772.csv"); //local
-            fp1 = new FileReader("inputs"+ File.separator  + "2days" + File.separator+"BothMedLongNewMD90.txt");
+           fp1 = new FileReader("inputs"+ File.separator  + "2days" + File.separator+"fp_A319.csv"); //local
+            //fp1 = new FileReader("inputs"+ File.separator  + "2days" + File.separator+"BothMedLongNewMD90.txt");
             //fp1 = new FileReader("fp_MD88.csv"); //server
             //fp1 = new FileReader("BothMedLongNewMD88.txt"); //server
             //fp1 = new FileReader("BothMedLongNewTime.txt");
@@ -170,7 +170,7 @@ public class NetworkForDisruption {
                 }
             }
 
-            readNewCiFile = true;
+            readNewCiFile = false;
             if (readNewCiFile == true ) {
                 ciMap = NetworkUtils.getCiMap();
                 fpMap = NetworkUtils.getFPMap();
