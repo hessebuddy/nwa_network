@@ -9,6 +9,7 @@ import java.util.*;
 
 public class NetworkUtils {
     private static Logger logger = Logger.getLogger(NetworkUtils.class);
+
 	/*
 	 * This function takes in source Flight leg as first parameter and arc as
 	 * second parameter and creates the arc from the flight leg
@@ -32,9 +33,10 @@ public class NetworkUtils {
         arc.dest_time = arc.orig_time + (F1.arrv_t-F1.dept_t); //origin time + flight time
 
 
+
         //classify which haul the flight leg belong to
 
-        logger.debug("flight_time=" +F1.flightTime);
+        logger.debug("flight_time=" + F1.flightTime);
         if(F1.flightTime < 180.0) {
             arc.haulType = 1 ; //short haul
         }
@@ -55,16 +57,17 @@ public class NetworkUtils {
         arc.isOriginOfNWA = F1.isOriginOfTimeNet;
         String fpKey = arc.orig_ASQP.trim() + arc.dest_ASQP.trim() + arc.airType.trim() + "CI"+arc.CI;
         List<Integer> fpVal = fpMap.get(fpKey);
+        arc.delay = F1.delay1;
         if (fpVal == null) {
-            System.out.println("This is missing from the second file " + arc.orig_ASQP + "_" + arc.dest_ASQP + "_" + arc.airType + "_" + arc.CI);
+            //System.out.println("This is missing from the second file " + arc.orig_ASQP + "_" + arc.dest_ASQP + "_" + arc.airType + "_" + arc.CI);
             arc.fuelBurn = 0;
-            arc.delay =0;
+            //arc.delay =0;
             return false;
         } else {
             Integer fuelBurn = fpVal.get(0);
             //System.out.println("The fuel burnt for ciO " + fuelBurn);
             arc.fuelBurn = fuelBurn;
-            arc.delay =0;
+            //arc.delay =0;
         }
         return true;
     }
@@ -88,54 +91,97 @@ public class NetworkUtils {
 
             //This for loop is added to create arc copy for block intervals from the zero shifting of interval
             //twisting the first arc copy (original)
+
             if(ciSet != null) {
-                for (Integer ci : ciSet) {
+                 for (Integer ci : ciSet) {
                     String fpKey = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + ci.toString();
                     //getting CI 30 value
                     String fpKeyCI30 = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + 30;
-                    List<Integer> fpValCI30 = fpMap.get(fpKeyCI30);
-                    Integer flightTimeCI30 = fpValCI30.get(1);
+                    String fpKeyCI0 = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + 0;
+                    String fpKeyCI70 = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + 70;
+                     String fpKeyCI100 = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + 100;
+                     String fpKeyCI700 = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + 700;
+                     List<Integer> fpValCI30 = fpMap.get(fpKeyCI30);
+                    List<Integer> fpValCI0 = fpMap.get(fpKeyCI0);
+                   List<Integer> fpValCI70 = fpMap.get(fpKeyCI70);
+                    List<Integer> fpValCI100 = fpMap.get(fpKeyCI100);
+                    List<Integer> fpValCI700 = fpMap.get(fpKeyCI700);
 
+                    Integer flightTimeCI30 = fpValCI30.get(1);
+ //                   Integer flightTimeCI70 = fpValCI70.get(1);
+                    Integer flightTimeCI0 = fpValCI0.get(1);
+//                    Integer flightTimeCI100 = fpValCI100.get(1);
+//                    Integer flightTimeCI700 = fpValCI700.get(1);
                     Integer bufferTime =  (topNetworkArc.dest_time - topNetworkArc.orig_time) - flightTimeCI30*60; //make ci time in seconds
                     if(bufferTime<0){
-                        topNetworkArc.dest_time =  topNetworkArc.orig_time + flightTimeCI30*60; //when CI30 time is greater than original flight time in 1st file, we replace the original flight time to CI30 time
-                        logger.debug("buffer time is negative " + bufferTime / 60 + fpKeyCI30);
+                        Integer flightTimeCI30_org = flightTimeCI30;
+                        //flightTimeCI30 =  (topNetworkArc.dest_time-topNetworkArc.orig_time)/60;
+                        //fpValCI30.set(1, flightTimeCI30) ;
+                        //logger.info("buffer time is negative " + bufferTime / 60 + fpKeyCI30);
+                        logger.info( "buffer is negative"+"/ "+"origin:"+(topNetworkArc.orig_ASQP)+"/ "+" "+"destin:"+(topNetworkArc.dest_ASQP)+"/ "+"fleet type:"+" "+topNetworkArc.airType+" " + "tail number:" + topNetworkArc.tailNum + "/ " + "scheduled:" + ((topNetworkArc.dest_time - topNetworkArc.orig_time) /60) +" "+"CI0:" + flightTimeCI0 + " " +"CI30:" + flightTimeCI30_org+"/ "+" "+"CI70:"
+                                //+ flightTimeCI70 + " "
+                              //  +"CI100:" + flightTimeCI100
+                                //+ " "+"CI700:" + flightTimeCI700
+                                +" "+"difference(sched-CI30):"+ ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60-flightTimeCI30_org)+"/ "
+                                +" "+"difference(sched-CI0):"+ ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60-flightTimeCI0));
+                             //  +" "+"difference(sched-CI70):"+ ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60-flightTimeCI70));
+                                //+" "+"difference(sched-CI100):"+ ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60-flightTimeCI100));
+                                //+" "+"difference(sched-CI700):"+ ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60-flightTimeCI700));
+                    } else {
+                        Integer flightTimeCI30_org = flightTimeCI30;
+                       //logger.info("buffer time is positive " + bufferTime / 60 + " " + fpKeyCI30);
+                       logger.info(  "buffer is positive"+" "+"origin:"+(topNetworkArc.orig_ASQP)+" "+"destin:"+(topNetworkArc.dest_ASQP)+" "+"fleet type:"+" "+topNetworkArc.airType+" "+"tail number:"+topNetworkArc.tailNum+"/ "+"scheduled:" + ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60) +"/ "+"CI0:" + flightTimeCI0 + "/ " +"CI30:" + flightTimeCI30_org+"/ "+"CI70:"
+                               //+ flightTimeCI70 + " "
+                                +"CI100:" //+ flightTimeCI100
+                               //+ " "+"CI700:" + flightTimeCI700
+                               +" "+"difference(sched-CI30):"+ ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60-flightTimeCI30_org)+"/ "
+                               +" "+"difference(sched-CI0):"+ ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60-flightTimeCI0));
+                               // +" " +"difference(sched-CI70):"+ ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60-flightTimeCI70));
+                                //+" "+"difference(sched-CI100):"+ ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60-flightTimeCI100));
+                               // +" "+"difference(sched-CI700):"+ ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60-flightTimeCI700));
                     }
-                    //System.out.println(fpKey + "coming here");
                     List<Integer> fpVal = fpMap.get(fpKey);
                     Integer fuelBurn = fpVal.get(0);
                     Integer newFlightTime = fpVal.get(1);
                     Integer twistOffset =  (newFlightTime - flightTimeCI30); // twistOffset is in minutes
                     TopNetworkArc a1 = createArcCopy(arcList.get(i), 0, twistOffset, arcList.size(), ci, fuelBurn);
-                    //a1.delay = (twistOffset)*10;
-                    a1.arrDelay = twistOffset;
+                    //a1.delay = 0;
+                    a1.arrDelay = a1.delay+twistOffset;
                     arcList.add(a1);
                 }
             }
             //shifting and twisting
             for (int k = interval; k <= maxWindow; k = k + interval) {
                 TopNetworkArc a1 = createArcCopy(arcList.get(i), k, 0, arcList.size(), arcList.get(i).CI, arcList.get(i).fuelBurn);
-                a1.delay = k*10;
+                a1.delay = a1.delay+k;
+                a1.arrDelay =a1.delay;
                 //System.out.println("delay= " + a1.delay );
                 arcList.add(a1); // adding the original shifted
-                if(a1.dest_time - a1.orig_time > 0){
+                if(a1.dest_time - a1.orig_time >0){
                     longHaul++;
                     if(ciSet != null) {
                         for (Integer ci : ciSet) {
                             String fpKey = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + ci.toString();
+                            String fpKeyCI30 = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + 30;
                             List<Integer> fpVal = fpMap.get(fpKey);
+                            List<Integer> fpValCI30 = fpMap.get(fpKeyCI30);
+                            Integer flightTimeCI30 = fpValCI30.get(1);
+                            Integer bufferTime =  (topNetworkArc.dest_time - topNetworkArc.orig_time) - flightTimeCI30*60; //make ci time in seconds
+                            if(bufferTime<0){
+                                Integer flightTimeCI30_org = flightTimeCI30;
+                                //flightTimeCI30 =  (topNetworkArc.dest_time-topNetworkArc.orig_time)/60;
+                                //fpValCI30.set(1, flightTimeCI30) ;
+                                //logger.debug("buffer time is negative " + bufferTime / 60 + fpKeyCI30);
+                               // logger.debug("CI30:" + flightTimeCI30_org * 60 + " " + "scheduled:" + (topNetworkArc.dest_time - topNetworkArc.orig_time));
+                            } else {
+                                logger.debug("buffer time is positive " + bufferTime / 60 + " " + fpKeyCI30);
+                            }
                             Integer fuelBurn = fpVal.get(0);
                             Integer newFlightTime = fpVal.get(1); // in minutes
-                    /*    if (topNetworkArc.flight_num == 67) {
-                            System.out.println("new flight " + Integer.toString(newFlightTime-(topNetworkArc.dest_time - topNetworkArc.orig_time )));
-                        }*/
-                            a1 = createArcCopy(arcList.get(i), k, newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time)/60, arcList.size(), ci, fuelBurn);
-                            //a1.delay = (k+newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time))*10;
-                            if(newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time)/60 <0) {
-                                logger.debug("When is it negative:" + topNetworkArc.originalArcNumber + " " + newFlightTime + " " + (topNetworkArc.dest_time - topNetworkArc.orig_time) / 60 + " " + arcList.get(i).CI);
-                            }
-                            a1.delay = k*10;
-                            a1.arrDelay = newFlightTime - (topNetworkArc.dest_time - topNetworkArc.orig_time)/60;
+                            Integer twistOffset =  (newFlightTime - flightTimeCI30); // twistOffset is in minutes
+                            a1 = createArcCopy(arcList.get(i), k, twistOffset, arcList.size(), ci, fuelBurn);
+                            a1.delay = a1.delay+k;
+                            a1.arrDelay = a1.delay+twistOffset;
                             arcList.add(a1);
                         }
                     }
@@ -385,5 +431,157 @@ public class NetworkUtils {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+
+    public static Map<String, SortedSet<Integer>> getCiMap() {
+        logger.info("Creating CIMap");
+        Map<String, SortedSet<Integer>> ciMap = new HashMap<>();
+        FileReader nfp = null;
+        try {
+
+            nfp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"MD90_marla.csv"); //local
+           //nfp = new FileReader("MD88_marla.csv"); //server
+        } catch (FileNotFoundException e1) {
+            // TODO Auto-generated catch block
+            e1.printStackTrace();
+        }
+        BufferedReader nbr = new BufferedReader(nfp);
+
+        try {
+            String line1 = null;
+            while ((line1 = nbr.readLine()) != null) {
+                //origin, destination, fleet type, schedule time, ci0time, ci30time, ci70time, ci100time, ci700time, ci0fuel, ci30fuel, ci70fuel, ci100fuel, ci700fuel
+                String[] temp = line1.trim().split("\\s*,\\s*");
+
+                String org = temp[0];
+                String dest = temp[1];
+                String ftype = temp[2];
+                String ci0Time = temp[3];
+                String ci30Time = temp[4];
+                String ci70Time = temp[5];
+                String ci100Time = temp[6];
+                String ci700Time = temp[7];
+                String fuel0 = temp[8];
+                String fuel30 = temp[9];
+                String fuel70 = temp[10];
+                String fuel100 = temp[11];
+                String fuel700 = temp[12];
+
+                String ciKey = temp[0] + temp[1] + temp[2]; //origin + destination + fleet type
+                String fpKey0 = temp[0] + temp[1] + temp[2] + "CI0";
+                String fpKey30 = temp[0] + temp[1] + temp[2] + "CI30";
+                String fpKey70 = temp[0] + temp[1] + temp[2] + "CI70";
+                String fpKey100 = temp[0] + temp[1] + temp[2] + "CI100";
+                String fpKey700 = temp[0] + temp[1] + temp[2] + "CI700";
+
+                SortedSet<Integer> a = ciMap.get(ciKey);
+                if (a == null) {
+                    SortedSet<Integer> b = new TreeSet<Integer>();
+                    b.add(0);
+                    b.add(30);
+                    b.add(70);
+                    b.add(100);
+                    b.add(700);
+                    ciMap.put(ciKey, b);
+                }
+            }
+        } catch (Exception e ) {
+            e.printStackTrace();
+        }
+        return ciMap;
+    }
+
+    public static Map<String, List<Integer>> getFPMap() {
+        logger.info("Creating FPMap");
+
+        //Open and read that file
+        Map<String, List<Integer>> fpMap = new HashMap<>();
+        //read lines
+        //create keys and values
+        FileReader nfp = null;
+        try {
+
+            nfp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"MD90_marla.csv"); //local
+            //nfp = new FileReader("MD88_marla.csv"); //server
+        } catch (FileNotFoundException e1) {
+            // TODO Auto-generated catch block
+            e1.printStackTrace();
+        }
+        BufferedReader nbr = new BufferedReader(nfp);
+
+        String line1 = null;
+
+        try {
+            while ((line1 = nbr.readLine()) != null) {
+                //origin, destination, fleet type, schedule time, ci0time, ci30time, ci70time, ci100time, ci700time, ci0fuel, ci30fuel, ci70fuel, ci100fuel, ci700fuel
+                String[] temp = line1.trim().split("\\s*,\\s*");
+
+                String org = temp[0];
+                String dest = temp[1];
+                String ftype = temp[2];
+                String ci0Time = temp[3];
+                String ci30Time = temp[4];
+                String ci70Time = temp[5];
+                String ci100Time = temp[6];
+                String ci700Time = temp[7];
+                String fuel0 = temp[8];
+                String fuel30 = temp[9];
+                String fuel70 = temp[10];
+                String fuel100 = temp[11];
+                String fuel700 = temp[12];
+
+
+                String ciKey = temp[0] + temp[1] + temp[2]; //origin + destination + fleet type
+                String fpKey0 = temp[0] + temp[1] + temp[2] + "CI0";
+                String fpKey30 = temp[0] + temp[1] + temp[2] + "CI30";
+                String fpKey70 = temp[0] + temp[1] + temp[2] + "CI70";
+                String fpKey100 = temp[0] + temp[1] + temp[2] + "CI100";
+                String fpKey700 = temp[0] + temp[1] + temp[2] + "CI700";
+
+                List<Integer> fuelBurnFlightTime = fpMap.get(fpKey0);
+                if (fuelBurnFlightTime == null) {
+                    List<Integer> fuelBurnFlightTimeNew = new ArrayList<Integer>();
+                    fuelBurnFlightTimeNew.add(Integer.parseInt(fuel0));
+                    fuelBurnFlightTimeNew.add(Integer.parseInt(ci0Time));
+                    fpMap.put(fpKey0, fuelBurnFlightTimeNew);
+                }
+
+                fuelBurnFlightTime = fpMap.get(fpKey30);
+                if (fuelBurnFlightTime == null) {
+                    List<Integer> fuelBurnFlightTimeNew = new ArrayList<Integer>();
+                    fuelBurnFlightTimeNew.add(Integer.parseInt(fuel30));
+                    fuelBurnFlightTimeNew.add(Integer.parseInt(ci30Time));
+                    fpMap.put(fpKey30, fuelBurnFlightTimeNew);
+                }
+                fuelBurnFlightTime = fpMap.get(fpKey70);
+                if (fuelBurnFlightTime == null) {
+                    List<Integer> fuelBurnFlightTimeNew = new ArrayList<Integer>();
+                    fuelBurnFlightTimeNew.add(Integer.parseInt(fuel70));
+                    fuelBurnFlightTimeNew.add(Integer.parseInt(ci70Time));
+                    fpMap.put(fpKey70, fuelBurnFlightTimeNew);
+                }
+                fuelBurnFlightTime = fpMap.get(fpKey100);
+                if (fuelBurnFlightTime == null) {
+                    List<Integer> fuelBurnFlightTimeNew = new ArrayList<Integer>();
+                    fuelBurnFlightTimeNew.add(Integer.parseInt(fuel100));
+                    fuelBurnFlightTimeNew.add(Integer.parseInt(ci100Time));
+                    fpMap.put(fpKey100, fuelBurnFlightTimeNew);
+                }
+                fuelBurnFlightTime = fpMap.get(fpKey700);
+                if (fuelBurnFlightTime == null) {
+                    List<Integer> fuelBurnFlightTimeNew = new ArrayList<Integer>();
+                    fuelBurnFlightTimeNew.add(Integer.parseInt(fuel700));
+                    fuelBurnFlightTimeNew.add(Integer.parseInt(ci700Time));
+                    fpMap.put(fpKey700, fuelBurnFlightTimeNew);
+                }
+
+                //System.out.println(fpKey);
+                //System.out.println("fpKey:"+fpKey +" "+"fpValue"+fpMap.get(fpKey));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return fpMap;
     }
 }

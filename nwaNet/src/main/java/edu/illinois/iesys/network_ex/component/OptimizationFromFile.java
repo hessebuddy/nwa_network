@@ -23,7 +23,7 @@ public class OptimizationFromFile {
         Map<String, NWa> tailNWaMap =network.tailNWaMap;
 
         //final int f=network.leg_count ; //# of flight legs
-        int[][] cost_fuel = new int[f][];
+        double[][] cost_fuel = new double[f][];
         int[][] cost_delay = new int[f][];
         int[][] cost_swap = new int[f][];
         int[] cost_cancel = new int[f];
@@ -66,7 +66,7 @@ public class OptimizationFromFile {
             int numCopies = network.counterMap.get(i);
 
             x[i] = cplex.boolVarArray(numCopies);
-            cost_fuel[i] =  new int[numCopies];
+            cost_fuel[i] =  new double[numCopies];
             cost_swap[i] = new int[numCopies];
             cost_delay[i] = new int[numCopies];
         }
@@ -88,7 +88,9 @@ public class OptimizationFromFile {
             for(TopNetworkArcContainer arcContainer : arcList) {
                 int i=arcContainer.arc1.originalArcNumber;
                 int j=arcContainer.copyNum;
-                cost_fuel[i][j]=arcContainer.arc1.fuelBurn;
+                //cost_fuel[i][j]=arcContainer.arc1.fuelBurn;
+                //cost_fuel[i][j]=arcContainer.arc1.fuelBurn *0.52;
+                cost_fuel[i][j]=arcContainer.arc1.fuelBurn *0.128;
             }
         }
 
@@ -110,13 +112,17 @@ public class OptimizationFromFile {
             for(TopNetworkArcContainer arcContainer : arcList) {
                 int i=arcContainer.arc1.originalArcNumber;
                 int j=arcContainer.copyNum;
-                cost_delay[i][j]=arcContainer.arc1.delay;
+                cost_delay[i][j]=arcContainer.arc1.delay*10;
             }
         }
 
         //cancellation cost
         for (int row = 0; row < f; row++) {
-            cost_cancel[row] = 20000; // fixed cost
+            cost_cancel[row] = 34922; // set to 8:fixed cost B728=43315, B763 =61453, A320=41961, MD90=43315 A319=34922 B738=43315
+            // MD88=40337, B739=48729; B752=48729 B753=63348; B737=33569; B77L=78779 A333=79320 B744=101790 B764=66597 B772=78779
+            //set to 6: A319=26192
+            //set to 4: A319=17461
+
         }
 
         logger.info("Done assiging all the costs");
@@ -302,7 +308,8 @@ public class OptimizationFromFile {
        //File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B763"+File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
        //File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B763"+File.separator  +"depth"+ File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
         //File fout2 = new File("outputs"+File.separator  +"2days" +File.separator  +fleetType+File.separator  +fleetType+"_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
-        File fout2 = new File(fleetType+File.separator+"totalDelay"+File.separator+"_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
+        File fout2 = new File(fleetType+File.separator+"baseWithFP_cancellationChange_newFuel0.128_delta"+File.separator+"_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
+        //File fout2 = new File(fleetType+File.separator+"modified"+File.separator+"_haulType"+ fileName + "_" +scenario+".txt");
         //File fout2 = new File("outputs"+File.separator  +"1day"+File.separator +"B753"+File.separator+"B753_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
                 FileOutputStream fos2 = null;
         try {
@@ -317,8 +324,16 @@ public class OptimizationFromFile {
             int sum_fuel=0;
             int sum_swap=0;
             int sum_delay=0;
+            int sum_depDelay_long=0;
+            int sum_depDelay_med=0;
             int sum_arrDelay=0;
+            int sum_arrDelay_long=0;
+            int sum_arrDelay_med=0;
             int total_cost_cancel=0;
+            int sum_longHaul=0;
+            int sum_medHaul=0;
+            int sum_shortHaul=0;
+
             for (int forIter = 0; forIter < f; forIter++) {
                 double[] finalConst = cplex.getValues(x[forIter]);//verify
                 int numCopies = network.counterMap.get(forIter);
@@ -344,8 +359,27 @@ public class OptimizationFromFile {
                         }
                         int resultDelay = resultArc.arc1.delay;
                         int resultarrDelay = resultArc.arc1.arrDelay;
+
                         sum_delay = sum_delay + resultDelay;
-                        sum_arrDelay = sum_arrDelay + resultarrDelay;
+                        if(resultArc.arc1.haulType==3) {
+                            int resultdepDelay1 = resultArc.arc1.delay;
+                            int resultarrDelay1 = resultArc.arc1.arrDelay;
+                            sum_depDelay_long=sum_depDelay_long+resultdepDelay1;
+                            sum_arrDelay_long = sum_arrDelay_long + resultarrDelay1;
+                            sum_longHaul = sum_longHaul+1;
+                        }
+
+                        if(resultArc.arc1.haulType==2) {
+                            int resultdepDelay2 = resultArc.arc1.delay;
+                            int resultarrDelay2 = resultArc.arc1.arrDelay;
+                            sum_depDelay_med=sum_depDelay_med+resultdepDelay2;
+                            sum_arrDelay_med = sum_arrDelay_med + resultarrDelay2;
+                            sum_medHaul=sum_medHaul+1;
+                        }
+
+                        if(resultArc.arc1.haulType==1) {
+                            sum_shortHaul=sum_shortHaul+1;
+                        }
                         int CI = resultArc.arc1.CI;
                         int fuel = resultArc.arc1.fuelBurn;
                         sum_fuel = sum_fuel +fuel;
@@ -355,20 +389,22 @@ public class OptimizationFromFile {
                             swapHappened = 1;
                             sum_swap = sum_swap + swapHappened;
                         }
-                        bw2.write((resultArc.arc1.originalArcNumber+1) + " " + tailFromRev + "   " +resultDelay+"  " + CI + "  " + fuel + " " + swapHappened+" ");
+                        bw2.write((resultArc.arc1.originalArcNumber+1) + " " + tailFromRev + "  " +"dep delay:  "+resultDelay+"  " +"arr delay:  "+resultarrDelay+"  "+ "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " +swapHappened+" "+"haul type: " + resultArc.arc1.haulType);
+                        //bw2.write((resultArc.arc1.originalArcNumber+1) + " " + tailFromRev + "  " +"dep delay:  "+resultDelay+"  " +"arr delay:  "+resultarrDelay+"  "+"haul type: " + resultArc.arc1.haulType);
+
                     }
                     //bw3.write(network.arcs.get(temp + (cpArc.size() - 1) * i + j).originalArcNumber + " " + network.arcs.get(temp + (cpArc.size()  - 1) * i + j).copyNumber);
                 }
                 if (flagSelected) {
-                    bw2.write( "  " + cplex.getValue(z[forIter]));
+                    bw2.write( "  " + "not cancelled: " +cplex.getValue(z[forIter]));
                 } else {
-                    bw2.write( (network.arcs.get(forIter).originalArcNumber +1 )+ " " + network.arcs.get(forIter).tailNum + "  " + cplex.getValue(z[forIter]));
+                    bw2.write( (network.arcs.get(forIter).originalArcNumber +1 )+ " " + network.arcs.get(forIter).tailNum + "  " +"cancelled: " +cplex.getValue(z[forIter]));
                     total_cost_cancel = total_cost_cancel +  cost_cancel[forIter];
                 }
                 bw2.write("\n");
             }
-
-            bw2.write("total delay:"+sum_delay+"  "+"total arrival delay:"+sum_arrDelay+" "+"total fuel burn:"+sum_fuel+"  " +"total swap:"+ sum_swap+"  "+"total cancel cost:"+total_cost_cancel/20000);
+            //bw2.write("total dep delay:"+sum_delay+"  "+"total arrival delay:"+sum_arrDelay+" "+"total fuel burn:"+sum_fuel+"  " +"total swap:"+ sum_swap+"  "+"total cancel cost:"+total_cost_cancel/20000+" "+"Num longHaul:" +sum_longHaul+" "+"Num medHaul:" +sum_medHaul+" "+"Num shortHaul:" +sum_shortHaul);
+            bw2.write("total dep delay_long:"+sum_depDelay_long+"  "+"total dep delay_med:"+sum_depDelay_med+"  "+"total arrival delay_long:"+sum_arrDelay_long+" "+"total arrival delay_med:"+sum_arrDelay_med+"total fuel burn:"+sum_fuel+"  " +"total swap:"+ sum_swap+"  "+"total num of cancellation:"+total_cost_cancel/20000+" "+"Num longHaul:" +sum_longHaul+" "+"Num medHaul:" +sum_medHaul+" "+"Num shortHaul:" +sum_shortHaul);
 /*            for (int i1 = 0; i1 < network.getTotalNumConnArcs(); i1++) {
                 if (cplex.getValue(y[i1]) > 0) {
                     TopConnectionArc conArc = network.reverseLookupForConnectionArc.get(i1);

@@ -9,9 +9,13 @@ public class RobustMain {
 
     public static void main(String[] args) {
         String fileName = "";
+        int scenarioFromInput =0;
         if (args.length > 0) {
              fileName = args[0];
         }
+       // if (args.length > 1) {
+       //     scenarioFromInput = Integer.parseInt(args[1]);
+       // }
         for (int i=1;i<15;i++) {
             int scenario = i;
 
