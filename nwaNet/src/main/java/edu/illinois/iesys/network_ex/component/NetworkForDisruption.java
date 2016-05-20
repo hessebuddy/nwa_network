@@ -33,7 +33,7 @@ public class NetworkForDisruption {
     Map<String, Integer> turnTimeMap; //map to get turn time for each fleet type
 
     String fileName;
-    public NetworkForDisruption(String file, int scenarioPassed) {
+    public NetworkForDisruption(Map<String, String> config, int scenarioPassed) {
         counterMap = new HashMap<Integer, Integer>();
         tailNWaMap = new HashMap<String, NWa>();
         ciMap = new HashMap<String, SortedSet<Integer>>();
@@ -47,7 +47,8 @@ public class NetworkForDisruption {
         NWa.connectionArcNumber = 0; //setting to zero every time a new network is created
         NWa.counterForNWa = 0; //setting to zero every time a new network is created
         NWa.nodeNum = 0; //setting to zero every time a new network is created
-        fileName = file;
+        fileName = config.get("input_file");
+        System.out.println(fileName);
         turnTimeMap.put("A319", 30);
         turnTimeMap.put("A320", 35);
         turnTimeMap.put("A333", 55);

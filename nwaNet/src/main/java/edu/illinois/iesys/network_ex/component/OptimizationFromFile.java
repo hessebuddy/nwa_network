@@ -5,14 +5,19 @@ import ilog.cplex.*;
 import org.apache.log4j.Logger;
 
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
 
 public class OptimizationFromFile {
     private static Logger logger = Logger.getLogger(Optimization.class);
 
     //public static void solveModel2(NetworkForDisruptionReducedNWa network, int scenario) throws IloException, IOException {
-    public static void solveModel2(String fileName, NetworkForDisruption network, int scenario, String fleetType) throws IloException, IOException {
+    public static void solveModel2(Map<String, String> configMap, NetworkForDisruption network, int scenario) throws IloException, IOException {
         FileReader fp = null;
+        String fileName = configMap.get("output_file");//get the output file
+        String fleetType = configMap.get("fleet_type"); // get the input file
         int numberOfConnectionArcs = network.getTotalNumConnArcs();
         System.out.println("numConnArcs="+numberOfConnectionArcs);
         final int k = network.maxCopyNum; //# of flight copies
@@ -29,18 +34,18 @@ public class OptimizationFromFile {
         int[] cost_cancel = new int[f];
 
         IloCplex cplex = new IloCplex();
-        cplex.setParam(IloCplex.Param.MIP.Display, 4); //Decides what CPLEX reports to the screen
+        //cplex.setParam(IloCplex.Param.MIP.Display, 4); //Decides what CPLEX reports to the screen
         //cplex.setParam(IloCplex.Param.TimeLimit, 600); //  seconds
 //        cplex.setParam(IloCplex.Param.NodeAlgorithm,1);
         cplex.setParam(IloCplex.IntParam.DPriInd,2);
         /* IloCplex.Param.RootAlgorithm : 0 let CPLEX choose; default, 1	Primal simplex, 2	Dual simplex, 3 Network simplex, 4	Barrier, 5	Sifting,
         6 Concurrent (Dual, Barrier, and Primal in opportunistic parallel mode; Dual and Barrier in deterministic parallel mode)*/
-        cplex.setParam(IloCplex.Param.RootAlgorithm, 0);
-        cplex.setParam(IloCplex.Param.MIP.Strategy.NodeSelect, 0);
-        cplex.setParam(IloCplex.Param.MIP.Strategy.Branch, 1);
+        //cplex.setParam(IloCplex.Param.RootAlgorithm, 0);
+        //cplex.setParam(IloCplex.Param.MIP.Strategy.NodeSelect, 0);
+        //cplex.setParam(IloCplex.Param.MIP.Strategy.Branch, 1);
         //cplex.setParam(IloCplex.Param.MIP.Strategy.File.NodeFileInd,3);
-        cplex.setParam(IloCplex.Param.MIPList.MIPCutList.Cliques, 2);
-        cplex.setParam(IloCplex.Param.MIPList.MIPCutList.Covers,2);
+        //cplex.setParam(IloCplex.Param.MIPList.MIPCutList.Cliques, 2);
+        //cplex.setParam(IloCplex.Param.MIPList.MIPCutList.Covers,2);
         //cplex.getNcuts(IloCplex.CutType.CliqueCover);
         //cplex.setParam(IloCplex.BooleanParam.Threads, 1);
         //cplex.setParam(IloCplex.BooleanParam.Parallel, -1);
@@ -308,6 +313,11 @@ public class OptimizationFromFile {
        //File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B763"+File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
        //File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B763"+File.separator  +"depth"+ File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
         //File fout2 = new File("outputs"+File.separator  +"2days" +File.separator  +fleetType+File.separator  +fleetType+"_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
+        File fdir = new File(fleetType+File.separator+"baseWithFP_cancellationChange_newFuel0.128_delta");
+        if (!fdir.exists()) {
+            Path path = Paths.get(fleetType+File.separator+"baseWithFP_cancellationChange_newFuel0.128_delta");
+            Files.createDirectories(path);
+        }
         File fout2 = new File(fleetType+File.separator+"baseWithFP_cancellationChange_newFuel0.128_delta"+File.separator+"_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
         //File fout2 = new File(fleetType+File.separator+"modified"+File.separator+"_haulType"+ fileName + "_" +scenario+".txt");
         //File fout2 = new File("outputs"+File.separator  +"1day"+File.separator +"B753"+File.separator+"B753_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
