@@ -118,6 +118,8 @@ public class NWa {
         //populate nodes
         NetworkUtils.populateNodes(nodeList, topNetworkArcContainerList, tailNumber);
 
+        //populateSn
+
         //sort node numbers (top numbers)
         Collections.sort(nodeList);
         //'count' variable is the rank of the listofTime after sorting

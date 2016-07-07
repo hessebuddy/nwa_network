@@ -25,7 +25,7 @@ public class NetworkUtils {
         arc.dest_top_number = F1.des_num;
         arc.orig_ASQP = F1.org;
         arc.dest_ASQP = F1.des;
-        arc.orig_time = F1.dept_t + F1.delay1*60;// origin time in secondes
+        arc.orig_time = F1.dept_t + F1.delay1*60;// origin time in seconds
         if (F1.arrv_t < F1.dept_t)
             l = 1;
         else

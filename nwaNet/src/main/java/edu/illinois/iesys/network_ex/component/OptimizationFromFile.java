@@ -16,8 +16,11 @@ public class OptimizationFromFile {
     //public static void solveModel2(NetworkForDisruptionReducedNWa network, int scenario) throws IloException, IOException {
     public static void solveModel2(Map<String, String> configMap, NetworkForDisruption network, int scenario) throws IloException, IOException {
         FileReader fp = null;
-        String fileName = configMap.get("output_file");//get the output file
-        String fleetType = configMap.get("fleet_type"); // get the input file
+        String fileName = configMap.get("output_file_from_input");//get the name of input file
+        String fleetType = configMap.get("fleet_type"); // output by fleet type
+        String dirName = configMap.get("output_dir_name");
+        String fuelWeight = configMap.get("fuel_weight");
+        String cancelCost = configMap.get("cancel_cost");
         int numberOfConnectionArcs = network.getTotalNumConnArcs();
         System.out.println("numConnArcs="+numberOfConnectionArcs);
         final int k = network.maxCopyNum; //# of flight copies
@@ -95,7 +98,7 @@ public class OptimizationFromFile {
                 int j=arcContainer.copyNum;
                 //cost_fuel[i][j]=arcContainer.arc1.fuelBurn;
                 //cost_fuel[i][j]=arcContainer.arc1.fuelBurn *0.52;
-                cost_fuel[i][j]=arcContainer.arc1.fuelBurn *0.128;
+                cost_fuel[i][j]=arcContainer.arc1.fuelBurn * Double.parseDouble(fuelWeight);
             }
         }
 
@@ -123,7 +126,7 @@ public class OptimizationFromFile {
 
         //cancellation cost
         for (int row = 0; row < f; row++) {
-            cost_cancel[row] = 34922; // set to 8:fixed cost B728=43315, B763 =61453, A320=41961, MD90=43315 A319=34922 B738=43315
+            cost_cancel[row] = Integer.parseInt(cancelCost); // set to 8:fixed cost B728=43315, B763 =61453, A320=41961, MD90=43315 A319=34922 B738=43315
             // MD88=40337, B739=48729; B752=48729 B753=63348; B737=33569; B77L=78779 A333=79320 B744=101790 B764=66597 B772=78779
             //set to 6: A319=26192
             //set to 4: A319=17461
@@ -310,17 +313,17 @@ public class OptimizationFromFile {
         long end = System.currentTimeMillis();
         logger.info("Total time taken for solve : " + (end-start)/(1000) + " secs" );
         //File fout2 = new File("x_ij_MD90_"+scenario+".txt");
-       //File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B763"+File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
-       //File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B763"+File.separator  +"depth"+ File.separator  +"x_ij_"+ fileName + "_" +scenario+".txt");
-        //File fout2 = new File("outputs"+File.separator  +"2days" +File.separator  +fleetType+File.separator  +fleetType+"_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
-        File fdir = new File(fleetType+File.separator+"baseWithFP_cancellationChange_newFuel0.128_delta");
+       //File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B763"+File.separator  +"x_ij_"+ file_shedule + "_" +scenario+".txt");
+       //File fout2 = new File("outputs"+ File.separator  + "2days" +File.separator  +"B763"+File.separator  +"depth"+ File.separator  +"x_ij_"+ file_shedule + "_" +scenario+".txt");
+        //File fout2 = new File("outputs"+File.separator  +"2days" +File.separator  +fleetType+File.separator  +fleetType+"_ground"+"x_ij_"+ file_shedule + "_" +scenario+".txt");
+        File fdir = new File(fleetType+File.separator+dirName);
         if (!fdir.exists()) {
-            Path path = Paths.get(fleetType+File.separator+"baseWithFP_cancellationChange_newFuel0.128_delta");
+            Path path = Paths.get(fleetType+File.separator+dirName);
             Files.createDirectories(path);
         }
-        File fout2 = new File(fleetType+File.separator+"baseWithFP_cancellationChange_newFuel0.128_delta"+File.separator+"_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
-        //File fout2 = new File(fleetType+File.separator+"modified"+File.separator+"_haulType"+ fileName + "_" +scenario+".txt");
-        //File fout2 = new File("outputs"+File.separator  +"1day"+File.separator +"B753"+File.separator+"B753_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
+        File fout2 = new File(fleetType+File.separator+dirName+File.separator+"_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
+        //File fout2 = new File(fleetType+File.separator+"modified"+File.separator+"_haulType"+ file_shedule + "_" +scenario+".txt");
+        //File fout2 = new File("outputs"+File.separator  +"1day"+File.separator +"B753"+File.separator+"B753_ground"+"x_ij_"+ file_shedule + "_" +scenario+".txt");
                 FileOutputStream fos2 = null;
         try {
             fos2 = new FileOutputStream(fout2);

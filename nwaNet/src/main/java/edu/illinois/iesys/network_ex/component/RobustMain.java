@@ -62,7 +62,7 @@ public class RobustMain {
                 String[] temp = line1.trim().split("\\s*=\\s*");
                 String mcKey = temp[0];
                 String mcValue = temp[1];
-                
+
                 mapOfConfig.put(mcKey, mcValue);
 
             }

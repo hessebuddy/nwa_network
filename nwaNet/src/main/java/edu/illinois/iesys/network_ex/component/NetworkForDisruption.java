@@ -4,7 +4,6 @@ import org.apache.log4j.Logger;
 
 import java.io.*;
 import java.util.*;
-import java.util.logging.FileHandler;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -32,7 +31,10 @@ public class NetworkForDisruption {
     Map<String, String> reverseLookUpForTailNumber; //map to get tail number from arc number and copy number
     Map<String, Integer> turnTimeMap; //map to get turn time for each fleet type
 
-    String fileName;
+    String file_shedule;
+    String file_flightPlan;
+    String file_sn;
+    String currentTime;
     public NetworkForDisruption(Map<String, String> config, int scenarioPassed) {
         counterMap = new HashMap<Integer, Integer>();
         tailNWaMap = new HashMap<String, NWa>();
@@ -47,8 +49,11 @@ public class NetworkForDisruption {
         NWa.connectionArcNumber = 0; //setting to zero every time a new network is created
         NWa.counterForNWa = 0; //setting to zero every time a new network is created
         NWa.nodeNum = 0; //setting to zero every time a new network is created
-        fileName = config.get("input_file");
-        System.out.println(fileName);
+        file_shedule = config.get("input_file");
+        file_flightPlan = config.get("input_file1");
+        file_sn = config.get("input_file2");
+        currentTime=config.get("current_time");
+        System.out.println(file_shedule);
         turnTimeMap.put("A319", 30);
         turnTimeMap.put("A320", 35);
         turnTimeMap.put("A333", 55);
@@ -78,19 +83,20 @@ public class NetworkForDisruption {
 
         FileReader fp = null;
         FileReader fp1 = null;
+        FileReader fp2 = null;
         FileWriter fileWriterForConnectionArcs = null;
         try {
             doTwisting = true;
             //fp = new FileReader("inputs"+ File.separator + "SimpleTwoFlightLegs.txt");// 207002.0
             //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"FP_Simple_7FlightLegs.csv"); //to check if turn time addition is working
-            fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"TypeA319_dis.csv"); //local
+            fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+ file_shedule); //local
             //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator +"TypeMD88_dis.csv");
            //fp = new FileReader("TypeMD88_dis.csv"); //server
             //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"TypeB752_dis.csv");//local
             //fp = new FileReader("TypeB763_292.csv");//obj= 1.4400596E7
             //fp = new FileReader("inputs"+ File.separator +"TypeB764_day17.csv");
-            //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator + fileName);
-           //fp = new FileReader(fileName); //server
+            //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator + file_shedule);
+           //fp = new FileReader(file_shedule); //server
             //fp = new FileReader("TypeB763_dis1.csv");
             //fp = new FileReader("TypeMD88_dis.csv");
             //fp = new FileReader("TypeB739_188.csv");
@@ -98,7 +104,8 @@ public class NetworkForDisruption {
             //fp = new FileReader("NewInputs_1007.txt");
             //fp1 = new FileReader("sample_flight_plan.txt");
             //fp1 = new FileReader("inputs"+ File.separator  + "2days" + File.separator+"fp_MD88.csv"); //local
-           fp1 = new FileReader("inputs"+ File.separator  + "2days" + File.separator+"fp_A319.csv"); //local
+           fp1 = new FileReader("inputs"+ File.separator +"2days"+File.separator+ file_flightPlan); //local
+            fp2 = new FileReader("inputs"+ File.separator +"2days"+File.separator+ file_sn); //local
             //fp1 = new FileReader("inputs"+ File.separator  + "2days" + File.separator+"BothMedLongNewMD90.txt");
             //fp1 = new FileReader("fp_MD88.csv"); //server
             //fp1 = new FileReader("BothMedLongNewMD88.txt"); //server
@@ -242,27 +249,27 @@ public class NetworkForDisruption {
             f_leg[i1].isOriginOfTimeNet = Integer.parseInt(splitValues[11]); // does it belong to the origin of time space network
             f_leg[i1].isDestinationOfTImeNet = Integer.parseInt(splitValues[12]); // does it belong to the destination of time space network
             f_leg[i1].flightTime = Double.parseDouble(splitValues[13]); // flight time in minutes
-            f_leg[i1].delay1 = Integer.parseInt(splitValues[13+scenario]); // delay from scenario 1 -14
+            f_leg[i1].delay1 = Integer.parseInt(splitValues[13 + scenario]); // delay from scenario 1 -14
 
-            if(tailNumberCiMap.get(tailNum) == null){
-                Set<String> setOfCIOrgDest=new HashSet<String>();
+            if (tailNumberCiMap.get(tailNum) == null) {
+                Set<String> setOfCIOrgDest = new HashSet<String>();
                 setOfCIOrgDest.add(f_leg[i1].org + f_leg[i1].des + f_leg[i1].aircraft);
-                tailNumberCiMap.put(tailNum,setOfCIOrgDest);
+                tailNumberCiMap.put(tailNum, setOfCIOrgDest);
             } else {
                 tailNumberCiMap.get(tailNum).add(f_leg[i1].org + f_leg[i1].des + f_leg[i1].aircraft);
             }
 
             //turn time calculation
-           Integer turnTime = turnTimeMap.get(splitValues[9]); //in minutes
-            Integer turnTimeFromInput = Integer.parseInt(splitValues[28]) ;//reading extra col; the time is in seconds
-            if (turnTimeFromInput < turnTime*60) {
+            Integer turnTime = turnTimeMap.get(splitValues[9]); //in minutes
+            Integer turnTimeFromInput = Integer.parseInt(splitValues[28]);//reading extra col; the time is in seconds
+            if (turnTimeFromInput < turnTime * 60) {
                 f_leg[i1].arrv_t = f_leg[i1].arrv_t + turnTimeFromInput; //in seconds
             } else {
-                f_leg[i1].arrv_t = f_leg[i1].arrv_t + turnTime*60; //in seconds
+                f_leg[i1].arrv_t = f_leg[i1].arrv_t + turnTime * 60; //in seconds
             }
 
-           //System.out.println(turnTimeFromInput/ 60);
-           // System.out.println(f_leg[i1].arrv_t);
+            //System.out.println(turnTimeFromInput/ 60);
+            // System.out.println(f_leg[i1].arrv_t);
             /*if (ciMap.keySet().contains(f_leg[i1].org + f_leg[i1].des + f_leg[i1].aircraft) == false) {
                 //System.out.println(f_leg[i1].org+f_leg[i1].des+f_leg[i1].aircraft);
                 leg_not_count = leg_not_count + 1;
@@ -273,10 +280,11 @@ public class NetworkForDisruption {
 
             TopNetworkArc tempArc = new TopNetworkArc();
 
-
-            boolean created = NetworkUtils.copyFlightLeg(f_leg[i1], tempArc, fpMap);
-            arcs.add(tempArc); //add to the list
-            leg_count = leg_count + 1;
+            if (f_leg[i1].dept_t > Integer.parseInt(currentTime)){
+                boolean created = NetworkUtils.copyFlightLeg(f_leg[i1], tempArc, fpMap);
+                arcs.add(tempArc); //add to the list
+                leg_count = leg_count + 1;
+            }
 
         }
 
