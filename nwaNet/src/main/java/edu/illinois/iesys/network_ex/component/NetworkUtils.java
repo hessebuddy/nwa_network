@@ -305,6 +305,62 @@ public class NetworkUtils {
         }
 
     }
+
+    public static void populateNodesOrgDest(List<Node> nodeList, String fileLocationSn, String fileLocationDn , String snOrDn){
+        FileReader fp1 = null;
+        Node sn = new Node();
+        try {
+            fp1 = new FileReader(fileLocationSn);
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        }
+
+        Node dn = new Node();
+        FileReader fp2 = null;
+        try {
+            fp2 = new FileReader(fileLocationDn);
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        }
+
+        if(snOrDn.equals("sn")) {
+
+            BufferedReader br = new BufferedReader(fp1);
+            try {
+                String line1;// = br1.readLine();
+                while ((line1 = br.readLine()) != null) {
+                    String[] temp = line1.trim().split("\\s*,\\s*");
+                    sn.arcNumber = Integer.parseInt(temp[0]);
+                    sn.loc = temp[3];
+                    sn.time = Integer.parseInt(temp[4]);
+                    sn.aircraftTypeNode = temp[5];
+                    sn.tailNumber = temp[6];
+                }
+
+            } catch (IOException e) {
+                System.out.println("File opening error " + e);
+            }
+            nodeList.add(sn);
+
+        } else if(snOrDn.equals("dn")) {
+            BufferedReader br1 = new BufferedReader(fp2);
+            try {
+                String line1;// = br1.readLine();
+                while ((line1 = br1.readLine()) != null) {
+                    String[] temp = line1.trim().split("\\s*,\\s*");
+                    dn.arcNumber = Integer.parseInt(temp[0]);
+                    dn.loc = temp[3];
+                    dn.time = 80000000;
+                    dn.aircraftTypeNode = temp[5];
+                    dn.tailNumber = temp[6];
+                }
+
+            } catch (IOException e) {
+                System.out.println("File opening error " + e);
+            }
+            nodeList.add(dn);
+        }
+    }
 /*
     //connection arcs
     public static int populateConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {

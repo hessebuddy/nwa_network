@@ -118,7 +118,9 @@ public class NWa {
         //populate nodes
         NetworkUtils.populateNodes(nodeList, topNetworkArcContainerList, tailNumber);
 
+
         //populateSn
+        //NetworkUtils.populateNodesOrgDest(nodeList, )
 
         //sort node numbers (top numbers)
         Collections.sort(nodeList);
