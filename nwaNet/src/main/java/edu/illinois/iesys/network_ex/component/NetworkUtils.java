@@ -306,26 +306,18 @@ public class NetworkUtils {
 
     }
 
-    public static void populateNodesOrgDest(List<Node> nodeList, String fileLocationSn, String fileLocationDn , String snOrDn){
-        FileReader fp1 = null;
+    public static void populateNodesOrgDest(List<Node> nodeList, String filename, String snOrDn){
+
+        FileReader fp = null;
         Node sn = new Node();
         try {
-            fp1 = new FileReader(fileLocationSn);
-        } catch (FileNotFoundException e) {
-            e.printStackTrace();
-        }
-
-        Node dn = new Node();
-        FileReader fp2 = null;
-        try {
-            fp2 = new FileReader(fileLocationDn);
+            fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+ filename);
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }
 
         if(snOrDn.equals("sn")) {
-
-            BufferedReader br = new BufferedReader(fp1);
+            BufferedReader br = new BufferedReader(fp);
             try {
                 String line1;// = br1.readLine();
                 while ((line1 = br.readLine()) != null) {
@@ -343,7 +335,14 @@ public class NetworkUtils {
             nodeList.add(sn);
 
         } else if(snOrDn.equals("dn")) {
-            BufferedReader br1 = new BufferedReader(fp2);
+            Node dn = new Node();
+            try {
+                fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+ filename);
+            } catch (FileNotFoundException e) {
+                e.printStackTrace();
+            }
+
+            BufferedReader br1 = new BufferedReader(fp);
             try {
                 String line1;// = br1.readLine();
                 while ((line1 = br1.readLine()) != null) {

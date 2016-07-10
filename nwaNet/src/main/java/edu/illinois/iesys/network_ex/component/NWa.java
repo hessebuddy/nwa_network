@@ -120,7 +120,10 @@ public class NWa {
 
 
         //populateSn
-        //NetworkUtils.populateNodesOrgDest(nodeList, )
+        NetworkUtils.populateNodesOrgDest(nodeList, "TypeA319_sn.csv", "sn" );
+
+        //populateDn
+        NetworkUtils.populateNodesOrgDest(nodeList, "TypeA319_dn.csv", "dn" );
 
         //sort node numbers (top numbers)
         Collections.sort(nodeList);

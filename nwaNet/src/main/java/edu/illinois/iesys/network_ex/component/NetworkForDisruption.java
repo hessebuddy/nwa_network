@@ -105,7 +105,6 @@ public class NetworkForDisruption {
             //fp1 = new FileReader("sample_flight_plan.txt");
             //fp1 = new FileReader("inputs"+ File.separator  + "2days" + File.separator+"fp_MD88.csv"); //local
            fp1 = new FileReader("inputs"+ File.separator +"2days"+File.separator+ file_flightPlan); //local
-            fp2 = new FileReader("inputs"+ File.separator +"2days"+File.separator+ file_sn); //local
             //fp1 = new FileReader("inputs"+ File.separator  + "2days" + File.separator+"BothMedLongNewMD90.txt");
             //fp1 = new FileReader("fp_MD88.csv"); //server
             //fp1 = new FileReader("BothMedLongNewMD88.txt"); //server
