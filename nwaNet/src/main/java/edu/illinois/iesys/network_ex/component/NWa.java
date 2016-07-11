@@ -82,6 +82,7 @@ public class NWa {
     public NWa(String tailNumber, List<TopNetworkArc> originalArcs, int maxWindow, int interval, Map<String, SortedSet<Integer>> ciMap,
                Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs) {
 
+
         for(TopNetworkArc networkArc : originalArcs) {
             logger.debug("Org Arc " + tailNumber + " " + networkArc.tailNum + " " + networkArc.isOriginOfNWA + " " + networkArc.isDestinationOfNWA);
         }
@@ -118,7 +119,12 @@ public class NWa {
         //populate nodes
         NetworkUtils.populateNodes(nodeList, topNetworkArcContainerList, tailNumber);
 
+
         //populateSn
+        NetworkUtils.populateNodesOrgDest(nodeList, "sn", "TypeA319_sn.csv", tailNumber );
+
+        //populateDn
+        NetworkUtils.populateNodesOrgDest(nodeList, "dn", "TypeA319_dn.csv", tailNumber );
 
         //sort node numbers (top numbers)
         Collections.sort(nodeList);
