@@ -33,7 +33,7 @@ public class NetworkForDisruption {
 
     String file_shedule;
     String file_flightPlan;
-    String file_sn;
+
     String currentTime;
     public NetworkForDisruption(Map<String, String> config, int scenarioPassed) {
         counterMap = new HashMap<Integer, Integer>();
@@ -49,9 +49,8 @@ public class NetworkForDisruption {
         NWa.connectionArcNumber = 0; //setting to zero every time a new network is created
         NWa.counterForNWa = 0; //setting to zero every time a new network is created
         NWa.nodeNum = 0; //setting to zero every time a new network is created
-        file_shedule = config.get("input_file");
-        file_flightPlan = config.get("input_file1");
-        file_sn = config.get("input_file2");
+        file_shedule = config.get("input_file_sch");
+        file_flightPlan = config.get("input_file_fp");
         currentTime=config.get("current_time");
         System.out.println(file_shedule);
         turnTimeMap.put("A319", 30);
@@ -338,7 +337,7 @@ public class NetworkForDisruption {
             //create new arcs of copies
             NetworkUtils.createNewArcs(topNetworkArcList, max_window, interv, ciMap, fpMap);
             for(String tail:tailSet) {
-                NWa newNWa = new NWa(tail, topNetworkArcList , max_window, interv, ciMap, fpMap, counterMap,fileWriterForConnectionArcs );
+                NWa newNWa = new NWa(tail, topNetworkArcList , max_window, interv, ciMap, fpMap, counterMap,fileWriterForConnectionArcs);
                 tailNWaMap.put(tail, newNWa);
             }
         }

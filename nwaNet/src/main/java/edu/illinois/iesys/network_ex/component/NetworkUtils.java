@@ -268,7 +268,7 @@ public class NetworkUtils {
             destination.flagSn = 3; // it's not a supply nor demand node
             nodeList.add(destination);
 
-            if(t.isOriginOfNWA == 1 && t.tailNum.equals(tailNumberOfNWa)) {
+            /*if(t.isOriginOfNWA == 1 && t.tailNum.equals(tailNumberOfNWa)) {
                 Node sn = new Node();
                 sn.arcNumber =  t.originalArcNumber; //added for ease of coding in cplex modeling
                 sn.loc = t.orig_ASQP;
@@ -300,65 +300,65 @@ public class NetworkUtils {
                 dn.flagSn = 2; // it's not a supply nor demand node
                 destination.isDnNeighbor = true;
                 nodeList.add(dn);
-            }
+            }*/
 
         }
 
     }
 
-    public static void populateNodesOrgDest(List<Node> nodeList, String filename, String snOrDn){
-
+    public static void populateNodesOrgDest(List<Node> nodeList, String snOrDn, String fileName, String tailNumber){
         FileReader fp = null;
-        Node sn = new Node();
         try {
-            fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+ filename);
+            fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+ fileName);
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }
-
-        if(snOrDn.equals("sn")) {
             BufferedReader br = new BufferedReader(fp);
-            try {
-                String line1;// = br1.readLine();
-                while ((line1 = br.readLine()) != null) {
-                    String[] temp = line1.trim().split("\\s*,\\s*");
-                    sn.arcNumber = Integer.parseInt(temp[0]);
-                    sn.loc = temp[3];
-                    sn.time = Integer.parseInt(temp[4]);
-                    sn.aircraftTypeNode = temp[5];
-                    sn.tailNumber = temp[6];
+            if(snOrDn.equals("sn")) {
+                try {
+                    String line1;
+                    while ((line1  = br.readLine() )   != null) {
+                        Node sn = new Node();
+                        String[] temp = line1.trim().split("\\s*,\\s*");
+                        sn.arcNumber = Integer.parseInt(temp[0]);
+                        sn.nodenum = Integer.parseInt(temp[1]);
+                        sn.loc = temp[3];
+                        sn.time = Integer.parseInt(temp[4]);
+                        sn.aircraftTypeNode = temp[5];
+                        sn.tailNumber = temp[6];
+                        sn.flagSn = 1;
+                        if (sn.tailNumber.equals(tailNumber)) {
+                            nodeList.add(sn);
+                        }
+                    }
+
+                } catch (IOException e) {
+                    System.out.println("File opening error " + e);
+                }
+            } else if(snOrDn.equals("dn")) {
+                try {
+                    String line1;
+                    while ((line1  = br.readLine() )   != null) {
+                        Node dn = new Node();
+                        String[] temp = line1.trim().split("\\s*,\\s*");
+                        dn.arcNumber = Integer.parseInt(temp[0]);
+                        dn.nodenum = Integer.parseInt(temp[1]);
+                        dn.loc = temp[3];
+                        dn.time = 80000000;
+                        dn.aircraftTypeNode = temp[5];
+                        dn.tailNumber = temp[6];
+                        dn.flagSn = 2;
+                        if (dn.tailNumber.equals(tailNumber)) {
+                            nodeList.add(dn);
+                        }
+                    }
+
+                } catch (IOException e) {
+                    System.out.println("File opening error " + e);
                 }
 
-            } catch (IOException e) {
-                System.out.println("File opening error " + e);
-            }
-            nodeList.add(sn);
-
-        } else if(snOrDn.equals("dn")) {
-            Node dn = new Node();
-            try {
-                fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+ filename);
-            } catch (FileNotFoundException e) {
-                e.printStackTrace();
             }
 
-            BufferedReader br1 = new BufferedReader(fp);
-            try {
-                String line1;// = br1.readLine();
-                while ((line1 = br1.readLine()) != null) {
-                    String[] temp = line1.trim().split("\\s*,\\s*");
-                    dn.arcNumber = Integer.parseInt(temp[0]);
-                    dn.loc = temp[3];
-                    dn.time = 80000000;
-                    dn.aircraftTypeNode = temp[5];
-                    dn.tailNumber = temp[6];
-                }
-
-            } catch (IOException e) {
-                System.out.println("File opening error " + e);
-            }
-            nodeList.add(dn);
-        }
     }
 /*
     //connection arcs
