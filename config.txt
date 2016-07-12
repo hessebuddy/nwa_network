@@ -1,0 +1,10 @@
+input_file_sch=TypeA319_dis.csv
+input_file_fp=fp_A319.csv
+input_file_sn=TypeA319_sn.csv
+input_file_dn=TypeA319_dn.csv
+output_file_from_input=TypeA319_dis.csv
+fleet_type=TypeA319
+output_dir_name=baseWithFP_cancellationChange_newFuel0.128_delta
+fuel_weight=0.128
+cancel_cost=34922
+current_time=0

@@ -217,7 +217,7 @@ public class NetworkForDisruptionReducedNWa {
             TopNetworkArc tempArc = new TopNetworkArc();
 
 
-            NetworkUtils.copyFlightLeg(f_leg[i1], tempArc, fpMap);
+            NetworkUtils.copyFlightLeg(f_leg[i1], tempArc, fpMap,0);
             arcs.add(tempArc); //add to the list
             leg_count = leg_count + 1;
 
