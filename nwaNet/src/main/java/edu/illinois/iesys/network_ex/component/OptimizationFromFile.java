@@ -94,7 +94,7 @@ public class OptimizationFromFile {
         for(Map.Entry<String,NWa>entry1:network.tailNWaMap.entrySet()){
             List<TopNetworkArcContainer> arcList=entry1.getValue().getTopNetworkArcContainerList();
             for(TopNetworkArcContainer arcContainer : arcList) {
-                int i=arcContainer.arc1.originalArcNumber;
+                int i=arcContainer.arc1.index;
                 int j=arcContainer.copyNum;
                 //cost_fuel[i][j]=arcContainer.arc1.fuelBurn;
                 //cost_fuel[i][j]=arcContainer.arc1.fuelBurn *0.52;
@@ -108,7 +108,7 @@ public class OptimizationFromFile {
             List<TopNetworkArcContainer> arc=entry1.getValue().getTopNetworkArcContainerList();
             for(int i=0; i<arc.size();i++) {
                 if(tailNum.equals(arc.get(i).arc1.tailNum)) {
-                    cost_swap[arc.get(i).arc1.originalArcNumber][arc.get(i).copyNum] =0;
+                    cost_swap[arc.get(i).arc1.index][arc.get(i).copyNum] =0;
                 }
             }
         }
@@ -118,7 +118,7 @@ public class OptimizationFromFile {
         for(Map.Entry<String,NWa>entry1:network.tailNWaMap.entrySet()){
             List<TopNetworkArcContainer> arcList=entry1.getValue().getTopNetworkArcContainerList();
             for(TopNetworkArcContainer arcContainer : arcList) {
-                int i=arcContainer.arc1.originalArcNumber;
+                int i=arcContainer.arc1.index;
                 int j=arcContainer.copyNum;
                 cost_delay[i][j]=arcContainer.arc1.delay*10;
             }
@@ -214,6 +214,8 @@ public class OptimizationFromFile {
                     //if node is tail then add it to the rhs
                     //if node is head then add it to lhs
                     int index3 = node.arcNumber;
+                    //System.out.println("index3=" + index3 + " " + "indexForArcNum=" +network.indexForArcNumMap.get(node.arcNumber));
+                    //int index3 = network.indexForArcNumMap.get(node.arcNumber);
                     int index4 = node.copyNumber;
 
                     //System.out.println(index1 + " " + index2 );
@@ -365,7 +367,7 @@ public class OptimizationFromFile {
                         List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
                         TopNetworkArcContainer resultArc = null;
                         for(TopNetworkArcContainer container:containerList) {
-                            if(container.copyNum == j && container.arc1.originalArcNumber == forIter) {
+                            if(container.copyNum == j && container.arc1.index == forIter) {
                                 resultArc = container;
                                 break;
                             }
@@ -402,16 +404,16 @@ public class OptimizationFromFile {
                             swapHappened = 1;
                             sum_swap = sum_swap + swapHappened;
                         }
-                        bw2.write((resultArc.arc1.originalArcNumber+1) + " " + tailFromRev + "  " +"dep delay:  "+resultDelay+"  " +"arr delay:  "+resultarrDelay+"  "+ "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " +swapHappened+" "+"haul type: " + resultArc.arc1.haulType);
-                        //bw2.write((resultArc.arc1.originalArcNumber+1) + " " + tailFromRev + "  " +"dep delay:  "+resultDelay+"  " +"arr delay:  "+resultarrDelay+"  "+"haul type: " + resultArc.arc1.haulType);
+                        bw2.write((resultArc.arc1.index+1) + " " + tailFromRev + "  " +"dep delay:  "+resultDelay+"  " +"arr delay:  "+resultarrDelay+"  "+ "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " +swapHappened+" "+"haul type: " + resultArc.arc1.haulType);
+                        //bw2.write((resultArc.arc1.index+1) + " " + tailFromRev + "  " +"dep delay:  "+resultDelay+"  " +"arr delay:  "+resultarrDelay+"  "+"haul type: " + resultArc.arc1.haulType);
 
                     }
-                    //bw3.write(network.arcs.get(temp + (cpArc.size() - 1) * i + j).originalArcNumber + " " + network.arcs.get(temp + (cpArc.size()  - 1) * i + j).copyNumber);
+                    //bw3.write(network.arcs.get(temp + (cpArc.size() - 1) * i + j).index + " " + network.arcs.get(temp + (cpArc.size()  - 1) * i + j).copyNumber);
                 }
                 if (flagSelected) {
                     bw2.write( "  " + "not cancelled: " +cplex.getValue(z[forIter]));
                 } else {
-                    bw2.write( (network.arcs.get(forIter).originalArcNumber +1 )+ " " + network.arcs.get(forIter).tailNum + "  " +"cancelled: " +cplex.getValue(z[forIter]));
+                    bw2.write( (network.arcs.get(forIter).index +1 )+ " " + network.arcs.get(forIter).tailNum + "  " +"cancelled: " +cplex.getValue(z[forIter]));
                     total_cost_cancel = total_cost_cancel +  cost_cancel[forIter];
                 }
                 bw2.write("\n");
@@ -425,7 +427,7 @@ public class OptimizationFromFile {
                     bw2.write("\n");
                 }
 
-                //bw3.write(network.arcs.get(temp + (cpArc.size() - 1) * i + j).originalArcNumber + " " + network.arcs.get(temp + (cpArc.size()  - 1) * i + j).copyNumber);
+                //bw3.write(network.arcs.get(temp + (cpArc.size() - 1) * i + j).index + " " + network.arcs.get(temp + (cpArc.size()  - 1) * i + j).copyNumber);
             } */
             bw2.close();
             cplex.end();

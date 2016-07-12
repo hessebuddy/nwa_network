@@ -15,8 +15,9 @@ public class NetworkUtils {
 	 * second parameter and creates the arc from the flight leg
 	 */
 
-    public static boolean copyFlightLeg(TopNetworkFlightLeg F1, TopNetworkArc arc, Map<String, List<Integer>> fpMap) {
+    public static boolean copyFlightLeg(TopNetworkFlightLeg F1, TopNetworkArc arc, Map<String, List<Integer>> fpMap, int index) {
         int l;
+        arc.index= index;
         arc.arcnumber = F1.FlightLinkID;
         arc.originalArcNumber = F1.FlightLinkID;
         arc.day = F1.day;
@@ -205,6 +206,7 @@ public class NetworkUtils {
         //current arcnumber of copyarc is the last position of arclist + 1
         copyArc.arcnumber = lastPositionArc+1;
         copyArc.originalArcNumber = originalArc.originalArcNumber;
+        copyArc.index = originalArc.index;
         copyArc.flight_num = originalArc.flight_num;
         copyArc.orig_top_number = originalArc.orig_top_number;
         copyArc.dest_top_number = originalArc.dest_top_number;
@@ -238,7 +240,7 @@ public class NetworkUtils {
             TopNetworkArc t = arcContainers.get(i).arc1;
             Node origin = new Node();
 
-            origin.arcNumber = t.originalArcNumber; //added for ease of coding in cplex modeling
+            origin.arcNumber = t.index; //added for ease of coding in cplex modeling assign index
             origin.copyNumber =arcContainers.get(i).copyNum; //added for ease of coding in cplex modeling
             origin.loc = t.orig_ASQP;
             origin.time = t.orig_time;
@@ -255,7 +257,7 @@ public class NetworkUtils {
 
             Node destination = new Node();
             destination.copyNumber = arcContainers.get(i).copyNum; //added for ease of coding in cplex modeling
-            destination.arcNumber = t.originalArcNumber; //added for ease of coding in cplex modeling
+            destination.arcNumber = t.index; //added for ease of coding in cplex modeling
             destination.loc = t.dest_ASQP;
             destination.time = t.dest_time;
 
@@ -323,7 +325,7 @@ public class NetworkUtils {
                         sn.arcNumber = Integer.parseInt(temp[0]);
                         sn.nodenum = Integer.parseInt(temp[1]);
                         sn.loc = temp[3];
-                        sn.time = Integer.parseInt(temp[4]);
+                        sn.time = 0;Integer.parseInt(temp[4]);
                         sn.aircraftTypeNode = temp[5];
                         sn.tailNumber = temp[6];
                         sn.flagSn = 1;

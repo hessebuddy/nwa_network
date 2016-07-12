@@ -25,6 +25,7 @@ public class TopNetworkArc   {
     int arrDelay; //arrival delay
     int haulType;
     int connectTime;
+    int index;
 
 
 }

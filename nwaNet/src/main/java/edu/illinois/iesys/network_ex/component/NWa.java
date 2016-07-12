@@ -112,19 +112,19 @@ public class NWa {
 
         //counting the number of copies for each original arc and put it in the counterMap value field
         for(TopNetworkArcContainer arcContainer : topNetworkArcContainerList) {
-            int copyNumberSofar = counterMap.get(arcContainer.arc1.originalArcNumber);
+            int copyNumberSofar = counterMap.get(arcContainer.arc1.index);
             arcContainer.copyNum = copyNumberSofar;
-            counterMap.put(arcContainer.arc1.originalArcNumber, copyNumberSofar +1);
+            counterMap.put(arcContainer.arc1.index, copyNumberSofar +1);
         }
         //populate nodes
         NetworkUtils.populateNodes(nodeList, topNetworkArcContainerList, tailNumber);
 
 
         //populateSn
-        NetworkUtils.populateNodesOrgDest(nodeList, "sn", "TypeA319_sn.csv", tailNumber );
+        NetworkUtils.populateNodesOrgDest(nodeList, "sn", "TypeA319_sn.csv", tailNumber);
 
         //populateDn
-        NetworkUtils.populateNodesOrgDest(nodeList, "dn", "TypeA319_dn.csv", tailNumber );
+        NetworkUtils.populateNodesOrgDest(nodeList, "dn", "TypeA319_dn.csv", tailNumber);
 
         //sort node numbers (top numbers)
         Collections.sort(nodeList);
