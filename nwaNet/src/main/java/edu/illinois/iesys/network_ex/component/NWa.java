@@ -21,6 +21,7 @@ public class NWa {
     private List<Node> nodeList;
     private List<TopNetworkArcContainer> topNetworkArcContainerList;
 
+
     public List<TopNetworkArcContainer> getTopNetworkArcContainerList() {
         return topNetworkArcContainerList;
     }
@@ -80,7 +81,7 @@ public class NWa {
      *  It will be called in Network1.java inside the loop over each tail number o tailNWa map
      */
     public NWa(String tailNumber, List<TopNetworkArc> originalArcs, int maxWindow, int interval, Map<String, SortedSet<Integer>> ciMap,
-               Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs) {
+               Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs, String FD) {
 
 
         for(TopNetworkArc networkArc : originalArcs) {
@@ -116,15 +117,16 @@ public class NWa {
             arcContainer.copyNum = copyNumberSofar;
             counterMap.put(arcContainer.arc1.index, copyNumberSofar +1);
         }
+
         //populate nodes
         NetworkUtils.populateNodes(nodeList, topNetworkArcContainerList, tailNumber);
 
 
         //populateSn
-        NetworkUtils.populateNodesOrgDest(nodeList, "sn", "TypeA319_sn.csv", tailNumber);
+        NetworkUtils.populateNodesOrgDest(nodeList, "sn", "TypeA319_sn.csv", tailNumber, FD);
 
         //populateDn
-        NetworkUtils.populateNodesOrgDest(nodeList, "dn", "TypeA319_dn.csv", tailNumber);
+        NetworkUtils.populateNodesOrgDest(nodeList, "dn", "TypeA319_dn.csv", tailNumber, FD);
 
         //sort node numbers (top numbers)
         Collections.sort(nodeList);

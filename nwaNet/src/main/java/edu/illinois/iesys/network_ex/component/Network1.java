@@ -293,8 +293,8 @@ public class Network1 {
             //create new arcs of copies
             NetworkUtils.createNewArcs(topNetworkArcList, max_window, interv, ciMap, fpMap);
             for(String tail:tailSet) {
-                NWa newNWa = new NWa(tail, topNetworkArcList , max_window, interv, ciMap, fpMap, counterMap,fileWriterForConnectionArcs );
-                tailNWaMap.put(tail, newNWa);
+                //NWa newNWa = new NWa(tail, topNetworkArcList , max_window, interv, ciMap, fpMap, counterMap,fileWriterForConnectionArcs );
+                //tailNWaMap.put(tail, newNWa);
             }
         }
         try {

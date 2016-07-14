@@ -35,6 +35,7 @@ public class NetworkForDisruption {
     String file_flightPlan;
 
     String currentTime;
+    String file_dir;
     public NetworkForDisruption(Map<String, String> config, int scenarioPassed) {
         indexForArcNumMap = new HashMap<Integer, Integer>();
         counterMap = new HashMap<Integer, Integer>();
@@ -53,6 +54,7 @@ public class NetworkForDisruption {
         file_shedule = config.get("input_file_sch");
         file_flightPlan = config.get("input_file_fp");
         currentTime=config.get("current_time");
+        file_dir=config.get("input_dir");
         System.out.println(file_shedule);
         turnTimeMap.put("A319", 30);
         turnTimeMap.put("A320", 35);
@@ -89,7 +91,8 @@ public class NetworkForDisruption {
             doTwisting = true;
             //fp = new FileReader("inputs"+ File.separator + "SimpleTwoFlightLegs.txt");// 207002.0
             //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"FP_Simple_7FlightLegs.csv"); //to check if turn time addition is working
-            fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+ file_shedule); //local
+            //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+ file_shedule); //local
+            fp = new FileReader(file_dir+ file_shedule);
             //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator +"TypeMD88_dis.csv");
            //fp = new FileReader("TypeMD88_dis.csv"); //server
             //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"TypeB752_dis.csv");//local
@@ -104,7 +107,9 @@ public class NetworkForDisruption {
             //fp = new FileReader("NewInputs_1007.txt");
             //fp1 = new FileReader("sample_flight_plan.txt");
             //fp1 = new FileReader("inputs"+ File.separator  + "2days" + File.separator+"fp_MD88.csv"); //local
-           fp1 = new FileReader("inputs"+ File.separator +"2days"+File.separator+ file_flightPlan); //local
+           //fp1 = new FileReader("inputs"+ File.separator +"2days"+File.separator+ file_flightPlan); //local
+            fp1 = new FileReader(file_dir+file_flightPlan);
+
             //fp1 = new FileReader("inputs"+ File.separator  + "2days" + File.separator+"BothMedLongNewMD90.txt");
             //fp1 = new FileReader("fp_MD88.csv"); //server
             //fp1 = new FileReader("BothMedLongNewMD88.txt"); //server
@@ -327,14 +332,13 @@ public class NetworkForDisruption {
         }
 
 
-
         for(String type:typeTailMap.keySet()) { //for each aircraft type
             Set<String> tailSet = typeTailMap.get(type); //get the set of tailnumbers for this aircraft type
             List<TopNetworkArc> topNetworkArcList = typeFlightMap.get(type); //get the list of arcs for this aircraft type
             //create new arcs of copies
             NetworkUtils.createNewArcs(topNetworkArcList, max_window, interv, ciMap, fpMap);
             for(String tail:tailSet) {
-                NWa newNWa = new NWa(tail, topNetworkArcList , max_window, interv, ciMap, fpMap, counterMap,fileWriterForConnectionArcs);
+                NWa newNWa = new NWa(tail, topNetworkArcList , max_window, interv, ciMap, fpMap, counterMap,fileWriterForConnectionArcs, file_dir );
                 tailNWaMap.put(tail, newNWa);
             }
         }
