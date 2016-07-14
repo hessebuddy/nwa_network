@@ -304,8 +304,7 @@ public class Network1 {
         }
 
         this.setTotalNumConnArcs(NWa.connectionArcNumber);
-
-
+        
         for(Map.Entry<Integer, Integer>entry0:counterMap.entrySet()){
             Integer numOfCopy=entry0.getValue();
             if(maxCopyNum<=numOfCopy)
