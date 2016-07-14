@@ -1,0 +1,12 @@
+input_dir=inputs/2days/
+input_file_sch=TypeA319_dis_2Tails.csv
+input_file_fp=fp_A319.csv
+input_file_sn=TypeA319_sn_2Tails.csv
+input_file_dn=TypeA319_dn_2Tails.csv
+output_file_from_input=TypeA319_dis_2Tails.csv
+fleet_type=TypeA319
+output_dir_name=baseWithFP_cancellationChange_newFuel0.128_delta
+fuel_weight=0.128
+cancel_cost=34922
+current_time=0
+end_time=30000
