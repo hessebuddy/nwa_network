@@ -30,13 +30,14 @@ public class NetworkForDisruption {
     Map<String, String> reverseLookUpForTailNumber; //map to get tail number from arc number and copy number
     Map<String, Integer> turnTimeMap; //map to get turn time for each fleet type
     Map<Integer, Integer> indexForArcNumMap; //map between index and original arc number
-
+    Map configMap;
     String file_shedule;
     String file_flightPlan;
 
-    String currentTime;
+    String startTime;
     String file_dir;
     public NetworkForDisruption(Map<String, String> config, int scenarioPassed) {
+        configMap = config;
         indexForArcNumMap = new HashMap<Integer, Integer>();
         counterMap = new HashMap<Integer, Integer>();
         tailNWaMap = new HashMap<String, NWa>();
@@ -53,7 +54,7 @@ public class NetworkForDisruption {
         NWa.nodeNum = 0; //setting to zero every time a new network is created
         file_shedule = config.get("input_file_sch");
         file_flightPlan = config.get("input_file_fp");
-        currentTime=config.get("current_time");
+        startTime =config.get("start_time");
         file_dir=config.get("input_dir");
         System.out.println(file_shedule);
         turnTimeMap.put("A319", 30);
@@ -275,7 +276,7 @@ public class NetworkForDisruption {
 
                 TopNetworkArc tempArc = new TopNetworkArc();
 
-                if (f_leg.dept_t > Integer.parseInt(currentTime)) {
+                if (f_leg.dept_t > Integer.parseInt(startTime)) {
                     boolean created = NetworkUtils.copyFlightLeg(f_leg, tempArc, fpMap, number_of_flightlegs);
                     indexForArcNumMap.put(tempArc.arcnumber, number_of_flightlegs);
                     number_of_flightlegs++; // increase the flight leg count
@@ -338,7 +339,7 @@ public class NetworkForDisruption {
             //create new arcs of copies
             NetworkUtils.createNewArcs(topNetworkArcList, max_window, interv, ciMap, fpMap);
             for(String tail:tailSet) {
-                NWa newNWa = new NWa(tail, topNetworkArcList , max_window, interv, ciMap, fpMap, counterMap,fileWriterForConnectionArcs, file_dir );
+                NWa newNWa = new NWa(tail, topNetworkArcList , max_window, interv, ciMap, fpMap, counterMap,fileWriterForConnectionArcs, file_dir, configMap);
                 tailNWaMap.put(tail, newNWa);
             }
         }

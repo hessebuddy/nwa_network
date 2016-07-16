@@ -308,7 +308,7 @@ public class NetworkUtils {
 
     }
 
-    public static void populateNodesOrgDest(List<Node> nodeList, String snOrDn, String fileName, String tailNumber, String fileDir){
+    public static void populateNodesOrgDest(List<Node> nodeList, String snOrDn, String fileName, String tailNumber, String fileDir, Map config){
         FileReader fp = null;
         try {
             //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+ fileName);

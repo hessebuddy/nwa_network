@@ -17,10 +17,15 @@ public class OptimizationFromFile {
     public static void solveModel2(Map<String, String> configMap, NetworkForDisruption network, int scenario) throws IloException, IOException {
         FileReader fp = null;
         String fileName = configMap.get("output_file_from_input");//get the name of input file
+        Map <String , List<String>> snMap = new HashMap<>();
         String fleetType = configMap.get("fleet_type"); // output by fleet type
         String dirName = configMap.get("output_dir_name");
         String fuelWeight = configMap.get("fuel_weight");
         String cancelCost = configMap.get("cancel_cost");
+        String snFile = configMap.get("input_file_sn");
+        String startTime = configMap.get("start_time");
+        String endTime = configMap.get("end_time");
+        String timePeriod = configMap.get("time_period");
         int numberOfConnectionArcs = network.getTotalNumConnArcs();
         System.out.println("numConnArcs="+numberOfConnectionArcs);
         final int k = network.maxCopyNum; //# of flight copies
@@ -333,7 +338,6 @@ public class OptimizationFromFile {
             e.printStackTrace();
         }
         BufferedWriter bw2 = new BufferedWriter(new OutputStreamWriter(fos2));
-
         if (res) {
             System.out.println("obj= " + cplex.getObjValue());
             int sum_fuel=0;
@@ -372,6 +376,13 @@ public class OptimizationFromFile {
                                 break;
                             }
                         }
+                        //populate snMap here
+                        //put proper check here
+                        if ( Integer.parseInt(startTime) <= resultArc.arc1.orig_time && resultArc.arc1.orig_time < Integer.parseInt(endTime)) {
+                            //print the arcs in realized schedule
+                            populateMapForSn(snMap, resultArc.arc1);
+                        }
+
                         int resultDelay = resultArc.arc1.delay;
                         int resultarrDelay = resultArc.arc1.arrDelay;
 
@@ -431,6 +442,45 @@ public class OptimizationFromFile {
             } */
             bw2.close();
             cplex.end();
+
+            //open sn file for reading and
+            // read line by line and check in snMap
+            //if not in map write the line as is
+            //else update values and write the updated value to the new sn file
+            FileReader snfp = null;
+            snfp = new FileReader(configMap.get("input_dir")+ snFile +configMap.get("time_period")+".txt");
+            BufferedReader snbr = new BufferedReader(snfp);
+
+            File fout3 = new File(fleetType+File.separator+dirName+File.separator+configMap.get("output_file_sn")+configMap.get("time_period")+".txt");
+            //File fout2 = new File(fleetType+File.separator+"modified"+File.separator+"_haulType"+ file_shedule + "_" +scenario+".txt");
+            //File fout2 = new File("outputs"+File.separator  +"1day"+File.separator +"B753"+File.separator+"B753_ground"+"x_ij_"+ file_shedule + "_" +scenario+".txt");
+            FileOutputStream fos3 = null;
+            try {
+                fos3 = new FileOutputStream(fout3);
+            } catch (FileNotFoundException e) {
+                e.printStackTrace();
+            }
+            BufferedWriter bw3 = new BufferedWriter(new OutputStreamWriter(fos3));
+            try{
+                String lineInFile;
+                while ((lineInFile = snbr.readLine()) != null) {
+                    String splitValues[] = lineInFile.trim().split("\\s*,\\s*");
+                    if(snMap.get(splitValues[6]) == null) {
+                        bw3.write(lineInFile);
+                        bw3.write("\n");
+                    } else{
+                        List list=snMap.get(splitValues[6]);
+                        bw3.write(splitValues[0] + "," + splitValues[1] + "," +splitValues[2]+ "," +list.get(1)+","+list.get(0)+","+splitValues[5]+","+splitValues[6]+","+splitValues[7]+","+splitValues[8]);
+                        bw3.write("\n");
+                    }
+                }
+                bw3.flush();
+                bw3.close();
+            }catch (IOException e) {
+                    System.out.println("File opening error " + e);
+                }
+
+
         }
         else{
             System.out.println("Model not solved " + cplex.getStatus() + cplex.isPrimalFeasible() + cplex.isDualFeasible());
@@ -443,6 +493,27 @@ public class OptimizationFromFile {
         }*/
     }
 
+    /**
+     * This function will take in a map and an arc and check if the arc tail number is already in the map
+     * if it is there then it will update it else it will not do anything
+     */
+    public static void populateMapForSn(Map<String, List<String>> map, TopNetworkArc arc) {
+        String tailNumber = arc.tailNum;
+        List<String> result = map.get(tailNumber);
+        if (result == null ) {//first time no entry
+            List<String> list = new ArrayList<>();
+            list.add(String.valueOf(arc.dest_time));
+            list.add(arc.dest_ASQP);
+            map.put(tailNumber, list);
+        } else { //not first time already entry is there so we need to compare
+            if(Integer.parseInt(result.get(0)) <= arc.dest_time) {
+                result.set(0, String.valueOf(arc.dest_time));
+                result.set(1, arc.dest_ASQP);
+            }
+
+        }
+
+    }
     /**
      * This function creates a map with key as the node number and value as the list of
      * connection arc's arc number which are incoming to this node

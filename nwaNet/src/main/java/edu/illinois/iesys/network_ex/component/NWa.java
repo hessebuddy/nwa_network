@@ -81,7 +81,7 @@ public class NWa {
      *  It will be called in Network1.java inside the loop over each tail number o tailNWa map
      */
     public NWa(String tailNumber, List<TopNetworkArc> originalArcs, int maxWindow, int interval, Map<String, SortedSet<Integer>> ciMap,
-               Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs, String FD) {
+               Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs, String FD, Map<String,String> configMap) {
 
 
         for(TopNetworkArc networkArc : originalArcs) {
@@ -123,10 +123,10 @@ public class NWa {
 
 
         //populateSn
-        NetworkUtils.populateNodesOrgDest(nodeList, "sn", "TypeA319_sn.csv", tailNumber, FD);
+        NetworkUtils.populateNodesOrgDest(nodeList, "sn", configMap.get("input_file_sn")+configMap.get("time_period")+".txt", tailNumber, configMap.get("input_dir"), configMap);
 
         //populateDn
-        NetworkUtils.populateNodesOrgDest(nodeList, "dn", "TypeA319_dn.csv", tailNumber, FD);
+        NetworkUtils.populateNodesOrgDest(nodeList, "dn", configMap.get("input_file_dn"), tailNumber, configMap.get("input_dir"), configMap);
 
         //sort node numbers (top numbers)
         Collections.sort(nodeList);
