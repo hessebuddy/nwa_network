@@ -275,6 +275,8 @@ public class NetworkForDisruption {
                     arcs.add(tempArc); //add to the list
                     // get the dn map
                     NetworkUtils.populateMapForDnInput(dnInputMap, tempArc);
+                    logger.debug(tempArc.tailNum + " " + tempArc.orig_ASQP);
+                    logger.info(dnInputMap.get(tempArc.tailNum).orig_time+" "+dnInputMap.get(tempArc.tailNum).orig_ASQP);
                     leg_count = leg_count + 1;
                 }
 

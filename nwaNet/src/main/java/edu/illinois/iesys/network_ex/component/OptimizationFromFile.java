@@ -16,7 +16,6 @@ public class OptimizationFromFile {
     //public static void solveModel2(NetworkForDisruptionReducedNWa network, int scenario) throws IloException, IOException {
     public static void solveModel2(Map<String, String> configMap, NetworkForDisruption network, int scenario) throws IloException, IOException {
         FileReader fp = null;
-        String fileName = configMap.get("output_file_from_input");//get the name of input file
         Map <String , List<String>> snMap = new HashMap<>();
         String fleetType = configMap.get("fleet_type"); // output by fleet type
         String dirName = configMap.get("output_dir_name");
@@ -324,7 +323,7 @@ public class OptimizationFromFile {
             Path path = Paths.get(fleetType+File.separator+dirName);
             Files.createDirectories(path);
         }
-        File fout2 = new File(fleetType+File.separator+dirName+File.separator+"_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
+        File fout2 = new File(fleetType+File.separator+dirName+File.separator+"_ground"+"x_ij_"+ fleetType + "_" +scenario+".txt");
         File foutResult = new File(configMap.get("input_dir")+ "realizedSchedule" + "_" +configMap.get("start_time")+ "_" +configMap.get("inter_time")+".txt");
         //File fout2 = new File(fleetType+File.separator+"modified"+File.separator+"_haulType"+ file_shedule + "_" +scenario+".txt");
         //File fout2 = new File("outputs"+File.separator  +"1day"+File.separator +"B753"+File.separator+"B753_ground"+"x_ij_"+ file_shedule + "_" +scenario+".txt");
