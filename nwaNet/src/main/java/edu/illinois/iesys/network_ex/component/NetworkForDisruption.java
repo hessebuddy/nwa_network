@@ -30,14 +30,11 @@ public class NetworkForDisruption {
     Map<String, String> reverseLookUpForTailNumber; //map to get tail number from arc number and copy number
     Map<String, Integer> turnTimeMap; //map to get turn time for each fleet type
     Map<Integer, Integer> indexForArcNumMap; //map between index and original arc number
-    Map configMap;
-    String file_shedule;
-    String file_flightPlan;
-
-    String startTime;
-    String file_dir;
+    Map<String, String> configMap;
+    Map<String, TopNetworkArc> dnInputMap;
     public NetworkForDisruption(Map<String, String> config, int scenarioPassed) {
         configMap = config;
+        dnInputMap = new HashMap<>();
         indexForArcNumMap = new HashMap<Integer, Integer>();
         counterMap = new HashMap<Integer, Integer>();
         tailNWaMap = new HashMap<String, NWa>();
@@ -52,11 +49,6 @@ public class NetworkForDisruption {
         NWa.connectionArcNumber = 0; //setting to zero every time a new network is created
         NWa.counterForNWa = 0; //setting to zero every time a new network is created
         NWa.nodeNum = 0; //setting to zero every time a new network is created
-        file_shedule = config.get("input_file_sch");
-        file_flightPlan = config.get("input_file_fp");
-        startTime =config.get("start_time");
-        file_dir=config.get("input_dir");
-        System.out.println(file_shedule);
         turnTimeMap.put("A319", 30);
         turnTimeMap.put("A320", 35);
         turnTimeMap.put("A333", 55);
@@ -93,7 +85,7 @@ public class NetworkForDisruption {
             //fp = new FileReader("inputs"+ File.separator + "SimpleTwoFlightLegs.txt");// 207002.0
             //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"FP_Simple_7FlightLegs.csv"); //to check if turn time addition is working
             //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+ file_shedule); //local
-            fp = new FileReader(file_dir+ file_shedule);
+            fp = new FileReader(configMap.get("input_dir")+ configMap.get("input_file_sch"));
             //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator +"TypeMD88_dis.csv");
            //fp = new FileReader("TypeMD88_dis.csv"); //server
             //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"TypeB752_dis.csv");//local
@@ -109,7 +101,7 @@ public class NetworkForDisruption {
             //fp1 = new FileReader("sample_flight_plan.txt");
             //fp1 = new FileReader("inputs"+ File.separator  + "2days" + File.separator+"fp_MD88.csv"); //local
            //fp1 = new FileReader("inputs"+ File.separator +"2days"+File.separator+ file_flightPlan); //local
-            fp1 = new FileReader(file_dir+file_flightPlan);
+            fp1 = new FileReader(configMap.get("input_dir")+configMap.get("input_file_fp"));
 
             //fp1 = new FileReader("inputs"+ File.separator  + "2days" + File.separator+"BothMedLongNewMD90.txt");
             //fp1 = new FileReader("fp_MD88.csv"); //server
@@ -276,11 +268,13 @@ public class NetworkForDisruption {
 
                 TopNetworkArc tempArc = new TopNetworkArc();
 
-                if (f_leg.dept_t > Integer.parseInt(startTime)) {
+                if ((Integer.parseInt(configMap.get("start_time"))< f_leg.dept_t) && (f_leg.dept_t< Integer.parseInt(configMap.get("end_time"))) ) {
                     boolean created = NetworkUtils.copyFlightLeg(f_leg, tempArc, fpMap, number_of_flightlegs);
                     indexForArcNumMap.put(tempArc.arcnumber, number_of_flightlegs);
                     number_of_flightlegs++; // increase the flight leg count
                     arcs.add(tempArc); //add to the list
+                    // get the dn map
+                    NetworkUtils.populateMapForDnInput(dnInputMap, tempArc);
                     leg_count = leg_count + 1;
                 }
 
@@ -339,7 +333,9 @@ public class NetworkForDisruption {
             //create new arcs of copies
             NetworkUtils.createNewArcs(topNetworkArcList, max_window, interv, ciMap, fpMap);
             for(String tail:tailSet) {
-                NWa newNWa = new NWa(tail, topNetworkArcList , max_window, interv, ciMap, fpMap, counterMap,fileWriterForConnectionArcs, file_dir, configMap);
+                NWa newNWa = new NWa(tail, topNetworkArcList , max_window, interv, ciMap, fpMap,
+                        counterMap,fileWriterForConnectionArcs, configMap.get("input_dir"),
+                        configMap, new ArrayList<TopNetworkArc>(dnInputMap.values()));
                 tailNWaMap.put(tail, newNWa);
             }
         }

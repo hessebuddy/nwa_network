@@ -18,14 +18,11 @@ public class OptimizationFromFile {
         FileReader fp = null;
         String fileName = configMap.get("output_file_from_input");//get the name of input file
         Map <String , List<String>> snMap = new HashMap<>();
+        Map <String , List<String>> dnMap = new HashMap<>();
         String fleetType = configMap.get("fleet_type"); // output by fleet type
         String dirName = configMap.get("output_dir_name");
         String fuelWeight = configMap.get("fuel_weight");
         String cancelCost = configMap.get("cancel_cost");
-        String snFile = configMap.get("input_file_sn");
-        String startTime = configMap.get("start_time");
-        String endTime = configMap.get("end_time");
-        String timePeriod = configMap.get("time_period");
         int numberOfConnectionArcs = network.getTotalNumConnArcs();
         System.out.println("numConnArcs="+numberOfConnectionArcs);
         final int k = network.maxCopyNum; //# of flight copies
@@ -329,15 +326,26 @@ public class OptimizationFromFile {
             Files.createDirectories(path);
         }
         File fout2 = new File(fleetType+File.separator+dirName+File.separator+"_ground"+"x_ij_"+ fileName + "_" +scenario+".txt");
+        File foutResult = new File(configMap.get("input_dir")+ "realizedSchedule" + "_" +configMap.get("start_time")+ "_" +configMap.get("inter_time")+".txt");
         //File fout2 = new File(fleetType+File.separator+"modified"+File.separator+"_haulType"+ file_shedule + "_" +scenario+".txt");
         //File fout2 = new File("outputs"+File.separator  +"1day"+File.separator +"B753"+File.separator+"B753_ground"+"x_ij_"+ file_shedule + "_" +scenario+".txt");
-                FileOutputStream fos2 = null;
+        FileOutputStream fos2 = null;
         try {
             fos2 = new FileOutputStream(fout2);
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }
         BufferedWriter bw2 = new BufferedWriter(new OutputStreamWriter(fos2));
+
+        FileOutputStream fosResult = null;
+        try {
+            fosResult = new FileOutputStream(foutResult);
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        }
+
+        BufferedWriter bwResult = new BufferedWriter(new OutputStreamWriter(fosResult));
+
         if (res) {
             System.out.println("obj= " + cplex.getObjValue());
             int sum_fuel=0;
@@ -378,7 +386,7 @@ public class OptimizationFromFile {
                         }
                         //populate snMap here
                         //put proper check here
-                        if ( Integer.parseInt(startTime) <= resultArc.arc1.orig_time && resultArc.arc1.orig_time < Integer.parseInt(endTime)) {
+                        if ( Integer.parseInt(configMap.get("start_time")) <= resultArc.arc1.orig_time && resultArc.arc1.orig_time < Integer.parseInt(configMap.get("inter_time"))) {
                             //print the arcs in realized schedule
                             populateMapForSn(snMap, resultArc.arc1);
                         }
@@ -417,9 +425,9 @@ public class OptimizationFromFile {
                         }
                         bw2.write((resultArc.arc1.index+1) + " " + tailFromRev + "  " +"dep delay:  "+resultDelay+"  " +"arr delay:  "+resultarrDelay+"  "+ "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " +swapHappened+" "+"haul type: " + resultArc.arc1.haulType);
                         //bw2.write((resultArc.arc1.index+1) + " " + tailFromRev + "  " +"dep delay:  "+resultDelay+"  " +"arr delay:  "+resultarrDelay+"  "+"haul type: " + resultArc.arc1.haulType);
-
+                        bwResult.write((resultArc.arc1.index+1)+","+ resultArc.arc1.orig_ASQP+","+resultArc.arc1.dest_ASQP+","+resultArc.arc1.orig_time+","+resultArc.arc1.dest_time+","+resultArc.arc1.airType+","+resultArc.arc1.tailNum);
                     }
-                    //bw3.write(network.arcs.get(temp + (cpArc.size() - 1) * i + j).index + " " + network.arcs.get(temp + (cpArc.size()  - 1) * i + j).copyNumber);
+                    //bwSn.write(network.arcs.get(temp + (cpArc.size() - 1) * i + j).index + " " + network.arcs.get(temp + (cpArc.size()  - 1) * i + j).copyNumber);
                 }
                 if (flagSelected) {
                     bw2.write( "  " + "not cancelled: " +cplex.getValue(z[forIter]));
@@ -428,6 +436,7 @@ public class OptimizationFromFile {
                     total_cost_cancel = total_cost_cancel +  cost_cancel[forIter];
                 }
                 bw2.write("\n");
+                bwResult.write("\n");
             }
             //bw2.write("total dep delay:"+sum_delay+"  "+"total arrival delay:"+sum_arrDelay+" "+"total fuel burn:"+sum_fuel+"  " +"total swap:"+ sum_swap+"  "+"total cancel cost:"+total_cost_cancel/20000+" "+"Num longHaul:" +sum_longHaul+" "+"Num medHaul:" +sum_medHaul+" "+"Num shortHaul:" +sum_shortHaul);
             bw2.write("total dep delay_long:"+sum_depDelay_long+"  "+"total dep delay_med:"+sum_depDelay_med+"  "+"total arrival delay_long:"+sum_arrDelay_long+" "+"total arrival delay_med:"+sum_arrDelay_med+"total fuel burn:"+sum_fuel+"  " +"total swap:"+ sum_swap+"  "+"total num of cancellation:"+total_cost_cancel/20000+" "+"Num longHaul:" +sum_longHaul+" "+"Num medHaul:" +sum_medHaul+" "+"Num shortHaul:" +sum_shortHaul);
@@ -438,9 +447,10 @@ public class OptimizationFromFile {
                     bw2.write("\n");
                 }
 
-                //bw3.write(network.arcs.get(temp + (cpArc.size() - 1) * i + j).index + " " + network.arcs.get(temp + (cpArc.size()  - 1) * i + j).copyNumber);
+                //bwSn.write(network.arcs.get(temp + (cpArc.size() - 1) * i + j).index + " " + network.arcs.get(temp + (cpArc.size()  - 1) * i + j).copyNumber);
             } */
             bw2.close();
+            bwResult.close();
             cplex.end();
 
             //open sn file for reading and
@@ -448,38 +458,37 @@ public class OptimizationFromFile {
             //if not in map write the line as is
             //else update values and write the updated value to the new sn file
             FileReader snfp = null;
-            snfp = new FileReader(configMap.get("input_dir")+ snFile +configMap.get("time_period")+".txt");
+            snfp = new FileReader(configMap.get("input_dir")+ configMap.get("input_file_sn") +"_"+configMap.get("start_time")+".txt");
             BufferedReader snbr = new BufferedReader(snfp);
 
-            File fout3 = new File(fleetType+File.separator+dirName+File.separator+configMap.get("output_file_sn")+configMap.get("time_period")+".txt");
+            File foutSn = new File(configMap.get("input_dir")+configMap.get("output_file_sn")+"_"+configMap.get("inter_time")+".txt");
             //File fout2 = new File(fleetType+File.separator+"modified"+File.separator+"_haulType"+ file_shedule + "_" +scenario+".txt");
             //File fout2 = new File("outputs"+File.separator  +"1day"+File.separator +"B753"+File.separator+"B753_ground"+"x_ij_"+ file_shedule + "_" +scenario+".txt");
-            FileOutputStream fos3 = null;
+            FileOutputStream fosSn = null;
             try {
-                fos3 = new FileOutputStream(fout3);
+                fosSn = new FileOutputStream(foutSn);
             } catch (FileNotFoundException e) {
                 e.printStackTrace();
             }
-            BufferedWriter bw3 = new BufferedWriter(new OutputStreamWriter(fos3));
+            BufferedWriter bwSn = new BufferedWriter(new OutputStreamWriter(fosSn));
             try{
                 String lineInFile;
                 while ((lineInFile = snbr.readLine()) != null) {
                     String splitValues[] = lineInFile.trim().split("\\s*,\\s*");
                     if(snMap.get(splitValues[6]) == null) {
-                        bw3.write(lineInFile);
-                        bw3.write("\n");
+                        bwSn.write(lineInFile);
+                        bwSn.write("\n");
                     } else{
                         List list=snMap.get(splitValues[6]);
-                        bw3.write(splitValues[0] + "," + splitValues[1] + "," +splitValues[2]+ "," +list.get(1)+","+list.get(0)+","+splitValues[5]+","+splitValues[6]+","+splitValues[7]+","+splitValues[8]);
-                        bw3.write("\n");
+                        bwSn.write(splitValues[0] + "," + splitValues[1] + "," +splitValues[2]+ "," +list.get(1)+","+list.get(0)+","+splitValues[5]+","+splitValues[6]+","+splitValues[7]+","+splitValues[8]);
+                        bwSn.write("\n");
                     }
                 }
-                bw3.flush();
-                bw3.close();
+                bwSn.flush();
+                bwSn.close();
             }catch (IOException e) {
                     System.out.println("File opening error " + e);
                 }
-
 
         }
         else{
@@ -514,6 +523,7 @@ public class OptimizationFromFile {
         }
 
     }
+
     /**
      * This function creates a map with key as the node number and value as the list of
      * connection arc's arc number which are incoming to this node

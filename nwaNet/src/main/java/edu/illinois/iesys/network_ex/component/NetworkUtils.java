@@ -308,7 +308,23 @@ public class NetworkUtils {
 
     }
 
-    public static void populateNodesOrgDest(List<Node> nodeList, String snOrDn, String fileName, String tailNumber, String fileDir, Map config){
+    public static void populateNodesDest(List<Node> nodeList, List<TopNetworkArc> dnArcs, String tailNumber) {
+        for (TopNetworkArc arc: dnArcs) {
+            Node dn = new Node();
+            dn.arcNumber = arc.originalArcNumber;
+            dn.nodenum = 0;
+            dn.loc = arc.dest_ASQP;
+            dn.time = 80000000;
+            dn.aircraftTypeNode = arc.airType;
+            dn.tailNumber = arc.tailNum;
+            dn.flagSn = 2;
+            if (dn.tailNumber.equals(tailNumber)) {
+                nodeList.add(dn);
+            }
+        }
+    }
+
+    public static void populateNodesOrg(List<Node> nodeList, String snOrDn, String fileName, String tailNumber, String fileDir, Map config){
         FileReader fp = null;
         try {
             //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+ fileName);
@@ -642,4 +658,22 @@ public class NetworkUtils {
         }
         return fpMap;
     }
+
+
+
+    /**
+     * This function will take in a map and an arc and check if the arc tail number is already in the map
+     * if it is there then it will update it else it will add a new entry.
+     */
+    public static void populateMapForDnInput(Map<String, TopNetworkArc> arcMap, TopNetworkArc arc) {
+        String tailNumber = arc.tailNum;
+        TopNetworkArc result = arcMap.get(tailNumber);
+        if (result == null ) {//first time no entry
+            arcMap.put(tailNumber, arc);
+        } else if (result.dest_time < arc.dest_time) {
+            arcMap.put(tailNumber, arc);
+        }
+    }
+
+
 }

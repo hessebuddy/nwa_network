@@ -14,6 +14,11 @@ public class RobustMain {
         if (args.length > 0) {
              config = parseFile(args[0]);
         }
+
+        config.put("start_time", args[1]);
+        config.put("inter_time", args[2]);
+        config.put("end_time",args[3]);
+
        // if (args.length > 1) {
        //     scenarioFromInput = Integer.parseInt(args[1]);
        // }
