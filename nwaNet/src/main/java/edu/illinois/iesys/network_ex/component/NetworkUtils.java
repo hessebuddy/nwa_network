@@ -324,7 +324,7 @@ public class NetworkUtils {
         }
     }
 
-    public static void populateNodesOrg(List<Node> nodeList, String snOrDn, String fileName, String tailNumber, String fileDir, Map config){
+    public static void populateNodesOrg(List<Node> nodeList, String fileName, String tailNumber, String fileDir, Map config){
         FileReader fp = null;
         try {
             //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+ fileName);
@@ -333,7 +333,6 @@ public class NetworkUtils {
             e.printStackTrace();
         }
             BufferedReader br = new BufferedReader(fp);
-            if(snOrDn.equals("sn")) {
                 try {
                     String line1;
                     while ((line1  = br.readLine() )   != null) {
@@ -354,30 +353,6 @@ public class NetworkUtils {
                 } catch (IOException e) {
                     System.out.println("File opening error " + e);
                 }
-            } else if(snOrDn.equals("dn")) {
-                try {
-                    String line1;
-                    while ((line1  = br.readLine() )   != null) {
-                        Node dn = new Node();
-                        String[] temp = line1.trim().split("\\s*,\\s*");
-                        dn.arcNumber = Integer.parseInt(temp[0]);
-                        dn.nodenum = Integer.parseInt(temp[1]);
-                        dn.loc = temp[3];
-                        dn.time = 80000000;
-                        dn.aircraftTypeNode = temp[5];
-                        dn.tailNumber = temp[6];
-                        dn.flagSn = 2;
-                        if (dn.tailNumber.equals(tailNumber)) {
-                            nodeList.add(dn);
-                        }
-                    }
-
-                } catch (IOException e) {
-                    System.out.println("File opening error " + e);
-                }
-
-            }
-
     }
 /*
     //connection arcs

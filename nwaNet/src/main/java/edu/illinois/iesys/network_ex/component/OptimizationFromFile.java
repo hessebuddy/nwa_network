@@ -18,7 +18,6 @@ public class OptimizationFromFile {
         FileReader fp = null;
         String fileName = configMap.get("output_file_from_input");//get the name of input file
         Map <String , List<String>> snMap = new HashMap<>();
-        Map <String , List<String>> dnMap = new HashMap<>();
         String fleetType = configMap.get("fleet_type"); // output by fleet type
         String dirName = configMap.get("output_dir_name");
         String fuelWeight = configMap.get("fuel_weight");
@@ -425,7 +424,10 @@ public class OptimizationFromFile {
                         }
                         bw2.write((resultArc.arc1.index+1) + " " + tailFromRev + "  " +"dep delay:  "+resultDelay+"  " +"arr delay:  "+resultarrDelay+"  "+ "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " +swapHappened+" "+"haul type: " + resultArc.arc1.haulType);
                         //bw2.write((resultArc.arc1.index+1) + " " + tailFromRev + "  " +"dep delay:  "+resultDelay+"  " +"arr delay:  "+resultarrDelay+"  "+"haul type: " + resultArc.arc1.haulType);
-                        bwResult.write((resultArc.arc1.index+1)+","+ resultArc.arc1.orig_ASQP+","+resultArc.arc1.dest_ASQP+","+resultArc.arc1.orig_time+","+resultArc.arc1.dest_time+","+resultArc.arc1.airType+","+resultArc.arc1.tailNum);
+                        if((Integer.parseInt(configMap.get("start_time"))<resultArc.arc1.orig_time ) &&  resultArc.arc1.orig_time<=(Integer.parseInt(configMap.get("inter_time")) ) ) {
+                            bwResult.write((resultArc.arc1.index + 1) + "," + resultArc.arc1.orig_ASQP + "," + resultArc.arc1.dest_ASQP + "," +
+                                    resultArc.arc1.orig_time + "," + resultArc.arc1.dest_time + "," + resultArc.arc1.airType + "," + resultArc.arc1.tailNum);
+                        }
                     }
                     //bwSn.write(network.arcs.get(temp + (cpArc.size() - 1) * i + j).index + " " + network.arcs.get(temp + (cpArc.size()  - 1) * i + j).copyNumber);
                 }

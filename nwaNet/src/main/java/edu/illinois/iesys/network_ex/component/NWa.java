@@ -124,7 +124,7 @@ public class NWa {
 
 
         //populateSn
-        NetworkUtils.populateNodesOrg(nodeList, "sn", configMap.get("input_file_sn")+"_"+configMap.get("start_time")+".txt", tailNumber, configMap.get("input_dir"), configMap);
+        NetworkUtils.populateNodesOrg(nodeList, configMap.get("input_file_sn")+"_"+configMap.get("start_time")+".txt", tailNumber, configMap.get("input_dir"), configMap);
 
         //populateDn
         NetworkUtils.populateNodesDest(nodeList, dnArcs, tailNumber);
