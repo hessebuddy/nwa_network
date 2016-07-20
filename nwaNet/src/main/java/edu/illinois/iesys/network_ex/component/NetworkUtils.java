@@ -319,16 +319,17 @@ public class NetworkUtils {
             dn.tailNumber = arc.tailNum;
             dn.flagSn = 2;
             if (dn.tailNumber.equals(tailNumber)) {
+                logger.info("Creating destination node for " + dn.loc + " for time " + dn.time + " for tail " + dn.tailNumber);
                 nodeList.add(dn);
             }
         }
     }
 
-    public static void populateNodesOrg(List<Node> nodeList, String fileName, String tailNumber, String fileDir, Map config){
+    public static void populateNodesOrg(List<Node> nodeList, String tailNumber, Map<String, String> config){
         FileReader fp = null;
         try {
             //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+ fileName);
-            fp = new FileReader(fileDir+fileName);
+            fp = new FileReader(config.get("input_dir") + config.get("input_file_sn")+"_"+config.get("start_time")+".txt" );
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }
@@ -346,6 +347,7 @@ public class NetworkUtils {
                         sn.tailNumber = temp[6];
                         sn.flagSn = 1;
                         if (sn.tailNumber.equals(tailNumber)) {
+                            logger.info("Creating origin node for " + sn.loc + " for time " + sn.time + " for tail " + sn.tailNumber);
                             nodeList.add(sn);
                         }
                     }

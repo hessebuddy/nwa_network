@@ -268,15 +268,15 @@ public class NetworkForDisruption {
 
                 TopNetworkArc tempArc = new TopNetworkArc();
 
-                if ((Integer.parseInt(configMap.get("start_time"))< f_leg.dept_t) && (f_leg.dept_t< Integer.parseInt(configMap.get("end_time"))) ) {
+                if ((Integer.parseInt(configMap.get("start_time"))< f_leg.dept_t) && (f_leg.dept_t<= Integer.parseInt(configMap.get("end_time"))) ) {
                     boolean created = NetworkUtils.copyFlightLeg(f_leg, tempArc, fpMap, number_of_flightlegs);
                     indexForArcNumMap.put(tempArc.arcnumber, number_of_flightlegs);
                     number_of_flightlegs++; // increase the flight leg count
                     arcs.add(tempArc); //add to the list
                     // get the dn map
                     NetworkUtils.populateMapForDnInput(dnInputMap, tempArc);
-                    logger.debug(tempArc.tailNum + " " + tempArc.orig_ASQP);
-                    logger.info(dnInputMap.get(tempArc.tailNum).orig_time+" "+dnInputMap.get(tempArc.tailNum).orig_ASQP);
+                    logger.info(tempArc.tailNum + " " + tempArc.orig_ASQP);
+                    logger.info(dnInputMap.get(tempArc.tailNum).dest_time+" "+dnInputMap.get(tempArc.tailNum).dest_ASQP);
                     leg_count = leg_count + 1;
                 }
 

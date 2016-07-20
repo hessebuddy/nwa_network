@@ -22,7 +22,7 @@ public class RobustMain {
        // if (args.length > 1) {
        //     scenarioFromInput = Integer.parseInt(args[1]);
        // }
-        for (int i=1;i<15;i++) {
+        for (int i=1;i<2;i++) {
             int scenario = i;
 
             //NetworkForDisruptionReducedNWa network1 = new NetworkForDisruptionReducedNWa(scenario);

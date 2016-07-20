@@ -8,7 +8,3 @@ fleet_type=TypeA319
 output_dir_name=baseWithFP_cancellationChange_newFuel0.128_delta
 fuel_weight=0.128
 cancel_cost=34922
-start_time=0
-inter_time=70001
-end_time=80001
-time_period=0
