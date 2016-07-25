@@ -329,7 +329,7 @@ public class NetworkUtils {
         FileReader fp = null;
         try {
             //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+ fileName);
-            fp = new FileReader(config.get("input_dir") + config.get("input_file_sn")+"_"+config.get("start_time")+".txt" );
+            fp = new FileReader(config.get("input_dir") + config.get("input_file_sn")+"_"+config.get("start_time")+config.get("input_file_sn_format") );
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }

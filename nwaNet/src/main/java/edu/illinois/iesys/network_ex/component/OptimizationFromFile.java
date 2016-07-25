@@ -459,7 +459,7 @@ public class OptimizationFromFile {
             //if not in map write the line as is
             //else update values and write the updated value to the new sn file
             FileReader snfp = null;
-            snfp = new FileReader(configMap.get("input_dir")+ configMap.get("input_file_sn") +"_"+configMap.get("start_time")+".txt");
+            snfp = new FileReader(configMap.get("input_dir")+ configMap.get("input_file_sn") +"_"+configMap.get("start_time")+configMap.get("input_file_sn_format"));
             BufferedReader snbr = new BufferedReader(snfp);
 
             File foutSn = new File(configMap.get("input_dir")+configMap.get("output_file_sn")+"_"+configMap.get("inter_time")+".txt");
