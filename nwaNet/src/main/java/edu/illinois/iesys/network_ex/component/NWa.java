@@ -13,7 +13,6 @@ public class NWa {
     static int connectionArcNumber =0;
     static int nodeNum=0;
     static int counterForNWa=0;
-    //private List<TopNetworkArc> connectionArcList;
     private List<TopConnectionArc> connectionArcList1;
     private HashSet<Integer> setOfFlightLegs;
     private static Logger logger = Logger.getLogger(NWa.class);
@@ -55,17 +54,9 @@ public class NWa {
         this.setOfFlightLegs = setOfFlightLegs;
     }
 
-
-   /* public List<TopNetworkArc> getConnectionArcList() {
-        return connectionArcList;
-    }*/
     public List<TopConnectionArc> getConnectionArcList1() {
         return connectionArcList1;
     }
-
-    /*public void setConnectionArcList(List<TopNetworkArc> connectionArcList) {
-        this.connectionArcList = connectionArcList;
-    }*/
 
     public void setConnectionArcList1(List<TopConnectionArc> connectionArcList1) {
         this.connectionArcList1 = connectionArcList1;
@@ -98,7 +89,6 @@ public class NWa {
 
         this.tailNumber = tailNumber;
         nodeList = new ArrayList<Node>();
-        //connectionArcList = new ArrayList<TopNetworkArc>();
         connectionArcList1 = new ArrayList<TopConnectionArc>();
 
         topNetworkArcContainerList = new ArrayList<TopNetworkArcContainer>(); //list of objects of topNetworkArcWrapper class
@@ -146,11 +136,6 @@ public class NWa {
         //populate connection arcs between nodes at a location
         //NetworkUtils.populateConnectionArcs(nodeList, connectionArcList);
         NetworkUtils.populateConnectionArcsNew(nodeList, connectionArcList1);
-        /*for(TopNetworkArc carc : connectionArcList) {
-            carc.arcnumber = connectionArcNumber;
-            reverseConnLookup.put(carc.arcnumber, carc);
-            connectionArcNumber++;
-        }*/
 
         for(TopConnectionArc carc : connectionArcList1) {
             carc.arcnumber = connectionArcNumber;
