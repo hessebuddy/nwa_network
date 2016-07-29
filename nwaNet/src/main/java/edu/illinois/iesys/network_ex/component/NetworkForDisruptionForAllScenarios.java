@@ -234,12 +234,12 @@ public class NetworkForDisruptionForAllScenarios {
 
         for(Map.Entry <String, SortedSet<Integer>> entry:ciMap.entrySet()) {
             String entryKey = entry.getKey();
-            logger.debug("CI Here " + entryKey + " " + entry.getValue());
+            logger.info("CI Here " + entryKey + " " + entry.getValue());
         }
 
         for(Map.Entry <String, List<Integer>> entry:fpMap.entrySet()) {
             String entryKey = entry.getKey();
-            logger.debug("FP Here " + entryKey + " "  + entry.getValue());
+            logger.info("FP Here " + entryKey + " "  + entry.getValue());
         }
 
         // typeFlightMap get values from list of original arcs
@@ -255,7 +255,7 @@ public class NetworkForDisruptionForAllScenarios {
         }
 
         for(TopNetworkArc f:arcs) {
-            logger.debug("arcs Here: " + f.originalArcNumber);
+            logger.info("arcs Here: " + f.originalArcNumber);
         }
 
         // typeTailMap get values from list of original arcs
@@ -334,7 +334,7 @@ public class NetworkForDisruptionForAllScenarios {
             List<TopNetworkArcContainer> arcContainers=entry1.getValue().getTopNetworkArcContainerList();
             String tailNum1 = entry1.getKey();
             for (int i = 0; i < arcContainers.size(); i++) {
-                logger.debug("tail num: " + entry1.getKey() + " " + arcContainers.get(i).copyNum + " " +  arcContainers.get(i).arc1.flight_num + " " + arcContainers.get(i).arc1.tailNum);
+                logger.info("tail num: " + entry1.getKey() + " " + arcContainers.get(i).copyNum + " " +  arcContainers.get(i).arc1.flight_num + " " + arcContainers.get(i).arc1.tailNum);
                 try {
                     bw3.write("tail num: " + entry1.getKey() + " " + "flight number: " + arcContainers.get(i).arc1.flight_num + " " + "flight-tail number: " + arcContainers.get(i).arc1.tailNum);
                     bw3.write("\n");
@@ -357,7 +357,7 @@ public class NetworkForDisruptionForAllScenarios {
             //List<TopNetworkArc> topNetworkArcList = typeFlightMap.get(type); //get the list of arcs for this aircraft type
             if(airType.contains("B764"))
                 for(String tail:tailSet) {
-                    logger.debug("type: " + airType + " " + tailSet);
+                    logger.info("type: " + airType + " " + tailSet);
                 }
         }
      return 1;

@@ -31,7 +31,7 @@ public class OptimizationFromFileForAllScenarios {
         final int k = network.maxCopyNum; //# of flight copies
         final int f = network.number_of_flightlegs; //# of flight legs
         final int numScenario = 1;
-        final int numScenarioIndex = 1;
+        final int numScenarioIndex = 0;
         System.out.println("number_of_flightlegs_considered f = "+ f + " max_copies k = " +k);
 
         Map<String, NWa> tailNWaMap =network.tailNWaMap;
@@ -69,11 +69,12 @@ public class OptimizationFromFileForAllScenarios {
         IloNumVar[][] z = new IloNumVar[f][];
         for (int i = 0; i < f; i++) {
             z[i] = cplex.boolVarArray(numScenario);
+            cost_cancel[i] = new int[numScenario];
         }
         //y_g binary variable
         logger.info("Allocating y[i]");
 
-        IloNumVar[][] y = new IloNumVar[f][];
+        IloNumVar[][] y = new IloNumVar[numberOfConnectionArcs][];
         for (int i = 0; i < numberOfConnectionArcs; i++) {
             y[i] = cplex.boolVarArray(numScenario);
         }
@@ -82,7 +83,14 @@ public class OptimizationFromFileForAllScenarios {
         IloNumVar[][][] x = new IloNumVar[f][][];
         for (int i = 0; i < f; i++) {
             int numCopies = network.counterMap.get(i);
+            System.out.println("i:"+i);
+            System.out.println("numCopies:"+numCopies);
+            cost_fuel[i] = new double[numCopies][]; // initialize the two dim array
+            cost_swap[i] = new int[numCopies][]; // initialize the two dim array
+            cost_delay[i] = new int[numCopies][]; // initialize the two dim array
+            x[i] = new IloNumVar[numCopies][]; // initialize x
             for (int col = 0; col < numCopies; col++) {
+                System.out.println("col:"+col);
                 x[i][col] = cplex.boolVarArray(numScenario);
                 cost_fuel[i][col] = new double[numScenario];
                 cost_swap[i][col] = new int[numScenario];
@@ -282,7 +290,7 @@ public class OptimizationFromFileForAllScenarios {
                 e.printStackTrace();
             }
         }
-        
+
         logger.info("Creating the objective function");
         //Objective function
         IloLinearNumExpr objectiveFunction = cplex.linearNumExpr();
@@ -362,13 +370,13 @@ public class OptimizationFromFileForAllScenarios {
             int sum_shortHaul=0;
 
             for (int forIter = 0; forIter < f; forIter++) {
-                double[] finalConst = cplex.getValues(x[forIter][numScenarioIndex]);//verify
                 int numCopies = network.counterMap.get(forIter);
                 boolean flagSelected = false;
                 for (int j = 0; j < numCopies; j++) {
                     //System.out.println(temp + " " +i + " " + j + " " + network.arcs.size());
                     //System.out.println("i:"+i + " j:"+j+" x[i][j]="+finalConst[j]);
-                    if(finalConst[j] > 0) {
+                    double[] finalConst = cplex.getValues(x[forIter][j]);//verify
+                    if(finalConst[numScenarioIndex] > 0) {
                         flagSelected = true;
                         String key = forIter + "-" +j;
                         String tailFromRev=network.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
