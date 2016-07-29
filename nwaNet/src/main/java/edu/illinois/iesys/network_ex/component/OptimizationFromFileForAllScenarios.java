@@ -164,7 +164,7 @@ public class OptimizationFromFileForAllScenarios {
         }
 
         logger.info("Done assiging all the costs");
-
+        
         File file = new File("outputs"+ File.separator  + "constraint.txt");
         FileOutputStream outputStream = null;
         try {
