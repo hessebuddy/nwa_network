@@ -1,3 +1,4 @@
+/*
 package edu.illinois.iesys.network_ex.component;
 
 import ilog.concert.IloException;
@@ -14,10 +15,15 @@ public class RobustMain {
         if (args.length > 0) {
              config = parseFile(args[0]);
         }
+
+        config.put("start_time", args[1]);
+        config.put("inter_time", args[2]);
+        config.put("end_time",args[3]);
+
        // if (args.length > 1) {
        //     scenarioFromInput = Integer.parseInt(args[1]);
        // }
-        for (int i=1;i<15;i++) {
+        for (int i=1;i<2;i++) {
             int scenario = i;
 
             //NetworkForDisruptionReducedNWa network1 = new NetworkForDisruptionReducedNWa(scenario);
@@ -76,3 +82,4 @@ public class RobustMain {
     }
 
 }
+*/

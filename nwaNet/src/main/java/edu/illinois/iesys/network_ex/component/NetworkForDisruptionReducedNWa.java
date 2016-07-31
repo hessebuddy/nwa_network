@@ -217,7 +217,7 @@ public class NetworkForDisruptionReducedNWa {
             TopNetworkArc tempArc = new TopNetworkArc();
 
 
-            NetworkUtils.copyFlightLeg(f_leg[i1], tempArc, fpMap);
+            NetworkUtils.copyFlightLeg(f_leg[i1], tempArc, fpMap,0);
             arcs.add(tempArc); //add to the list
             leg_count = leg_count + 1;
 
@@ -298,8 +298,8 @@ public class NetworkForDisruptionReducedNWa {
             List<TopNetworkArc> topNetworkArcList = entry.getValue(); //get the list of arcs for this tail number
             //create new arcs of copies
             NetworkUtils.createNewArcs(topNetworkArcList, max_window, interv, ciMap, fpMap);
-            NWa newNWa = new NWa(tail, topNetworkArcList , max_window, interv, ciMap, fpMap, counterMap,fileWriterForConnectionArcs );
-            tailNWaMap.put(tail, newNWa);
+            //NWa newNWa = new NWa(tail, topNetworkArcList , max_window, interv, ciMap, fpMap, counterMap,fileWriterForConnectionArcs);
+            //tailNWaMap.put(tail, newNWa);
         }
         try {
             fileWriterForConnectionArcs.close();
