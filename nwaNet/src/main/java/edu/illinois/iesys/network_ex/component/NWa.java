@@ -73,7 +73,7 @@ public class NWa {
      */
     public NWa(String tailNumber, List<TopNetworkArc> originalArcs, int maxWindow, int interval, Map<String, SortedSet<Integer>> ciMap,
                Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs,
-               String FD, Map<String,String> configMap, List<TopNetworkArc> dnArcs) {
+               Map<String,String> configMap, List<TopNetworkArc> dnArcs) {
 
 
         for(TopNetworkArc networkArc : originalArcs) {

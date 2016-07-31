@@ -21,24 +21,33 @@ public class RobustMainForAllScenarios {
         config.put("inter_time", args[2]);
         config.put("end_time",args[3]);
 
-        for (int i=1;i<2;i++) {
+        //sceanrio as a key and corresponding network as a value
+        HashMap<Integer, NetworkForDisruptionForAllScenarios> networkMap = new HashMap<Integer, NetworkForDisruptionForAllScenarios>();
+
+        for (int i=0;i<2;i++) {
             int scenario = i;
 
             NetworkForDisruptionForAllScenarios network1 = new NetworkForDisruptionForAllScenarios(config, scenario);
 
             network1.readTopSortedNetwork();
 
-        // TODO Auto-generated method stub
 
+            networkMap.put(scenario, network1);
+
+
+            // TODO Auto-generated method stub
+
+        }
         try {
-            OptimizationFromFileForAllScenarios.solveModel2(config, network1,scenario);
+            //OptimizationFromFileForAllScenarios.solveModel2(config, network1,scenario);
+            OptimizationFromFileForAllScenarios.solveModel2(config, networkMap);
         } catch (IloException e) {
             e.printStackTrace();
         } catch (IOException e) {
             e.printStackTrace();
         }
 
-        }
+
     }
 
     public static Map<String, String> parseFile(String fileLocation) {

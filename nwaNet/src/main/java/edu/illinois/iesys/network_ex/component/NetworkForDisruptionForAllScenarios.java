@@ -193,7 +193,7 @@ public class NetworkForDisruptionForAllScenarios {
                 f_leg.isOriginOfTimeNet = Integer.parseInt(splitValues[11]); // does it belong to the origin of time space network
                 f_leg.isDestinationOfTImeNet = Integer.parseInt(splitValues[12]); // does it belong to the destination of time space network
                 f_leg.flightTime = Double.parseDouble(splitValues[13]); // flight time in minutes
-                f_leg.delay1 = Integer.parseInt(splitValues[13 + scenario]); // delay from scenario 1 -14
+                f_leg.delay1 = Integer.parseInt(splitValues[14 + scenario]); // delay from scenario 1 -14
 
                 if (tailNumberCiMap.get(tailNum) == null) {
                     Set<String> setOfCIOrgDest = new HashSet<String>();
@@ -283,9 +283,8 @@ public class NetworkForDisruptionForAllScenarios {
             NetworkUtils.createNewArcs(topNetworkArcList, max_window, interv, ciMap, fpMap);
             for(String tail:tailSet) {
                 NWa newNWa = new NWa(tail, topNetworkArcList , max_window, interv, ciMap, fpMap,
-                        counterMap,fileWriterForConnectionArcs, configMap.get("input_dir"),
-                        configMap, new ArrayList<TopNetworkArc>(dnInputMap.values()));
-                tailNWaMap.put(tail, newNWa);
+                        counterMap,fileWriterForConnectionArcs, configMap, new ArrayList<TopNetworkArc>(dnInputMap.values()));
+                        tailNWaMap.put(tail, newNWa);
             }
         }
         try {

@@ -336,7 +336,7 @@ public class NetworkForDisruption {
             NetworkUtils.createNewArcs(topNetworkArcList, max_window, interv, ciMap, fpMap);
             for(String tail:tailSet) {
                 NWa newNWa = new NWa(tail, topNetworkArcList , max_window, interv, ciMap, fpMap,
-                        counterMap,fileWriterForConnectionArcs, configMap.get("input_dir"),
+                        counterMap,fileWriterForConnectionArcs,
                         configMap, new ArrayList<TopNetworkArc>(dnInputMap.values()));
                 tailNWaMap.put(tail, newNWa);
             }
