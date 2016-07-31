@@ -15,8 +15,9 @@ public class NetworkUtils {
 	 * second parameter and creates the arc from the flight leg
 	 */
 
-    public static boolean copyFlightLeg(TopNetworkFlightLeg F1, TopNetworkArc arc, Map<String, List<Integer>> fpMap) {
+    public static boolean copyFlightLeg(TopNetworkFlightLeg F1, TopNetworkArc arc, Map<String, List<Integer>> fpMap, int index) {
         int l;
+        arc.index= index;
         arc.arcnumber = F1.FlightLinkID;
         arc.originalArcNumber = F1.FlightLinkID;
         arc.day = F1.day;
@@ -205,6 +206,7 @@ public class NetworkUtils {
         //current arcnumber of copyarc is the last position of arclist + 1
         copyArc.arcnumber = lastPositionArc+1;
         copyArc.originalArcNumber = originalArc.originalArcNumber;
+        copyArc.index = originalArc.index;
         copyArc.flight_num = originalArc.flight_num;
         copyArc.orig_top_number = originalArc.orig_top_number;
         copyArc.dest_top_number = originalArc.dest_top_number;
@@ -238,7 +240,7 @@ public class NetworkUtils {
             TopNetworkArc t = arcContainers.get(i).arc1;
             Node origin = new Node();
 
-            origin.arcNumber = t.originalArcNumber; //added for ease of coding in cplex modeling
+            origin.arcNumber = t.index; //added for ease of coding in cplex modeling assign index
             origin.copyNumber =arcContainers.get(i).copyNum; //added for ease of coding in cplex modeling
             origin.loc = t.orig_ASQP;
             origin.time = t.orig_time;
@@ -255,7 +257,7 @@ public class NetworkUtils {
 
             Node destination = new Node();
             destination.copyNumber = arcContainers.get(i).copyNum; //added for ease of coding in cplex modeling
-            destination.arcNumber = t.originalArcNumber; //added for ease of coding in cplex modeling
+            destination.arcNumber = t.index; //added for ease of coding in cplex modeling
             destination.loc = t.dest_ASQP;
             destination.time = t.dest_time;
 
@@ -268,7 +270,7 @@ public class NetworkUtils {
             destination.flagSn = 3; // it's not a supply nor demand node
             nodeList.add(destination);
 
-            if(t.isOriginOfNWA == 1 && t.tailNum.equals(tailNumberOfNWa)) {
+            /*if(t.isOriginOfNWA == 1 && t.tailNum.equals(tailNumberOfNWa)) {
                 Node sn = new Node();
                 sn.arcNumber =  t.originalArcNumber; //added for ease of coding in cplex modeling
                 sn.loc = t.orig_ASQP;
@@ -300,10 +302,59 @@ public class NetworkUtils {
                 dn.flagSn = 2; // it's not a supply nor demand node
                 destination.isDnNeighbor = true;
                 nodeList.add(dn);
-            }
+            }*/
 
         }
 
+    }
+
+    public static void populateNodesDest(List<Node> nodeList, List<TopNetworkArc> dnArcs, String tailNumber) {
+        for (TopNetworkArc arc: dnArcs) {
+            Node dn = new Node();
+            dn.arcNumber = arc.originalArcNumber;
+            dn.nodenum = 0;
+            dn.loc = arc.dest_ASQP;
+            dn.time = 80000000;
+            dn.aircraftTypeNode = arc.airType;
+            dn.tailNumber = arc.tailNum;
+            dn.flagSn = 2;
+            if (dn.tailNumber.equals(tailNumber)) {
+                logger.info("Creating destination node for " + dn.loc + " for time " + dn.time + " for tail " + dn.tailNumber);
+                nodeList.add(dn);
+            }
+        }
+    }
+
+    public static void populateNodesOrg(List<Node> nodeList, String tailNumber, Map<String, String> config){
+        FileReader fp = null;
+        try {
+            //fp = new FileReader("inputs"+ File.separator +"2days"+File.separator+ fileName);
+            fp = new FileReader(config.get("input_dir") + config.get("input_file_sn")+"_"+config.get("start_time")+config.get("input_file_sn_format") );
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        }
+            BufferedReader br = new BufferedReader(fp);
+                try {
+                    String line1;
+                    while ((line1  = br.readLine() )   != null) {
+                        Node sn = new Node();
+                        String[] temp = line1.trim().split("\\s*,\\s*");
+                        sn.arcNumber = Integer.parseInt(temp[0]);
+                        sn.nodenum = Integer.parseInt(temp[1]);
+                        sn.loc = temp[3];
+                        sn.time = 0;Integer.parseInt(temp[4]);
+                        sn.aircraftTypeNode = temp[5];
+                        sn.tailNumber = temp[6];
+                        sn.flagSn = 1;
+                        if (sn.tailNumber.equals(tailNumber)) {
+                            logger.info("Creating origin node for " + sn.loc + " for time " + sn.time + " for tail " + sn.tailNumber);
+                            nodeList.add(sn);
+                        }
+                    }
+
+                } catch (IOException e) {
+                    System.out.println("File opening error " + e);
+                }
     }
 /*
     //connection arcs
@@ -584,4 +635,22 @@ public class NetworkUtils {
         }
         return fpMap;
     }
+
+
+
+    /**
+     * This function will take in a map and an arc and check if the arc tail number is already in the map
+     * if it is there then it will update it else it will add a new entry.
+     */
+    public static void populateMapForDnInput(Map<String, TopNetworkArc> arcMap, TopNetworkArc arc) {
+        String tailNumber = arc.tailNum;
+        TopNetworkArc result = arcMap.get(tailNumber);
+        if (result == null ) {//first time no entry
+            arcMap.put(tailNumber, arc);
+        } else if (result.dest_time < arc.dest_time) {
+            arcMap.put(tailNumber, arc);
+        }
+    }
+
+
 }
