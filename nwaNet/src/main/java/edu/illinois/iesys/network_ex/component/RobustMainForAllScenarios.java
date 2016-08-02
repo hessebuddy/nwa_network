@@ -39,7 +39,6 @@ public class RobustMainForAllScenarios {
 
         }
         try {
-            //OptimizationFromFileForAllScenarios.solveModel2(config, network1,scenario);
             OptimizationFromFileForAllScenarios.solveModel2(config, networkMap);
         } catch (IloException e) {
             e.printStackTrace();
