@@ -85,8 +85,6 @@ public class OptimizationFromFileForAllScenarios {
         IloNumVar[][][] x = new IloNumVar[f][][];
         for (int i = 0; i < f; i++) {
             int numCopies = networkForScenarioZero.counterMap.get(i);
-            System.out.println("i:" + i);
-            System.out.println("numCopies:" + numCopies);
             cost_fuel[i] = new double[numCopies][]; // initialize the two dim array
             cost_swap[i] = new int[numCopies][]; // initialize the two dim array
             cost_delay[i] = new int[numCopies][]; // initialize the two dim array
@@ -164,17 +162,10 @@ public class OptimizationFromFileForAllScenarios {
 
         logger.info("Done assiging all the costs");
 
-        File file = new File("outputs" + File.separator + "constraint.txt");
-        FileOutputStream outputStream = null;
-        try {
-            outputStream = new FileOutputStream(file);
-        } catch (FileNotFoundException e) {
-            e.printStackTrace();
-        }
-
         //constrint 0 - realized decision has to be same over the scenarios
         for (int fIndex = 0; fIndex < f; fIndex++) {
-            if (((Integer.parseInt(configMap.get("start_time")) < networkForScenarioZero.arcs.get(fIndex).orig_time)) && (networkForScenarioZero.arcs.get(fIndex).orig_time <= Integer.parseInt(configMap.get("end_time")) )) {
+            logger.info("Creating the zero constraints " + fIndex);
+            if (((Integer.parseInt(configMap.get("start_time")) <= networkForScenarioZero.arcs.get(fIndex).orig_time)) && (networkForScenarioZero.arcs.get(fIndex).orig_time < Integer.parseInt(configMap.get("inter_time")) )) {
                 IloLinearNumExpr equalAcrossScenarios = cplex.linearNumExpr();
                 int numCopies = networkForScenarioZero.counterMap.get(fIndex);
                 for (int cIndex = 0; cIndex < numCopies; cIndex++) {
@@ -320,7 +311,7 @@ public class OptimizationFromFileForAllScenarios {
                 }
             }
 
-            File fout1 = new File("outputs" + File.separator + "fuel_cost.txt");
+            File fout1 = new File(configMap.get("output_dir_name") + "fuel_cost.txt");
             FileOutputStream fos1 = null;
             try {
                 fos1 = new FileOutputStream(fout1);

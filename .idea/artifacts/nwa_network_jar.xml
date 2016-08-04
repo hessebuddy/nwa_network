@@ -3,13 +3,13 @@
     <output-path>$PROJECT_DIR$/out/artifacts/nwa_network_jar</output-path>
     <root id="archive" name="nwa_network.jar">
       <element id="module-output" name="nwa_network" />
+      <element id="library" level="project" name="Maven: javax.jms:jms:1.1" />
       <element id="library" level="project" name="Maven: com.sun.jmx:jmxri:1.2.1" />
+      <element id="library" level="project" name="Maven: com.sun.jdmk:jmxtools:1.2.1" />
+      <element id="extracted-dir" path="$USER_HOME$/Applications/IBM/ILOG/CPLEX_Studio125/cplex/lib/cplex.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$MAVEN_REPOSITORY$/javax/activation/activation/1.1/activation-1.1.jar" path-in-jar="/" />
       <element id="extracted-dir" path="$MAVEN_REPOSITORY$/javax/mail/mail/1.4/mail-1.4.jar" path-in-jar="/" />
       <element id="extracted-dir" path="$MAVEN_REPOSITORY$/log4j/log4j/1.2.15/log4j-1.2.15.jar" path-in-jar="/" />
-      <element id="library" level="project" name="Maven: com.sun.jdmk:jmxtools:1.2.1" />
-      <element id="library" level="project" name="Maven: javax.jms:jms:1.1" />
-      <element id="extracted-dir" path="$MAVEN_REPOSITORY$/javax/activation/activation/1.1/activation-1.1.jar" path-in-jar="/" />
-      <element id="file-copy" path="$USER_HOME$/Applications/IBM/ILOG/CPLEX_Studio125/cplex/lib/cplex.jar" />
     </root>
   </artifact>
 </component>

@@ -32,6 +32,7 @@ public class NetworkForDisruptionForAllScenarios {
     Map<Integer, Integer> indexForArcNumMap; //map between index and original arc number
     Map<String, String> configMap;
     Map<String, TopNetworkArc> dnInputMap;
+    Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMap; // map for scenario number as key and DeptTimeDelayMap as value
     public NetworkForDisruptionForAllScenarios(Map<String, String> config, int scenarioPassed) {
         configMap = config;
         dnInputMap = new HashMap<>();
@@ -45,6 +46,8 @@ public class NetworkForDisruptionForAllScenarios {
         typeTailMap = new HashMap<String, SortedSet<String>>();
         reverseLookUpForTailNumber = new HashMap<String, String>();
         turnTimeMap = new HashMap<String, Integer>();
+        scenrioDeptTimeDelayMap = new HashMap<Integer, Map<Integer, Double>> ();
+
         scenario = scenarioPassed;
         NWa.connectionArcNumber = 0; //setting to zero every time a new network is created
         NWa.counterForNWa = 0; //setting to zero every time a new network is created
@@ -78,11 +81,14 @@ public class NetworkForDisruptionForAllScenarios {
 
         FileReader fp = null;
         FileReader fp1 = null;
+        FileReader fpScenario = null;
+
         FileWriter fileWriterForConnectionArcs = null;
         try {
             doTwisting = true;
             fp = new FileReader(configMap.get("input_dir")+ configMap.get("input_file_sch"));
             fp1 = new FileReader(configMap.get("input_dir")+configMap.get("input_file_fp"));
+            fpScenario = new FileReader(configMap.get("input_dir")+configMap.get("input_file_scheduleDep"));
         } catch (FileNotFoundException e1) {
             // TODO Auto-generated catch block
             e1.printStackTrace();
@@ -96,7 +102,45 @@ public class NetworkForDisruptionForAllScenarios {
 
         BufferedReader br = new BufferedReader(fp);
         BufferedReader br1 = new BufferedReader(fp1);
+        BufferedReader brScenario = new BufferedReader(fpScenario);
 
+        File fout_temp = new File("key.txt");
+        FileOutputStream fos_temp = null;
+        try {
+            fos_temp = new FileOutputStream(fout_temp);
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        }
+        BufferedWriter bw_temp = new BufferedWriter(new OutputStreamWriter(fos_temp));
+
+        //read disruption scenario for departure time
+        try {
+            String lineScenario = brScenario.readLine();
+            String cellHour[] = lineScenario.trim().split("\\s*,\\s*");
+
+            lineScenario = brScenario.readLine();
+            String cellMin[] = lineScenario.trim().split("\\s*,\\s*");
+
+            int scenario_row = 0;
+            while ((lineScenario = brScenario.readLine()) != null) {
+                String delayValues[] = lineScenario.trim().split("\\s*,\\s*");
+                Map<Integer,Double> deptTimeDelayMap = new HashMap();
+                for(int col=0; col<72 ; col++){
+                    int deptTimeDelayMapKey = Integer.parseInt(cellHour[col])*3600+Integer.parseInt(cellMin[col])*15*60;
+                    deptTimeDelayMap.put(deptTimeDelayMapKey,  Double.parseDouble(delayValues[col]) );
+                }
+                scenrioDeptTimeDelayMap.put(scenario_row,deptTimeDelayMap );
+                //bw_temp.write("key for scenarioMap:" + scenario_row + " key set:" + scenrioDeptTimeDelayMap.get(scenario_row).keySet() + "size:" + scenrioDeptTimeDelayMap.get(scenario_row).size());
+                //bw_temp.write("\n");
+                scenario_row = scenario_row+1;
+            }
+            } catch (IOException e) {
+                logger.info("IO Exception " + e.getMessage());
+            }
+
+
+
+        //read flight plan data
         Pattern p = Pattern.compile("(number_of_flightlegs = )(\\d+)");
 
         try {
@@ -169,6 +213,29 @@ public class NetworkForDisruptionForAllScenarios {
         arcs = new ArrayList<TopNetworkArc>();
         reverseLookupForConnectionArc = new HashMap<Integer, TopConnectionArc>();
 
+        ArrayList<Integer> timeList = new ArrayList();
+        for(int t=6; t<24; t++ ) {
+            for( int m=1;m<5 ; m++){
+                timeList.add(t*3600 + m*15*60);
+            }
+
+        }
+
+        for(int i=0; i<timeList.size();i++){
+            try {
+                bw_temp.write("i:"+i+" value:"+timeList.get(i));
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+        try {
+            bw_temp.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+
+        // read flight schedule input
 		/*
 		 * This loop is used to populate the variables of the arcs nodes and
 		 * flight legs 1 4 203 MSY 253 IAH 985 1095 1
@@ -193,7 +260,22 @@ public class NetworkForDisruptionForAllScenarios {
                 f_leg.isOriginOfTimeNet = Integer.parseInt(splitValues[11]); // does it belong to the origin of time space network
                 f_leg.isDestinationOfTImeNet = Integer.parseInt(splitValues[12]); // does it belong to the destination of time space network
                 f_leg.flightTime = Double.parseDouble(splitValues[13]); // flight time in minutes
-                f_leg.delay1 = Integer.parseInt(splitValues[14 + scenario]); // delay from scenario 1 -14
+                //f_leg.delay1 = Integer.parseInt(splitValues[14 + scenario]); // delay from scenario 1 -14
+                f_leg.delay1=0;
+
+                System.out.println(" line:"+line);
+                int delay_idx = timeList.get(0);
+                if(f_leg.org.equals("LGA") ) {
+                    for(int i=0; i<timeList.size()-1; i++) {
+                        if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
+                            delay_idx = timeList.get(i+1);
+                        }
+                    }
+                }
+
+                f_leg.delay1 = scenrioDeptTimeDelayMap.get(scenario).get(delay_idx);
+                logger.info("delay:" +f_leg.delay1);
+
 
                 if (tailNumberCiMap.get(tailNum) == null) {
                     Set<String> setOfCIOrgDest = new HashSet<String>();
@@ -335,7 +417,9 @@ public class NetworkForDisruptionForAllScenarios {
             for (int i = 0; i < arcContainers.size(); i++) {
                 logger.info("tail num: " + entry1.getKey() + " " + arcContainers.get(i).copyNum + " " +  arcContainers.get(i).arc1.flight_num + " " + arcContainers.get(i).arc1.tailNum);
                 try {
-                    bw3.write("tail num: " + entry1.getKey() + " " + "flight number: " + arcContainers.get(i).arc1.flight_num + " " + "flight-tail number: " + arcContainers.get(i).arc1.tailNum);
+                    bw3.write("tail num: " + entry1.getKey() + " " + "flight number: " + arcContainers.get(i).arc1.flight_num + " "
+                            + "flight-tail number: " + arcContainers.get(i).arc1.tailNum
+                            +"delay:" +arcContainers.get(i).arc1.delay);
                     bw3.write("\n");
                 } catch (IOException e) {
                     e.printStackTrace();

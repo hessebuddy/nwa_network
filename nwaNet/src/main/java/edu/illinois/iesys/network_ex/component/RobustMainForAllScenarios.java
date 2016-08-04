@@ -46,7 +46,6 @@ public class RobustMainForAllScenarios {
             e.printStackTrace();
         }
 
-
     }
 
     public static Map<String, String> parseFile(String fileLocation) {

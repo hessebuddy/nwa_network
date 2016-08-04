@@ -1,6 +1,8 @@
-input_dir=inputs/2days/
+input_dir=/Users/janel/git/nwa_network/inputs/2days/
 input_file_sch=TypeA319_dis_2Tails.csv
 input_file_fp=fp_A319.csv
+input_file_scheduleDep=dep_delays_simul_LGA_20140717.csv
+input_file_scheduleArr=arr_delays_simul_LGA_20140717.csv
 input_file_sn=sn
 input_file_sn_format=.txt
 input_file_dn=TypeA319_dn_2Tails.csv

@@ -1,11 +1,14 @@
-input_dir=inputs/2days/
+input_dir=/Users/janel/git/nwa_network/inputs/2days/
 input_file_sch=TypeA319_dis.csv
 input_file_fp=fp_A319.csv
+input_file_scheduleDep=dep_delays_simul_LGA_20140717.csv
+input_file_scheduleArr=arr_delays_simul_LGA_20140717.csv
 input_file_sn=TypeA319_sn
 input_file_sn_format=.csv
 input_file_dn=TypeA319_dn.csv
 output_file_sn=sn
 fleet_type=TypeA319
-output_dir_name=baseWithFP_cancellationChange_newFuel0.128_delta
+output_dir_name=/Users/janel/git/nwa_network/TypeA319/outputs/
+output_constratins=/Users/janel/git/nwa_network/outputs/
 fuel_weight=0.128
 cancel_cost=34922
