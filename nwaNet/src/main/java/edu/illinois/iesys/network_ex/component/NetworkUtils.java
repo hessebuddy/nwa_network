@@ -265,7 +265,7 @@ public class NetworkUtils {
                         Node sn = new Node();
                         String[] temp = line1.trim().split("\\s*,\\s*");
                         sn.arcNumber = Integer.parseInt(temp[0]);
-                        sn.nodenum = Integer.parseInt(temp[1]);
+                        sn.nodenum = Integer.parseInt(temp[2]);
                         sn.loc = temp[3];
                         sn.time = 0;Integer.parseInt(temp[4]);
                         sn.aircraftTypeNode = temp[5];
@@ -384,7 +384,6 @@ public class NetworkUtils {
 
         for(TopNetworkArc narc:networkArcList) {
             try {
-                //bw.write(narc.flight_num + narc.orig_ASQP + narc.dest_ASQP + " " +narc.airType + " " +"CI" + Integer.toString(narc.CI) + " " + Integer.toString(narc.dest_time - narc.orig_time)  +" " +Integer.toString(narc.fuelBurn));
                 bw.write(narc.originalArcNumber + " " + narc.orig_ASQP + "_"+ narc.dest_ASQP + "_" +narc.airType + " " +"CI"
                         + Integer.toString(narc.CI) + " " + Integer.toString(narc.dest_time - narc.orig_time) +" " + narc.dest_time  + " " +narc.orig_time +" " +narc.fuelBurn );
             } catch (IOException e) {
@@ -425,26 +424,7 @@ public class NetworkUtils {
                 //origin, destination, fleet type, schedule time, ci0time, ci30time, ci70time, ci100time, ci700time, ci0fuel, ci30fuel, ci70fuel, ci100fuel, ci700fuel
                 String[] temp = line1.trim().split("\\s*,\\s*");
 
-                String org = temp[0];
-                String dest = temp[1];
-                String ftype = temp[2];
-                String ci0Time = temp[3];
-                String ci30Time = temp[4];
-                String ci70Time = temp[5];
-                String ci100Time = temp[6];
-                String ci700Time = temp[7];
-                String fuel0 = temp[8];
-                String fuel30 = temp[9];
-                String fuel70 = temp[10];
-                String fuel100 = temp[11];
-                String fuel700 = temp[12];
-
                 String ciKey = temp[0] + temp[1] + temp[2]; //origin + destination + fleet type
-                String fpKey0 = temp[0] + temp[1] + temp[2] + "CI0";
-                String fpKey30 = temp[0] + temp[1] + temp[2] + "CI30";
-                String fpKey70 = temp[0] + temp[1] + temp[2] + "CI70";
-                String fpKey100 = temp[0] + temp[1] + temp[2] + "CI100";
-                String fpKey700 = temp[0] + temp[1] + temp[2] + "CI700";
 
                 SortedSet<Integer> a = ciMap.get(ciKey);
                 if (a == null) {
@@ -488,9 +468,6 @@ public class NetworkUtils {
                 //origin, destination, fleet type, schedule time, ci0time, ci30time, ci70time, ci100time, ci700time, ci0fuel, ci30fuel, ci70fuel, ci100fuel, ci700fuel
                 String[] temp = line1.trim().split("\\s*,\\s*");
 
-                String org = temp[0];
-                String dest = temp[1];
-                String ftype = temp[2];
                 String ci0Time = temp[3];
                 String ci30Time = temp[4];
                 String ci70Time = temp[5];
@@ -547,8 +524,6 @@ public class NetworkUtils {
                     fpMap.put(fpKey700, fuelBurnFlightTimeNew);
                 }
 
-                //System.out.println(fpKey);
-                //System.out.println("fpKey:"+fpKey +" "+"fpValue"+fpMap.get(fpKey));
             }
         } catch (Exception e) {
             e.printStackTrace();

@@ -306,6 +306,8 @@ public class NetworkForDisruptionForAllScenarios {
                     NetworkUtils.populateMapForDnInput(dnInputMap, tempArc);
                     logger.info(tempArc.tailNum + " " + tempArc.orig_ASQP);
                     logger.info(dnInputMap.get(tempArc.tailNum).dest_time+" "+dnInputMap.get(tempArc.tailNum).dest_ASQP);
+
+
                     leg_count = leg_count + 1;
                 }
 

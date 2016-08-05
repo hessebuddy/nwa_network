@@ -311,7 +311,7 @@ public class OptimizationFromFileForAllScenarios {
                 }
             }
 
-            File fout1 = new File(configMap.get("output_dir_name") + "fuel_cost.txt");
+            File fout1 = new File(configMap.get("fleet_type")+configMap.get("output_dir_name") + "fuel_cost.txt");
             FileOutputStream fos1 = null;
             try {
                 fos1 = new FileOutputStream(fout1);
@@ -365,7 +365,7 @@ public class OptimizationFromFileForAllScenarios {
         BufferedWriter bwResult = new BufferedWriter(new OutputStreamWriter(fosResult));
 
         if (res) {
-            System.out.println("obj= " + cplex.getObjValue());
+            System.out.println("obj= " + cplex.getObjValue()/numScenario);
             int sum_fuel = 0;
             int sum_swap = 0;
             int sum_delay = 0;
@@ -401,6 +401,7 @@ public class OptimizationFromFileForAllScenarios {
                                 break;
                             }
                         }
+
                         //populate snMap here
                         if (Integer.parseInt(configMap.get("start_time")) <= resultArc.arc1.orig_time && resultArc.arc1.orig_time < Integer.parseInt(configMap.get("inter_time"))) {
                             populateMapForSn(snMap, resultArc.arc1);
