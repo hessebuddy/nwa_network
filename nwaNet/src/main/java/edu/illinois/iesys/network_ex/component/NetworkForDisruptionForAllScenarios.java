@@ -427,7 +427,7 @@ public class NetworkForDisruptionForAllScenarios {
             List<TopNetworkArcContainer> arcContainers=entry1.getValue().getTopNetworkArcContainerList();
             String tailNum1 = entry1.getKey();
             for (int i = 0; i < arcContainers.size(); i++) {
-                logger.info("tail num: " + entry1.getKey() + " " + arcContainers.get(i).copyNum + " " +  arcContainers.get(i).arc1.flight_num + " " + arcContainers.get(i).arc1.tailNum);
+                logger.debug("tail num: " + entry1.getKey() + " " + arcContainers.get(i).copyNum + " " +  arcContainers.get(i).arc1.flight_num + " " + arcContainers.get(i).arc1.tailNum);
                 try {
                     bw3.write("tail num: " + entry1.getKey() + " " + "flight number: " + arcContainers.get(i).arc1.flight_num + " "
                             + "flight-tail number: " + arcContainers.get(i).arc1.tailNum
