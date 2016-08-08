@@ -95,7 +95,7 @@ public class NetworkForDisruptionForAllScenarios {
         }
 
         try {
-            fileWriterForConnectionArcs = new FileWriter( "connection_arcs.txt");
+            fileWriterForConnectionArcs = new FileWriter( "connection_arcs_"+scenario+".txt");
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -273,7 +273,17 @@ public class NetworkForDisruptionForAllScenarios {
                     }
                 }
 
-                f_leg.delay1 = scenrioDeptTimeDelayMap.get(scenario).get(delay_idx);
+                if(scenario ==0 && (Integer.parseInt(configMap.get("start_time")) <= f_leg.dept_t) &&
+                        (f_leg.dept_t < Integer.parseInt(configMap.get("inter_time")))) {
+                    f_leg.delay1 = scenrioDeptTimeDelayMap.get(scenario).get(delay_idx);
+                } else if (scenario > 0 && (Integer.parseInt(configMap.get("inter_time")) <= f_leg.dept_t)) {
+                    f_leg.delay1 = scenrioDeptTimeDelayMap.get(scenario).get(delay_idx);
+                } else if (scenario > 0 && (Integer.parseInt(configMap.get("start_time")) <= f_leg.dept_t) &&
+                        (f_leg.dept_t < Integer.parseInt(configMap.get("inter_time")))){
+                    f_leg.delay1 = scenrioDeptTimeDelayMap.get(0).get(delay_idx);
+                }
+
+                //f_leg.delay1 = scenrioDeptTimeDelayMap.get(scenario).get(delay_idx);
                 logger.info("delay:" +f_leg.delay1);
 
 
