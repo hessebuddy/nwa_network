@@ -2,10 +2,8 @@ package edu.illinois.iesys.network_ex.component;
 
 import ilog.concert.IloException;
 
-import java.io.BufferedReader;
-import java.io.FileNotFoundException;
-import java.io.FileReader;
-import java.io.IOException;
+import java.io.*;
+import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -22,7 +20,8 @@ public class RobustMainForAllScenarios {
         config.put("end_time",args[3]);
 
         //sceanrio as a key and corresponding network as a value
-        HashMap<Integer, NetworkForDisruptionForAllScenarios> networkMap = new HashMap<Integer, NetworkForDisruptionForAllScenarios>();
+        Map<Integer, NetworkForDisruptionForAllScenarios> networkMap =
+                new HashMap<Integer, NetworkForDisruptionForAllScenarios>();
 
         for (int i=0;i< Integer.parseInt(config.get("num_scenario"));i++) {
             int scenario = i;
@@ -38,6 +37,9 @@ public class RobustMainForAllScenarios {
             // TODO Auto-generated method stub
 
         }
+
+        printDelays(networkMap);
+
         try {
             OptimizationFromFileForAllScenarios.solveModel2(config, networkMap);
         } catch (IloException e) {
@@ -48,6 +50,49 @@ public class RobustMainForAllScenarios {
 
     }
 
+
+
+    public static void printDelays(Map<Integer, NetworkForDisruptionForAllScenarios> nMap) {
+        //open the csv to write
+
+        File fout_delay = new File("scenarioFlightDelay.csv");
+        FileOutputStream fos_delay = null;
+        try {
+            fos_delay = new FileOutputStream(fout_delay);
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        }
+        BufferedWriter bw_delay = new BufferedWriter(new OutputStreamWriter(fos_delay));
+
+        for (Map.Entry<Integer, NetworkForDisruptionForAllScenarios> entry: nMap.entrySet()) {
+            Integer scenario = entry.getKey();
+            NetworkForDisruptionForAllScenarios networkForDisruptionForAllScenarios = entry.getValue();
+            /*try {
+                bw_delay.write(scenario.toString());
+            } catch (IOException e) {
+                e.printStackTrace();
+            }*/
+            for(int i = 0; i < networkForDisruptionForAllScenarios.number_of_flightlegs; i++ ) {
+                try {
+
+                    bw_delay.write( new Integer (networkForDisruptionForAllScenarios.arcs.get(i).delay).toString());
+                    bw_delay.write(",");
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+            try {
+                bw_delay.write("\n");
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+        try {
+            bw_delay.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
 
     public static Map<String, String> parseFile(String fileLocation) {
         Map < String, String > mapOfConfig = new HashMap<String, String>();
