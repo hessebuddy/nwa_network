@@ -27,13 +27,13 @@ public class NetworkUtils {
         arc.orig_ASQP = F1.org;
         arc.dest_ASQP = F1.des;
         arc.orig_time = F1.dept_t + (int) (F1.delay1) *60;// origin time in seconds
+        arc.origTimeOfOriginalArc = arc.orig_time;
         if (F1.arrv_t < F1.dept_t)
             l = 1;
         else
             l = 0;
         arc.dest_time = arc.orig_time + (F1.arrv_t-F1.dept_t); //origin time + flight time
-
-
+        arc.destTimeofOriginalArc = arc.dest_time;
 
         //classify which haul the flight leg belong to
 
@@ -190,6 +190,8 @@ public class NetworkUtils {
         copyArc.tailNum = originalArc.tailNum;
         copyArc.CI = ci;
         copyArc.fuelBurn = fuelBurn;
+        copyArc.origTimeOfOriginalArc = originalArc.orig_time;
+        copyArc.destTimeofOriginalArc = originalArc.dest_time;
         originalArc.numberOfCopies = originalArc.numberOfCopies + 1; //we need to keep track current number of copies
 
         return copyArc;

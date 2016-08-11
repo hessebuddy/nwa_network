@@ -24,7 +24,7 @@ public class RobustMainForAllScenarios {
         //sceanrio as a key and corresponding network as a value
         HashMap<Integer, NetworkForDisruptionForAllScenarios> networkMap = new HashMap<Integer, NetworkForDisruptionForAllScenarios>();
 
-        for (int i=0;i<2;i++) {
+        for (int i=0;i<100;i++) {
             int scenario = i;
 
             NetworkForDisruptionForAllScenarios network1 = new NetworkForDisruptionForAllScenarios(config, scenario);

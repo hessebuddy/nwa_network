@@ -26,6 +26,8 @@ public class TopNetworkArc   {
     int haulType;
     int connectTime;
     int index;
+    int origTimeOfOriginalArc;
+    int destTimeofOriginalArc;
 
 
 }

@@ -24,20 +24,21 @@ public class OptimizationFromFileForAllScenarios {
         final int numScenarioIndex = 0;
 
 
-        NetworkForDisruptionForAllScenarios networkForScenarioZero = networkMap.get(numScenarioIndex);
-        int numberOfConnectionArcs = networkForScenarioZero.getTotalNumConnArcs();
+        NetworkForDisruptionForAllScenarios currentNetwork = networkMap.get(numScenarioIndex);
+        int numberOfConnectionArcs = currentNetwork.getTotalNumConnArcs();
         System.out.println("numConnArcs=" + numberOfConnectionArcs);
-        final int k = networkForScenarioZero.maxCopyNum; //# of flight copies
-        final int f = networkForScenarioZero.number_of_flightlegs; //# of flight legs
+        final int k = currentNetwork.maxCopyNum; //# of flight copies
+        final int f = currentNetwork.number_of_flightlegs; //# of flight legs
 
         System.out.println("number_of_flightlegs_considered f = " + f + " max_copies k = " + k);
 
-        Map<String, NWa> tailNWaMap = networkForScenarioZero.tailNWaMap;
+        Map<String, NWa> tailNWaMap = currentNetwork.tailNWaMap;
 
         double[][][] cost_fuel = new double[f][][];
         int[][][] cost_delay = new int[f][][];
         int[][][] cost_swap = new int[f][][];
         int[][] cost_cancel = new int[f][];
+
 
         IloCplex cplex = new IloCplex();
         //cplex.setParam(IloCplex.Param.MIP.Display, 4); //Decides what CPLEX reports to the screen
@@ -81,10 +82,11 @@ public class OptimizationFromFileForAllScenarios {
             y[i] = cplex.boolVarArray(numScenario);
         }
 
+
         //x_fk binary variable
         IloNumVar[][][] x = new IloNumVar[f][][];
         for (int i = 0; i < f; i++) {
-            int numCopies = networkForScenarioZero.counterMap.get(i);
+            int numCopies = currentNetwork.counterMap.get(i);
             cost_fuel[i] = new double[numCopies][]; // initialize the two dim array
             cost_swap[i] = new int[numCopies][]; // initialize the two dim array
             cost_delay[i] = new int[numCopies][]; // initialize the two dim array
@@ -101,7 +103,7 @@ public class OptimizationFromFileForAllScenarios {
         logger.info("Done creating x[i], y[i] and assigning fuel and swap costs");
         // initialization of fuel and swapping cost
         for (int arcNum = 0; arcNum < f; arcNum++) {
-            int numCopies = networkForScenarioZero.counterMap.get(arcNum);
+            int numCopies = currentNetwork.counterMap.get(arcNum);
             for (int col = 0; col < numCopies; col++) {
                 cost_fuel[arcNum][col] = new double[numScenario];
                 cost_swap[arcNum][col] = new int[numScenario];
@@ -113,7 +115,7 @@ public class OptimizationFromFileForAllScenarios {
         }
 
         //fuel cost
-        for (Map.Entry<String, NWa> entry1 : networkForScenarioZero.tailNWaMap.entrySet()) {
+        for (Map.Entry<String, NWa> entry1 : currentNetwork.tailNWaMap.entrySet()) {
             List<TopNetworkArcContainer> arcList = entry1.getValue().getTopNetworkArcContainerList();
             for (TopNetworkArcContainer arcContainer : arcList) {
                 int i = arcContainer.arc1.index;
@@ -139,7 +141,7 @@ public class OptimizationFromFileForAllScenarios {
 
 
         //delay cost
-        for (Map.Entry<String, NWa> entry1 : networkForScenarioZero.tailNWaMap.entrySet()) {
+        for (Map.Entry<String, NWa> entry1 : currentNetwork.tailNWaMap.entrySet()) {
             List<TopNetworkArcContainer> arcList = entry1.getValue().getTopNetworkArcContainerList();
             for (TopNetworkArcContainer arcContainer : arcList) {
                 int i = arcContainer.arc1.index;
@@ -162,23 +164,6 @@ public class OptimizationFromFileForAllScenarios {
 
         logger.info("Done assiging all the costs");
 
-        //constrint 0 - realized decision has to be same over the scenarios
-        for (int fIndex = 0; fIndex < f; fIndex++) {
-            logger.info("Creating the zero constraints " + fIndex);
-            if (((Integer.parseInt(configMap.get("start_time")) <= networkForScenarioZero.arcs.get(fIndex).orig_time))
-                    && (networkForScenarioZero.arcs.get(fIndex).orig_time < Integer.parseInt(configMap.get("inter_time")) )) {
-                IloLinearNumExpr equalAcrossScenarios = cplex.linearNumExpr();
-                int numCopies = networkForScenarioZero.counterMap.get(fIndex);
-                for (int cIndex = 0; cIndex < numCopies; cIndex++) {
-                    for (int qIndex = 1; qIndex < numScenario; qIndex++) {
-                        equalAcrossScenarios.addTerm(1, x[fIndex][cIndex][qIndex - 1]);
-                        equalAcrossScenarios.addTerm(-1, x[fIndex][cIndex][qIndex]);
-                        cplex.addEq(equalAcrossScenarios, 0);
-                    }
-
-                }
-            }
-        }
 
 
         //for loop across scenarios
@@ -212,7 +197,6 @@ public class OptimizationFromFileForAllScenarios {
                 e.printStackTrace();
             }
             int counter = 0;
-            int i = 0;
             List<TopConnectionArc> connectionArcList;
             connectionArcList = new ArrayList<>();
             String tailNum = null;
@@ -259,13 +243,30 @@ public class OptimizationFromFileForAllScenarios {
                             }
                             cplex.addEq(sumOfyx, 1);
                         } else if (node.flagSn == 3) {
-                            logger.trace("Node number is " + node.nodenum);
+                            logger.info("Node number is " + node.nodenum);
                             if (node.flight_tail == 1) {
-                                logger.trace("x[" + index3 + "][" + index4 + "]added to the outgoing");
-                                sumOfyx.addTerm(-1, x[index3][index4][scenarioIndex]);
+
+                                if((Integer.parseInt(configMap.get("start_time")) < networkFromMap.arcs.get(index3).origTimeOfOriginalArc) &&
+                                        (networkFromMap.arcs.get(index3).origTimeOfOriginalArc<=Integer.parseInt(configMap.get("inter_time")))){
+                                    logger.info("1.if: x[" + index3 + "][" + index4 + "]["+0+"]added to the outgoing org time " +
+                                            networkFromMap.arcs.get(index3).origTimeOfOriginalArc);
+                                    sumOfyx.addTerm(-1, x[index3][index4][0]);
+
+                                }else if(Integer.parseInt(configMap.get("inter_time")) <networkFromMap.arcs.get(index3).origTimeOfOriginalArc ) {
+                                    logger.info("2.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the outgoing time "
+                                            + networkFromMap.arcs.get(index3).origTimeOfOriginalArc);
+                                    sumOfyx.addTerm(-1, x[index3][index4][scenarioIndex]);
+                                }
                             } else {
-                                logger.trace("x[" + index3 + "][" + index4 + "]added to the incoming");
-                                sumOfyx.addTerm(1, x[index3][index4][scenarioIndex]);
+                                if((Integer.parseInt(configMap.get("start_time")) < networkFromMap.arcs.get(index3).origTimeOfOriginalArc) &&
+                                        (networkFromMap.arcs.get(index3).origTimeOfOriginalArc<=Integer.parseInt(configMap.get("inter_time")))){
+                                    logger.info("3.if: x[" + index3 + "][" + index4 + "]["+0+"]added to the incoming");
+                                    sumOfyx.addTerm(1, x[index3][index4][0]);
+
+                                }else if(Integer.parseInt(configMap.get("inter_time"))<networkFromMap.arcs.get(index3).origTimeOfOriginalArc) {
+                                    logger.info("4.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the incoming");
+                                    sumOfyx.addTerm(1, x[index3][index4][scenarioIndex]);
+                                }
                             }
                             for (int index : index1) { //outgoing
                                 logger.trace("y[" + index + "] is outgoing connection arc");
@@ -302,13 +303,22 @@ public class OptimizationFromFileForAllScenarios {
                 }
             }
 
+
             for (int ii = 0; ii < f; ii++) {
                 objectiveFunction.addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                 int numCopies = networkFromMap.counterMap.get(ii);
                 for (int j = 0; j < numCopies; j++) {
-                    objectiveFunction.addTerm(cost_fuel[ii][j][scenarioIndex], x[ii][j][scenarioIndex]);
-                    objectiveFunction.addTerm(cost_delay[ii][j][scenarioIndex], x[ii][j][scenarioIndex]);
-                    objectiveFunction.addTerm(cost_swap[ii][j][scenarioIndex], x[ii][j][scenarioIndex]);
+                    if((Integer.parseInt(configMap.get("start_time")) < networkFromMap.arcs.get(ii).origTimeOfOriginalArc) &&
+                            (networkFromMap.arcs.get(ii).origTimeOfOriginalArc<=Integer.parseInt(configMap.get("inter_time")))){
+                        objectiveFunction.addTerm(cost_fuel[ii][j][0], x[ii][j][0]);
+                        objectiveFunction.addTerm(cost_delay[ii][j][0], x[ii][j][0]);
+                        objectiveFunction.addTerm(cost_swap[ii][j][0], x[ii][j][0]);
+
+                    }else if(Integer.parseInt(configMap.get("inter_time"))<networkFromMap.arcs.get(ii).origTimeOfOriginalArc) {
+                        objectiveFunction.addTerm(cost_fuel[ii][j][scenarioIndex], x[ii][j][scenarioIndex]);
+                        objectiveFunction.addTerm(cost_delay[ii][j][scenarioIndex], x[ii][j][scenarioIndex]);
+                        objectiveFunction.addTerm(cost_swap[ii][j][scenarioIndex], x[ii][j][scenarioIndex]);
+                    }
                 }
             }
 
@@ -324,7 +334,9 @@ public class OptimizationFromFileForAllScenarios {
             for (int arcNum = 0; arcNum < f; arcNum++) {
                 int numCopies = networkFromMap.counterMap.get(arcNum);
                 for (int col = 0; col < numCopies; col++) {
-                    bw1.write(cost_fuel[arcNum][col] + " ");
+                    for(int scen=0; scen<numScenario; scen++){
+                        bw1.write(cost_fuel[arcNum][col][scen] + " ");
+                    }
                 }
                 bw1.write("\n");
             }
