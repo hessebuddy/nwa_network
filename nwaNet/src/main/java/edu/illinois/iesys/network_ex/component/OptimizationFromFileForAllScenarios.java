@@ -243,28 +243,28 @@ public class OptimizationFromFileForAllScenarios {
                             }
                             cplex.addEq(sumOfyx, 1);
                         } else if (node.flagSn == 3) {
-                            logger.info("Node number is " + node.nodenum);
+                            logger.trace("Node number is " + node.nodenum);
                             if (node.flight_tail == 1) {
 
                                 if((Integer.parseInt(configMap.get("start_time")) < networkFromMap.arcs.get(index3).origTimeOfOriginalArc) &&
                                         (networkFromMap.arcs.get(index3).origTimeOfOriginalArc<=Integer.parseInt(configMap.get("inter_time")))){
-                                    logger.info("1.if: x[" + index3 + "][" + index4 + "]["+0+"]added to the outgoing org time " +
+                                    logger.trace("1.if: x[" + index3 + "][" + index4 + "]["+0+"]added to the outgoing org time " +
                                             networkFromMap.arcs.get(index3).origTimeOfOriginalArc);
                                     sumOfyx.addTerm(-1, x[index3][index4][0]);
 
                                 }else if(Integer.parseInt(configMap.get("inter_time")) <networkFromMap.arcs.get(index3).origTimeOfOriginalArc ) {
-                                    logger.info("2.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the outgoing time "
+                                    logger.trace("2.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the outgoing time "
                                             + networkFromMap.arcs.get(index3).origTimeOfOriginalArc);
                                     sumOfyx.addTerm(-1, x[index3][index4][scenarioIndex]);
                                 }
                             } else {
                                 if((Integer.parseInt(configMap.get("start_time")) < networkFromMap.arcs.get(index3).origTimeOfOriginalArc) &&
                                         (networkFromMap.arcs.get(index3).origTimeOfOriginalArc<=Integer.parseInt(configMap.get("inter_time")))){
-                                    logger.info("3.if: x[" + index3 + "][" + index4 + "]["+0+"]added to the incoming");
+                                    logger.trace("3.if: x[" + index3 + "][" + index4 + "]["+0+"]added to the incoming");
                                     sumOfyx.addTerm(1, x[index3][index4][0]);
 
                                 }else if(Integer.parseInt(configMap.get("inter_time"))<networkFromMap.arcs.get(index3).origTimeOfOriginalArc) {
-                                    logger.info("4.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the incoming");
+                                    logger.trace("4.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the incoming");
                                     sumOfyx.addTerm(1, x[index3][index4][scenarioIndex]);
                                 }
                             }
