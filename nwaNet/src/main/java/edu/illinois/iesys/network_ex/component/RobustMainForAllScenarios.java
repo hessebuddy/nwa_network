@@ -24,7 +24,7 @@ public class RobustMainForAllScenarios {
         //sceanrio as a key and corresponding network as a value
         HashMap<Integer, NetworkForDisruptionForAllScenarios> networkMap = new HashMap<Integer, NetworkForDisruptionForAllScenarios>();
 
-        for (int i=0;i<100;i++) {
+        for (int i=0;i< Integer.parseInt(config.get("num_scenario"));i++) {
             int scenario = i;
 
             NetworkForDisruptionForAllScenarios network1 = new NetworkForDisruptionForAllScenarios(config, scenario);
@@ -47,6 +47,7 @@ public class RobustMainForAllScenarios {
         }
 
     }
+
 
     public static Map<String, String> parseFile(String fileLocation) {
         Map < String, String > mapOfConfig = new HashMap<String, String>();
