@@ -93,9 +93,9 @@ public class NetworkForDisruptionForAllScenarios {
             // TODO Auto-generated catch block
             e1.printStackTrace();
         }
-
         try {
-            fileWriterForConnectionArcs = new FileWriter( "connection_arcs_"+scenario+".txt");
+            fileWriterForConnectionArcs = new FileWriter( configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name")+
+                    File.separator + "connectionArcs" +File.separator+"connection_arcs_"+scenario+".txt");
         } catch (IOException e) {
             e.printStackTrace();
         }
