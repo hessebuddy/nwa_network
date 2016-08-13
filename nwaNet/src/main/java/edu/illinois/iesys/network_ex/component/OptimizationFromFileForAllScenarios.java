@@ -345,7 +345,7 @@ public class OptimizationFromFileForAllScenarios {
 
             bw1.close();
         } //end for loop for scenarios
-
+        
         logger.info("Going to solve the model now");
         cplex.addMinimize(objectiveFunction);
         long start = System.currentTimeMillis();
