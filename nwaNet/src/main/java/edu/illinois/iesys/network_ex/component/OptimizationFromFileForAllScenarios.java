@@ -360,9 +360,10 @@ public class OptimizationFromFileForAllScenarios {
             Path path = Paths.get(configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name"));
             Files.createDirectories(path);
         }
-        File fout2 = new File(configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name") + File.separator + "x_ij_" + configMap.get("fleet_type") + "_" + 0 + ".txt");
+        File fout2 = new File(configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name")
+                + File.separator + "realizedSchedule" +"_"+numScenario +File.separator+"x_ij_" + configMap.get("fleet_type") + "_" + 0 + ".txt");
         File foutResult = new File(configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name")+
-                File.separator + "realizedSchedule" +File.separator+ "realizedSchedule" + "_" + configMap.get("start_time") + "_" + configMap.get("inter_time") + ".txt");
+                File.separator + "realizedSchedule" +"_"+numScenario +File.separator+ "realizedSchedule" + "_" + configMap.get("start_time") + "_" + configMap.get("inter_time") + ".txt");
         FileOutputStream fos2 = null;
         try {
             fos2 = new FileOutputStream(fout2);
