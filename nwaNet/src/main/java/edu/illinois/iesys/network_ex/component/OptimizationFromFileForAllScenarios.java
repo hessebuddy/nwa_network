@@ -420,8 +420,8 @@ public class OptimizationFromFileForAllScenarios {
                         }
 
                         //populate snMap here
-                        if (Integer.parseInt(configMap.get("start_time")) <= resultArc.arc1.origTimeOfOriginalArc
-                                && resultArc.arc1.origTimeOfOriginalArc < Integer.parseInt(configMap.get("inter_time"))) {
+                        if (Integer.parseInt(configMap.get("start_time")) < resultArc.arc1.origTimeOfOriginalArc
+                                && resultArc.arc1.origTimeOfOriginalArc <= Integer.parseInt(configMap.get("inter_time"))) {
                             populateMapForSn(snMap, resultArc.arc1);
                         }
 

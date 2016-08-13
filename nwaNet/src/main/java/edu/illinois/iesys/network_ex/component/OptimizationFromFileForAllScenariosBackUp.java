@@ -181,6 +181,7 @@ public class OptimizationFromFileForAllScenariosBackUp {
         }
 
 
+
         //for loop across scenarios
         for (Map.Entry<Integer, NetworkForDisruptionForAllScenarios> entry : networkMap.entrySet()) {
             NetworkForDisruptionForAllScenarios networkFromMap = entry.getValue();

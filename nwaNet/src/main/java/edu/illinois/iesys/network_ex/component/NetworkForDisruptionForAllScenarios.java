@@ -273,13 +273,13 @@ public class NetworkForDisruptionForAllScenarios {
                     }
                 }
 
-                if(scenario ==0 && (Integer.parseInt(configMap.get("start_time")) <= f_leg.dept_t) &&
-                        (f_leg.dept_t < Integer.parseInt(configMap.get("inter_time")))) {
+                if(scenario ==0 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
+                        (f_leg.dept_t <= Integer.parseInt(configMap.get("inter_time")))) {
                     f_leg.delay1 = scenrioDeptTimeDelayMap.get(scenario).get(delay_idx);
-                } else if (scenario > 0 && (Integer.parseInt(configMap.get("inter_time")) <= f_leg.dept_t)) {
+                } else if (scenario > 0 && (Integer.parseInt(configMap.get("inter_time")) < f_leg.dept_t)) {
                     f_leg.delay1 = scenrioDeptTimeDelayMap.get(scenario).get(delay_idx);
-                } else if (scenario > 0 && (Integer.parseInt(configMap.get("start_time")) <= f_leg.dept_t) &&
-                        (f_leg.dept_t < Integer.parseInt(configMap.get("inter_time")))){
+                } else if (scenario > 0 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
+                        (f_leg.dept_t <= Integer.parseInt(configMap.get("inter_time")))){
                     f_leg.delay1 = scenrioDeptTimeDelayMap.get(0).get(delay_idx);
                 }
 
