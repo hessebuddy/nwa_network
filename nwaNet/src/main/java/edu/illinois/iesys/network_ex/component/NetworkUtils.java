@@ -256,6 +256,8 @@ public class NetworkUtils {
     public static void populateNodesOrg(List<Node> nodeList, String tailNumber, Map<String, String> config){
         FileReader fp = null;
         try {
+            logger.info("reading for creating sn nodes " + config.get("input_dir") +
+                    config.get("input_file_sn")+"_"+config.get("start_time")+config.get("input_file_sn_format") );
             fp = new FileReader(config.get("input_dir") + config.get("input_file_sn")+"_"+config.get("start_time")+config.get("input_file_sn_format") );
         } catch (FileNotFoundException e) {
             e.printStackTrace();
@@ -269,7 +271,7 @@ public class NetworkUtils {
                         sn.arcNumber = Integer.parseInt(temp[0]);
                         sn.nodenum = Integer.parseInt(temp[2]);
                         sn.loc = temp[3];
-                        sn.time = 0;Integer.parseInt(temp[4]);
+                        sn.time = Integer.parseInt(temp[4]);
                         sn.aircraftTypeNode = temp[5];
                         sn.tailNumber = temp[6];
                         sn.flagSn = 1;
@@ -283,7 +285,8 @@ public class NetworkUtils {
                     System.out.println("File opening error " + e);
                 }
     }
-/*
+
+    /*
     //connection arcs
     public static int populateConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
         for (int i = 0; i < nodesList.size()-1; i++) {
