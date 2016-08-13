@@ -185,7 +185,8 @@ public class OptimizationFromFileForAllScenarios {
 
             ///Read from file and create lists: nodenumber list, connection arc list for each NWa
             try {
-                fp = new FileReader("connection_arcs_"+scenarioIndex+".txt");
+                fp = new FileReader(configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name")+
+                        File.separator + "connectionArcs" +File.separator+"connection_arcs_"+scenarioIndex+".txt");
             } catch (FileNotFoundException e) {
                 e.printStackTrace();
             }
@@ -202,7 +203,7 @@ public class OptimizationFromFileForAllScenarios {
             String tailNum = null;
 
             //2nd constraint : updated (5/20/2015)
-            logger.info("creating second constraints");
+            logger.info("Creating second constraints");
             while (true) {
                 String[] temp = null;
                 if (line != null) {
@@ -322,6 +323,7 @@ public class OptimizationFromFileForAllScenarios {
                 }
             }
 
+
             File fout1 = new File(configMap.get("fleet_type")+configMap.get("output_dir_name") + "fuel_cost.txt");
             FileOutputStream fos1 = null;
             try {
@@ -358,8 +360,9 @@ public class OptimizationFromFileForAllScenarios {
             Path path = Paths.get(configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name"));
             Files.createDirectories(path);
         }
-        File fout2 = new File(configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name") + File.separator + "_ground" + "x_ij_" + configMap.get("fleet_type") + "_" + 0 + ".txt");
-        File foutResult = new File(configMap.get("input_dir") + "realizedSchedule" + "_" + configMap.get("start_time") + "_" + configMap.get("inter_time") + ".txt");
+        File fout2 = new File(configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name") + File.separator + "x_ij_" + configMap.get("fleet_type") + "_" + 0 + ".txt");
+        File foutResult = new File(configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name")+
+                File.separator + "realizedSchedule" +File.separator+ "realizedSchedule" + "_" + configMap.get("start_time") + "_" + configMap.get("inter_time") + ".txt");
         FileOutputStream fos2 = null;
         try {
             fos2 = new FileOutputStream(fout2);
@@ -416,8 +419,8 @@ public class OptimizationFromFileForAllScenarios {
                         }
 
                         //populate snMap here
-                        if (Integer.parseInt(configMap.get("start_time")) <= resultArc.arc1.orig_time
-                                && resultArc.arc1.orig_time < Integer.parseInt(configMap.get("inter_time"))) {
+                        if (Integer.parseInt(configMap.get("start_time")) <= resultArc.arc1.origTimeOfOriginalArc
+                                && resultArc.arc1.origTimeOfOriginalArc < Integer.parseInt(configMap.get("inter_time"))) {
                             populateMapForSn(snMap, resultArc.arc1);
                         }
 
@@ -453,7 +456,7 @@ public class OptimizationFromFileForAllScenarios {
                             sum_swap = sum_swap + swapHappened;
                         }
                         bw2.write((resultArc.arc1.index + 1) + " " + tailFromRev + "  " + "dep delay:  " + resultDelay + "  " + "arr delay:  " + resultarrDelay + "  " + "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " + swapHappened + " " + "haul type: " + resultArc.arc1.haulType);
-                        if ((Integer.parseInt(configMap.get("start_time")) < resultArc.arc1.orig_time) && resultArc.arc1.orig_time <= (Integer.parseInt(configMap.get("inter_time")))) {
+                        if ((Integer.parseInt(configMap.get("start_time")) < resultArc.arc1.origTimeOfOriginalArc) && resultArc.arc1.origTimeOfOriginalArc <= (Integer.parseInt(configMap.get("inter_time")))) {
                             bwResult.write((resultArc.arc1.index + 1) + "," + resultArc.arc1.orig_ASQP + "," + resultArc.arc1.dest_ASQP + "," +
                                     resultArc.arc1.orig_time + "," + resultArc.arc1.dest_time + "," + resultArc.arc1.airType + "," + resultArc.arc1.tailNum);
                         }
@@ -481,7 +484,10 @@ public class OptimizationFromFileForAllScenarios {
             //if not in map write the line as is
             //else update values and write the updated value to the new sn file
             FileReader snfp = null;
+
             snfp = new FileReader(configMap.get("input_dir") + configMap.get("input_file_sn") + "_" + configMap.get("start_time")
+                    + configMap.get("input_file_sn_format"));
+            logger.info("opening Sn for writing the new Sn" + configMap.get("input_dir") + configMap.get("input_file_sn") + "_" + configMap.get("start_time")
                     + configMap.get("input_file_sn_format"));
             BufferedReader snbr = new BufferedReader(snfp);
 
