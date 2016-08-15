@@ -361,7 +361,7 @@ public class OptimizationFromFileForAllScenarios {
             Files.createDirectories(path);
         }
         File fout2 = new File(configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name")
-                + File.separator + "realizedSchedule" +"_"+numScenario +File.separator+"x_ij_" + configMap.get("fleet_type") + "_" + 0 + ".txt");
+                + File.separator + "realizedSchedule" +"_"+numScenario +File.separator+"x_ij_" + configMap.get("fleet_type") + "_" + configMap.get("start_time") + ".txt");
         File foutResult = new File(configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name")+
                 File.separator + "realizedSchedule" +"_"+numScenario +File.separator+ "realizedSchedule" + "_" + configMap.get("start_time") + "_" + configMap.get("inter_time") + ".txt");
         FileOutputStream fos2 = null;
