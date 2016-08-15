@@ -64,6 +64,14 @@ public class Node implements Comparator<Node>, Comparable<Node>{
      *                              from being compared to this object.
      */
     public int compareTo(Node o) {
+        if (this.time == o.time) {
+            if (this.flagSn ==1 ) {
+                return -1;
+            }
+            if (o.flagSn == 1) {
+                return 1;
+            }
+        }
         return this.time - o.time;
     }
 
@@ -108,6 +116,14 @@ public class Node implements Comparator<Node>, Comparable<Node>{
      *                              being compared by this comparator.
      */
     public int compare(Node o1, Node o2) {
+        if (o1.time == o2.time) {
+            if (o1.flagSn ==1 ) {
+                return -1;
+            }
+            if (o2.flagSn == 1) {
+                return 1;
+            }
+        }
         return o1.time - o2.time;
     }
 }

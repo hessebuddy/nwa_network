@@ -271,7 +271,7 @@ public class NetworkUtils {
                         sn.arcNumber = Integer.parseInt(temp[0]);
                         sn.nodenum = Integer.parseInt(temp[2]);
                         sn.loc = temp[3];
-                        sn.time =Integer.parseInt(temp[4])-1;
+                        sn.time =Integer.parseInt(temp[4]);
                         sn.aircraftTypeNode = temp[5];
                         sn.tailNumber = temp[6];
                         sn.flagSn = 1;

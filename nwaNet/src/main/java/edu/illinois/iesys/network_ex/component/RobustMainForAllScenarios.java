@@ -9,7 +9,7 @@ import java.util.Map;
 
 public class RobustMainForAllScenarios {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException, IloException {
         Map<String, String> config = null;
         if (args.length > 0) {
              config = parseFile(args[0]);
@@ -19,20 +19,24 @@ public class RobustMainForAllScenarios {
         config.put("inter_time", args[2]);
         config.put("end_time",args[3]);
 
+        NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, 0);
+        orgNetwork.readTopSortedNetwork();
+
+        OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
+                orgNetwork,Integer.parseInt(config.get("num_scenario")));
+        optimizationAllScenario.addObjCon(config, orgNetwork, 0);
         //sceanrio as a key and corresponding network as a value
         Map<Integer, NetworkForDisruptionForAllScenarios> networkMap =
                 new HashMap<Integer, NetworkForDisruptionForAllScenarios>();
 
-        for (int i=0;i< Integer.parseInt(config.get("num_scenario"));i++) {
+        for (int i=1;i< Integer.parseInt(config.get("num_scenario"));i++) {
             int scenario = i;
 
             NetworkForDisruptionForAllScenarios network1 = new NetworkForDisruptionForAllScenarios(config, scenario);
 
             network1.readTopSortedNetwork();
 
-
-            networkMap.put(scenario, network1);
-
+            optimizationAllScenario.addObjCon(config, network1, scenario);
 
             // TODO Auto-generated method stub
 
@@ -41,7 +45,7 @@ public class RobustMainForAllScenarios {
         printDelays(networkMap);
 
         try {
-            OptimizationFromFileForAllScenarios.solveModel2(config, networkMap);
+            optimizationAllScenario.solveModel(config, orgNetwork);
         } catch (IloException e) {
             e.printStackTrace();
         } catch (IOException e) {
