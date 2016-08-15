@@ -378,6 +378,15 @@ public class OptimizationAllScenario {
             Path path = Paths.get(configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name"));
             Files.createDirectories(path);
         }
+
+        File fdir1 = new File(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
+                File.separator + "realizedSchedule" +"_"+numScenario );
+        if (!fdir1.exists()) {
+            Path path1 = Paths.get(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
+                    File.separator + "realizedSchedule" +"_"+numScenario);
+            Files.createDirectories(path1);
+        }
+
         File fout2 = new File(configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name")
                 + File.separator + "realizedSchedule" +"_"+numScenario +File.separator+"x_ij_" + configMap.get("fleet_type") + "_" + configMap.get("start_time") + ".txt");
         File foutResult = new File(configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name")+
