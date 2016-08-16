@@ -304,7 +304,7 @@ public class NetworkForDisruptionForAllScenarios {
                 }
 
                 //f_leg.delay1 = scenrioDeptTimeDelayMap.get(scenario).get(delay_idx);
-                logger.info("delay:" +f_leg.delay1);
+                logger.debug("delay:" +f_leg.delay1);
 
 
                 if (tailNumberCiMap.get(tailNum) == null) {
@@ -334,8 +334,8 @@ public class NetworkForDisruptionForAllScenarios {
                     arcs.add(tempArc); //add to the list
                     // get the dn map
                     NetworkUtils.populateMapForDnInput(dnInputMap, tempArc);
-                    logger.info(tempArc.tailNum + " " + tempArc.orig_ASQP);
-                    logger.info(dnInputMap.get(tempArc.tailNum).dest_time+" "+dnInputMap.get(tempArc.tailNum).dest_ASQP);
+                    logger.debug(tempArc.tailNum + " " + tempArc.orig_ASQP);
+                    logger.debug(dnInputMap.get(tempArc.tailNum).dest_time+" "+dnInputMap.get(tempArc.tailNum).dest_ASQP);
 
 
                     leg_count = leg_count + 1;
@@ -348,12 +348,12 @@ public class NetworkForDisruptionForAllScenarios {
 
         for(Map.Entry <String, SortedSet<Integer>> entry:ciMap.entrySet()) {
             String entryKey = entry.getKey();
-            logger.info("CI Here " + entryKey + " " + entry.getValue());
+            logger.debug("CI Here " + entryKey + " " + entry.getValue());
         }
 
         for(Map.Entry <String, List<Integer>> entry:fpMap.entrySet()) {
             String entryKey = entry.getKey();
-            logger.info("FP Here " + entryKey + " "  + entry.getValue());
+            logger.debug("FP Here " + entryKey + " "  + entry.getValue());
         }
 
         // typeFlightMap get values from list of original arcs
@@ -369,7 +369,7 @@ public class NetworkForDisruptionForAllScenarios {
         }
 
         for(TopNetworkArc f:arcs) {
-            logger.info("arcs Here: " + f.originalArcNumber);
+            logger.debug("arcs Here: " + f.originalArcNumber);
         }
 
         // typeTailMap get values from list of original arcs
@@ -472,7 +472,7 @@ public class NetworkForDisruptionForAllScenarios {
             //List<TopNetworkArc> topNetworkArcList = typeFlightMap.get(type); //get the list of arcs for this aircraft type
             if(airType.contains("B764"))
                 for(String tail:tailSet) {
-                    logger.info("type: " + airType + " " + tailSet);
+                    logger.debug("type: " + airType + " " + tailSet);
                 }
         }
      return 1;

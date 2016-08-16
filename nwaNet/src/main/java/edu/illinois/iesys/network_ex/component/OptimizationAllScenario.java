@@ -296,7 +296,7 @@ public class OptimizationAllScenario {
                     br.close();
                     break;
                 }
-                logger.info("tailNum: " + tailNum);
+                logger.debug("tailNum: " + tailNum);
                 nwa.setNodeList(null); //making node list null
                 nwa.setSetOfFlightLegs(null); // make flight legs null
                 connectionArcList = new ArrayList<>();
