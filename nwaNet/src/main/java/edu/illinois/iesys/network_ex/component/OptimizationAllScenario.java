@@ -552,22 +552,6 @@ public class OptimizationAllScenario {
         }
     }
 
-
-    //public static void solveModel2(NetworkForDisruptionReducedNWa network, int scenario) throws IloException, IOException {
-    /*public static void solveModel2(Map<String, String> configMap, Map<Integer, NetworkForDisruptionForAllScenarios> networkMap, int numScenarioIndex) throws IloException, IOException {
-
-
-
-        NetworkForDisruptionForAllScenarios currentNetwork = networkMap.get(numScenarioIndex);
-
-
-        //for loop across scenarios
-        for (Map.Entry<Integer, NetworkForDisruptionForAllScenarios> entry : networkMap.entrySet()) {
-
-        } //end for loop for scenarios
-
-    }*/
-
     /**
      * This function will take in a map and an arc and check if the arc tail number is already in the map
      * if it is there then it will update it else it will not do anything

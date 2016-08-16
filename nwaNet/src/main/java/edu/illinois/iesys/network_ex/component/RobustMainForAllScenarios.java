@@ -29,10 +29,11 @@ public class RobustMainForAllScenarios {
         Map<Integer, NetworkForDisruptionForAllScenarios> networkMap =
                 new HashMap<Integer, NetworkForDisruptionForAllScenarios>();
 
+        NetworkForDisruptionForAllScenarios network1;
         for (int i=1;i< Integer.parseInt(config.get("num_scenario"));i++) {
             int scenario = i;
 
-            NetworkForDisruptionForAllScenarios network1 = new NetworkForDisruptionForAllScenarios(config, scenario);
+            network1 = new NetworkForDisruptionForAllScenarios(config, scenario);
 
             network1.readTopSortedNetwork();
 

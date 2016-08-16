@@ -337,7 +337,7 @@ public class NetworkForDisruption {
             for(String tail:tailSet) {
                 NWa newNWa = new NWa(tail, topNetworkArcList , max_window, interv, ciMap, fpMap,
                         counterMap,fileWriterForConnectionArcs,
-                        configMap, new ArrayList<TopNetworkArc>(dnInputMap.values()));
+                        configMap, new ArrayList<TopNetworkArc>(dnInputMap.values()), null);
                 tailNWaMap.put(tail, newNWa);
             }
         }

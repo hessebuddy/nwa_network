@@ -253,19 +253,8 @@ public class NetworkUtils {
         }
     }
 
-    public static void populateNodesOrg(List<Node> nodeList, String tailNumber, Map<String, String> config){
-        FileReader fp = null;
-        try {
-            logger.info("reading for creating sn nodes " + config.get("input_dir") +
-                    config.get("input_file_sn")+"_"+config.get("start_time")+config.get("input_file_sn_format") );
-            fp = new FileReader(config.get("input_dir") + config.get("input_file_sn")+"_"+config.get("start_time")+config.get("input_file_sn_format") );
-        } catch (FileNotFoundException e) {
-            e.printStackTrace();
-        }
-            BufferedReader br = new BufferedReader(fp);
-                try {
-                    String line1;
-                    while ((line1  = br.readLine() )   != null) {
+    public static void populateNodesOrg(List<Node> nodeList, String tailNumber, List<String> snFileLines){
+                    for(String line1: snFileLines) {
                         Node sn = new Node();
                         String[] temp = line1.trim().split("\\s*,\\s*");
                         sn.arcNumber = Integer.parseInt(temp[0]);
@@ -280,10 +269,6 @@ public class NetworkUtils {
                             nodeList.add(sn);
                         }
                     }
-
-                } catch (IOException e) {
-                    System.out.println("File opening error " + e);
-                }
     }
 
     /*

@@ -33,6 +33,7 @@ public class NetworkForDisruptionForAllScenarios {
     Map<String, String> configMap;
     Map<String, TopNetworkArc> dnInputMap;
     Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMap; // map for scenario number as key and DeptTimeDelayMap as value
+    List<String> snFileLines;
     public NetworkForDisruptionForAllScenarios(Map<String, String> config, int scenarioPassed) {
         configMap = config;
         dnInputMap = new HashMap<>();
@@ -47,6 +48,7 @@ public class NetworkForDisruptionForAllScenarios {
         reverseLookUpForTailNumber = new HashMap<String, String>();
         turnTimeMap = new HashMap<String, Integer>();
         scenrioDeptTimeDelayMap = new HashMap<Integer, Map<Integer, Double>> ();
+        snFileLines = new ArrayList<>();
 
         scenario = scenarioPassed;
         NWa.connectionArcNumber = 0; //setting to zero every time a new network is created
@@ -78,6 +80,24 @@ public class NetworkForDisruptionForAllScenarios {
         this.totalNumConnArcs = totalNumConnArcs;
     }
     public int readTopSortedNetwork() {
+
+        FileReader fpSn = null;
+        try {
+            logger.info("reading for creating sn nodes " + configMap.get("input_dir") +
+                    configMap.get("input_file_sn")+"_"+configMap.get("start_time")+configMap.get("input_file_sn_format") );
+            fpSn = new FileReader(configMap.get("input_dir") + configMap.get("input_file_sn")+"_"+configMap.get("start_time")+configMap.get("input_file_sn_format") );
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        }
+        BufferedReader brSn = new BufferedReader(fpSn);
+        try {
+            String line1;
+            while ((line1  = brSn.readLine() )   != null) {
+                snFileLines.add(line1);
+            }
+        } catch (IOException e) {
+            System.out.println("File opening error " + e);
+        }
 
         FileReader fp = null;
         FileReader fp1 = null;
@@ -377,7 +397,7 @@ public class NetworkForDisruptionForAllScenarios {
             NetworkUtils.createNewArcs(topNetworkArcList, max_window, interv, ciMap, fpMap);
             for(String tail:tailSet) {
                 NWa newNWa = new NWa(tail, topNetworkArcList , max_window, interv, ciMap, fpMap,
-                        counterMap,fileWriterForConnectionArcs, configMap, new ArrayList<TopNetworkArc>(dnInputMap.values()));
+                        counterMap,fileWriterForConnectionArcs, configMap, new ArrayList<TopNetworkArc>(dnInputMap.values()), snFileLines);
                         tailNWaMap.put(tail, newNWa);
             }
         }
