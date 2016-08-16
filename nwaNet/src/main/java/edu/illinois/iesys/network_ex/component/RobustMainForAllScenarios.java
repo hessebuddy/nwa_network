@@ -1,6 +1,7 @@
 package edu.illinois.iesys.network_ex.component;
 
 import ilog.concert.IloException;
+import org.apache.log4j.Logger;
 
 import java.io.*;
 import java.math.BigInteger;
@@ -8,6 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class RobustMainForAllScenarios {
+    private static Logger logger = Logger.getLogger(RobustMainForAllScenarios.class);
 
     public static void main(String[] args) throws IOException, IloException {
         Map<String, String> config = null;
@@ -36,8 +38,11 @@ public class RobustMainForAllScenarios {
             network1 = new NetworkForDisruptionForAllScenarios(config, scenario);
 
             network1.readTopSortedNetwork();
-
+            long start = System.currentTimeMillis();
             optimizationAllScenario.addObjCon(config, network1, scenario);
+            long end = System.currentTimeMillis();
+            logger.info("Total time to add scenario " + scenario + " : "+ (end - start) / (1000) + " secs");
+
 
             // TODO Auto-generated method stub
 
