@@ -85,7 +85,8 @@ public class NetworkForDisruptionForAllScenarios {
         try {
             logger.info("reading for creating sn nodes " + configMap.get("input_dir") +
                     configMap.get("input_file_sn")+"_"+configMap.get("start_time")+configMap.get("input_file_sn_format") );
-            fpSn = new FileReader(configMap.get("input_dir") + configMap.get("input_file_sn")+"_"+configMap.get("start_time")+configMap.get("input_file_sn_format") );
+            fpSn = new FileReader(configMap.get("input_dir") + configMap.get("input_file_sn")+"_"+configMap.get("start_time")
+                    +configMap.get("input_file_sn_format") );
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }
