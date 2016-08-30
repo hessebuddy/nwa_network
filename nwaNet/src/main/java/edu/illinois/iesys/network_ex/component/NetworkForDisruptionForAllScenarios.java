@@ -281,7 +281,8 @@ public class NetworkForDisruptionForAllScenarios {
                 f_leg.isOriginOfTimeNet = Integer.parseInt(splitValues[11]); // does it belong to the origin of time space network
                 f_leg.isDestinationOfTImeNet = Integer.parseInt(splitValues[12]); // does it belong to the destination of time space network
                 f_leg.flightTime = Double.parseDouble(splitValues[13]); // flight time in minutes
-                //f_leg.delay1 = Integer.parseInt(splitValues[14 + scenario]); // delay from scenario 1 -14
+                //f_leg.delay1 = Integer.parseInt(splitValues[14 + 3]); // delay from scenario 1 -14
+
                 f_leg.delay1=0;
 
                 System.out.println(" line:"+line);
@@ -294,15 +295,14 @@ public class NetworkForDisruptionForAllScenarios {
                     }
                 }
 
-                if(scenario ==0 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
+                if(scenario >= 0 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
                         (f_leg.dept_t <= Integer.parseInt(configMap.get("inter_time")))) {
-                    f_leg.delay1 = scenrioDeptTimeDelayMap.get(scenario).get(delay_idx);
+                    //f_leg.delay1 = scenrioDeptTimeDelayMap.get(scenario).get(delay_idx);
+                    f_leg.delay1 = Integer.parseInt(splitValues[14 + 9]);
                 } else if (scenario > 0 && (Integer.parseInt(configMap.get("inter_time")) < f_leg.dept_t)) {
                     f_leg.delay1 = scenrioDeptTimeDelayMap.get(scenario).get(delay_idx);
-                } else if (scenario > 0 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
-                        (f_leg.dept_t <= Integer.parseInt(configMap.get("inter_time")))){
-                    f_leg.delay1 = scenrioDeptTimeDelayMap.get(0).get(delay_idx);
                 }
+
 
                 //f_leg.delay1 = scenrioDeptTimeDelayMap.get(scenario).get(delay_idx);
                 logger.debug("delay:" +f_leg.delay1);
