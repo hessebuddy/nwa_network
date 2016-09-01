@@ -380,17 +380,17 @@ public class OptimizationAllScenario {
         }
 
         File fdir1 = new File(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
-                File.separator + "realizedSchedule" +"_"+numScenario );
+                File.separator + "realizedSchedule" +"_"+numScenario + "_" + configMap.get("current_scenario"));
         if (!fdir1.exists()) {
             Path path1 = Paths.get(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
-                    File.separator + "realizedSchedule" +"_"+numScenario);
+                    File.separator + "realizedSchedule" +"_"+numScenario + "_" + configMap.get("current_scenario"));
             Files.createDirectories(path1);
         }
 
         File fout2 = new File(configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name")
-                + File.separator + "realizedSchedule" +"_"+numScenario +File.separator+"x_ij_" + configMap.get("fleet_type") + "_" + configMap.get("start_time") + ".txt");
+                + File.separator + "realizedSchedule" +"_"+numScenario + "_" + configMap.get("current_scenario") +File.separator+"x_ij_" + configMap.get("fleet_type") + "_" + configMap.get("start_time") + ".txt");
         File foutResult = new File(configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name")+
-                File.separator + "realizedSchedule" +"_"+numScenario +File.separator+ "realizedSchedule" + "_" + configMap.get("start_time") + "_" + configMap.get("inter_time") + ".txt");
+                File.separator + "realizedSchedule" +"_"+numScenario + "_" + configMap.get("current_scenario")+File.separator+ "realizedSchedule" + "_" + configMap.get("start_time") + "_" + configMap.get("inter_time") + ".txt");
         FileOutputStream fos2 = null;
         try {
             fos2 = new FileOutputStream(fout2);
