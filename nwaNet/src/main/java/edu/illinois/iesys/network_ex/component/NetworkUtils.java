@@ -76,7 +76,8 @@ public class NetworkUtils {
      * positive values means increasing block time
      * negative is reducing
      */
-    public static int createNewArcs(List<TopNetworkArc> arcList, int maxWindow, int interval, Map<String, SortedSet<Integer>> ciMap, Map<String, List<Integer>> fpMap) {
+    public static int createNewArcs(List<TopNetworkArc> arcList, int maxWindow, int interval, Map<String, SortedSet<Integer>> ciMap,
+                                    Map<String, List<Integer>> fpMap) {
         int numberArcs = arcList.size();
         int longHaul = 0;
 

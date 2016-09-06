@@ -14,7 +14,7 @@ import java.nio.file.Paths;
 import java.util.*;
 
 public class OptimizationAllScenario {
-    private static Logger logger = Logger.getLogger(Optimization.class);
+    private static Logger logger = Logger.getLogger(OptimizationAllScenario.class);
     public IloCplex cplex;
     public IloLinearNumExpr objectiveFunction;
 
@@ -177,7 +177,7 @@ public class OptimizationAllScenario {
         FileReader fp = null;
         Map<String, List<String>> snMap = new HashMap<>();
         final int f = network.number_of_flightlegs; //# of flight legs
-
+        int start_time = Integer.parseInt(configMap.get("start_time"));
 
         //final int numScenario = networkMap.size();
         int numScenario = Integer.parseInt(configMap.get("num_scenario"));

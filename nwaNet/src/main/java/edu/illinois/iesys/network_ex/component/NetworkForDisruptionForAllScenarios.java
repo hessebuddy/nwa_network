@@ -285,7 +285,7 @@ public class NetworkForDisruptionForAllScenarios {
 
                 f_leg.delay1=0;
 
-                System.out.println(" line:"+line);
+                logger.debug(" line:"+line);
                 int delay_idx = timeList.get(0);
                 if(f_leg.org.equals("LGA") ) {
                     for(int i=0; i<timeList.size()-1; i++) {
@@ -419,7 +419,8 @@ public class NetworkForDisruptionForAllScenarios {
                 Integer copyNumber = topNetworkArcContainer.copyNum;
                 String keyForReverseLookUp =  arcNumber.toString() + "-" + copyNumber.toString();
                 String valueForReverseLookUp = nwa.getTailNumber();
-                reverseLookUpForTailNumber.put(keyForReverseLookUp,valueForReverseLookUp); //this is storing the arc's copy belongs to which tail number's nwa
+                reverseLookUpForTailNumber.put(keyForReverseLookUp,valueForReverseLookUp);
+                //this is storing the arc's copy belongs to which tail number's nwa
             }
 
         }
