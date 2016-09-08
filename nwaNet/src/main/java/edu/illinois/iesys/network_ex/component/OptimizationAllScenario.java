@@ -178,6 +178,7 @@ public class OptimizationAllScenario {
         Map<String, List<String>> snMap = new HashMap<>();
         final int f = network.number_of_flightlegs; //# of flight legs
         int start_time = Integer.parseInt(configMap.get("start_time"));
+        int inter_time =Integer.parseInt(configMap.get("inter_time"));
 
         //final int numScenario = networkMap.size();
         int numScenario = Integer.parseInt(configMap.get("num_scenario"));
@@ -258,24 +259,24 @@ public class OptimizationAllScenario {
                         logger.trace("Node number is " + node.nodenum);
                         if (node.flight_tail == 1) {
 
-                            if((Integer.parseInt(configMap.get("start_time")) < network.arcs.get(index3).origTimeOfOriginalArc) &&
-                                    (network.arcs.get(index3).origTimeOfOriginalArc<=Integer.parseInt(configMap.get("inter_time")))){
+                            if((start_time< network.arcs.get(index3).origTimeOfOriginalArc) &&
+                                    (network.arcs.get(index3).origTimeOfOriginalArc<=inter_time)){
                                 logger.trace("1.if: x[" + index3 + "][" + index4 + "]["+0+"]added to the outgoing org time " +
                                         network.arcs.get(index3).origTimeOfOriginalArc);
                                 sumOfyx.addTerm(-1, x[index3][index4][0]);
 
-                            }else if(Integer.parseInt(configMap.get("inter_time")) <network.arcs.get(index3).origTimeOfOriginalArc ) {
+                            }else if(inter_time <network.arcs.get(index3).origTimeOfOriginalArc ) {
                                 logger.trace("2.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the outgoing time "
                                         + network.arcs.get(index3).origTimeOfOriginalArc);
                                 sumOfyx.addTerm(-1, x[index3][index4][scenarioIndex]);
                             }
                         } else {
-                            if((Integer.parseInt(configMap.get("start_time")) < network.arcs.get(index3).origTimeOfOriginalArc) &&
-                                    (network.arcs.get(index3).origTimeOfOriginalArc<=Integer.parseInt(configMap.get("inter_time")))){
+                            if((start_time < network.arcs.get(index3).origTimeOfOriginalArc) &&
+                                    (network.arcs.get(index3).origTimeOfOriginalArc<=inter_time)){
                                 logger.trace("3.if: x[" + index3 + "][" + index4 + "]["+0+"]added to the incoming");
                                 sumOfyx.addTerm(1, x[index3][index4][0]);
 
-                            }else if(Integer.parseInt(configMap.get("inter_time"))<network.arcs.get(index3).origTimeOfOriginalArc) {
+                            }else if(inter_time<network.arcs.get(index3).origTimeOfOriginalArc) {
                                 logger.trace("4.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the incoming");
                                 sumOfyx.addTerm(1, x[index3][index4][scenarioIndex]);
                             }
@@ -320,13 +321,13 @@ public class OptimizationAllScenario {
             objectiveFunction.addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
             int numCopies = network.counterMap.get(ii);
             for (int j = 0; j < numCopies; j++) {
-                if((Integer.parseInt(configMap.get("start_time")) < network.arcs.get(ii).origTimeOfOriginalArc) &&
-                        (network.arcs.get(ii).origTimeOfOriginalArc<=Integer.parseInt(configMap.get("inter_time")))){
+                if((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
+                        (network.arcs.get(ii).origTimeOfOriginalArc<=inter_time)){
                     objectiveFunction.addTerm(cost_fuel[ii][j][0], x[ii][j][0]);
                     objectiveFunction.addTerm(cost_delay[ii][j][0], x[ii][j][0]);
                     objectiveFunction.addTerm(cost_swap[ii][j][0], x[ii][j][0]);
 
-                }else if(Integer.parseInt(configMap.get("inter_time"))<network.arcs.get(ii).origTimeOfOriginalArc) {
+                }else if(inter_time <network.arcs.get(ii).origTimeOfOriginalArc) {
                     objectiveFunction.addTerm(cost_fuel[ii][j][scenarioIndex], x[ii][j][scenarioIndex]);
                     objectiveFunction.addTerm(cost_delay[ii][j][scenarioIndex], x[ii][j][scenarioIndex]);
                     objectiveFunction.addTerm(cost_swap[ii][j][scenarioIndex], x[ii][j][scenarioIndex]);
@@ -362,6 +363,8 @@ public class OptimizationAllScenario {
         int numScenario = Integer.parseInt(configMap.get("num_scenario"));
         final int f=network.number_of_flightlegs;
         Map<String, List<String>> snMap = new HashMap<>();
+        int start_time = Integer.parseInt(configMap.get("start_time"));
+        int inter_time =Integer.parseInt(configMap.get("inter_time"));
 
 
         logger.info("Going to solve the model now");
@@ -410,6 +413,8 @@ public class OptimizationAllScenario {
 
         if (res) {
             System.out.println("obj= " + cplex.getObjValue()/numScenario);
+            bw2.write("obj=" + cplex.getObjValue()/numScenario);
+            bw2.write("\n");
             int sum_fuel = 0;
             int sum_swap = 0;
             int sum_delay = 0;
@@ -421,15 +426,17 @@ public class OptimizationAllScenario {
             int sum_longHaul = 0;
             int sum_medHaul = 0;
             int sum_shortHaul = 0;
+            double sumCurrentTotalCost =0;
 
             int scenarioIndex = 0;
             for (int forIter = 0; forIter < f; forIter++) {
                 int numCopies = network.counterMap.get(forIter);
                 boolean flagSelected = false;
+                boolean flagCurrent = false;
                 for (int j = 0; j < numCopies; j++) {
                     //double[] finalConst = cplex.getValues(x[forIter][j]);//verify
                     //if (finalConst[scenarioIndex] > 0) {
-                    if (cplex.getValue(x[forIter][j][scenarioIndex]) > 0) {
+                    if (cplex.getValue(x[forIter][j][scenarioIndex]) > 0 ) {
                         flagSelected = true;
                         String key = forIter + "-" + j;
                         String tailFromRev = network.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
@@ -447,62 +454,71 @@ public class OptimizationAllScenario {
                         }
 
                         //populate snMap here
-                        if (Integer.parseInt(configMap.get("start_time")) < resultArc.arc1.origTimeOfOriginalArc
-                                && resultArc.arc1.origTimeOfOriginalArc <= Integer.parseInt(configMap.get("inter_time"))) {
+                        if (start_time < resultArc.arc1.origTimeOfOriginalArc
+                                && resultArc.arc1.origTimeOfOriginalArc <= inter_time) {
                             populateMapForSn(snMap, resultArc.arc1);
                         }
 
-                        int resultDelay = resultArc.arc1.delay;
-                        int resultarrDelay = resultArc.arc1.arrDelay;
+                        if (start_time < resultArc.arc1.origTimeOfOriginalArc
+                                && resultArc.arc1.origTimeOfOriginalArc <= inter_time) {
+                            flagCurrent = true;
+                            int resultDelay = resultArc.arc1.delay;
+                            int resultarrDelay = resultArc.arc1.arrDelay;
 
-                        sum_delay = sum_delay + resultDelay;
-                        if (resultArc.arc1.haulType == 3) {
-                            int resultdepDelay1 = resultArc.arc1.delay;
-                            int resultarrDelay1 = resultArc.arc1.arrDelay;
-                            sum_depDelay_long = sum_depDelay_long + resultdepDelay1;
-                            sum_arrDelay_long = sum_arrDelay_long + resultarrDelay1;
-                            sum_longHaul = sum_longHaul + 1;
-                        }
+                            sum_delay = sum_delay + resultDelay;
+                            if (resultArc.arc1.haulType == 3) {
+                                int resultdepDelay1 = resultArc.arc1.delay;
+                                int resultarrDelay1 = resultArc.arc1.arrDelay;
+                                sum_depDelay_long = sum_depDelay_long + resultdepDelay1;
+                                sum_arrDelay_long = sum_arrDelay_long + resultarrDelay1;
+                                sum_longHaul = sum_longHaul + 1;
+                            }
 
-                        if (resultArc.arc1.haulType == 2) {
-                            int resultdepDelay2 = resultArc.arc1.delay;
-                            int resultarrDelay2 = resultArc.arc1.arrDelay;
-                            sum_depDelay_med = sum_depDelay_med + resultdepDelay2;
-                            sum_arrDelay_med = sum_arrDelay_med + resultarrDelay2;
-                            sum_medHaul = sum_medHaul + 1;
-                        }
+                            if (resultArc.arc1.haulType == 2) {
+                                int resultdepDelay2 = resultArc.arc1.delay;
+                                int resultarrDelay2 = resultArc.arc1.arrDelay;
+                                sum_depDelay_med = sum_depDelay_med + resultdepDelay2;
+                                sum_arrDelay_med = sum_arrDelay_med + resultarrDelay2;
+                                sum_medHaul = sum_medHaul + 1;
+                            }
 
-                        if (resultArc.arc1.haulType == 1) {
-                            sum_shortHaul = sum_shortHaul + 1;
-                        }
-                        int CI = resultArc.arc1.CI;
-                        int fuel = resultArc.arc1.fuelBurn;
-                        sum_fuel = sum_fuel + fuel;
-                        int swapHappened = 0;
-                        if (!network.arcs.get(forIter).tailNum.equals(tailFromRev)) {
-                            swapHappened = 1;
-                            sum_swap = sum_swap + swapHappened;
-                        }
-                        bw2.write((resultArc.arc1.index + 1) + " " + tailFromRev + "  " + "dep delay:  " + resultDelay + "  " + "arr delay:  " + resultarrDelay + "  " + "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " + swapHappened + " " + "haul type: " + resultArc.arc1.haulType);
-                        if ((Integer.parseInt(configMap.get("start_time")) < resultArc.arc1.origTimeOfOriginalArc) && resultArc.arc1.origTimeOfOriginalArc <= (Integer.parseInt(configMap.get("inter_time")))) {
-                            bwResult.write((resultArc.arc1.index + 1) + "," + resultArc.arc1.orig_ASQP + "," + resultArc.arc1.dest_ASQP + "," +
-                                    resultArc.arc1.orig_time + "," + resultArc.arc1.dest_time + "," + resultArc.arc1.airType + "," + resultArc.arc1.tailNum);
+                            if (resultArc.arc1.haulType == 1) {
+                                sum_shortHaul = sum_shortHaul + 1;
+                            }
+                            int CI = resultArc.arc1.CI;
+                            int fuel = resultArc.arc1.fuelBurn;
+                            sum_fuel = sum_fuel + fuel;
+                            int swapHappened = 0;
+                            if (!network.arcs.get(forIter).tailNum.equals(tailFromRev)) {
+                                swapHappened = 1;
+                                sum_swap = sum_swap + swapHappened;
+                            }
+
+                            bw2.write((resultArc.arc1.arcnumber + 1) + " " + tailFromRev + "  " + "dep delay:  " + resultDelay + "  " + "arr delay:  " + resultarrDelay + "  " + "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " + swapHappened + " " + "haul type: " + resultArc.arc1.haulType);
+                            if ((start_time < resultArc.arc1.origTimeOfOriginalArc) && resultArc.arc1.origTimeOfOriginalArc <= (inter_time)) {
+                                bwResult.write((resultArc.arc1.arcnumber + 1) + "," + resultArc.arc1.orig_ASQP + "," + resultArc.arc1.dest_ASQP + "," +
+                                        resultArc.arc1.orig_time + "," + resultArc.arc1.dest_time + "," + resultArc.arc1.airType + "," + resultArc.arc1.tailNum);
+                            }
                         }
                     }
 
                 }
-                if (flagSelected) {
+                if (flagSelected && flagCurrent) {
                     bw2.write("  " + "not cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
-                } else {
-                    bw2.write((network.arcs.get(forIter).index + 1) + " " + network.arcs.get(forIter).tailNum + "  " + "cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
+                    sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*10+sum_swap*500;
+                } else if(!flagSelected && flagCurrent) {
+                    bw2.write((network.arcs.get(forIter).arcnumber + 1) + " " + network.arcs.get(forIter).tailNum + "  " + "cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
                     total_cost_cancel = total_cost_cancel + cost_cancel[forIter][scenarioIndex];
+                    sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*10+sum_swap*500 + total_cost_cancel;
                 }
                 bw2.write("\n");
                 bwResult.write("\n");
             }
-            bw2.write("total dep delay_long:" + sum_depDelay_long + "  " + "total dep delay_med:" + sum_depDelay_med + "  " + "total arrival delay_long:" + sum_arrDelay_long + " " + "total arrival delay_med:" + sum_arrDelay_med + "total fuel burn:" + sum_fuel + "  " + "total swap:" + sum_swap + "  " + "total num of cancellation:" + total_cost_cancel / 20000 + " " + "Num longHaul:" + sum_longHaul + " " + "Num medHaul:" + sum_medHaul + " " + "Num shortHaul:" + sum_shortHaul);
+            bw2.write("total cost:"+ sumCurrentTotalCost +" " +"total dep delay_long:" + sum_depDelay_long + "  " + "total dep delay_med:" + sum_depDelay_med + "  " + "total arrival delay_long:" + sum_arrDelay_long + " " + "total arrival delay_med:" + sum_arrDelay_med + "total fuel burn:" + sum_fuel + "  " + "total swap:" + sum_swap + "  " + "total num of cancellation:" + total_cost_cancel / 20000 + " " + "Num longHaul:" + sum_longHaul + " " + "Num medHaul:" + sum_medHaul + " " + "Num shortHaul:" + sum_shortHaul);
             bw2.close();
             bwResult.close();
+
+            //sub cost
 
             cplex.end();
 
