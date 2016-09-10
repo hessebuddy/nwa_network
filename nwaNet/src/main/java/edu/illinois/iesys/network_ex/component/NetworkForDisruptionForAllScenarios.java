@@ -3,6 +3,9 @@ package edu.illinois.iesys.network_ex.component;
 import org.apache.log4j.Logger;
 
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -79,7 +82,7 @@ public class NetworkForDisruptionForAllScenarios {
     public void setTotalNumConnArcs(int totalNumConnArcs) {
         this.totalNumConnArcs = totalNumConnArcs;
     }
-    public int readTopSortedNetwork() {
+    public int readTopSortedNetwork() throws IOException {
 
         FileReader fpSn = null;
         try {
@@ -114,9 +117,17 @@ public class NetworkForDisruptionForAllScenarios {
             // TODO Auto-generated catch block
             e1.printStackTrace();
         }
+
+        File fdirC = new File(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
+                File.separator + "connectionArcs");
+        if (!fdirC.exists()) {
+            Path pathC = Paths.get(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
+                    File.separator + "connectionArcs");
+            Files.createDirectories(pathC);
+        }
+
         try {
-            fileWriterForConnectionArcs = new FileWriter( configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name")+
-                    File.separator + "connectionArcs" +File.separator+"connection_arcs_"+scenario+".txt");
+            fileWriterForConnectionArcs = new FileWriter( fdirC +File.separator+"connection_arcs_"+scenario+".txt");
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -206,9 +217,9 @@ public class NetworkForDisruptionForAllScenarios {
             }
 
             readNewCiFile = false;
-            if (readNewCiFile == true ) {
-                ciMap = NetworkUtils.getCiMap();
-                fpMap = NetworkUtils.getFPMap();
+            if (readNewCiFile == Boolean.parseBoolean(configMap.get("readNewCiFile"))) {
+                ciMap = NetworkUtils.getCiMap(configMap);
+                fpMap = NetworkUtils.getFPMap(configMap);
             }
 
             /**

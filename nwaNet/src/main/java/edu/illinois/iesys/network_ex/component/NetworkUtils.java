@@ -395,13 +395,13 @@ public class NetworkUtils {
     }
 
 
-    public static Map<String, SortedSet<Integer>> getCiMap() {
+    public static Map<String, SortedSet<Integer>> getCiMap(Map<String,String> configMap) {
         logger.info("Creating CIMap");
         Map<String, SortedSet<Integer>> ciMap = new HashMap<>();
         FileReader nfp = null;
         try {
 
-            nfp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"MD90_marla.csv"); //local
+            nfp = new FileReader(configMap.get("input_dir")+"A320_marla.csv"); //local
            //nfp = new FileReader("MD88_marla.csv"); //server
         } catch (FileNotFoundException e1) {
             // TODO Auto-generated catch block
@@ -434,7 +434,7 @@ public class NetworkUtils {
         return ciMap;
     }
 
-    public static Map<String, List<Integer>> getFPMap() {
+    public static Map<String, List<Integer>> getFPMap(Map<String,String> configMap) {
         logger.info("Creating FPMap");
 
         //Open and read that file
@@ -444,7 +444,7 @@ public class NetworkUtils {
         FileReader nfp = null;
         try {
 
-            nfp = new FileReader("inputs"+ File.separator +"2days"+File.separator+"MD90_marla.csv"); //local
+            nfp = new FileReader(configMap.get("input_dir")+"A320_marla.csv"); //local
             //nfp = new FileReader("MD88_marla.csv"); //server
         } catch (FileNotFoundException e1) {
             // TODO Auto-generated catch block
