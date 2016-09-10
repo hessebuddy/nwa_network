@@ -218,6 +218,7 @@ public class NetworkForDisruptionForAllScenarios {
 
             readNewCiFile = false;
             if (readNewCiFile == Boolean.parseBoolean(configMap.get("readNewCiFile"))) {
+
                 ciMap = NetworkUtils.getCiMap(configMap);
                 fpMap = NetworkUtils.getFPMap(configMap);
             }
