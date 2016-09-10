@@ -217,12 +217,12 @@ public class NetworkForDisruptionForAllScenarios {
             }
 
             readNewCiFile = false;
-            if (readNewCiFile == Boolean.parseBoolean(configMap.get("readNewCiFile"))) {
+            if(configMap.get("fleet_type").equals("TypeA320")) {
+                readNewCiFile = true;
+                    ciMap = NetworkUtils.getCiMap(configMap);
+                    fpMap = NetworkUtils.getFPMap(configMap);
 
-                ciMap = NetworkUtils.getCiMap(configMap);
-                fpMap = NetworkUtils.getFPMap(configMap);
             }
-
             /**
              * if we do not want to do twisting
              * turn the flag to false it will clear the hashmap and therefore no twisting
