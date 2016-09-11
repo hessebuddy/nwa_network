@@ -32,7 +32,7 @@ public class RobustMainForAllScenarios {
         Map<Integer, NetworkForDisruptionForAllScenarios> networkMap =
                 new HashMap<Integer, NetworkForDisruptionForAllScenarios>();
 
-        ExecutorService executor = Executors.newFixedThreadPool(1);
+        ExecutorService executor = Executors.newFixedThreadPool(16);
         //Do each one in a parallel thread
         for (int i=1;i< Integer.parseInt(config.get("num_scenario"));i++) {
             int scenario = i;
