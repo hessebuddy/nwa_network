@@ -12,6 +12,7 @@ public class RobustMainForAllScenarios {
     private static Logger logger = Logger.getLogger(RobustMainForAllScenarios.class);
 
     public static void main(String[] args) throws IOException, IloException {
+        long startall = System.currentTimeMillis();
         Map<String, String> config = null;
         if (args.length > 0) {
              config = parseFile(args[0]);
@@ -57,6 +58,9 @@ public class RobustMainForAllScenarios {
         } catch (IOException e) {
             e.printStackTrace();
         }
+
+        long endall = System.currentTimeMillis();
+        logger.info("Total time for running the program : "+ (endall - startall) / (1000) + " secs");
 
     }
 
