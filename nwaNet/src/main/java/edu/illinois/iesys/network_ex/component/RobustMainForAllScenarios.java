@@ -4,20 +4,20 @@ import ilog.concert.IloException;
 import org.apache.log4j.Logger;
 
 import java.io.*;
-import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class RobustMainForAllScenarios {
     private static Logger logger = Logger.getLogger(RobustMainForAllScenarios.class);
-
+    private static Object lock1 = new Object();
     public static void main(String[] args) throws IOException, IloException {
-        long startall = System.currentTimeMillis();
         Map<String, String> config = null;
         if (args.length > 0) {
-             config = parseFile(args[0]);
+            config = parseFile(args[0]);
         }
-
+        long start = System.currentTimeMillis();
         config.put("start_time", args[1]);
         config.put("inter_time", args[2]);
         config.put("end_time",args[3]);
@@ -32,21 +32,17 @@ public class RobustMainForAllScenarios {
         Map<Integer, NetworkForDisruptionForAllScenarios> networkMap =
                 new HashMap<Integer, NetworkForDisruptionForAllScenarios>();
 
-        NetworkForDisruptionForAllScenarios network1;
+        ExecutorService executor = Executors.newFixedThreadPool(1);
+        //Do each one in a parallel thread
         for (int i=1;i< Integer.parseInt(config.get("num_scenario"));i++) {
             int scenario = i;
+            NetworkThread networkThread = new NetworkThread(scenario, config, optimizationAllScenario);
+            executor.execute(networkThread);
+        }
 
-            network1 = new NetworkForDisruptionForAllScenarios(config, scenario);
-
-            network1.readTopSortedNetwork();
-            long start = System.currentTimeMillis();
-            optimizationAllScenario.addObjCon(config, network1, scenario);
-            long end = System.currentTimeMillis();
-            logger.info("Total time to add scenario " + scenario + " : "+ (end - start) / (1000) + " secs");
-
-
-            // TODO Auto-generated method stub
-
+        executor.shutdown();
+        while (!executor.isTerminated()) {
+            //wait till all threads finish
         }
 
         printDelays(networkMap);
@@ -59,11 +55,47 @@ public class RobustMainForAllScenarios {
             e.printStackTrace();
         }
 
-        long endall = System.currentTimeMillis();
-        logger.info("Total time for running the program : "+ (endall - startall) / (1000) + " secs");
+        long end = System.currentTimeMillis();
+        logger.info("Total time for program : " + (end - start) / (1000) + " secs");
 
     }
 
+    public static class NetworkThread implements Runnable {
+        private int scenario;
+        private Map config;
+        private OptimizationAllScenario optimizationAllScenario;
+
+        NetworkThread(int scenario, Map inputConfig, OptimizationAllScenario op){
+            this.scenario = scenario;
+            this.config = inputConfig;
+            this.optimizationAllScenario = op;
+            System.out.println("Creating " +  scenario + " network thread" );
+        }
+        @Override
+        public void run() {
+            System.out.println("Running " +  scenario + " network thread");
+            NetworkForDisruptionForAllScenarios network1;
+            network1 = new NetworkForDisruptionForAllScenarios(config, scenario);
+
+            try {
+                network1.readTopSortedNetwork();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+            long start = System.currentTimeMillis();
+            try {
+                synchronized (RobustMainForAllScenarios.lock1) {
+                    optimizationAllScenario.addObjCon(config, network1, scenario);
+                }
+            } catch (IloException e) {
+                e.printStackTrace();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+            long end = System.currentTimeMillis();
+            logger.info("Total time to add scenario " + scenario + " : "+ (end - start) / (1000) + " secs");
+        }
+    }
 
 
     public static void printDelays(Map<Integer, NetworkForDisruptionForAllScenarios> nMap) {
@@ -137,12 +169,12 @@ public class RobustMainForAllScenarios {
 
             }
 
-    } catch (IOException e) {
-        System.out.println("File opening error " + e);
-    }
+        } catch (IOException e) {
+            System.out.println("File opening error " + e);
+        }
 
 
-    return mapOfConfig;
+        return mapOfConfig;
     }
 
 }

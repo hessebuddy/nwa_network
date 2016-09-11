@@ -37,6 +37,8 @@ public class NetworkForDisruptionForAllScenarios {
     Map<String, TopNetworkArc> dnInputMap;
     Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMap; // map for scenario number as key and DeptTimeDelayMap as value
     List<String> snFileLines;
+    Integer counterForNwa = 0;
+    private final ThreadLocal<Integer> connectionArcNumber;
     public NetworkForDisruptionForAllScenarios(Map<String, String> config, int scenarioPassed) {
         configMap = config;
         dnInputMap = new HashMap<>();
@@ -52,11 +54,9 @@ public class NetworkForDisruptionForAllScenarios {
         turnTimeMap = new HashMap<String, Integer>();
         scenrioDeptTimeDelayMap = new HashMap<Integer, Map<Integer, Double>> ();
         snFileLines = new ArrayList<>();
-
+        connectionArcNumber = new ThreadLocal<>();
+        connectionArcNumber.set(0);
         scenario = scenarioPassed;
-        NWa.connectionArcNumber = 0; //setting to zero every time a new network is created
-        NWa.counterForNWa = 0; //setting to zero every time a new network is created
-        NWa.nodeNum = 0; //setting to zero every time a new network is created
         turnTimeMap.put("A319", 30);
         turnTimeMap.put("A320", 35);
         turnTimeMap.put("A333", 55);
@@ -167,9 +167,9 @@ public class NetworkForDisruptionForAllScenarios {
                 //bw_temp.write("\n");
                 scenario_row = scenario_row+1;
             }
-            } catch (IOException e) {
-                logger.info("IO Exception " + e.getMessage());
-            }
+        } catch (IOException e) {
+            logger.info("IO Exception " + e.getMessage());
+        }
 
 
 
@@ -220,8 +220,8 @@ public class NetworkForDisruptionForAllScenarios {
             readNewCiFile = false;
             if(configMap.get("fleet_type").equals("TypeA320")) {
                 readNewCiFile = true;
-                    ciMap = NetworkUtils.getCiMap(configMap);
-                    fpMap = NetworkUtils.getFPMap(configMap);
+                ciMap = NetworkUtils.getCiMap(configMap);
+                fpMap = NetworkUtils.getFPMap(configMap);
 
             }
             /**
@@ -410,9 +410,10 @@ public class NetworkForDisruptionForAllScenarios {
             //create new arcs of copies
             NetworkUtils.createNewArcs(topNetworkArcList, max_window, interv, ciMap, fpMap);
             for(String tail:tailSet) {
-                NWa newNWa = new NWa(tail, topNetworkArcList , max_window, interv, ciMap, fpMap,
+                NWa newNWa = new NWa(tail, topNetworkArcList , counterForNwa, connectionArcNumber, ciMap, fpMap,
                         counterMap,fileWriterForConnectionArcs, configMap, new ArrayList<TopNetworkArc>(dnInputMap.values()), snFileLines);
-                        tailNWaMap.put(tail, newNWa);
+                tailNWaMap.put(tail, newNWa);
+                counterForNwa++;
             }
         }
         try {
@@ -421,7 +422,7 @@ public class NetworkForDisruptionForAllScenarios {
             e.printStackTrace();
         }
 
-        this.setTotalNumConnArcs(NWa.connectionArcNumber);
+        this.setTotalNumConnArcs((Integer) connectionArcNumber.get());
 
         //populating reverseLookUpForTailNumber Map
         for(Map.Entry <String, NWa> entry:tailNWaMap.entrySet()) {
@@ -490,7 +491,7 @@ public class NetworkForDisruptionForAllScenarios {
                     logger.debug("type: " + airType + " " + tailSet);
                 }
         }
-     return 1;
+        return 1;
     }
 
 

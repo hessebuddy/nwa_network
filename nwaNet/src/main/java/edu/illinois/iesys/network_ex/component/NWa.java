@@ -10,9 +10,6 @@ import java.util.*;
  * Class representing the Time Space network for each tail number
  */
 public class NWa {
-    static int connectionArcNumber =0;
-    static int nodeNum=0;
-    static int counterForNWa=0;
     private List<TopConnectionArc> connectionArcList1;
     private HashSet<Integer> setOfFlightLegs;
     private static Logger logger = Logger.getLogger(NWa.class);
@@ -71,7 +68,7 @@ public class NWa {
      *  It contains functions to create NWa for each aircraft
      *  It will be called in Network1.java inside the loop over each tail number o tailNWa map
      */
-    public NWa(String tailNumber, List<TopNetworkArc> originalArcs, int maxWindow, int interval, Map<String, SortedSet<Integer>> ciMap,
+    public NWa(String tailNumber, List<TopNetworkArc> originalArcs, int counterForNWa, ThreadLocal<Integer> connectionArcNumber, Map<String, SortedSet<Integer>> ciMap,
                Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs,
                Map<String,String> configMap, List<TopNetworkArc> dnArcs, List<String> snFileLines) {
 
@@ -126,7 +123,6 @@ public class NWa {
         for(Node node : nodeList){
             node.nodenum = count;
             ++count;
-            nodeNum++;
         }
         for(Node n : nodeList) {
             logger.debug("This is the flagSn value " + n.flagSn + " tail Number of NWA" + tailNumber + " " + n.tailNumber + " is Sn neighbor " + n.isSnNeighbor
@@ -138,9 +134,9 @@ public class NWa {
         NetworkUtils.populateConnectionArcsNew(nodeList, connectionArcList1);
 
         for(TopConnectionArc carc : connectionArcList1) {
-            carc.arcnumber = connectionArcNumber;
+            carc.arcnumber = connectionArcNumber.get();
             //reverseConnLookup.put(carc.arcnumber, carc);
-            connectionArcNumber++;
+            connectionArcNumber.set(connectionArcNumber.get() + 1);
         }
 
         BufferedWriter bw1 = null;
@@ -159,7 +155,6 @@ public class NWa {
         }
         logger.debug("The number of connection arcs created for NWA " + tailNumber + " is " + connectionArcList1.size() + " for nodes " + nodeList.size());
         connectionArcList1 = null;
-        counterForNWa=counterForNWa+1;
     }
 
 
