@@ -127,7 +127,8 @@ public class NetworkForDisruptionForAllScenarios {
         }
 
         try {
-            fileWriterForConnectionArcs = new FileWriter( fdirC +File.separator+"connection_arcs_"+scenario+".txt");
+            fileWriterForConnectionArcs = new FileWriter( configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name") +
+                    File.separator + "connectionArcs" +File.separator+"connection_arcs_"+scenario+".txt");
         } catch (IOException e) {
             e.printStackTrace();
         }
