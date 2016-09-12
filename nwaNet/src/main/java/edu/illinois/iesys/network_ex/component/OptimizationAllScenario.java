@@ -220,7 +220,7 @@ public class OptimizationAllScenario {
             if (line != null) {
                 temp = line.trim().split(",");
             }
-            if (temp != null && Integer.parseInt(temp[0]) == counter) {
+            if (temp != null && (Integer.parseInt(temp[0]) == counter)) {
                 TopConnectionArc connectionArc = new TopConnectionArc();
                 connectionArc.arcnumber = Integer.parseInt(temp[2]);
                 connectionArc.orig_top_number = Integer.parseInt(temp[3]);
@@ -413,8 +413,8 @@ public class OptimizationAllScenario {
 
         if (res) {
             System.out.println("obj= " + cplex.getObjValue()/numScenario);
-            bw2.write("obj=" + cplex.getObjValue()/numScenario);
-            bw2.write("\n");
+            bw2.write("total cost of current and look ahead =" + cplex.getObjValue()/numScenario);
+            bw2.write("\n---\n");
             int sum_fuel = 0;
             int sum_swap = 0;
             int sum_delay = 0;
@@ -427,12 +427,15 @@ public class OptimizationAllScenario {
             int sum_medHaul = 0;
             int sum_shortHaul = 0;
             double sumCurrentTotalCost =0;
+            int total_cancel=0;
 
             int scenarioIndex = 0;
             for (int forIter = 0; forIter < f; forIter++) {
                 int numCopies = network.counterMap.get(forIter);
                 boolean flagSelected = false;
                 boolean flagCurrent = false;
+                boolean flagCancelled = false;
+                boolean flagCancelledTime=false;
                 for (int j = 0; j < numCopies; j++) {
                     //double[] finalConst = cplex.getValues(x[forIter][j]);//verify
                     //if (finalConst[scenarioIndex] > 0) {
@@ -452,6 +455,7 @@ public class OptimizationAllScenario {
                                 break;
                             }
                         }
+                        //System.out.println("Z["+forIter+"]=" + cplex.getValue(z[forIter][scenarioIndex])+" " + resultArc.arc1.tailNum);
 
                         //populate snMap here
                         if (start_time < resultArc.arc1.origTimeOfOriginalArc
@@ -498,23 +502,46 @@ public class OptimizationAllScenario {
                             if ((start_time < resultArc.arc1.origTimeOfOriginalArc) && resultArc.arc1.origTimeOfOriginalArc <= (inter_time)) {
                                 bwResult.write((resultArc.arc1.arcnumber + 1) + "," + resultArc.arc1.orig_ASQP + "," + resultArc.arc1.dest_ASQP + "," +
                                         resultArc.arc1.orig_time + "," + resultArc.arc1.dest_time + "," + resultArc.arc1.airType + "," + resultArc.arc1.tailNum);
+                                bwResult.write("\n");
                             }
                         }
+                    } else if(cplex.getValue(z[forIter][scenarioIndex]) > 0 ) {
+                        flagCancelled = true;
+                        String key = forIter + "-" + j;
+                        String tailFromRev = network.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
+                        NWa nwa = network.tailNWaMap.get(tailFromRev);
+                        List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
+                        TopNetworkArcContainer resultArc = null;
+                        for (TopNetworkArcContainer container : containerList) {
+                            if (container.copyNum == j && container.arc1.index == forIter) {
+                                resultArc = container;
+                                break;
+                            }
+                        }
+                        if((start_time <=resultArc.arc1.origTimeOfOriginalArc ) && (resultArc.arc1.origTimeOfOriginalArc < inter_time)) {
+                            flagCancelledTime = true;
+                        }
+
                     }
 
                 }
                 if (flagSelected && flagCurrent) {
                     bw2.write("  " + "not cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
+                    bw2.write("\n");
                     sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*10+sum_swap*500;
-                } else if(!flagSelected && flagCurrent) {
+                } else if(flagCancelled && flagCancelledTime) {
                     bw2.write((network.arcs.get(forIter).arcnumber + 1) + " " + network.arcs.get(forIter).tailNum + "  " + "cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
+                    bw2.write("\n");
+                    total_cancel = total_cancel + 1;
                     total_cost_cancel = total_cost_cancel + cost_cancel[forIter][scenarioIndex];
                     sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*10+sum_swap*500 + total_cost_cancel;
                 }
-                bw2.write("\n");
-                bwResult.write("\n");
             }
-            bw2.write("total cost:"+ sumCurrentTotalCost +" " +"total dep delay_long:" + sum_depDelay_long + "  " + "total dep delay_med:" + sum_depDelay_med + "  " + "total arrival delay_long:" + sum_arrDelay_long + " " + "total arrival delay_med:" + sum_arrDelay_med + "total fuel burn:" + sum_fuel + "  " + "total swap:" + sum_swap + "  " + "total num of cancellation:" + total_cost_cancel / 20000 + " " + "Num longHaul:" + sum_longHaul + " " + "Num medHaul:" + sum_medHaul + " " + "Num shortHaul:" + sum_shortHaul);
+            bw2.write("---\n");
+            bw2.write("total current cost:"+ sumCurrentTotalCost +" " +"total dep delay_long:" + sum_depDelay_long + "  " + "total dep delay_med:" + sum_depDelay_med + "  "
+                    + "total arrival delay_long:" + sum_arrDelay_long + " " + "total arrival delay_med:" + sum_arrDelay_med + "total fuel burn:"
+                    + sum_fuel + "  " + "total swap:" + sum_swap + "  " + "total num cancellation:" + total_cancel  + " "
+                    + "Num longHaul:" + sum_longHaul + " " + "Num medHaul:" + sum_medHaul + " " + "Num shortHaul:" + sum_shortHaul);
             bw2.close();
             bwResult.close();
 
