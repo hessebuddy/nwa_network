@@ -434,8 +434,10 @@ public class OptimizationAllScenario {
                 int numCopies = network.counterMap.get(forIter);
                 boolean flagSelected = false;
                 boolean flagCurrent = false;
-                boolean flagCancelled = false;
-                boolean flagCancelledTime=false;
+                if (start_time < network.arcs.get(forIter).origTimeOfOriginalArc  &&
+                        network.arcs.get(forIter).origTimeOfOriginalArc <= inter_time) {
+                    flagCurrent = true;
+                }
                 for (int j = 0; j < numCopies; j++) {
                     //double[] finalConst = cplex.getValues(x[forIter][j]);//verify
                     //if (finalConst[scenarioIndex] > 0) {
@@ -458,14 +460,11 @@ public class OptimizationAllScenario {
                         //System.out.println("Z["+forIter+"]=" + cplex.getValue(z[forIter][scenarioIndex])+" " + resultArc.arc1.tailNum);
 
                         //populate snMap here
-                        if (start_time < resultArc.arc1.origTimeOfOriginalArc
-                                && resultArc.arc1.origTimeOfOriginalArc <= inter_time) {
+                        if (flagCurrent) {
                             populateMapForSn(snMap, resultArc.arc1);
                         }
 
-                        if (start_time < resultArc.arc1.origTimeOfOriginalArc
-                                && resultArc.arc1.origTimeOfOriginalArc <= inter_time) {
-                            flagCurrent = true;
+                        if (flagCurrent) {
                             int resultDelay = resultArc.arc1.delay;
                             int resultarrDelay = resultArc.arc1.arrDelay;
 
@@ -505,23 +504,6 @@ public class OptimizationAllScenario {
                                 bwResult.write("\n");
                             }
                         }
-                    } else if(cplex.getValue(z[forIter][scenarioIndex]) > 0 ) {
-                        flagCancelled = true;
-                        String key = forIter + "-" + j;
-                        String tailFromRev = network.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
-                        NWa nwa = network.tailNWaMap.get(tailFromRev);
-                        List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
-                        TopNetworkArcContainer resultArc = null;
-                        for (TopNetworkArcContainer container : containerList) {
-                            if (container.copyNum == j && container.arc1.index == forIter) {
-                                resultArc = container;
-                                break;
-                            }
-                        }
-                        if((start_time <=resultArc.arc1.origTimeOfOriginalArc ) && (resultArc.arc1.origTimeOfOriginalArc < inter_time)) {
-                            flagCancelledTime = true;
-                        }
-
                     }
 
                 }
@@ -529,7 +511,7 @@ public class OptimizationAllScenario {
                     bw2.write("  " + "not cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
                     bw2.write("\n");
                     sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*10+sum_swap*500;
-                } else if(flagCancelled && flagCancelledTime) {
+                } else if(flagCurrent) {
                     bw2.write((network.arcs.get(forIter).arcnumber + 1) + " " + network.arcs.get(forIter).tailNum + "  " + "cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
                     bw2.write("\n");
                     total_cancel = total_cancel + 1;
