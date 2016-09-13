@@ -237,7 +237,7 @@ public class NetworkUtils {
 
     }
 
-    public static void populateNodesDest(List<Node> nodeList, List<TopNetworkArc> dnArcs, String tailNumber) {
+    public static void populateNodesDest(List<Node> nodeList, List<TopNetworkArc> dnArcs, String tailNumber, Set<String> originSet) {
         for (TopNetworkArc arc: dnArcs) {
             Node dn = new Node();
             dn.arcNumber = arc.originalArcNumber;
@@ -247,14 +247,15 @@ public class NetworkUtils {
             dn.aircraftTypeNode = arc.airType;
             dn.tailNumber = arc.tailNum;
             dn.flagSn = 2;
-            if (dn.tailNumber.equals(tailNumber)) {
+            if (dn.tailNumber.equals(tailNumber) && originSet.contains(tailNumber)) {
                 logger.info("Creating destination node for " + dn.loc + " for time " + dn.time + " for tail " + dn.tailNumber);
                 nodeList.add(dn);
             }
         }
     }
 
-    public static void populateNodesOrg(List<Node> nodeList, String tailNumber, List<String> snFileLines){
+    public static Set<String> populateNodesOrg(List<Node> nodeList, String tailNumber, List<String> snFileLines, Set<String> originList){
+                    Set<String> snTails = new HashSet<>();
                     for(String line1: snFileLines) {
                         Node sn = new Node();
                         String[] temp = line1.trim().split("\\s*,\\s*");
@@ -265,11 +266,13 @@ public class NetworkUtils {
                         sn.aircraftTypeNode = temp[5];
                         sn.tailNumber = temp[6];
                         sn.flagSn = 1;
-                        if (sn.tailNumber.equals(tailNumber)) {
+                        if (sn.tailNumber.equals(tailNumber) && originList.contains(tailNumber + ":" + sn.loc)) {
+                            snTails.add(tailNumber);
                             logger.info("Creating origin node for " + sn.loc + " for time " + sn.time + " for tail " + sn.tailNumber);
                             nodeList.add(sn);
                         }
                     }
+        return snTails;
     }
 
     /*

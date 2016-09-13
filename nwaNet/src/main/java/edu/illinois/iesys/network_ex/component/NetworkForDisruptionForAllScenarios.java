@@ -37,9 +37,11 @@ public class NetworkForDisruptionForAllScenarios {
     Map<String, TopNetworkArc> dnInputMap;
     Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMap; // map for scenario number as key and DeptTimeDelayMap as value
     List<String> snFileLines;
+    Set<String> flightLegOrigins;
     public NetworkForDisruptionForAllScenarios(Map<String, String> config, int scenarioPassed) {
         configMap = config;
         dnInputMap = new HashMap<>();
+        flightLegOrigins = new HashSet<>();
         indexForArcNumMap = new HashMap<Integer, Integer>();
         counterMap = new HashMap<Integer, Integer>();
         tailNWaMap = new HashMap<String, NWa>();
@@ -348,6 +350,9 @@ public class NetworkForDisruptionForAllScenarios {
                     arcs.add(tempArc); //add to the list
                     // get the dn map
                     NetworkUtils.populateMapForDnInput(dnInputMap, tempArc);
+                    // add the origin node to the hashset
+                    flightLegOrigins.add(tempArc.tailNum + ":" + tempArc.orig_ASQP);
+                    //System.out.println(tempArc.tailNum + ":" + tempArc.orig_ASQP);
                     logger.debug(tempArc.tailNum + " " + tempArc.orig_ASQP);
                     logger.debug(dnInputMap.get(tempArc.tailNum).dest_time+" "+dnInputMap.get(tempArc.tailNum).dest_ASQP);
 
@@ -398,6 +403,7 @@ public class NetworkForDisruptionForAllScenarios {
             }
         }
 
+
         //initialize of copy number in counterMap
         for(TopNetworkArc f:arcs) {
             counterMap.put(f.index, 0);
@@ -407,10 +413,11 @@ public class NetworkForDisruptionForAllScenarios {
         for(String type:typeTailMap.keySet()) { //for each aircraft type
             Set<String> tailSet = typeTailMap.get(type); //get the set of tailnumbers for this aircraft type
             List<TopNetworkArc> topNetworkArcList = typeFlightMap.get(type); //get the list of arcs for this aircraft type
+
             //create new arcs of copies
             NetworkUtils.createNewArcs(topNetworkArcList, max_window, interv, ciMap, fpMap);
             for(String tail:tailSet) {
-                NWa newNWa = new NWa(tail, topNetworkArcList , max_window, interv, ciMap, fpMap,
+                NWa newNWa = new NWa(tail, topNetworkArcList , flightLegOrigins, ciMap, fpMap,
                         counterMap,fileWriterForConnectionArcs, configMap, new ArrayList<TopNetworkArc>(dnInputMap.values()), snFileLines);
                         tailNWaMap.put(tail, newNWa);
             }
@@ -485,7 +492,7 @@ public class NetworkForDisruptionForAllScenarios {
             String airType = type;
             Set<String> tailSet = typeTailMap.get(type); //get the set of tailnumbers for this aircraft type
             //List<TopNetworkArc> topNetworkArcList = typeFlightMap.get(type); //get the list of arcs for this aircraft type
-            if(airType.contains("B764"))
+            if(airType.contains("B752"))
                 for(String tail:tailSet) {
                     logger.debug("type: " + airType + " " + tailSet);
                 }
