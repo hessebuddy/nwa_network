@@ -25,6 +25,10 @@ public class RobustMainForAllScenarios {
         NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, 0);
         orgNetwork.readTopSortedNetwork();
 
+        //to check num of connection arcs for each scenario
+        int numOfConnectionArcs0 = orgNetwork.getTotalNumConnArcs();
+        logger.info("numConnArcsRobust0=" + numOfConnectionArcs0);
+
         OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
                 orgNetwork,Integer.parseInt(config.get("num_scenario")));
         optimizationAllScenario.addObjCon(config, orgNetwork, 0);
@@ -37,8 +41,11 @@ public class RobustMainForAllScenarios {
             int scenario = i;
 
             network1 = new NetworkForDisruptionForAllScenarios(config, scenario);
-
             network1.readTopSortedNetwork();
+            //to check num of connection arcs for each scenario
+            int numOfConnectionArcs = network1.getTotalNumConnArcs();
+            logger.info("numConnArcsRobust=" + numOfConnectionArcs);
+
             long start = System.currentTimeMillis();
             optimizationAllScenario.addObjCon(config, network1, scenario);
             long end = System.currentTimeMillis();
