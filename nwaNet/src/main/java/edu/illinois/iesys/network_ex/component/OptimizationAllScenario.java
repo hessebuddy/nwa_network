@@ -418,8 +418,10 @@ public class OptimizationAllScenario {
             int sum_fuel = 0;
             int sum_swap = 0;
             int sum_delay = 0;
+            int sum_depDelay_sht = 0;
             int sum_depDelay_long = 0;
             int sum_depDelay_med = 0;
+            int sum_arrDelay_sht = 0;
             int sum_arrDelay_long = 0;
             int sum_arrDelay_med = 0;
             int total_cost_cancel = 0;
@@ -486,6 +488,10 @@ public class OptimizationAllScenario {
                             }
 
                             if (resultArc.arc1.haulType == 1) {
+                                int resultdepDelay3 = resultArc.arc1.delay;
+                                int resultarrDelay3 = resultArc.arc1.arrDelay;
+                                sum_depDelay_sht = sum_depDelay_sht + resultdepDelay3;
+                                sum_arrDelay_sht = sum_arrDelay_sht + resultarrDelay3;
                                 sum_shortHaul = sum_shortHaul + 1;
                             }
                             int CI = resultArc.arc1.CI;
@@ -515,13 +521,13 @@ public class OptimizationAllScenario {
                     bw2.write((network.arcs.get(forIter).arcnumber + 1) + " " + network.arcs.get(forIter).tailNum + "  " + "cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
                     bw2.write("\n");
                     total_cancel = total_cancel + 1;
-                    total_cost_cancel = total_cost_cancel + cost_cancel[forIter][scenarioIndex];
+                    total_cost_cancel = cost_cancel[forIter][scenarioIndex]*total_cancel;
                     sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*10+sum_swap*500 + total_cost_cancel;
                 }
             }
             bw2.write("---\n");
-            bw2.write("total current cost:"+ sumCurrentTotalCost +" " +"total dep delay_long:" + sum_depDelay_long + "  " + "total dep delay_med:" + sum_depDelay_med + "  "
-                    + "total arrival delay_long:" + sum_arrDelay_long + " " + "total arrival delay_med:" + sum_arrDelay_med + "total fuel burn:"
+            bw2.write("total current cost:"+ sumCurrentTotalCost +" " +"total dep delay_long:" + sum_depDelay_long + "  " + "total dep delay_med:" + sum_depDelay_med + "  " +"total dep delay_shrt:" + sum_depDelay_sht + "  "
+                    + "total arrival delay_long:" + sum_arrDelay_long + " " + "total arrival delay_med:" + sum_arrDelay_med + " " + "total arrival delay_shrt:" + sum_arrDelay_sht+" " + "total fuel burn:"
                     + sum_fuel + "  " + "total swap:" + sum_swap + "  " + "total num cancellation:" + total_cancel  + " "
                     + "Num longHaul:" + sum_longHaul + " " + "Num medHaul:" + sum_medHaul + " " + "Num shortHaul:" + sum_shortHaul);
             bw2.close();

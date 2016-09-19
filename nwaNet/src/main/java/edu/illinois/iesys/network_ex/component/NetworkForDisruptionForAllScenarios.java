@@ -111,7 +111,7 @@ public class NetworkForDisruptionForAllScenarios {
 
         FileWriter fileWriterForConnectionArcs = null;
         try {
-            doTwisting = false;
+            doTwisting = true;
             fp = new FileReader(configMap.get("input_dir")+ configMap.get("input_file_sch"));
             fp1 = new FileReader(configMap.get("input_dir")+configMap.get("input_file_fp"));
             fpScenario = new FileReader(configMap.get("input_dir")+configMap.get("input_file_scheduleDep"));
