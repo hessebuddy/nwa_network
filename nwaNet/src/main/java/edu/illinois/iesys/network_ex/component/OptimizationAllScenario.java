@@ -429,6 +429,7 @@ public class OptimizationAllScenario {
             int sum_medHaul = 0;
             int sum_shortHaul = 0;
             double sumCurrentTotalCost =0;
+            double FinalTotal=0;
             int total_cancel=0;
 
             int scenarioIndex = 0;
@@ -522,14 +523,15 @@ public class OptimizationAllScenario {
                     bw2.write("\n");
                     total_cancel = total_cancel + 1;
                     total_cost_cancel = cost_cancel[forIter][scenarioIndex]*total_cancel;
-                    sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*10+sum_swap*500 + total_cost_cancel;
+                    //sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*10+sum_swap*500 + total_cost_cancel;
                 }
+                FinalTotal = sumCurrentTotalCost +total_cost_cancel;
             }
             bw2.write("---\n");
-            bw2.write("total current cost:"+ sumCurrentTotalCost +" " +"total dep delay_long:" + sum_depDelay_long + "  " + "total dep delay_med:" + sum_depDelay_med + "  " +"total dep delay_shrt:" + sum_depDelay_sht + "  "
+            bw2.write("total current cost:"+ FinalTotal +" " +"total dep delay_long:" + sum_depDelay_long + "  " + "total dep delay_med:" + sum_depDelay_med + "  " +"total dep delay_shrt:" + sum_depDelay_sht + "  "
                     + "total arrival delay_long:" + sum_arrDelay_long + " " + "total arrival delay_med:" + sum_arrDelay_med + " " + "total arrival delay_shrt:" + sum_arrDelay_sht+" " + "total fuel burn:"
                     + sum_fuel + "  " + "total swap:" + sum_swap + "  " + "total num cancellation:" + total_cancel  + " "
-                    + "Num longHaul:" + sum_longHaul + " " + "Num medHaul:" + sum_medHaul + " " + "Num shortHaul:" + sum_shortHaul);
+                    + "Num longHaul:" + sum_longHaul + " " + "Num medHaul:" + sum_medHaul + " " + "Num shortHaul:" + sum_shortHaul + " "+ "sum_delay:" +sum_delay);
             bw2.close();
             bwResult.close();
 
