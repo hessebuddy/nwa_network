@@ -301,21 +301,22 @@ public class NetworkForDisruptionForAllScenarios {
                 f_leg.delay1=0;
 
                 logger.debug(" line:"+line);
-                int delay_idx = timeList.get(0);
-                if(f_leg.org.equals("LGA") ) {
-                    for(int i=0; i<timeList.size()-1; i++) {
-                        if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
-                            delay_idx = timeList.get(i+1);
-                        }
-                    }
-                }
+                int delay_idx = 0; //timeList.get(0);
+
 
                 if(scenario >= 0 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
                         (f_leg.dept_t <= Integer.parseInt(configMap.get("inter_time")))) {
                     //f_leg.delay1 = scenrioDeptTimeDelayMap.get(scenario).get(delay_idx);
                     f_leg.delay1 = Integer.parseInt(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
-                } else if (scenario >= 0 && (Integer.parseInt(configMap.get("inter_time")) < f_leg.dept_t)) {
-                    f_leg.delay1 = scenrioDeptTimeDelayMap.get(scenario).get(delay_idx);
+                } else if ( scenario >= 0 && (Integer.parseInt(configMap.get("inter_time")) < f_leg.dept_t)) {
+                    if(f_leg.org.equals("LGA") ) {
+                        for(int i=0; i<timeList.size()-1; i++) {
+                            if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
+                                delay_idx = timeList.get(i+1);
+                            }
+                        }
+                        f_leg.delay1 = scenrioDeptTimeDelayMap.get(scenario).get(delay_idx);
+                    }
                 }
 
 
