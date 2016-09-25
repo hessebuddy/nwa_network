@@ -16,7 +16,6 @@ public class NetworkForDisruptionForAllScenarios {
     int number_of_flightlegs;
     int leg_count;
     int maxCopyNum;
-    boolean doTwisting = true;
     boolean readNewCiFile = false;
     List<TopNetworkArc> arcs;
     int max_window;
@@ -111,7 +110,6 @@ public class NetworkForDisruptionForAllScenarios {
 
         FileWriter fileWriterForConnectionArcs = null;
         try {
-            doTwisting = true;
             fp = new FileReader(configMap.get("input_dir")+ configMap.get("input_file_sch"));
             fp1 = new FileReader(configMap.get("input_dir")+configMap.get("input_file_fp"));
             fpScenario = new FileReader(configMap.get("input_dir")+configMap.get("input_file_scheduleDep"));
@@ -231,7 +229,7 @@ public class NetworkForDisruptionForAllScenarios {
              * turn the flag to false it will clear the hashmap and therefore no twisting
              * will happen
              */
-            if (doTwisting == false ) {
+            if (Boolean.parseBoolean(configMap.get("do_twisting")) == false ) {
                 ciMap.clear();
             }
 
