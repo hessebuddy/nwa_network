@@ -301,7 +301,7 @@ public class NetworkForDisruptionForAllScenarios {
                 f_leg.delay1=0;
 
                 logger.debug(" line:"+line);
-                int delay_idx = 0; //timeList.get(0);
+                int delay_idx = timeList.get(0);
 
 
                 if(scenario >= 0 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
