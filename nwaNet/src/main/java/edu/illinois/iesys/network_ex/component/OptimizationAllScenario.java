@@ -164,6 +164,7 @@ public class OptimizationAllScenario {
                 // MD88=40337, B739=48729; B752=48729 B753=63348; B737=33569; B77L=78779 A333=79320 B744=101790 B764=66597 B772=78779
                 //set to 6: A319=26192
                 //set to 4: A319=17461
+                System.out.println("cancel cost= " +cost_cancel[row][scn]);
             }
         }
 
