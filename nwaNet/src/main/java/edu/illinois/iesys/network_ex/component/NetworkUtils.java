@@ -28,7 +28,7 @@ public class NetworkUtils {
         arc.dest_ASQP = F1.des;
         arc.originalTimeForScheduling = F1.dept_t;
 
-        //arc.orig_time = F1.dept_t + (int) (F1.delay1) *60;// origin time in seconds
+        arc.orig_time = F1.dept_t + (int) (F1.delay1) *60;// origin time in seconds
         //arc.origTimeOfOriginalArc = arc.orig_time;
         arc.origTimeOfOriginalArc = F1.dept_t;
 
