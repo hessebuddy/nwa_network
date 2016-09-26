@@ -28,7 +28,5 @@ public class TopNetworkArc   {
     int index;
     int origTimeOfOriginalArc;
     int destTimeofOriginalArc;
-    int originalTimeForScheduling; // for populating sn and scheduling result
-
 
 }

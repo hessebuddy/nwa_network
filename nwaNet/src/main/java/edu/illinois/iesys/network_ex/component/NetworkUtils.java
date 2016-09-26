@@ -26,7 +26,6 @@ public class NetworkUtils {
         arc.dest_top_number = F1.des_num;
         arc.orig_ASQP = F1.org;
         arc.dest_ASQP = F1.des;
-        arc.originalTimeForScheduling = F1.dept_t;
 
         arc.orig_time = F1.dept_t + (int) (F1.delay1) *60;// origin time in seconds
         //arc.origTimeOfOriginalArc = arc.orig_time;
@@ -195,10 +194,9 @@ public class NetworkUtils {
         copyArc.tailNum = originalArc.tailNum;
         copyArc.CI = ci;
         copyArc.fuelBurn = fuelBurn;
-        copyArc.origTimeOfOriginalArc = originalArc.orig_time;
-        copyArc.destTimeofOriginalArc = originalArc.dest_time;
+        copyArc.origTimeOfOriginalArc = originalArc.origTimeOfOriginalArc;
+        copyArc.destTimeofOriginalArc = originalArc.destTimeofOriginalArc;
         originalArc.numberOfCopies = originalArc.numberOfCopies + 1; //we need to keep track current number of copies
-        copyArc.originalTimeForScheduling = originalArc.originalTimeForScheduling;
 
         return copyArc;
 

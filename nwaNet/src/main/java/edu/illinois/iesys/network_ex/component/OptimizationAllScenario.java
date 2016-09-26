@@ -438,8 +438,8 @@ public class OptimizationAllScenario {
                 int numCopies = network.counterMap.get(forIter);
                 boolean flagSelected = false;
                 boolean flagCurrent = false;
-                if (start_time < network.arcs.get(forIter).originalTimeForScheduling  &&
-                        network.arcs.get(forIter).originalTimeForScheduling <= inter_time) {
+                if (start_time < network.arcs.get(forIter).origTimeOfOriginalArc  &&
+                        network.arcs.get(forIter).origTimeOfOriginalArc <= inter_time) {
                     flagCurrent = true;
                 }
                 for (int j = 0; j < numCopies; j++) {
@@ -506,7 +506,7 @@ public class OptimizationAllScenario {
                             }
 
                             bw2.write((resultArc.arc1.arcnumber + 1) + " " + tailFromRev + "  " + "dep delay:  " + resultDelay + "  " + "arr delay:  " + resultarrDelay + "  " + "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " + swapHappened + " " + "haul type: " + resultArc.arc1.haulType);
-                            if ((start_time < resultArc.arc1.originalTimeForScheduling) && resultArc.arc1.originalTimeForScheduling <= (inter_time)) {
+                            if ((start_time < resultArc.arc1.origTimeOfOriginalArc) && resultArc.arc1.origTimeOfOriginalArc <= (inter_time)) {
                                 bwResult.write((resultArc.arc1.arcnumber + 1) + "," + resultArc.arc1.orig_ASQP + "," + resultArc.arc1.dest_ASQP + "," +
                                         resultArc.arc1.orig_time + "," + resultArc.arc1.dest_time + "," + resultArc.arc1.airType + "," + resultArc.arc1.tailNum);
                                 bwResult.write("\n");
