@@ -229,6 +229,9 @@ public class NetworkForDisruptionForAllScenarios {
              * turn the flag to false it will clear the hashmap and therefore no twisting
              * will happen
              */
+            if (configMap.get("do_twisting") == null) {
+                throw new RuntimeException();
+            }
             if (Boolean.parseBoolean(configMap.get("do_twisting")) == false ) {
                 ciMap.clear();
             }
