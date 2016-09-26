@@ -56,7 +56,7 @@ public class RobustMainForAllScenarios {
 
         }
 
-        printDelays(networkMap);
+        //printDelays(networkMap);
 
         try {
             optimizationAllScenario.solveModel(config, orgNetwork);

@@ -137,14 +137,14 @@ public class NetworkForDisruptionForAllScenarios {
         BufferedReader br1 = new BufferedReader(fp1);
         BufferedReader brScenario = new BufferedReader(fpScenario);
 
-        File fout_temp = new File("key.txt");
+        /*File fout_temp = new File("key.txt");
         FileOutputStream fos_temp = null;
         try {
             fos_temp = new FileOutputStream(fout_temp);
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }
-        BufferedWriter bw_temp = new BufferedWriter(new OutputStreamWriter(fos_temp));
+        BufferedWriter bw_temp = new BufferedWriter(new OutputStreamWriter(fos_temp));*/
 
         //read disruption scenario for departure time
         try {
@@ -255,7 +255,7 @@ public class NetworkForDisruptionForAllScenarios {
 
         }
 
-        for(int i=0; i<timeList.size();i++){
+        /*for(int i=0; i<timeList.size();i++){
             try {
                 bw_temp.write("i:"+i+" value:"+timeList.get(i));
             } catch (IOException e) {
@@ -266,7 +266,7 @@ public class NetworkForDisruptionForAllScenarios {
             bw_temp.close();
         } catch (IOException e) {
             e.printStackTrace();
-        }
+        }*/
 
 
         // read flight schedule input
@@ -454,7 +454,7 @@ public class NetworkForDisruptionForAllScenarios {
         }
         System.out.println("max_copy_number="+maxCopyNum);
 
-        File fout3 = new File("tail.txt");
+        /*File fout3 = new File("tail.txt");
         FileOutputStream fos3 = null;
         try {
             fos3 = new FileOutputStream(fout3);
@@ -486,7 +486,7 @@ public class NetworkForDisruptionForAllScenarios {
         } catch (IOException e) {
             e.printStackTrace();
         }
-
+*/
         for(String type:typeTailMap.keySet()) { //for each aircraft type
             String airType = type;
             Set<String> tailSet = typeTailMap.get(type); //get the set of tailnumbers for this aircraft type

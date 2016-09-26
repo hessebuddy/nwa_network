@@ -337,7 +337,7 @@ public class OptimizationAllScenario {
         }
 
 
-        File fout1 = new File(configMap.get("fleet_type")+configMap.get("output_dir_name") + "fuel_cost.txt");
+        /*File fout1 = new File(configMap.get("fleet_type")+configMap.get("output_dir_name") + "fuel_cost.txt");
         FileOutputStream fos1 = null;
         try {
             fos1 = new FileOutputStream(fout1);
@@ -356,7 +356,7 @@ public class OptimizationAllScenario {
             bw1.write("\n");
         }
 
-        bw1.close();
+        bw1.close();*/
     }
 
     public void solveModel(Map<String, String> configMap, NetworkForDisruptionForAllScenarios network) throws IloException, IOException{
@@ -371,7 +371,7 @@ public class OptimizationAllScenario {
         logger.info("Going to solve the model now");
         cplex.addMinimize(objectiveFunction);
         long start = System.currentTimeMillis();
-        cplex.exportModel("lpex1.lp");
+        //cplex.exportModel("lpex1.lp");
         logger.info("Wrote the lp output file");
         boolean res = cplex.solve();
         long end = System.currentTimeMillis();
