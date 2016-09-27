@@ -423,6 +423,7 @@ public class OptimizationAllScenario {
             bw2.write("\n---\n");
             int sum_fuel = 0;
             int sum_swap = 0;
+            int sum_ci_changed = 0;
             int sum_delay = 0;
             int sum_depDelay_sht = 0;
             int sum_depDelay_long = 0;
@@ -509,6 +510,9 @@ public class OptimizationAllScenario {
                                 swapHappened = 1;
                                 sum_swap = sum_swap + swapHappened;
                             }
+                            if (CI != 30) {
+                                sum_ci_changed = sum_ci_changed + 1;
+                            }
 
                             bw2.write((resultArc.arc1.arcnumber + 1) + " " + tailFromRev + "  " + "dep delay:  " + resultDelay + "  " + "arr delay:  " + resultarrDelay + "  " + "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " + swapHappened + " " + "haul type: " + resultArc.arc1.haulType);
                             if ((start_time < resultArc.arc1.origTimeOfOriginalArc) && resultArc.arc1.origTimeOfOriginalArc <= (inter_time)) {
@@ -536,16 +540,15 @@ public class OptimizationAllScenario {
             bw2.write("---\n");
             bw2.write("total current cost:"+ FinalTotal +" " +"total dep delay_long:" + sum_depDelay_long + "  " + "total dep delay_med:" + sum_depDelay_med + "  " +"total dep delay_shrt:" + sum_depDelay_sht + "  "
                     + "total arrival delay_long:" + sum_arrDelay_long + " " + "total arrival delay_med:" + sum_arrDelay_med + " " + "total arrival delay_shrt:" + sum_arrDelay_sht+" " + "total fuel burn:"
-                    + sum_fuel + "  " + "total swap:" + sum_swap + "  " + "total num cancellation:" + total_cancel  + " "
-                    + "Num longHaul:" + sum_longHaul + " " + "Num medHaul:" + sum_medHaul + " " + "Num shortHaul:" + sum_shortHaul + " "+ "sum_delay:" +sum_delay);
+                    + sum_fuel + "  " + "total swap:" + sum_swap + "  " + "total num cancellation:" + total_cancel  + " total_ci_change:" +  sum_ci_changed
+                    + " Num longHaul:" + sum_longHaul + " " + "Num medHaul:" + sum_medHaul + " " + "Num shortHaul:" + sum_shortHaul + " "+ "sum_delay:" +sum_delay);
             bw2.close();
             bwResult.close();
 
             //sub cost
 
             cplex.end();
-
-
+            
             //open sn file for reading and
             // read line by line and check in snMap
             //if not in map write the line as is
