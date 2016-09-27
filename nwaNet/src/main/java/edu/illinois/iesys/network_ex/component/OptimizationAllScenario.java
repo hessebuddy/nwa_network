@@ -189,7 +189,12 @@ public class OptimizationAllScenario {
             IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
             int numCopies = network.counterMap.get(i);
             for (int j = 0; j < numCopies; j++) {
-                sumOfxz.addTerm(1, x[i][j][scenarioIndex]);
+                if((start_time < network.arcs.get(i).origTimeOfOriginalArc) &&
+                        (network.arcs.get(i).origTimeOfOriginalArc<=inter_time)) {
+                    sumOfxz.addTerm(1, x[i][j][0]);
+                } else {
+                    sumOfxz.addTerm(1, x[i][j][scenarioIndex]);
+                }
             }
             sumOfxz.addTerm(1, z[i][scenarioIndex]);
             cplex.addEq(sumOfxz, 1);
