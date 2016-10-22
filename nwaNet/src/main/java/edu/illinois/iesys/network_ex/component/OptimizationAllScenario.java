@@ -115,6 +115,7 @@ public class OptimizationAllScenario {
                 for (int scn = 0; scn < numScenario; scn++) {
                     cost_fuel[arcNum][col][scn] = 1000000;
                     cost_swap[arcNum][col][scn] = 500;
+                    //cost_swap[arcNum][col][scn] = 0;
                 }
             }
         }
