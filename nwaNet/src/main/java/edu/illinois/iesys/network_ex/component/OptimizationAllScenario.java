@@ -210,10 +210,14 @@ public class OptimizationAllScenario {
         }
         BufferedReader br = new BufferedReader(fp);
         String line = null;
+        boolean connection_file_empty = true;
         try {
             line = br.readLine();
         } catch (IOException e) {
             e.printStackTrace();
+        }
+        if (line != null) {
+            connection_file_empty = false;
         }
         int counter = 0;
         List<TopConnectionArc> connectionArcList;
@@ -222,7 +226,7 @@ public class OptimizationAllScenario {
 
         //2nd constraint : updated (5/20/2015)
         logger.info("Creating second constraints");
-        while (true) {
+        while (true && !connection_file_empty) {
             String[] temp = null;
             if (line != null) {
                 temp = line.trim().split(",");
