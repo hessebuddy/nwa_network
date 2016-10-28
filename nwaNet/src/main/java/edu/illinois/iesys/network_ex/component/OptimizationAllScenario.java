@@ -369,7 +369,7 @@ public class OptimizationAllScenario {
         bw1.close();*/
     }
 
-    public void solveModel(Map<String, String> configMap, NetworkForDisruptionForAllScenarios network) throws IloException, IOException{
+    public int solveModel(Map<String, String> configMap, NetworkForDisruptionForAllScenarios network) throws IloException, IOException{
 
         int numScenario = Integer.parseInt(configMap.get("num_scenario"));
         final int f=network.number_of_flightlegs;
@@ -424,7 +424,8 @@ public class OptimizationAllScenario {
 
         if (res) {
             System.out.println("obj= " + cplex.getObjValue()/numScenario);
-            bw2.write("total cost of current and look ahead =" + cplex.getObjValue()/numScenario);
+            bw2.write("max copy window =" + network.max_window);
+            bw2.write("\ntotal cost of current and look ahead =" + cplex.getObjValue()/numScenario);
             bw2.write("\n---\n");
             int sum_fuel = 0;
             int sum_swap = 0;
@@ -596,7 +597,9 @@ public class OptimizationAllScenario {
 
         } else {
             System.out.println("Model not solved " + cplex.getStatus() + cplex.isPrimalFeasible() + cplex.isDualFeasible());
+            return -1;
         }
+        return 0;
     }
 
     /**

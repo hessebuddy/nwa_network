@@ -12,63 +12,82 @@ public class RobustMainForAllScenarios {
     private static Logger logger = Logger.getLogger(RobustMainForAllScenarios.class);
 
     public static void main(String[] args) throws IOException, IloException {
-        long startall = System.currentTimeMillis();
-        Map<String, String> config = null;
-        if (args.length > 0) {
-             config = parseFile(args[0]);
-        }
+        boolean flagSolve = true;
+        int count = 0;
+        while(flagSolve && count < 2) {
+            long startall = System.currentTimeMillis();
+            Map<String, String> config = null;
+            if (args.length > 0) {
+                config = parseFile(args[0]);
+            }
 
-        config.put("start_time", args[1]);
-        config.put("inter_time", args[2]);
-        config.put("end_time",args[3]);
+            config.put("start_time", args[1]);
+            config.put("inter_time", args[2]);
+            config.put("end_time", args[3]);
 
-        NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, 0);
-        orgNetwork.readTopSortedNetwork();
+            int max_holding = 90;
+            int intv_holding = 10;
 
-        //to check num of connection arcs for each scenario
-        int numOfConnectionArcs0 = orgNetwork.getTotalNumConnArcs();
-        logger.info("numConnArcsRobust0=" + numOfConnectionArcs0);
+            if(count ==1) {
+                max_holding = Integer.parseInt(config.get("max_holdingTime"));
+                intv_holding = Integer.parseInt(config.get("holding_interval"));
+            }
 
-        OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
-                orgNetwork,Integer.parseInt(config.get("num_scenario")));
-        optimizationAllScenario.addObjCon(config, orgNetwork, 0);
-        //sceanrio as a key and corresponding network as a value
-        Map<Integer, NetworkForDisruptionForAllScenarios> networkMap =
-                new HashMap<Integer, NetworkForDisruptionForAllScenarios>();
+            NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, 0, max_holding,intv_holding);
+            orgNetwork.readTopSortedNetwork();
 
-        NetworkForDisruptionForAllScenarios network1;
-        for (int i=1;i< Integer.parseInt(config.get("num_scenario"));i++) {
-            int scenario = i;
-
-            network1 = new NetworkForDisruptionForAllScenarios(config, scenario);
-            network1.readTopSortedNetwork();
             //to check num of connection arcs for each scenario
-            int numOfConnectionArcs = network1.getTotalNumConnArcs();
-            logger.info("numConnArcsRobust=" + numOfConnectionArcs);
+            int numOfConnectionArcs0 = orgNetwork.getTotalNumConnArcs();
+            logger.info("numConnArcsRobust0=" + numOfConnectionArcs0);
 
-            long start = System.currentTimeMillis();
-            optimizationAllScenario.addObjCon(config, network1, scenario);
-            long end = System.currentTimeMillis();
-            logger.info("Total time to add scenario " + scenario + " : "+ (end - start) / (1000) + " secs");
+            OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
+                    orgNetwork, Integer.parseInt(config.get("num_scenario")));
+            optimizationAllScenario.addObjCon(config, orgNetwork, 0);
+            //sceanrio as a key and corresponding network as a value
+            Map<Integer, NetworkForDisruptionForAllScenarios> networkMap =
+                    new HashMap<Integer, NetworkForDisruptionForAllScenarios>();
+
+            NetworkForDisruptionForAllScenarios network1;
+            for (int i = 1; i < Integer.parseInt(config.get("num_scenario")); i++) {
+                int scenario = i;
+
+                network1 = new NetworkForDisruptionForAllScenarios(config, scenario, max_holding, intv_holding);
+                network1.readTopSortedNetwork();
+                //to check num of connection arcs for each scenario
+                int numOfConnectionArcs = network1.getTotalNumConnArcs();
+                logger.info("numConnArcsRobust=" + numOfConnectionArcs);
+
+                long start = System.currentTimeMillis();
+                optimizationAllScenario.addObjCon(config, network1, scenario);
+                long end = System.currentTimeMillis();
+                logger.info("Total time to add scenario " + scenario + " : " + (end - start) / (1000) + " secs");
 
 
-            // TODO Auto-generated method stub
+                // TODO Auto-generated method stub
+
+            }
+
+            //printDelays(networkMap);
+
+            try {
+             int solveResult = optimizationAllScenario.solveModel(config, orgNetwork);
+                if(solveResult == 0) {
+                    flagSolve = false;
+                } else {
+                    count = count+1;
+                    //Integer newMax = max_holding*2;
+                    //config.put("max_holdingTime", newMax.toString());
+            }
+            } catch (IloException e) {
+                e.printStackTrace();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+
+            long endall = System.currentTimeMillis();
+            logger.info("Total time for running the program : " + (endall - startall) / (1000) + " secs");
 
         }
-
-        //printDelays(networkMap);
-
-        try {
-            optimizationAllScenario.solveModel(config, orgNetwork);
-        } catch (IloException e) {
-            e.printStackTrace();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-
-        long endall = System.currentTimeMillis();
-        logger.info("Total time for running the program : "+ (endall - startall) / (1000) + " secs");
-
     }
 
 

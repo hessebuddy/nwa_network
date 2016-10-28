@@ -71,7 +71,7 @@ public class NWa {
      *  It contains functions to create NWa for each aircraft
      *  It will be called in Network1.java inside the loop over each tail number o tailNWa map
      */
-    public NWa(String tailNumber, List<TopNetworkArc> originalArcs, Set<String> originSet, Map<String, SortedSet<Integer>> ciMap,
+    public NWa(String tailNumber, List<TopNetworkArc> originalArcs, Map<String, Integer> originSetMap, Map<String, SortedSet<Integer>> ciMap,
                Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs,
                Map<String,String> configMap, List<TopNetworkArc> dnArcs, List<String> snFileLines) {
 
@@ -114,7 +114,7 @@ public class NWa {
 
 
         //populateSn
-        Set<String> tailSnSet = NetworkUtils.populateNodesOrg(nodeList, tailNumber, snFileLines, originSet);
+        Set<String> tailSnSet = NetworkUtils.populateNodesOrg(nodeList, tailNumber, snFileLines, originSetMap);
 
         //populateDn
         NetworkUtils.populateNodesDest(nodeList, dnArcs, tailNumber, tailSnSet);

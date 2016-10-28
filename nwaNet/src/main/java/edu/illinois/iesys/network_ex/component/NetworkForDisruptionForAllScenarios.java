@@ -36,11 +36,13 @@ public class NetworkForDisruptionForAllScenarios {
     Map<String, TopNetworkArc> dnInputMap;
     Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMap; // map for scenario number as key and DeptTimeDelayMap as value
     List<String> snFileLines;
-    Set<String> flightLegOrigins;
-    public NetworkForDisruptionForAllScenarios(Map<String, String> config, int scenarioPassed) {
+    //Set<String> flightLegOrigins;
+    Map<String, Integer> flightLegOriginsMap;
+    public NetworkForDisruptionForAllScenarios(Map<String, String> config, int scenarioPassed, int maxHolding, int intervalHolding) {
         configMap = config;
         dnInputMap = new HashMap<>();
-        flightLegOrigins = new HashSet<>();
+        //flightLegOrigins = new HashSet<>();
+        flightLegOriginsMap = new HashMap<>();
         indexForArcNumMap = new HashMap<Integer, Integer>();
         counterMap = new HashMap<Integer, Integer>();
         tailNWaMap = new HashMap<String, NWa>();
@@ -55,6 +57,9 @@ public class NetworkForDisruptionForAllScenarios {
         snFileLines = new ArrayList<>();
 
         scenario = scenarioPassed;
+        max_window = maxHolding;
+        interv = intervalHolding;
+
         NWa.connectionArcNumber = 0; //setting to zero every time a new network is created
         NWa.counterForNWa = 0; //setting to zero every time a new network is created
         NWa.nodeNum = 0; //setting to zero every time a new network is created
@@ -195,8 +200,8 @@ public class NetworkForDisruptionForAllScenarios {
                 Integer flightTime = Integer.parseInt(temp[14]); // flight time
                 //We can add more column info if needed....
 
-                interv = 10;//Integer.parseInt(splitV[0]);
-                max_window = 90; //Integer.parseInt(splitV[1]);
+                //interv = 10;
+                //max_window = 90;
 
                 // created set of ciValues for each flight leg
                 SortedSet<Integer> a = ciMap.get(ciKey);
@@ -354,11 +359,11 @@ public class NetworkForDisruptionForAllScenarios {
                     // get the dn map
                     NetworkUtils.populateMapForDnInput(dnInputMap, tempArc);
                     // add the origin node to the hashset
-                    flightLegOrigins.add(tempArc.tailNum + ":" + tempArc.orig_ASQP);
+                    //flightLegOrigins.add(tempArc.tailNum + ":" + tempArc.orig_ASQP);
+                    flightLegOriginsMap.put(tempArc.tailNum + ":" + tempArc.orig_ASQP, tempArc.orig_time);
                     //System.out.println(tempArc.tailNum + ":" + tempArc.orig_ASQP);
                     logger.debug(tempArc.tailNum + " " + tempArc.orig_ASQP);
                     logger.debug(dnInputMap.get(tempArc.tailNum).dest_time+" "+dnInputMap.get(tempArc.tailNum).dest_ASQP);
-
 
                     leg_count = leg_count + 1;
                 }
@@ -420,7 +425,7 @@ public class NetworkForDisruptionForAllScenarios {
             //create new arcs of copies
             NetworkUtils.createNewArcs(topNetworkArcList, max_window, interv, ciMap, fpMap);
             for(String tail:tailSet) {
-                NWa newNWa = new NWa(tail, topNetworkArcList , flightLegOrigins, ciMap, fpMap,
+                NWa newNWa = new NWa(tail, topNetworkArcList , flightLegOriginsMap, ciMap, fpMap,
                         counterMap,fileWriterForConnectionArcs, configMap, new ArrayList<TopNetworkArc>(dnInputMap.values()), snFileLines);
                         tailNWaMap.put(tail, newNWa);
             }
