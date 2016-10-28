@@ -13,25 +13,23 @@ public class RobustMainForAllScenarios {
 
     public static void main(String[] args) throws IOException, IloException {
         boolean flagSolve = true;
+
+        Map<String, String> config = null;
         int count = 0;
+        if (args.length > 0) {
+            config = parseFile(args[0]);
+        }
+
         while(flagSolve && count < 2) {
             long startall = System.currentTimeMillis();
-            Map<String, String> config = null;
-            if (args.length > 0) {
-                config = parseFile(args[0]);
-            }
 
             config.put("start_time", args[1]);
             config.put("inter_time", args[2]);
             config.put("end_time", args[3]);
 
-            int max_holding = 90;
-            int intv_holding = 10;
+            int max_holding = Integer.parseInt(config.get("max_holdingTime"));
+            int intv_holding = Integer.parseInt(config.get("max_holdingTime"));
 
-            if(count ==1) {
-                max_holding = Integer.parseInt(config.get("max_holdingTime"));
-                intv_holding = Integer.parseInt(config.get("holding_interval"));
-            }
 
             NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, 0, max_holding,intv_holding);
             orgNetwork.readTopSortedNetwork();
@@ -75,8 +73,8 @@ public class RobustMainForAllScenarios {
                     flagSolve = false;
                 } else {
                     count = count+1;
-                    //Integer newMax = max_holding*2;
-                    //config.put("max_holdingTime", newMax.toString());
+                    Integer newMax = max_holding*2;
+                    config.put("max_holdingTime", newMax.toString());
             }
             } catch (IloException e) {
                 e.printStackTrace();

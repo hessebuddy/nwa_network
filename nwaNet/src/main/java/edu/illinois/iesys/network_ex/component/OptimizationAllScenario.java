@@ -424,7 +424,7 @@ public class OptimizationAllScenario {
 
         if (res) {
             System.out.println("obj= " + cplex.getObjValue()/numScenario);
-            bw2.write("max copy window =" + network.max_window);
+            bw2.write("max copy window =" + configMap.get("max_holdingTime"));
             bw2.write("\ntotal cost of current and look ahead =" + cplex.getObjValue()/numScenario);
             bw2.write("\n---\n");
             int sum_fuel = 0;
