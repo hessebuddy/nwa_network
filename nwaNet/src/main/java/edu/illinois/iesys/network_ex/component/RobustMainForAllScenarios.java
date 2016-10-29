@@ -28,7 +28,7 @@ public class RobustMainForAllScenarios {
             config.put("end_time", args[3]);
 
             int max_holding = Integer.parseInt(config.get("max_holdingTime"));
-            int intv_holding = Integer.parseInt(config.get("max_holdingTime"));
+            int intv_holding = Integer.parseInt(config.get("holding_interval"));
 
 
             NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, 0, max_holding,intv_holding);
