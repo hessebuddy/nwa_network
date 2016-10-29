@@ -20,7 +20,7 @@ public class RobustMainForAllScenarios {
             config = parseFile(args[0]);
         }
 
-        while(flagSolve && count < 2) {
+        while(flagSolve && count < 3) {
             long startall = System.currentTimeMillis();
 
             config.put("start_time", args[1]);

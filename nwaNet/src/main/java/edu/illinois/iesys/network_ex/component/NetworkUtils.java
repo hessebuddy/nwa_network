@@ -269,7 +269,7 @@ public class NetworkUtils {
                         sn.aircraftTypeNode = temp[5];
                         sn.tailNumber = temp[6];
                         sn.flagSn = 1;
-                        if (sn.tailNumber.equals(tailNumber) && originListMap.containsKey(tailNumber + ":" + sn.loc) && originListMap.get(tailNumber + ":" + sn.loc) > sn.time) {
+                        if (sn.tailNumber.equals(tailNumber) && originListMap.containsKey(tailNumber + ":" + sn.loc) && originListMap.get(tailNumber + ":" + sn.loc) >= sn.time) {
                             snTails.add(tailNumber);
                             logger.info("Creating origin node for " + sn.loc + " for time " + sn.time + " for tail " + sn.tailNumber);
                             nodeList.add(sn);
