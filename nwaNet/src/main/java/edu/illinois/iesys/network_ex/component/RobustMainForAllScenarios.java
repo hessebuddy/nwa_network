@@ -73,7 +73,7 @@ public class RobustMainForAllScenarios {
                     flagSolve = false;
                 } else {
                     count = count+1;
-                    Integer newMax = max_holding*2;
+                    Integer newMax = max_holding + 90;
                     config.put("max_holdingTime", newMax.toString());
             }
             } catch (IloException e) {
