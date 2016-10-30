@@ -31,6 +31,9 @@ public class OptimizationAllScenario {
                                    NetworkForDisruptionForAllScenarios currentNetwork, int numScenario) throws IloException, IOException{
         int numberOfConnectionArcs = currentNetwork.getTotalNumConnArcs();
         //System.out.println("numConnArcs=" + numberOfConnectionArcs);
+        numberOfConnectionArcs = 2* numberOfConnectionArcs;
+
+
         final int k = currentNetwork.maxCopyNum; //# of flight copies
         final int f = currentNetwork.number_of_flightlegs; //# of flight legs
 
