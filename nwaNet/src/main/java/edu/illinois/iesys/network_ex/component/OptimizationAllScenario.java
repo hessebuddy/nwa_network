@@ -249,8 +249,8 @@ public class OptimizationAllScenario {
                 Map nodeToOutgoingArcMap = nodeToOutgoingArc(connectionArcList);
                 for (Node node : nodesList) { //and going through for each node
                     IloLinearNumExpr sumOfyx = cplex.linearNumExpr();
-                    List<Integer> index1 = NetworkUtils.getConnectionArcIndexFromMap(node, connectionArcList, nodeToOutgoingArcMap); // ground arc which this node is origin
-                    List<Integer> index2 = NetworkUtils.getConnectionArcIndexFromMap(node, connectionArcList, nodeToIncomingArcMap); // node is destination
+                    List<Integer> index1 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToOutgoingArcMap); // ground arc which this node is origin
+                    List<Integer> index2 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToIncomingArcMap); // node is destination
                     logger.trace(" index1 " + index1.size() + " index2 " + index2.size() + " node flag " + node.flagSn
                             + " arc num " + node.arcNumber + " flight tail " + node.nodenum + " loc " + node.loc);
                     //if node is tail then add it to the rhs

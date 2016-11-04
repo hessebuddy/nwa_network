@@ -207,7 +207,7 @@ public class NetworkUtils {
 	 */
     //public static void populateNodes(edu.illinois.iesys.network_ex.component.Node[] nodeArray, List <edu.illinois.iesys.network_ex.component.TopNetworkArc> arcArray){
 
-    public static void populateNodes(List<Node> nodeList, List<TopNetworkArcContainer> arcContainers, String tailNumberOfNWa){
+    public static void populateNodes(List<Node> nodeList, List<TopNetworkArcContainer> arcContainers){
         for (int i = 0; i < arcContainers.size(); ++i){
             TopNetworkArc t = arcContainers.get(i).arc1;
             Node origin = new Node();
@@ -309,7 +309,7 @@ public class NetworkUtils {
                 {
                     Node nodeDest = nodesList.get(j);
                     if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
-                        int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList, nodesList); //should return new arc number, updated (5/20/2015)
+                        int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
                         break;
                     }
                 }
@@ -325,7 +325,7 @@ public class NetworkUtils {
      * @param arcList the list of groundArcs
      * @return
      */
-    public static int createConnectionArcNew(int origin, int dest, List<TopConnectionArc> arcList, List<Node> nodesList) {
+    public static int createConnectionArcNew(int origin, int dest, List<TopConnectionArc> arcList) {
         //System.out.println("creating connection arc betwtween " + origin + " " + dest + " " + nodesList.get(origin).flagSn + " " + nodesList.get(dest).flagSn);
         TopConnectionArc tempArc = new TopConnectionArc();
         tempArc.arcnumber = arcList.size() + 1;
@@ -357,7 +357,7 @@ public class NetworkUtils {
 
     //This function returns the ground arc number of which this node is org or destination depending on type parameter
     //updated (5/20/2015)
-    public static List<Integer> getConnectionArcIndexFromMap(Node n, List<TopConnectionArc> listArcs, Map<Integer, List<Integer>> lookupMap){
+    public static List<Integer> getConnectionArcIndexFromMap(Node n, Map<Integer, List<Integer>> lookupMap){
         List result = lookupMap.get(n.nodenum);
         if (result != null) {
             return result;

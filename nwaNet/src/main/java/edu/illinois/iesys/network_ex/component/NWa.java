@@ -73,7 +73,7 @@ public class NWa {
      */
     public NWa(String tailNumber, List<TopNetworkArc> originalArcs, Map<String, Integer> originSetMap, Map<String, SortedSet<Integer>> ciMap,
                Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs,
-               Map<String,String> configMap, List<TopNetworkArc> dnArcs, List<String> snFileLines) {
+               List<TopNetworkArc> dnArcs, List<String> snFileLines) {
 
 
         for(TopNetworkArc networkArc : originalArcs) {
@@ -110,7 +110,7 @@ public class NWa {
         }
 
         //populate nodes
-        NetworkUtils.populateNodes(nodeList, topNetworkArcContainerList, tailNumber);
+        NetworkUtils.populateNodes(nodeList, topNetworkArcContainerList);
 
 
         //populateSn
