@@ -314,7 +314,8 @@ public class NetworkForDisruptionForAllScenarios {
                         (f_leg.dept_t <= Integer.parseInt(configMap.get("inter_time")))) {
                     //f_leg.delay1 = scenrioDeptTimeDelayMap.get(scenario).get(delay_idx);
                     f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
-                } else if ( scenario >= 0 && (Integer.parseInt(configMap.get("inter_time")) < f_leg.dept_t)) {
+                } else if ( scenario >= 0 && (Integer.parseInt(configMap.get("inter_time")) < f_leg.dept_t) &&
+                        (f_leg.dept_t <= Integer.parseInt(configMap.get("inter_time_2nd")) ) ) {
                     if(f_leg.org.equals("LGA") ) {
                         for(int i=0; i<timeList.size()-1; i++) {
                             if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
@@ -322,6 +323,9 @@ public class NetworkForDisruptionForAllScenarios {
                             }
                         }
                         f_leg.delay1 = scenrioDeptTimeDelayMap.get(scenario).get(delay_idx);
+
+                    } else if ( scenario >= 0 && (Integer.parseInt(configMap.get("inter_time_2nd")) < f_leg.dept_t)) {
+                        f_leg.delay1 = 0;
                     }
                 }
 
@@ -354,7 +358,7 @@ public class NetworkForDisruptionForAllScenarios {
                 if ((Integer.parseInt(configMap.get("start_time"))< f_leg.dept_t) && (f_leg.dept_t<= Integer.parseInt(configMap.get("end_time"))) ) {
                     boolean created = NetworkUtils.copyFlightLeg(f_leg, tempArc, fpMap, number_of_flightlegs);
                     indexForArcNumMap.put(tempArc.arcnumber, number_of_flightlegs);
-                    number_of_flightlegs++; // increase the flight leg count
+                    number_of_flightlegs++; // increase the flight leg count that will increment the index of the arc
                     arcs.add(tempArc); //add to the list
                     // get the dn map
                     NetworkUtils.populateMapForDnInput(dnInputMap, tempArc);
