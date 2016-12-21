@@ -374,6 +374,41 @@ public class OptimizationAllScenario {
 
     public int solveModel(Map<String, String> configMap, NetworkForDisruptionForAllScenarios network) throws IloException, IOException{
 
+       if (network.arcs.size() == 0) {
+            //open read sn
+            FileReader snfileOpen = null;
+
+            snfileOpen = new FileReader(configMap.get("input_dir") + configMap.get("input_file_sn") + "_" + configMap.get("start_time")
+                    + configMap.get("input_file_sn_format"));
+            logger.info("opening Sn for writing the new Sn" + configMap.get("input_dir") + configMap.get("input_file_sn") + "_" + configMap.get("start_time")
+                    + configMap.get("input_file_sn_format"));
+            BufferedReader snbr = new BufferedReader(snfileOpen);
+
+            File fileoutSn = new File(configMap.get("input_dir") + configMap.get("input_file_sn") + "_" + configMap.get("inter_time")
+                    + configMap.get("input_file_sn_format"));
+            FileOutputStream fosSn = null;
+            try {
+                fosSn = new FileOutputStream(fileoutSn);
+            } catch (FileNotFoundException e) {
+                e.printStackTrace();
+            }
+            //write sn
+            BufferedWriter bwSn = new BufferedWriter(new OutputStreamWriter(fosSn));
+            try {
+                String lineInFile;
+                while ((lineInFile = snbr.readLine()) != null) {
+                        bwSn.write(lineInFile);
+                        bwSn.write("\n");
+                }
+                bwSn.flush();
+                bwSn.close();
+            } catch (IOException e) {
+                System.out.println("File opening error " + e);
+            }
+            return 0;
+
+        }
+
         int numScenario = Integer.parseInt(configMap.get("num_scenario"));
         final int f=network.number_of_flightlegs;
         Map<String, List<String>> snMap = new HashMap<>();
