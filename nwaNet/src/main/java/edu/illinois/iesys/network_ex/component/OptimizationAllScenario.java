@@ -488,10 +488,10 @@ public class OptimizationAllScenario {
                 int numCopies = network.counterMap.get(forIter);
                 boolean flagSelected = false;
                 boolean flagCurrent = false;
-                if (start_time < network.arcs.get(forIter).origTimeOfOriginalArc  &&
+                /*if (start_time < network.arcs.get(forIter).origTimeOfOriginalArc  &&
                         network.arcs.get(forIter).origTimeOfOriginalArc <= inter_time) {
                     flagCurrent = true;
-                }
+                }*/
                 for (int j = 0; j < numCopies; j++) {
                     //double[] finalConst = cplex.getValues(x[forIter][j]);//verify
                     //if (finalConst[scenarioIndex] > 0) {
@@ -499,6 +499,7 @@ public class OptimizationAllScenario {
                         flagSelected = true;
                         String key = forIter + "-" + j;
                         String tailFromRev = network.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
+
                         NWa nwa = network.tailNWaMap.get(tailFromRev);
                         if (nwa == null) {
                             System.out.println(tailFromRev + " is null " + key);
@@ -509,6 +510,17 @@ public class OptimizationAllScenario {
                             if (container.copyNum == j && container.arc1.index == forIter) {
                                 resultArc = container;
                                 break;
+                            }
+                        }
+
+                        //check if this tailNumber is in the current schedule
+                        for (TopNetworkArc topNetworkArc: network.arcs) {
+                            if (topNetworkArc.tailNum.equals(tailFromRev) &&
+                                    (start_time < topNetworkArc.origTimeOfOriginalArc  &&
+                                            topNetworkArc.origTimeOfOriginalArc <= inter_time) &&
+                                    (topNetworkArc.orig_ASQP.equals(resultArc.arc1.orig_ASQP)  &&
+                                            topNetworkArc.dest_ASQP.equals(resultArc.arc1.dest_ASQP))){
+                                flagCurrent = true;
                             }
                         }
                         //System.out.println("Z["+forIter+"]=" + cplex.getValue(z[forIter][scenarioIndex])+" " + resultArc.arc1.tailNum);
@@ -559,7 +571,7 @@ public class OptimizationAllScenario {
                             }
 
                             bw2.write((resultArc.arc1.arcnumber + 1) + " " + tailFromRev + "  " + "dep delay:  " + resultDelay + "  " + "arr delay:  " + resultarrDelay + "  " + "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " + swapHappened + " " + "haul type: " + resultArc.arc1.haulType);
-                            if ((start_time < resultArc.arc1.origTimeOfOriginalArc) && resultArc.arc1.origTimeOfOriginalArc <= (inter_time)) {
+                            if (flagCurrent) {
                                 bwResult.write((resultArc.arc1.arcnumber + 1) + "," + resultArc.arc1.orig_ASQP + "," + resultArc.arc1.dest_ASQP + "," +
                                         resultArc.arc1.orig_time + "," + resultArc.arc1.dest_time + "," + resultArc.arc1.airType + "," + resultArc.arc1.tailNum);
                                 bwResult.write("\n");
