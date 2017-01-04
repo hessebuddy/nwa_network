@@ -357,6 +357,7 @@ public class OptimizationAllScenario {
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }
+
         BufferedWriter bw1 = new BufferedWriter(new OutputStreamWriter(fos1));
         for (int arcNum = 0; arcNum < f; arcNum++) {
             int numCopies = network.counterMap.get(arcNum);
@@ -367,6 +368,7 @@ public class OptimizationAllScenario {
             }
             bw1.write("\n");
         }
+
         bw1.close();*/
     }
 
@@ -458,16 +460,6 @@ public class OptimizationAllScenario {
 
         BufferedWriter bwResult = new BufferedWriter(new OutputStreamWriter(fosResult));
 
-
-        //For storing results
-        Map<String,TopNetworkArcContainer> mapOfSelectedArcs = new TreeMap<>();
-        Map<String,TopNetworkArc> mapOfOriginalSchedule = new TreeMap<>();
-        for(TopNetworkArc arc: network.arcs) {
-            if (start_time < arc.origTimeOfOriginalArc  &&
-                    arc.origTimeOfOriginalArc <= inter_time) {
-                mapOfOriginalSchedule.put(arc.orig_time + arc.tailNum, arc);
-            }
-        }
         if (res) {
             System.out.println("obj= " + cplex.getObjValue()/numScenario);
             bw2.write("max copy window =" + configMap.get("max_holdingTime"));
@@ -494,123 +486,102 @@ public class OptimizationAllScenario {
             int scenarioIndex = 0;
             for (int forIter = 0; forIter < f; forIter++) {
                 int numCopies = network.counterMap.get(forIter);
+                boolean flagSelected = false;
+                boolean flagCurrent = false;
+                if (start_time < network.arcs.get(forIter).origTimeOfOriginalArc  &&
+                        network.arcs.get(forIter).origTimeOfOriginalArc <= inter_time) {
+                    flagCurrent = true;
+                }
                 for (int j = 0; j < numCopies; j++) {
                     //double[] finalConst = cplex.getValues(x[forIter][j]);//verify
                     //if (finalConst[scenarioIndex] > 0) {
-                    if (cplex.getValue(x[forIter][j][scenarioIndex]) > 0) {
+                    if (cplex.getValue(x[forIter][j][scenarioIndex]) > 0 ) {
+                        flagSelected = true;
                         String key = forIter + "-" + j;
-                        String tailFromRev = network.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
-
-                        NWa nwa = network.tailNWaMap.get(tailFromRev);
+                        String tailUsed = network.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
+                        NWa nwa = network.tailNWaMap.get(tailUsed);
                         if (nwa == null) {
-                            System.out.println(tailFromRev + " is null " + key);
+                            System.out.println(tailUsed + " is null " + key);
                         }
                         List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
                         TopNetworkArcContainer resultArc = null;
                         for (TopNetworkArcContainer container : containerList) {
                             if (container.copyNum == j && container.arc1.index == forIter) {
                                 resultArc = container;
-                                resultArc.tailFromRev = tailFromRev;
                                 break;
                             }
                         }
-                        mapOfSelectedArcs.put(resultArc.arc1.orig_time+resultArc.arc1.tailNum, resultArc);
-                        break;
+                        //System.out.println("Z["+forIter+"]=" + cplex.getValue(z[forIter][scenarioIndex])+" " + resultArc.arc1.tailNum);
+
+                        //populate snMap here
+                        if (flagCurrent) {
+                            populateMapForSn(snMap, resultArc.arc1, tailUsed);
+                        }
+
+                        if (flagCurrent) {
+                            int resultDelay = resultArc.arc1.delay;
+                            int resultarrDelay = resultArc.arc1.arrDelay;
+
+                            sum_delay = sum_delay + resultDelay;
+                            if (resultArc.arc1.haulType == 3) {
+                                int resultdepDelay1 = resultArc.arc1.delay;
+                                int resultarrDelay1 = resultArc.arc1.arrDelay;
+                                sum_depDelay_long = sum_depDelay_long + resultdepDelay1;
+                                sum_arrDelay_long = sum_arrDelay_long + resultarrDelay1;
+                                sum_longHaul = sum_longHaul + 1;
+                            }
+
+                            if (resultArc.arc1.haulType == 2) {
+                                int resultdepDelay2 = resultArc.arc1.delay;
+                                int resultarrDelay2 = resultArc.arc1.arrDelay;
+                                sum_depDelay_med = sum_depDelay_med + resultdepDelay2;
+                                sum_arrDelay_med = sum_arrDelay_med + resultarrDelay2;
+                                sum_medHaul = sum_medHaul + 1;
+                            }
+
+                            if (resultArc.arc1.haulType == 1) {
+                                int resultdepDelay3 = resultArc.arc1.delay;
+                                int resultarrDelay3 = resultArc.arc1.arrDelay;
+                                sum_depDelay_sht = sum_depDelay_sht + resultdepDelay3;
+                                sum_arrDelay_sht = sum_arrDelay_sht + resultarrDelay3;
+                                sum_shortHaul = sum_shortHaul + 1;
+                            }
+                            int CI = resultArc.arc1.CI;
+                            int fuel = resultArc.arc1.fuelBurn;
+                            sum_fuel = sum_fuel + fuel;
+                            int swapHappened = 0;
+                            if (!network.arcs.get(forIter).tailNum.equals(tailUsed)) {
+                                swapHappened = 1;
+                                sum_swap = sum_swap + swapHappened;
+                            }
+                            if (CI != 30) {
+                                sum_ci_changed = sum_ci_changed + 1;
+                            }
+
+                            bw2.write((resultArc.arc1.originalArcNumber + 1) + " "
+                                    + resultArc.arc1.tailNum + " solved using " + tailUsed + "  " + "dep delay:  " + resultDelay + "  " + "arr delay:  " + resultarrDelay + "  " + "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " + swapHappened + " " + "haul type: " + resultArc.arc1.haulType);
+                            if ((start_time < resultArc.arc1.origTimeOfOriginalArc) && resultArc.arc1.origTimeOfOriginalArc <= (inter_time)) {
+                                bwResult.write((resultArc.arc1.originalArcNumber + 1) + "," + resultArc.arc1.orig_ASQP + "," + resultArc.arc1.dest_ASQP + "," +
+                                        resultArc.arc1.orig_time + "," + resultArc.arc1.dest_time + "," + resultArc.arc1.airType + "," + tailUsed);
+                                bwResult.write("\n");
+                            }
+                        }
                     }
 
                 }
-            }
-
-            Iterator<Map.Entry<String, TopNetworkArc>> integerTopNetworkArcIterator = mapOfOriginalSchedule.entrySet().iterator();
-            while ( integerTopNetworkArcIterator.hasNext()) {
-                Map.Entry<String, TopNetworkArc> integerTopNetworkArcEntry = integerTopNetworkArcIterator.next();
-                TopNetworkArc originalArc = integerTopNetworkArcEntry.getValue();
-                Iterator<Map.Entry<String, TopNetworkArcContainer>> iter = mapOfSelectedArcs.entrySet().iterator();
-                while (iter.hasNext()) {
-                    Map.Entry<String, TopNetworkArcContainer> entry = iter.next();
-                    TopNetworkArcContainer resultArc = entry.getValue();
-                    if (originalArc.tailNum.equals(resultArc.arc1.tailNum) &&
-                            (originalArc.orig_ASQP.equals(resultArc.arc1.orig_ASQP)  &&
-                                    originalArc.dest_ASQP.equals(resultArc.arc1.dest_ASQP))){
-
-                        //populate Sn Map
-                        populateMapForSn(snMap, resultArc);
-                        int resultDelay = resultArc.arc1.delay;
-                        int resultarrDelay = resultArc.arc1.arrDelay;
-
-                        sum_delay = sum_delay + resultDelay;
-                        if (resultArc.arc1.haulType == 3) {
-                            int resultdepDelay1 = resultArc.arc1.delay;
-                            int resultarrDelay1 = resultArc.arc1.arrDelay;
-                            sum_depDelay_long = sum_depDelay_long + resultdepDelay1;
-                            sum_arrDelay_long = sum_arrDelay_long + resultarrDelay1;
-                            sum_longHaul = sum_longHaul + 1;
-                        }
-
-                        if (resultArc.arc1.haulType == 2) {
-                            int resultdepDelay2 = resultArc.arc1.delay;
-                            int resultarrDelay2 = resultArc.arc1.arrDelay;
-                            sum_depDelay_med = sum_depDelay_med + resultdepDelay2;
-                            sum_arrDelay_med = sum_arrDelay_med + resultarrDelay2;
-                            sum_medHaul = sum_medHaul + 1;
-                        }
-
-                        if (resultArc.arc1.haulType == 1) {
-                            int resultdepDelay3 = resultArc.arc1.delay;
-                            int resultarrDelay3 = resultArc.arc1.arrDelay;
-                            sum_depDelay_sht = sum_depDelay_sht + resultdepDelay3;
-                            sum_arrDelay_sht = sum_arrDelay_sht + resultarrDelay3;
-                            sum_shortHaul = sum_shortHaul + 1;
-                        }
-                        int CI = resultArc.arc1.CI;
-                        int fuel = resultArc.arc1.fuelBurn;
-                        sum_fuel = sum_fuel + fuel;
-                        int swapHappened = 0;
-                        if (!resultArc.tailFromRev.equals(resultArc.arc1.tailNum)) {
-                            swapHappened = 1;
-                            sum_swap = sum_swap + swapHappened;
-                        }
-                        if (CI != 30) {
-                            sum_ci_changed = sum_ci_changed + 1;
-                        }
-                        bw2.write((resultArc.arc1.arcnumber + 1) + " " + resultArc.arc1.tailNum + " is solved using "
-                                + resultArc.tailFromRev + "  " + "dep delay:  " + resultDelay + "  " + "arr delay:  "
-                                + resultarrDelay + "  " + "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " + swapHappened + " " + "haul type: " + resultArc.arc1.haulType);
-                        bw2.write("\n");
-
-                        bwResult.write((resultArc.arc1.arcnumber + 1) + "," + resultArc.arc1.orig_ASQP + "," + resultArc.arc1.dest_ASQP + "," +
-                                resultArc.arc1.orig_time + "," + resultArc.arc1.dest_time + "," + resultArc.arc1.airType + "," + resultArc.tailFromRev);
-                        bwResult.write("\n");
-                        sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*10+sum_swap*500;
-                        iter.remove();
-                        integerTopNetworkArcIterator.remove();
-                        break;
-                    }
-
+                if (flagSelected && flagCurrent) {
+                    bw2.write("  " + "not cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
+                    bw2.write("\n");
+                    sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*10+sum_swap*500;
+                } else if(flagCurrent) {
+                    bw2.write((network.arcs.get(forIter).arcnumber + 1) + " " + network.arcs.get(forIter).tailNum + "  " + "cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
+                    bw2.write("\n");
+                    total_cancel = total_cancel + 1;
+                    total_cost_cancel = cost_cancel[forIter][scenarioIndex]*total_cancel;
+                    //sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*10+sum_swap*500 + total_cost_cancel;
                 }
+                FinalTotal = sumCurrentTotalCost +total_cost_cancel;
             }
-
-            integerTopNetworkArcIterator = mapOfOriginalSchedule.entrySet().iterator();
-            while (integerTopNetworkArcIterator.hasNext()) {
-                Map.Entry<String, TopNetworkArc> integerTopNetworkArcEntry = integerTopNetworkArcIterator.next();
-                TopNetworkArc canceledArc = integerTopNetworkArcEntry.getValue();
-                bw2.write((canceledArc.arcnumber + 1) + " " + canceledArc.tailNum + "  " + "cancelled with real dept time "
-                        + canceledArc.orig_time + " " + canceledArc.orig_ASQP + " " + canceledArc.dest_ASQP );
-                bw2.write("\n");
-                total_cancel = total_cancel + 1;
-                //sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*10+sum_swap*500 + total_cost_cancel;
-            }
-
-            Iterator<Map.Entry<String, TopNetworkArcContainer>> iter = mapOfSelectedArcs.entrySet().iterator();
-            while (iter.hasNext()) {
-                Map.Entry<String, TopNetworkArcContainer> entry = iter.next();
-                TopNetworkArcContainer resultArc = entry.getValue();
-                System.out.println(resultArc.arc1.tailNum + " " + resultArc.tailFromRev + " " + resultArc.arc1.orig_time
-                        + " " + resultArc.arc1.orig_ASQP + " " + resultArc.arc1.dest_ASQP);
-            }
-
-            total_cost_cancel = Integer.parseInt(configMap.get("cancel_cost"))*total_cancel;
-            FinalTotal = sumCurrentTotalCost +total_cost_cancel;
             bw2.write("---\n");
             bw2.write("total current cost:"+ FinalTotal +" " +"total dep delay_long:" + sum_depDelay_long + "  " + "total dep delay_med:" + sum_depDelay_med + "  " +"total dep delay_shrt:" + sum_depDelay_sht + "  "
                     + "total arrival delay_long:" + sum_arrDelay_long + " " + "total arrival delay_med:" + sum_arrDelay_med + " " + "total arrival delay_shrt:" + sum_arrDelay_sht+" " + "total fuel burn:"
@@ -671,21 +642,20 @@ public class OptimizationAllScenario {
     }
 
     /**
-     * This function will take in a map and an arc and check if the arc tail number is already in the map
+     * This function will take in a map and an arc and tailNumber used and check if the arc tail number is already in the map
      * if it is there then it will update it else it will not do anything
      */
-    public static void populateMapForSn(Map<String, List<String>> map, TopNetworkArcContainer arcContainer) {
-        String tailNumber = arcContainer.tailFromRev;
+    public static void populateMapForSn(Map<String, List<String>> map, TopNetworkArc arc, String tailNumber) {
         List<String> result = map.get(tailNumber);
         if (result == null) {//first time no entry
             List<String> list = new ArrayList<>();
-            list.add(String.valueOf(arcContainer.arc1.dest_time));
-            list.add(arcContainer.arc1.dest_ASQP);
+            list.add(String.valueOf(arc.dest_time));
+            list.add(arc.dest_ASQP);
             map.put(tailNumber, list);
         } else { //not first time already entry is there so we need to compare
-            if (Integer.parseInt(result.get(0)) <= arcContainer.arc1.dest_time) {
-                result.set(0, String.valueOf(arcContainer.arc1.dest_time));
-                result.set(1, arcContainer.arc1.dest_ASQP);
+            if (Integer.parseInt(result.get(0)) <= arc.dest_time) {
+                result.set(0, String.valueOf(arc.dest_time));
+                result.set(1, arc.dest_ASQP);
             }
 
         }
@@ -736,5 +706,3 @@ public class OptimizationAllScenario {
         return nodeToOutgoingArcMap;
     }
 }
-
-
