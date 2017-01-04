@@ -357,7 +357,6 @@ public class OptimizationAllScenario {
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }
-
         BufferedWriter bw1 = new BufferedWriter(new OutputStreamWriter(fos1));
         for (int arcNum = 0; arcNum < f; arcNum++) {
             int numCopies = network.counterMap.get(arcNum);
@@ -368,13 +367,12 @@ public class OptimizationAllScenario {
             }
             bw1.write("\n");
         }
-
         bw1.close();*/
     }
 
     public int solveModel(Map<String, String> configMap, NetworkForDisruptionForAllScenarios network) throws IloException, IOException{
 
-       if (network.arcs.size() == 0) {
+        if (network.arcs.size() == 0) {
             //open read sn
             FileReader snfileOpen = null;
 
@@ -397,8 +395,8 @@ public class OptimizationAllScenario {
             try {
                 String lineInFile;
                 while ((lineInFile = snbr.readLine()) != null) {
-                        bwSn.write(lineInFile);
-                        bwSn.write("\n");
+                    bwSn.write(lineInFile);
+                    bwSn.write("\n");
                 }
                 bwSn.flush();
                 bwSn.close();
@@ -462,13 +460,12 @@ public class OptimizationAllScenario {
 
 
         //For storing results
-        Map<Integer,TopNetworkArcContainer> mapOfSelectedArcs = new TreeMap<>();
-        Map<Integer,TopNetworkArc> mapOfOriginalSchedule = new TreeMap<>();
-
+        Map<String,TopNetworkArcContainer> mapOfSelectedArcs = new TreeMap<>();
+        Map<String,TopNetworkArc> mapOfOriginalSchedule = new TreeMap<>();
         for(TopNetworkArc arc: network.arcs) {
             if (start_time < arc.origTimeOfOriginalArc  &&
                     arc.origTimeOfOriginalArc <= inter_time) {
-                mapOfOriginalSchedule.put(arc.orig_time, arc);
+                mapOfOriginalSchedule.put(arc.orig_time + arc.tailNum, arc);
             }
         }
         if (res) {
@@ -497,17 +494,10 @@ public class OptimizationAllScenario {
             int scenarioIndex = 0;
             for (int forIter = 0; forIter < f; forIter++) {
                 int numCopies = network.counterMap.get(forIter);
-                boolean flagSelected = false;
-                boolean flagCurrent = false;
-                /*if (start_time < network.arcs.get(forIter).origTimeOfOriginalArc  &&
-                        network.arcs.get(forIter).origTimeOfOriginalArc <= inter_time) {
-                    flagCurrent = true;
-                }*/
                 for (int j = 0; j < numCopies; j++) {
                     //double[] finalConst = cplex.getValues(x[forIter][j]);//verify
                     //if (finalConst[scenarioIndex] > 0) {
                     if (cplex.getValue(x[forIter][j][scenarioIndex]) > 0) {
-                        flagSelected = true;
                         String key = forIter + "-" + j;
                         String tailFromRev = network.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
 
@@ -524,26 +514,27 @@ public class OptimizationAllScenario {
                                 break;
                             }
                         }
-                        mapOfSelectedArcs.put(resultArc.arc1.orig_time, resultArc);
-
+                        mapOfSelectedArcs.put(resultArc.arc1.orig_time+resultArc.arc1.tailNum, resultArc);
+                        break;
                     }
 
                 }
             }
 
-            Iterator<Map.Entry<Integer, TopNetworkArc>> integerTopNetworkArcIterator = mapOfOriginalSchedule.entrySet().iterator();
+            Iterator<Map.Entry<String, TopNetworkArc>> integerTopNetworkArcIterator = mapOfOriginalSchedule.entrySet().iterator();
             while ( integerTopNetworkArcIterator.hasNext()) {
-                Map.Entry<Integer, TopNetworkArc> integerTopNetworkArcEntry = integerTopNetworkArcIterator.next();
+                Map.Entry<String, TopNetworkArc> integerTopNetworkArcEntry = integerTopNetworkArcIterator.next();
                 TopNetworkArc originalArc = integerTopNetworkArcEntry.getValue();
-                Iterator<Map.Entry<Integer, TopNetworkArcContainer>> iter = mapOfSelectedArcs.entrySet().iterator();
+                Iterator<Map.Entry<String, TopNetworkArcContainer>> iter = mapOfSelectedArcs.entrySet().iterator();
                 while (iter.hasNext()) {
-                    Map.Entry<Integer, TopNetworkArcContainer> entry = iter.next();
+                    Map.Entry<String, TopNetworkArcContainer> entry = iter.next();
                     TopNetworkArcContainer resultArc = entry.getValue();
-                    if (originalArc.tailNum.equals(resultArc.tailFromRev) &&
+                    if (originalArc.tailNum.equals(resultArc.arc1.tailNum) &&
                             (originalArc.orig_ASQP.equals(resultArc.arc1.orig_ASQP)  &&
                                     originalArc.dest_ASQP.equals(resultArc.arc1.dest_ASQP))){
+
                         //populate Sn Map
-                        populateMapForSn(snMap, resultArc.arc1);
+                        populateMapForSn(snMap, resultArc);
                         int resultDelay = resultArc.arc1.delay;
                         int resultarrDelay = resultArc.arc1.arrDelay;
 
@@ -575,20 +566,20 @@ public class OptimizationAllScenario {
                         int fuel = resultArc.arc1.fuelBurn;
                         sum_fuel = sum_fuel + fuel;
                         int swapHappened = 0;
-                        if (!resultArc.arc1.tailNum.equals(originalArc.tailNum)) {
+                        if (!resultArc.tailFromRev.equals(resultArc.arc1.tailNum)) {
                             swapHappened = 1;
                             sum_swap = sum_swap + swapHappened;
                         }
                         if (CI != 30) {
                             sum_ci_changed = sum_ci_changed + 1;
                         }
-                        bw2.write((resultArc.arc1.arcnumber + 1) + " " + resultArc.tailFromRev + " is solved using "
-                                + resultArc.arc1.tailNum + "  " + "dep delay:  " + resultDelay + "  " + "arr delay:  "
+                        bw2.write((resultArc.arc1.arcnumber + 1) + " " + resultArc.arc1.tailNum + " is solved using "
+                                + resultArc.tailFromRev + "  " + "dep delay:  " + resultDelay + "  " + "arr delay:  "
                                 + resultarrDelay + "  " + "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " + swapHappened + " " + "haul type: " + resultArc.arc1.haulType);
                         bw2.write("\n");
 
                         bwResult.write((resultArc.arc1.arcnumber + 1) + "," + resultArc.arc1.orig_ASQP + "," + resultArc.arc1.dest_ASQP + "," +
-                                resultArc.arc1.orig_time + "," + resultArc.arc1.dest_time + "," + resultArc.arc1.airType + "," + resultArc.arc1.tailNum);
+                                resultArc.arc1.orig_time + "," + resultArc.arc1.dest_time + "," + resultArc.arc1.airType + "," + resultArc.tailFromRev);
                         bwResult.write("\n");
                         sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*10+sum_swap*500;
                         iter.remove();
@@ -601,19 +592,21 @@ public class OptimizationAllScenario {
 
             integerTopNetworkArcIterator = mapOfOriginalSchedule.entrySet().iterator();
             while (integerTopNetworkArcIterator.hasNext()) {
-                Map.Entry<Integer, TopNetworkArc> integerTopNetworkArcEntry = integerTopNetworkArcIterator.next();
+                Map.Entry<String, TopNetworkArc> integerTopNetworkArcEntry = integerTopNetworkArcIterator.next();
                 TopNetworkArc canceledArc = integerTopNetworkArcEntry.getValue();
-                bw2.write((canceledArc.arcnumber + 1) + " " + canceledArc.tailNum + "  " + "cancelled with real dept time " + canceledArc.orig_time );
+                bw2.write((canceledArc.arcnumber + 1) + " " + canceledArc.tailNum + "  " + "cancelled with real dept time "
+                        + canceledArc.orig_time + " " + canceledArc.orig_ASQP + " " + canceledArc.dest_ASQP );
                 bw2.write("\n");
                 total_cancel = total_cancel + 1;
                 //sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*10+sum_swap*500 + total_cost_cancel;
             }
 
-            Iterator<Map.Entry<Integer, TopNetworkArcContainer>> iter = mapOfSelectedArcs.entrySet().iterator();
+            Iterator<Map.Entry<String, TopNetworkArcContainer>> iter = mapOfSelectedArcs.entrySet().iterator();
             while (iter.hasNext()) {
-                Map.Entry<Integer, TopNetworkArcContainer> entry = iter.next();
+                Map.Entry<String, TopNetworkArcContainer> entry = iter.next();
                 TopNetworkArcContainer resultArc = entry.getValue();
-                System.out.println(resultArc.arc1.tailNum + " " + resultArc.tailFromRev + " " + resultArc.arc1.orig_time);
+                System.out.println(resultArc.arc1.tailNum + " " + resultArc.tailFromRev + " " + resultArc.arc1.orig_time
+                        + " " + resultArc.arc1.orig_ASQP + " " + resultArc.arc1.dest_ASQP);
             }
 
             total_cost_cancel = Integer.parseInt(configMap.get("cancel_cost"))*total_cancel;
@@ -629,7 +622,7 @@ public class OptimizationAllScenario {
             //sub cost
 
             cplex.end();
-            
+
             //open sn file for reading and
             // read line by line and check in snMap
             //if not in map write the line as is
@@ -681,18 +674,18 @@ public class OptimizationAllScenario {
      * This function will take in a map and an arc and check if the arc tail number is already in the map
      * if it is there then it will update it else it will not do anything
      */
-    public static void populateMapForSn(Map<String, List<String>> map, TopNetworkArc arc) {
-        String tailNumber = arc.tailNum;
+    public static void populateMapForSn(Map<String, List<String>> map, TopNetworkArcContainer arcContainer) {
+        String tailNumber = arcContainer.tailFromRev;
         List<String> result = map.get(tailNumber);
         if (result == null) {//first time no entry
             List<String> list = new ArrayList<>();
-            list.add(String.valueOf(arc.dest_time));
-            list.add(arc.dest_ASQP);
+            list.add(String.valueOf(arcContainer.arc1.dest_time));
+            list.add(arcContainer.arc1.dest_ASQP);
             map.put(tailNumber, list);
         } else { //not first time already entry is there so we need to compare
-            if (Integer.parseInt(result.get(0)) <= arc.dest_time) {
-                result.set(0, String.valueOf(arc.dest_time));
-                result.set(1, arc.dest_ASQP);
+            if (Integer.parseInt(result.get(0)) <= arcContainer.arc1.dest_time) {
+                result.set(0, String.valueOf(arcContainer.arc1.dest_time));
+                result.set(1, arcContainer.arc1.dest_ASQP);
             }
 
         }
@@ -743,4 +736,5 @@ public class OptimizationAllScenario {
         return nodeToOutgoingArcMap;
     }
 }
+
 
