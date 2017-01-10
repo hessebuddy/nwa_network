@@ -13,27 +13,38 @@ public class RobustMainForAllScenarios {
 
     public static void main(String[] args) throws IOException, IloException {
         boolean flagSolve = true;
-
+        int maxIteration = 6;
         Map<String, String> config = null;
         int count = 0;
         if (args.length > 0) {
             config = parseFile(args[0]);
         }
+        int initialMaxHolding = Integer.parseInt(config.get("max_holdingTime"));
+        int initialHoldingTime = Integer.parseInt(config.get("holding_interval"));
+        config.put("max_of_max_holdingTime", new Integer(maxIteration*initialMaxHolding).toString());
 
-        while(flagSolve && count < 6) {
+        while(flagSolve && count < maxIteration) {
             long startall = System.currentTimeMillis();
 
             config.put("start_time", args[1]);
             config.put("inter_time", args[2]);
             config.put("inter_time_2nd", args[3]);
             config.put("end_time", args[4]);
+            config.put("rerun", "false");
 
             int max_holding = Integer.parseInt(config.get("max_holdingTime"));
             int intv_holding = Integer.parseInt(config.get("holding_interval"));
-
-
+            //the maximum we are willing to hold
             NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, 0, max_holding,intv_holding);
             orgNetwork.readTopSortedNetwork();
+            if (config.get("rerun").equals("true")) {
+                count++;
+                Integer newMax = initialMaxHolding*count;
+                config.put("max_holdingTime", newMax.toString());
+                Integer newIntv = initialHoldingTime*count;
+                config.put("holding_interval", newIntv.toString());
+                continue;
+            }
 
             //to check num of connection arcs for each scenario
             int numOfConnectionArcs0 = orgNetwork.getTotalNumConnArcs();
@@ -74,9 +85,9 @@ public class RobustMainForAllScenarios {
                     flagSolve = false;
                 } else {
                     count = count+1;
-                    Integer newMax = max_holding + 90;
+                    Integer newMax = initialMaxHolding*count;
                     config.put("max_holdingTime", newMax.toString());
-                    Integer newIntv = intv_holding + 10;
+                    Integer newIntv = initialHoldingTime*count;
                     config.put("holding_interval", newIntv.toString());
             }
             } catch (IloException e) {

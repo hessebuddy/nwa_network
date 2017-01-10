@@ -168,7 +168,6 @@ public class OptimizationAllScenario {
                 // MD88=40337, B739=48729; B752=48729 B753=63348; B737=33569; B77L=78779 A333=79320 B744=101790 B764=66597 B772=78779
                 //set to 6: A319=26192
                 //set to 4: A319=17461
-                System.out.println("cancel cost= " +cost_cancel[row][scn]);
             }
         }
 
@@ -440,9 +439,11 @@ public class OptimizationAllScenario {
         }
 
         File fout2 = new File(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
-                File.separator + "realizedSchedule" +"_"+numScenario + "_" + configMap.get("current_scenario") +File.separator+"x_ij_" + configMap.get("fleet_type") + "_" + configMap.get("start_time") + ".txt");
+                File.separator + "realizedSchedule" +"_"+numScenario + "_" + configMap.get("current_scenario") +File.separator+"x_ij_"
+                + configMap.get("fleet_type") + "_" + configMap.get("start_time") + ".txt");
         File foutResult = new File(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
-                File.separator + "realizedSchedule" +"_"+numScenario + "_" + configMap.get("current_scenario") +File.separator+ "realizedSchedule" + "_" + configMap.get("start_time") + "_" + configMap.get("inter_time") + ".txt");
+                File.separator + "realizedSchedule" +"_"+numScenario + "_" + configMap.get("current_scenario") +File.separator
+                + "realizedSchedule" + "_" + configMap.get("start_time") + "_" + configMap.get("inter_time") + ".txt");
         FileOutputStream fos2 = null;
         try {
             fos2 = new FileOutputStream(fout2);
@@ -518,7 +519,7 @@ public class OptimizationAllScenario {
                             populateMapForSn(snMap, resultArc.arc1, tailUsed);
                         }
 
-                        if (flagCurrent) {
+                        if(flagCurrent){
                             int resultDelay = resultArc.arc1.delay;
                             int resultarrDelay = resultArc.arc1.arrDelay;
 

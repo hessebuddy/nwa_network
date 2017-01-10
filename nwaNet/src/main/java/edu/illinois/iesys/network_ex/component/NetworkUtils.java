@@ -257,7 +257,8 @@ public class NetworkUtils {
         }
     }
 
-    public static Set<String> populateNodesOrg(List<Node> nodeList, String tailNumber, List<String> snFileLines, Map<String, Integer> originListMap){
+    public static Set<String> populateNodesOrg(List<Node> nodeList, String tailNumber, List<String> snFileLines,
+                                               Map<String, Integer> originListMap, Map<String, String> configMap) {
                     Set<String> snTails = new HashSet<>();
                     for(String line1: snFileLines) {
                         Node sn = new Node();
@@ -269,11 +270,16 @@ public class NetworkUtils {
                         sn.aircraftTypeNode = temp[5];
                         sn.tailNumber = temp[6];
                         sn.flagSn = 1;
-                        if (sn.tailNumber.equals(tailNumber) && originListMap.containsKey(tailNumber + ":" + sn.loc) && originListMap.get(tailNumber + ":" + sn.loc) >= sn.time) {
+                        if (sn.tailNumber.equals(tailNumber) && originListMap.containsKey(tailNumber + ":" + sn.loc)
+                                && originListMap.get(tailNumber + ":" + sn.loc) + Integer.parseInt(configMap.get("max_holdingTime"))*60 >= sn.time) {
                             snTails.add(tailNumber);
                             logger.info("Creating origin node for " + sn.loc + " for time " + sn.time + " for tail " + sn.tailNumber);
                             nodeList.add(sn);
+                        } else if (sn.tailNumber.equals(tailNumber) && originListMap.containsKey(tailNumber + ":" + sn.loc)
+                                && originListMap.get(tailNumber + ":" + sn.loc) + Integer.parseInt(configMap.get("max_of_max_holdingTime"))*60 >= sn.time) {
+                            configMap.put("rerun", "true");
                         }
+
                     }
         return snTails;
     }
