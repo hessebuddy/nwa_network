@@ -329,6 +329,22 @@ public class OptimizationAllScenario {
             }
         }
 
+        File fileToDelete = new File((configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name")+
+                File.separator + "connectionArcs" +File.separator+"connection_arcs_"+scenarioIndex+".txt"));
+
+
+
+        if (fileToDelete.delete()) {
+            logger.info("deleted connection arc file " + "connection_arcs_"+scenarioIndex+".txt");
+        }
+
+        File fdirToDelete = new File(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
+                File.separator + "connectionArcs");
+
+        if (fdirToDelete.delete()) {
+            logger.info("deleted connection directory ");
+        }
+
 
         for (int ii = 0; ii < f; ii++) {
             objectiveFunction.addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
@@ -336,14 +352,11 @@ public class OptimizationAllScenario {
             for (int j = 0; j < numCopies; j++) {
                 if((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
                         (network.arcs.get(ii).origTimeOfOriginalArc<=inter_time)){
-                    objectiveFunction.addTerm(cost_fuel[ii][j][0], x[ii][j][0]);
-                    objectiveFunction.addTerm(cost_delay[ii][j][0], x[ii][j][0]);
-                    objectiveFunction.addTerm(cost_swap[ii][j][0], x[ii][j][0]);
+                    objectiveFunction.addTerm((cost_fuel[ii][j][0] + cost_delay[ii][j][0] + cost_swap[ii][j][0]), x[ii][j][0]);
 
                 }else if(inter_time <network.arcs.get(ii).origTimeOfOriginalArc) {
-                    objectiveFunction.addTerm(cost_fuel[ii][j][scenarioIndex], x[ii][j][scenarioIndex]);
-                    objectiveFunction.addTerm(cost_delay[ii][j][scenarioIndex], x[ii][j][scenarioIndex]);
-                    objectiveFunction.addTerm(cost_swap[ii][j][scenarioIndex], x[ii][j][scenarioIndex]);
+                    objectiveFunction.addTerm((cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
+                            + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
                 }
             }
         }
