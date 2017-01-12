@@ -28,7 +28,6 @@ public class NetworkUtils {
         arc.dest_ASQP = F1.des;
 
         arc.orig_time = F1.dept_t + (int) (F1.delay1) *60;// origin time in seconds
-        //arc.origTimeOfOriginalArc = arc.orig_time;
         arc.origTimeOfOriginalArc = F1.dept_t;
 
         if (F1.arrv_t < F1.dept_t)
@@ -174,7 +173,6 @@ public class NetworkUtils {
     static TopNetworkArc createArcCopy(TopNetworkArc originalArc, int timeInMinutes, int blockChangeMin, int lastPositionArc, int ci, int fuelBurn) {
         TopNetworkArc copyArc = new TopNetworkArc();
         //NEW CHANGE: March/26/2015
-        //current arcnumber of copyarc is the last position of arclist + 1
         copyArc.arcnumber = lastPositionArc+1;
         copyArc.originalArcNumber = originalArc.originalArcNumber;
         copyArc.index = originalArc.index;
@@ -414,7 +412,6 @@ public class NetworkUtils {
         try {
 
             nfp = new FileReader(configMap.get("input_dir")+"A320_marla.csv"); //local
-           //nfp = new FileReader("MD88_marla.csv"); //server
         } catch (FileNotFoundException e1) {
             // TODO Auto-generated catch block
             e1.printStackTrace();

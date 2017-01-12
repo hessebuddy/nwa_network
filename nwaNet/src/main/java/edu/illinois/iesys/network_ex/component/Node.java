@@ -8,9 +8,6 @@ public class Node implements Comparator<Node>, Comparable<Node>{
     int time;				//The time of the node
     String loc;			//The location of the node
     int flight_tail;		//is 1 if it is the tail of a flight node
-    //int outdegree;			//number of arcs leading out from this node
-    //int[] outadjlist;		//The adjacency list of arcs (arc numbers)
-    //int[] paths_incoming;	//list of path #s that end at this node //earlier was 1500
     int arcNumber; // arcs that this node belongs to - added for cplex coding 5/20, 2015
     int copyNumber; // copy of arc that this node belongs to - added for cplex coding 5/20, 2015
     String aircraftTypeNode; //aircraft type - added to incorporate aircraft info
@@ -20,9 +17,6 @@ public class Node implements Comparator<Node>, Comparable<Node>{
     boolean isDnNeighbor = false;
 
     public Node(){
-        //outadjlist = null;//new int[50];
-        //paths_incoming = null;//new int[3000];
-
     }
 
     /**

@@ -13,11 +13,6 @@ public class TopNetworkFlightLeg {
     int arrv_t;				//arrival time + MTT, in min
     int day;				//which day does the *origin* of this flight leg belong to?
 
-    //int orig_citytimepairID; // use AddLegInfo() to get this information
-    //int dest_citytimepairID;
-    //int flight_leg;			//flight_leg = 1 if it is a flight leg, flight_leg=0 if it is a ground arc
-    //float showavg;			//the number of passengers on this flight network (leg? ~L) based on passenger flow data
-    //int blockminutes;		//the number of minutes for this flight, which has to take into consideration of time zones.
     int distance;
     String aircraft; //type of aircraft - added to incorporate aircraft info
     String tail_num; //tail number of each flight leg

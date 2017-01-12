@@ -139,7 +139,6 @@ public class NWa {
 
         for(TopConnectionArc carc : connectionArcList1) {
             carc.arcnumber = connectionArcNumber;
-            //reverseConnLookup.put(carc.arcnumber, carc);
             connectionArcNumber++;
         }
 

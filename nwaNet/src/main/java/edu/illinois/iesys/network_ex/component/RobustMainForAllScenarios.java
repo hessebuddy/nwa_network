@@ -77,8 +77,6 @@ public class RobustMainForAllScenarios {
 
             }
 
-            //printDelays(networkMap);
-
             try {
              int solveResult = optimizationAllScenario.solveModel(config, orgNetwork);
                 if(solveResult == 0) {
@@ -103,49 +101,6 @@ public class RobustMainForAllScenarios {
     }
 
 
-
-    public static void printDelays(Map<Integer, NetworkForDisruptionForAllScenarios> nMap) {
-        //open the csv to write
-
-        File fout_delay = new File("scenarioFlightDelay.csv");
-        FileOutputStream fos_delay = null;
-        try {
-            fos_delay = new FileOutputStream(fout_delay);
-        } catch (FileNotFoundException e) {
-            e.printStackTrace();
-        }
-        BufferedWriter bw_delay = new BufferedWriter(new OutputStreamWriter(fos_delay));
-
-        for (Map.Entry<Integer, NetworkForDisruptionForAllScenarios> entry: nMap.entrySet()) {
-            Integer scenario = entry.getKey();
-            NetworkForDisruptionForAllScenarios networkForDisruptionForAllScenarios = entry.getValue();
-            /*try {
-                bw_delay.write(scenario.toString());
-            } catch (IOException e) {
-                e.printStackTrace();
-            }*/
-            for(int i = 0; i < networkForDisruptionForAllScenarios.number_of_flightlegs; i++ ) {
-                try {
-
-                    bw_delay.write( new Integer (networkForDisruptionForAllScenarios.arcs.get(i).delay).toString());
-                    bw_delay.write(",");
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-            try {
-                bw_delay.write("\n");
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        }
-        try {
-            bw_delay.close();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
     public static Map<String, String> parseFile(String fileLocation) {
         Map < String, String > mapOfConfig = new HashMap<String, String>();
         FileReader fp = null; //local
@@ -161,10 +116,8 @@ public class RobustMainForAllScenarios {
 
         BufferedReader br = new BufferedReader(fp);
 
-
         try
         {
-
             String line1;// = br1.readLine();
             while ((line1  = br.readLine() )   != null) {
                 String[] temp = line1.trim().split("\\s*=\\s*");
@@ -172,13 +125,11 @@ public class RobustMainForAllScenarios {
                 String mcValue = temp[1];
 
                 mapOfConfig.put(mcKey, mcValue);
-
             }
 
     } catch (IOException e) {
         System.out.println("File opening error " + e);
     }
-
 
     return mapOfConfig;
     }
