@@ -177,7 +177,8 @@ public class OptimizationAllScenario {
     }
 
 
-    public void addObjCon(Map<String, String> configMap, NetworkForDisruptionForAllScenarios network, int scenarioIndex) throws IloException, IOException {
+    public void addObjCon(Map<String, String> configMap, NetworkForDisruptionForAllScenarios network, int scenarioIndex)
+            throws IloException, IOException {
         FileReader fp = null;
         Map<String, List<String>> snMap = new HashMap<>();
         final int f = network.number_of_flightlegs; //# of flight legs
@@ -361,27 +362,6 @@ public class OptimizationAllScenario {
             }
         }
 
-
-        /*File fout1 = new File(configMap.get("fleet_type")+configMap.get("output_dir_name") + "fuel_cost.txt");
-        FileOutputStream fos1 = null;
-        try {
-            fos1 = new FileOutputStream(fout1);
-        } catch (FileNotFoundException e) {
-            e.printStackTrace();
-        }
-
-        BufferedWriter bw1 = new BufferedWriter(new OutputStreamWriter(fos1));
-        for (int arcNum = 0; arcNum < f; arcNum++) {
-            int numCopies = network.counterMap.get(arcNum);
-            for (int col = 0; col < numCopies; col++) {
-                for(int scen=0; scen<numScenario; scen++){
-                    bw1.write(cost_fuel[arcNum][col][scen] + " ");
-                }
-            }
-            bw1.write("\n");
-        }
-
-        bw1.close();*/
     }
 
     public int solveModel(Map<String, String> configMap, NetworkForDisruptionForAllScenarios network) throws IloException, IOException{
