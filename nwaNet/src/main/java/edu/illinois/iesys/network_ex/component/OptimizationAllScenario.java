@@ -559,7 +559,7 @@ public class OptimizationAllScenario {
                                         resultArc.arc1.orig_time + "," + resultArc.arc1.dest_time + "," + resultArc.arc1.airType + "," + tailUsed);
                                 bwResult.write("\n");
                             }
-                        }
+                       }
                     }
 
                 }
