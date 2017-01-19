@@ -41,8 +41,8 @@ public class RobustMainForAllScenarios {
                 count++;
                 Integer newMax = initialMaxHolding*count;
                 config.put("max_holdingTime", newMax.toString());
-                Integer newIntv = initialHoldingTime*count;
-                config.put("holding_interval", newIntv.toString());
+                //Integer newIntv = initialHoldingTime*count;
+                //config.put("holding_interval", newIntv.toString());
                 continue;
             }
 
@@ -85,8 +85,8 @@ public class RobustMainForAllScenarios {
                     count = count+1;
                     Integer newMax = initialMaxHolding*count;
                     config.put("max_holdingTime", newMax.toString());
-                    Integer newIntv = initialHoldingTime*count;
-                    config.put("holding_interval", newIntv.toString());
+                    //Integer newIntv = initialHoldingTime*count;
+                    //config.put("holding_interval", newIntv.toString());
             }
             } catch (IloException e) {
                 e.printStackTrace();
