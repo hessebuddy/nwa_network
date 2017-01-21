@@ -21,7 +21,8 @@ public class RobustMainForAllScenarios {
         }
         int initialMaxHolding = Integer.parseInt(config.get("max_holdingTime"));
         int initialHoldingTime = Integer.parseInt(config.get("holding_interval"));
-        config.put("max_of_max_holdingTime", new Integer(maxIteration*initialMaxHolding).toString());
+        // the count variable goes upto maxIteration -1
+        config.put("max_of_max_holdingTime", new Integer((maxIteration-1)*initialMaxHolding).toString());
 
         System.out.println("max of max:" + Integer.parseInt(config.get("max_of_max_holdingTime")));
 

@@ -27,6 +27,9 @@ public class OptimizationAllScenario {
     IloNumVar[][][] x;
     IloNumVar[][] z;
 
+    int delay_parameter = 10;
+    int swap_parameter = 500;
+
     public OptimizationAllScenario(Map<String, String> configMap,
                                    NetworkForDisruptionForAllScenarios currentNetwork, int numScenario) throws IloException, IOException{
         int numberOfConnectionArcs = currentNetwork.getTotalNumConnArcs();
@@ -36,6 +39,7 @@ public class OptimizationAllScenario {
 
         final int k = currentNetwork.maxCopyNum; //# of flight copies
         final int f = currentNetwork.number_of_flightlegs; //# of flight legs
+
 
         System.out.println("number_of_flightlegs_considered f = " + f + " max_copies k = " + k);
 
@@ -117,7 +121,7 @@ public class OptimizationAllScenario {
                 cost_swap[arcNum][col] = new int[numScenario];
                 for (int scn = 0; scn < numScenario; scn++) {
                     cost_fuel[arcNum][col][scn] = 1000000;
-                    cost_swap[arcNum][col][scn] = 500;
+                    cost_swap[arcNum][col][scn] = swap_parameter;
                     //cost_swap[arcNum][col][scn] = 0;
                 }
             }
@@ -156,7 +160,7 @@ public class OptimizationAllScenario {
                 int i = arcContainer.arc1.index;
                 int j = arcContainer.copyNum;
                 for (int scn = 0; scn < numScenario; scn++) {
-                    cost_delay[i][j][scn] = arcContainer.arc1.delay * 10;
+                    cost_delay[i][j][scn] = arcContainer.arc1.delay * delay_parameter;
                 }
             }
         }
@@ -566,7 +570,7 @@ public class OptimizationAllScenario {
                 if (flagSelected && flagCurrent) {
                     bw2.write("  " + "not cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
                     bw2.write("\n");
-                    sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*10+sum_swap*500;
+                    sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*delay_parameter+sum_swap*swap_parameter;
                 } else if(flagCurrent) {
                     bw2.write((network.arcs.get(forIter).arcnumber + 1) + " " + network.arcs.get(forIter).tailNum + "  " + "cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
                     bw2.write("\n");
