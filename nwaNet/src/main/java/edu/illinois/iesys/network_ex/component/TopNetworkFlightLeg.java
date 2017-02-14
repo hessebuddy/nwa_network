@@ -20,7 +20,7 @@ public class TopNetworkFlightLeg {
     int isOriginOfTimeNet;//will be one if this arc is originating  for that fight tail number, otherwise 0
     int isDestinationOfTImeNet; // will be one if this arc is destinating for the flight tail number, otherwise 0
     double flightTime; //minutes
-    double delay1;
+    double delay1; //minutes
 
 
 }

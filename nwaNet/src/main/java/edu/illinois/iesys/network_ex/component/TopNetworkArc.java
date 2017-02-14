@@ -24,7 +24,7 @@ public class TopNetworkArc   {
     int delay;
     int arrDelay; //arrival delay
     int haulType;
-    int index;
+    int index; //consectutive numbers from real count of arcs in the list
     int origTimeOfOriginalArc;
     int destTimeofOriginalArc;
 

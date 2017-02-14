@@ -54,7 +54,7 @@ public class NetworkUtils {
         arc.distance = F1.distance;
         arc.airType = F1.aircraft; //added to incorporate aircraft info
         arc.tailNum = F1.tail_num;
-        arc.CI = 30; // Cost Index for original flight leg is set to 0
+        arc.CI = 30; // Cost Index for original flight leg is set to 30
         // added September/17/2016
         arc.isDestinationOfNWA =  F1.isDestinationOfTImeNet;
         arc.isOriginOfNWA = F1.isOriginOfTimeNet;
@@ -277,6 +277,7 @@ public class NetworkUtils {
                                 && originListMap.get(tailNumber + ":" + sn.loc) + Integer.parseInt(configMap.get("max_of_max_holdingTime"))*60 >= sn.time) {
                             configMap.put("rerun", "true");
                         }
+
 
                     }
         return snTails;
@@ -540,12 +541,51 @@ public class NetworkUtils {
     public static void populateMapForDnInput(Map<String, TopNetworkArc> arcMap, TopNetworkArc arc) {
         String tailNumber = arc.tailNum;
         TopNetworkArc result = arcMap.get(tailNumber);
-        if (result == null ) {//first time no entry
+        if (result == null) {//first time no entry
             arcMap.put(tailNumber, arc);
         } else if (result.dest_time < arc.dest_time) {
             arcMap.put(tailNumber, arc);
         }
     }
+
+
+     public static Map<Integer, Map<Integer, Double>> getStocasticDelay(String fileName )  {
+         Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMap = new HashMap<>();
+         FileReader fpScenario = null;
+         try {
+             fpScenario = new FileReader(fileName);
+         } catch (FileNotFoundException e1) {
+             // TODO Auto-generated catch block
+             e1.printStackTrace();
+         }
+
+         BufferedReader brScenario = new BufferedReader(fpScenario);
+
+         //read disruption scenario for departure time
+         try {
+             String lineScenario = brScenario.readLine();
+             String cellHour[] = lineScenario.trim().split("\\s*,\\s*");
+
+             lineScenario = brScenario.readLine();
+             String cellMin[] = lineScenario.trim().split("\\s*,\\s*");
+
+             int scenario_row = 0;
+             while ((lineScenario = brScenario.readLine()) != null) {
+                 String delayValues[] = lineScenario.trim().split("\\s*,\\s*");
+                 Map<Integer,Double> deptTimeDelayMap = new HashMap();
+                 for(int col=0; col<72 ; col++){
+                     int deptTimeDelayMapKey = Integer.parseInt(cellHour[col])*3600+Integer.parseInt(cellMin[col])*15*60;
+                     deptTimeDelayMap.put(deptTimeDelayMapKey,  Double.parseDouble(delayValues[col]) );
+                 }
+                 scenrioDeptTimeDelayMap.put(scenario_row,deptTimeDelayMap );
+                 scenario_row = scenario_row+1;
+             }
+         } catch (IOException e) {
+             logger.info("IO Exception " + e.getMessage());
+         }
+
+         return scenrioDeptTimeDelayMap;
+     }
 
 
 }

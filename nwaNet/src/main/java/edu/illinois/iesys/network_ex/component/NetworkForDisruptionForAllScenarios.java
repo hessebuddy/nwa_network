@@ -34,7 +34,12 @@ public class NetworkForDisruptionForAllScenarios {
     Map<Integer, Integer> indexForArcNumMap; //map between index and original arc number
     Map<String, String> configMap;
     Map<String, TopNetworkArc> dnInputMap;
-    Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMap; // map for scenario number as key and DeptTimeDelayMap as value
+    Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMapLGA; // map for scenario number as key and DeptTimeDelayMap as value
+    Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMapATL; // map for scenario number as key and DeptTimeDelayMap as value
+    Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMapDTW; // map for scenario number as key and DeptTimeDelayMap as value
+    Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMapJFK; // map for scenario number as key and DeptTimeDelayMap as value
+    Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMapMSP; // map for scenario number as key and DeptTimeDelayMap as value
+    Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMapSLC; // map for scenario number as key and DeptTimeDelayMap as value
     List<String> snFileLines;
     Map<String, Integer> flightLegOriginsMap;
     public NetworkForDisruptionForAllScenarios(Map<String, String> config, int scenarioPassed, int maxHolding, int intervalHolding) {
@@ -51,7 +56,7 @@ public class NetworkForDisruptionForAllScenarios {
         typeTailMap = new HashMap<String, SortedSet<String>>();
         reverseLookUpForTailNumber = new HashMap<String, String>();
         turnTimeMap = new HashMap<String, Integer>();
-        scenrioDeptTimeDelayMap = new HashMap<Integer, Map<Integer, Double>> ();
+        scenrioDeptTimeDelayMapLGA = new HashMap<Integer, Map<Integer, Double>> ();
         snFileLines = new ArrayList<>();
 
         scenario = scenarioPassed;
@@ -115,7 +120,6 @@ public class NetworkForDisruptionForAllScenarios {
         try {
             fp = new FileReader(configMap.get("input_dir")+ configMap.get("input_file_sch"));
             fp1 = new FileReader(configMap.get("input_dir")+configMap.get("input_file_fp"));
-            fpScenario = new FileReader(configMap.get("input_dir")+configMap.get("input_file_scheduleDep"));
         } catch (FileNotFoundException e1) {
             // TODO Auto-generated catch block
             e1.printStackTrace();
@@ -138,32 +142,24 @@ public class NetworkForDisruptionForAllScenarios {
 
         BufferedReader br = new BufferedReader(fp);
         BufferedReader br1 = new BufferedReader(fp1);
-        BufferedReader brScenario = new BufferedReader(fpScenario);
 
-        //read disruption scenario for departure time
-        try {
-            String lineScenario = brScenario.readLine();
-            String cellHour[] = lineScenario.trim().split("\\s*,\\s*");
+        String fileNameStocasticLGA = configMap.get("input_dir")+configMap.get("input_file_scheduleDepLGA");
+        scenrioDeptTimeDelayMapLGA = NetworkUtils.getStocasticDelay(fileNameStocasticLGA);
 
-            lineScenario = brScenario.readLine();
-            String cellMin[] = lineScenario.trim().split("\\s*,\\s*");
+        String fileNameStocasticATL = configMap.get("input_dir")+configMap.get("input_file_scheduleDepATL");
+        scenrioDeptTimeDelayMapATL = NetworkUtils.getStocasticDelay(fileNameStocasticATL);
 
-            int scenario_row = 0;
-            while ((lineScenario = brScenario.readLine()) != null) {
-                String delayValues[] = lineScenario.trim().split("\\s*,\\s*");
-                Map<Integer,Double> deptTimeDelayMap = new HashMap();
-                for(int col=0; col<72 ; col++){
-                    int deptTimeDelayMapKey = Integer.parseInt(cellHour[col])*3600+Integer.parseInt(cellMin[col])*15*60;
-                    deptTimeDelayMap.put(deptTimeDelayMapKey,  Double.parseDouble(delayValues[col]) );
-                }
-                scenrioDeptTimeDelayMap.put(scenario_row,deptTimeDelayMap );
-                scenario_row = scenario_row+1;
-            }
-            } catch (IOException e) {
-                logger.info("IO Exception " + e.getMessage());
-            }
+        String fileNameStocasticDTW = configMap.get("input_dir")+configMap.get("input_file_scheduleDepDTW");
+        scenrioDeptTimeDelayMapDTW = NetworkUtils.getStocasticDelay(fileNameStocasticDTW);
 
+        String fileNameStocasticJFK = configMap.get("input_dir")+configMap.get("input_file_scheduleDepJFK");
+        scenrioDeptTimeDelayMapJFK = NetworkUtils.getStocasticDelay(fileNameStocasticJFK);
 
+        String fileNameStocasticMSP = configMap.get("input_dir")+configMap.get("input_file_scheduleDepMSP");
+        scenrioDeptTimeDelayMapMSP = NetworkUtils.getStocasticDelay(fileNameStocasticMSP);
+
+        String fileNameStocasticSLC = configMap.get("input_dir")+configMap.get("input_file_scheduleDepSLC");
+        scenrioDeptTimeDelayMapSLC = NetworkUtils.getStocasticDelay(fileNameStocasticSLC);
 
         //read flight plan data
         Pattern p = Pattern.compile("(number_of_flightlegs = )(\\d+)");
@@ -286,11 +282,69 @@ public class NetworkForDisruptionForAllScenarios {
                                 delay_idx = timeList.get(i+1);
                             }
                         }
-                        f_leg.delay1 = scenrioDeptTimeDelayMap.get(scenario).get(delay_idx);
+                        f_leg.delay1 = scenrioDeptTimeDelayMapLGA.get(scenario).get(delay_idx);
+                        System.out.println("stochastic delay at LGA:" + f_leg.delay1);
 
-                    } else if ( scenario >= 0 && (Integer.parseInt(configMap.get("inter_time_2nd")) < f_leg.dept_t)) {
-                        f_leg.delay1 = 0;
                     }
+
+                    if(f_leg.org.equals("ATL") ) {
+                        for(int i=0; i<timeList.size()-1; i++) {
+                            if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
+                                delay_idx = timeList.get(i+1);
+                            }
+                        }
+                        f_leg.delay1 = scenrioDeptTimeDelayMapATL.get(scenario).get(delay_idx);
+                        System.out.println("stochastic delay at ATL:" + f_leg.delay1);
+
+                    }
+
+                    if(f_leg.org.equals("DTW") ) {
+                        for(int i=0; i<timeList.size()-1; i++) {
+                            if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
+                                delay_idx = timeList.get(i+1);
+                            }
+                        }
+                        f_leg.delay1 = scenrioDeptTimeDelayMapDTW.get(scenario).get(delay_idx);
+                        System.out.println("stochastic delay at DTW:" + f_leg.delay1);
+
+                    }
+
+                    if(f_leg.org.equals("JFK") ) {
+                        for(int i=0; i<timeList.size()-1; i++) {
+                            if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
+                                delay_idx = timeList.get(i+1);
+                            }
+                        }
+                        f_leg.delay1 = scenrioDeptTimeDelayMapJFK.get(scenario).get(delay_idx);
+                        System.out.println("stochastic delay at JFK:" + f_leg.delay1);
+
+                    }
+
+                    if(f_leg.org.equals("MSP") ) {
+                        for(int i=0; i<timeList.size()-1; i++) {
+                            if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
+                                delay_idx = timeList.get(i+1);
+                            }
+                        }
+                        f_leg.delay1 = scenrioDeptTimeDelayMapMSP.get(scenario).get(delay_idx);
+                        System.out.println("stochastic delay at MSP:" + f_leg.delay1);
+
+                    }
+
+                    if(f_leg.org.equals("SLC") ) {
+                        for(int i=0; i<timeList.size()-1; i++) {
+                            if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
+                                delay_idx = timeList.get(i+1);
+                            }
+                        }
+                        f_leg.delay1 = scenrioDeptTimeDelayMapSLC.get(scenario).get(delay_idx);
+                        System.out.println("stochastic delay at SLC:" + f_leg.delay1);
+
+                    }
+
+
+                } else if ( scenario >= 0 && (Integer.parseInt(configMap.get("inter_time_2nd")) < f_leg.dept_t)) {
+                    f_leg.delay1 = 0;
                 }
 
                 logger.debug("delay:" +f_leg.delay1);
