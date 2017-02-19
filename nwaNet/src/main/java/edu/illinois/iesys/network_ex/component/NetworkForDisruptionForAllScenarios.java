@@ -282,8 +282,8 @@ public class NetworkForDisruptionForAllScenarios {
                                 delay_idx = timeList.get(i+1);
                             }
                         }
-                        f_leg.delay1 = scenrioDeptTimeDelayMapLGA.get(scenario).get(delay_idx);
-                        System.out.println("stochastic delay at LGA:" + f_leg.delay1);
+                        f_leg.delay1 = scenrioDeptTimeDelayMapLGA.get(scenario).get(delay_idx)*5;
+                        //System.out.println("stochastic delay at LGA:" + f_leg.delay1);
 
                     }
 
@@ -293,8 +293,8 @@ public class NetworkForDisruptionForAllScenarios {
                                 delay_idx = timeList.get(i+1);
                             }
                         }
-                        f_leg.delay1 = scenrioDeptTimeDelayMapATL.get(scenario).get(delay_idx);
-                        System.out.println("stochastic delay at ATL:" + f_leg.delay1);
+                        f_leg.delay1 = scenrioDeptTimeDelayMapATL.get(scenario).get(delay_idx)*5;
+                        //System.out.println("stochastic delay at ATL:" + f_leg.delay1);
 
                     }
 
@@ -304,8 +304,8 @@ public class NetworkForDisruptionForAllScenarios {
                                 delay_idx = timeList.get(i+1);
                             }
                         }
-                        f_leg.delay1 = scenrioDeptTimeDelayMapDTW.get(scenario).get(delay_idx);
-                        System.out.println("stochastic delay at DTW:" + f_leg.delay1);
+                        f_leg.delay1 = scenrioDeptTimeDelayMapDTW.get(scenario).get(delay_idx)*5;
+                        //System.out.println("stochastic delay at DTW:" + f_leg.delay1);
 
                     }
 
@@ -315,8 +315,8 @@ public class NetworkForDisruptionForAllScenarios {
                                 delay_idx = timeList.get(i+1);
                             }
                         }
-                        f_leg.delay1 = scenrioDeptTimeDelayMapJFK.get(scenario).get(delay_idx);
-                        System.out.println("stochastic delay at JFK:" + f_leg.delay1);
+                        f_leg.delay1 = scenrioDeptTimeDelayMapJFK.get(scenario).get(delay_idx)*5;
+                        //System.out.println("stochastic delay at JFK:" + f_leg.delay1);
 
                     }
 
@@ -326,8 +326,8 @@ public class NetworkForDisruptionForAllScenarios {
                                 delay_idx = timeList.get(i+1);
                             }
                         }
-                        f_leg.delay1 = scenrioDeptTimeDelayMapMSP.get(scenario).get(delay_idx);
-                        System.out.println("stochastic delay at MSP:" + f_leg.delay1);
+                        f_leg.delay1 = scenrioDeptTimeDelayMapMSP.get(scenario).get(delay_idx)*5;
+                        //System.out.println("stochastic delay at MSP:" + f_leg.delay1);
 
                     }
 
@@ -337,8 +337,8 @@ public class NetworkForDisruptionForAllScenarios {
                                 delay_idx = timeList.get(i+1);
                             }
                         }
-                        f_leg.delay1 = scenrioDeptTimeDelayMapSLC.get(scenario).get(delay_idx);
-                        System.out.println("stochastic delay at SLC:" + f_leg.delay1);
+                        f_leg.delay1 = scenrioDeptTimeDelayMapSLC.get(scenario).get(delay_idx)*5;
+                        //System.out.println("stochastic delay at SLC:" + f_leg.delay1);
 
                     }
 
