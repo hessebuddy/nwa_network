@@ -124,6 +124,8 @@ public class NetworkUtils {
                     TopNetworkArc a1 = createArcCopy(arcList.get(i), 0, twistOffset, arcList.size(), ci, fuelBurn);
                     a1.arrDelay = a1.delay+twistOffset;
                     arcList.add(a1);
+                     logger.debug("departure delay" + " of " + a1.tailNum + " is " + a1.delay);
+                     logger.debug("arrival delay" + " of " + a1.tailNum + " is " + a1.arrDelay);
                 }
             }
             //shifting and twisting
@@ -153,6 +155,8 @@ public class NetworkUtils {
                             a1 = createArcCopy(arcList.get(i), k, twistOffset, arcList.size(), ci, fuelBurn);
                             a1.delay = a1.delay+k;
                             a1.arrDelay = a1.delay+twistOffset;
+                            logger.debug("departure delay" + " of " + a1.tailNum + " is " + a1.delay);
+                            logger.debug("arrival delay" + " of " + a1.tailNum + " is " + a1.arrDelay);
                             arcList.add(a1);
                         }
                     }
@@ -194,6 +198,7 @@ public class NetworkUtils {
         copyArc.fuelBurn = fuelBurn;
         copyArc.origTimeOfOriginalArc = originalArc.origTimeOfOriginalArc;
         copyArc.destTimeofOriginalArc = originalArc.destTimeofOriginalArc;
+        copyArc.delay = originalArc.delay;
         originalArc.numberOfCopies = originalArc.numberOfCopies + 1; //we need to keep track current number of copies
 
         return copyArc;

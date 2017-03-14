@@ -555,7 +555,6 @@ public class OptimizationAllScenario {
                             if (CI != 30) {
                                 sum_ci_changed = sum_ci_changed + 1;
                             }
-
                             bw2.write((resultArc.arc1.originalArcNumber + 1) + " "
                                     + resultArc.arc1.tailNum + " solved using " + tailUsed + "  " + "dep delay:  " + resultDelay + "  " + "arr delay:  " + resultarrDelay + "  " + "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " + swapHappened + " " + "haul type: " + resultArc.arc1.haulType);
                             if ((start_time < resultArc.arc1.origTimeOfOriginalArc) && resultArc.arc1.origTimeOfOriginalArc <= (inter_time)) {
