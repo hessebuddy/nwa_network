@@ -273,19 +273,11 @@ public class NetworkUtils {
                         sn.aircraftTypeNode = temp[5];
                         sn.tailNumber = temp[6];
                         sn.flagSn = 1;
-                        if (sn.tailNumber.equals(tailNumber) && originListMap.containsKey(tailNumber + ":" + sn.loc)
-                                && originListMap.get(tailNumber + ":" + sn.loc) + Integer.parseInt(configMap.get("max_holdingTime"))*60 >= sn.time) {
+                        if (sn.tailNumber.equals(tailNumber) && originListMap.containsKey(tailNumber + ":" + sn.loc)) {
                             snTails.add(tailNumber);
                             logger.debug("Creating origin node for " + sn.loc + " for time " + sn.time + " for tail " + sn.tailNumber);
                             nodeList.add(sn);
-                        } else if (sn.tailNumber.equals(tailNumber) && originListMap.containsKey(tailNumber + ":" + sn.loc)
-                                && originListMap.get(tailNumber + ":" + sn.loc) + Integer.parseInt(configMap.get("max_of_max_holdingTime"))*60 >= sn.time) {
-                            configMap.put("rerun", "true");
-                            logger.debug(originListMap.get(tailNumber + ":" + sn.loc) + " max " + Integer.parseInt(configMap.get("max_holdingTime")) * 60 +
-                                    " maxMax " + Integer.parseInt(configMap.get("max_of_max_holdingTime")) * 60 + " snTime " + sn.time);
-                            System.out.println("setting rerun true");
                         }
-
 
                     }
         return snTails;

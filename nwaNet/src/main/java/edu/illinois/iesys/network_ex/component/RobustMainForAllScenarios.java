@@ -33,21 +33,12 @@ public class RobustMainForAllScenarios {
             config.put("inter_time", args[2]);
             config.put("inter_time_2nd", args[3]);
             config.put("end_time", args[4]);
-            config.put("rerun", "false");
 
             int max_holding = Integer.parseInt(config.get("max_holdingTime"));
             int intv_holding = Integer.parseInt(config.get("holding_interval"));
             //the maximum we are willing to hold
             NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, 0, max_holding,intv_holding);
             orgNetwork.readTopSortedNetwork();
-            if (config.get("rerun").equals("true")) {
-                count++;
-                Integer newMax = initialMaxHolding*count;
-                config.put("max_holdingTime", newMax.toString());
-                Integer newIntv = initialHoldingTime*count;
-                //config.put("holding_interval", newIntv.toString());
-                continue;
-            }
 
             //to check num of connection arcs for each scenario
             int numOfConnectionArcs0 = orgNetwork.getTotalNumConnArcs();
