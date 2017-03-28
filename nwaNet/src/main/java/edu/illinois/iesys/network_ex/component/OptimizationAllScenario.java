@@ -135,9 +135,9 @@ public class OptimizationAllScenario {
                 int j = arcContainer.copyNum;
                 for (int scn = 0; scn < numScenario; scn++) {
                     cost_fuel[i][j][scn] = arcContainer.arc1.fuelBurn * Double.parseDouble(configMap.get("fuel_weight"));
-                    System.out.println("fuel " + arcContainer.arc1.fuelBurn + " "
+                    /*System.out.println("fuel " + arcContainer.arc1.fuelBurn + " "
                             + arcContainer.arc1.orig_ASQP + " " + arcContainer.arc1.dest_ASQP + " " + i + " " + j + " " + cost_fuel[i][j][scn]);
-                }
+ */               }
             }
         }
 
