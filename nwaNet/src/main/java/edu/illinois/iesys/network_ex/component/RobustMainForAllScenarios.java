@@ -13,84 +13,90 @@ public class RobustMainForAllScenarios {
 
     public static void main(String[] args) throws IOException, IloException {
         boolean flagSolve = true;
+        boolean keepRunning = true;
         int maxIteration = 6;
         Map<String, String> config = null;
         int count = 0;
         if (args.length > 0) {
             config = parseFile(args[0]);
         }
-        int initialMaxHolding = Integer.parseInt(config.get("max_holdingTime"));
-        int initialHoldingTime = Integer.parseInt(config.get("holding_interval"));
+        Integer initialMaxHolding = Integer.parseInt(config.get("max_holdingTime"));
+        Integer initialHoldingTime = Integer.parseInt(config.get("holding_interval"));
         // the count variable goes upto maxIteration -1
         config.put("max_of_max_holdingTime", new Integer((maxIteration-1)*initialMaxHolding).toString());
 
         System.out.println("max of max:" + Integer.parseInt(config.get("max_of_max_holdingTime")));
+        while(keepRunning) {
+            while (flagSolve && count < maxIteration) {
+                long startall = System.currentTimeMillis();
 
-        while(flagSolve && count < maxIteration) {
-            long startall = System.currentTimeMillis();
+                config.put("start_time", args[1]);
+                config.put("inter_time", args[2]);
+                config.put("inter_time_2nd", args[3]);
+                config.put("end_time", args[4]);
 
-            config.put("start_time", args[1]);
-            config.put("inter_time", args[2]);
-            config.put("inter_time_2nd", args[3]);
-            config.put("end_time", args[4]);
+                int max_holding = Integer.parseInt(config.get("max_holdingTime"));
+                int intv_holding = Integer.parseInt(config.get("holding_interval"));
+                //the maximum we are willing to hold
+                NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, 0, max_holding, intv_holding);
+                orgNetwork.readTopSortedNetwork();
 
-            int max_holding = Integer.parseInt(config.get("max_holdingTime"));
-            int intv_holding = Integer.parseInt(config.get("holding_interval"));
-            //the maximum we are willing to hold
-            NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, 0, max_holding,intv_holding);
-            orgNetwork.readTopSortedNetwork();
-
-            //to check num of connection arcs for each scenario
-            int numOfConnectionArcs0 = orgNetwork.getTotalNumConnArcs();
-            logger.info("numConnArcsRobust0=" + numOfConnectionArcs0);
-
-            OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
-                    orgNetwork, Integer.parseInt(config.get("num_scenario")));
-            optimizationAllScenario.addObjCon(config, orgNetwork, 0);
-            //sceanrio as a key and corresponding network as a value
-            Map<Integer, NetworkForDisruptionForAllScenarios> networkMap =
-                    new HashMap<Integer, NetworkForDisruptionForAllScenarios>();
-
-            NetworkForDisruptionForAllScenarios network1;
-            for (int i = 1; i < Integer.parseInt(config.get("num_scenario")); i++) {
-                int scenario = i;
-
-                network1 = new NetworkForDisruptionForAllScenarios(config, scenario, max_holding, intv_holding);
-                network1.readTopSortedNetwork();
                 //to check num of connection arcs for each scenario
-                int numOfConnectionArcs = network1.getTotalNumConnArcs();
-                logger.info("numConnArcsRobust=" + numOfConnectionArcs);
+                int numOfConnectionArcs0 = orgNetwork.getTotalNumConnArcs();
+                logger.info("numConnArcsRobust0=" + numOfConnectionArcs0);
 
-                long start = System.currentTimeMillis();
-                optimizationAllScenario.addObjCon(config, network1, scenario);
-                long end = System.currentTimeMillis();
-                logger.info("Total time to add scenario " + scenario + " : " + (end - start) / (1000) + " secs");
+                OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
+                        orgNetwork, Integer.parseInt(config.get("num_scenario")));
+                optimizationAllScenario.addObjCon(config, orgNetwork, 0);
+                //sceanrio as a key and corresponding network as a value
+                Map<Integer, NetworkForDisruptionForAllScenarios> networkMap =
+                        new HashMap<Integer, NetworkForDisruptionForAllScenarios>();
+
+                NetworkForDisruptionForAllScenarios network1;
+                for (int i = 1; i < Integer.parseInt(config.get("num_scenario")); i++) {
+                    int scenario = i;
+
+                    network1 = new NetworkForDisruptionForAllScenarios(config, scenario, max_holding, intv_holding);
+                    network1.readTopSortedNetwork();
+                    //to check num of connection arcs for each scenario
+                    int numOfConnectionArcs = network1.getTotalNumConnArcs();
+                    logger.info("numConnArcsRobust=" + numOfConnectionArcs);
+
+                    long start = System.currentTimeMillis();
+                    optimizationAllScenario.addObjCon(config, network1, scenario);
+                    long end = System.currentTimeMillis();
+                    logger.info("Total time to add scenario " + scenario + " : " + (end - start) / (1000) + " secs");
 
 
-                // TODO Auto-generated method stub
+                    // TODO Auto-generated method stub
+
+                }
+
+                try {
+                    int solveResult = optimizationAllScenario.solveModel(config, orgNetwork);
+                    if (solveResult == 0) {
+                        flagSolve = false;
+                        keepRunning = false;
+                    } else {
+                        count = count + 1;
+                        Integer newMax = initialMaxHolding * count;
+                        config.put("max_holdingTime", newMax.toString());
+                        Integer newIntv = initialHoldingTime * count;
+                        //config.put("holding_interval", newIntv.toString());
+                    }
+                } catch (IloException e) {
+                    e.printStackTrace();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+
+                long endall = System.currentTimeMillis();
+                logger.info("Total time for running the program : " + (endall - startall) / (1000) + " secs");
 
             }
-
-            try {
-             int solveResult = optimizationAllScenario.solveModel(config, orgNetwork);
-                if(solveResult == 0) {
-                    flagSolve = false;
-                } else {
-                    count = count+1;
-                    Integer newMax = initialMaxHolding*count;
-                    config.put("max_holdingTime", newMax.toString());
-                    Integer newIntv = initialHoldingTime*count;
-                    //config.put("holding_interval", newIntv.toString());
-            }
-            } catch (IloException e) {
-                e.printStackTrace();
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-
-            long endall = System.currentTimeMillis();
-            logger.info("Total time for running the program : " + (endall - startall) / (1000) + " secs");
-
+            count = 0;
+            config.put("max_holdingTime", initialHoldingTime.toString());
+            config.put("removeTail", "true");
         }
     }
 
