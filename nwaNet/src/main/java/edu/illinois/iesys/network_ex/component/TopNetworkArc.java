@@ -9,7 +9,7 @@ public class TopNetworkArc   {
     String orig_ASQP;			//ASQP code of the origin
     String dest_ASQP;			//ASQP code of the destination
     int day;
-    int orig_time;
+    int orig_time;          //original departure time + actual delay
     int dest_time;
     int flight_arc;			//0/1 variable indicating if it is a flight arc
     int count;				//number of times arcs crosses the count line
@@ -24,7 +24,8 @@ public class TopNetworkArc   {
     int delay;
     int arrDelay; //arrival delay
     int haulType;
-    int connectTime;
-
+    int index; //consectutive numbers from real count of arcs in the list
+    int origTimeOfOriginalArc;
+    int destTimeofOriginalArc;
 
 }

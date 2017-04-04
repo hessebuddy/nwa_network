@@ -8,9 +8,6 @@ public class Node implements Comparator<Node>, Comparable<Node>{
     int time;				//The time of the node
     String loc;			//The location of the node
     int flight_tail;		//is 1 if it is the tail of a flight node
-    //int outdegree;			//number of arcs leading out from this node
-    //int[] outadjlist;		//The adjacency list of arcs (arc numbers)
-    //int[] paths_incoming;	//list of path #s that end at this node //earlier was 1500
     int arcNumber; // arcs that this node belongs to - added for cplex coding 5/20, 2015
     int copyNumber; // copy of arc that this node belongs to - added for cplex coding 5/20, 2015
     String aircraftTypeNode; //aircraft type - added to incorporate aircraft info
@@ -20,9 +17,6 @@ public class Node implements Comparator<Node>, Comparable<Node>{
     boolean isDnNeighbor = false;
 
     public Node(){
-        //outadjlist = null;//new int[50];
-        //paths_incoming = null;//new int[3000];
-
     }
 
     /**
@@ -64,6 +58,14 @@ public class Node implements Comparator<Node>, Comparable<Node>{
      *                              from being compared to this object.
      */
     public int compareTo(Node o) {
+        if (this.time == o.time) {
+            if (this.flagSn ==1 ) {
+                return -1;
+            }
+            if (o.flagSn == 1) {
+                return 1;
+            }
+        }
         return this.time - o.time;
     }
 
@@ -108,6 +110,14 @@ public class Node implements Comparator<Node>, Comparable<Node>{
      *                              being compared by this comparator.
      */
     public int compare(Node o1, Node o2) {
+        if (o1.time == o2.time) {
+            if (o1.flagSn ==1 ) {
+                return -1;
+            }
+            if (o2.flagSn == 1) {
+                return 1;
+            }
+        }
         return o1.time - o2.time;
     }
 }

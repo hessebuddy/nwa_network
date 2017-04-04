@@ -1,3 +1,4 @@
 Manifest-Version: 1.0
-Main-Class: edu.illinois.iesys.network_ex.component.RobustMain
+Main-Class: edu.illinois.iesys.network_ex.component.RobustMainForAllSc
+ enarios
 
