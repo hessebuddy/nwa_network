@@ -555,45 +555,4 @@ public class NetworkUtils {
             arcMap.put(tailNumber, arc);
         }
     }
-
-
-     public static Map<Integer, Map<Integer, Double>> getStocasticDelay(String fileName )  {
-         Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMap = new HashMap<>();
-         FileReader fpScenario = null;
-         try {
-             fpScenario = new FileReader(fileName);
-         } catch (FileNotFoundException e1) {
-             // TODO Auto-generated catch block
-             e1.printStackTrace();
-         }
-
-         BufferedReader brScenario = new BufferedReader(fpScenario);
-
-         //read disruption scenario for departure time
-         try {
-             String lineScenario = brScenario.readLine();
-             String cellHour[] = lineScenario.trim().split("\\s*,\\s*");
-
-             lineScenario = brScenario.readLine();
-             String cellMin[] = lineScenario.trim().split("\\s*,\\s*");
-
-             int scenario_row = 0;
-             while ((lineScenario = brScenario.readLine()) != null) {
-                 String delayValues[] = lineScenario.trim().split("\\s*,\\s*");
-                 Map<Integer,Double> deptTimeDelayMap = new HashMap();
-                 for(int col=0; col<72 ; col++){
-                     int deptTimeDelayMapKey = Integer.parseInt(cellHour[col])*3600+Integer.parseInt(cellMin[col])*15*60;
-                     deptTimeDelayMap.put(deptTimeDelayMapKey,  Double.parseDouble(delayValues[col]) );
-                 }
-                 scenrioDeptTimeDelayMap.put(scenario_row,deptTimeDelayMap );
-                 scenario_row = scenario_row+1;
-             }
-         } catch (IOException e) {
-             logger.info("IO Exception " + e.getMessage());
-         }
-
-         return scenrioDeptTimeDelayMap;
-     }
-
-
 }
