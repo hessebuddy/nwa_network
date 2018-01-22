@@ -19,21 +19,20 @@ public class OptimizationAllScenario {
     public IloLinearNumExpr objectiveFunction;
 
 
-    double[][][] cost_fuel;
-    int[][][] cost_delay;
-    int[][][] cost_swap;
-    int[][] cost_cancel;
-    IloNumVar[][] y;
-    IloNumVar[][][] x;
-    IloNumVar[][] z;
+    double[][] cost_fuel;
+    int[][] cost_delay;
+    int[][] cost_swap;
+    int[] cost_cancel;
+    IloNumVar[] y;
+    IloNumVar[][] x;
+    IloNumVar[] z;
 
     int delay_parameter = 10;
     int swap_parameter = 500;
 
     public OptimizationAllScenario(Map<String, String> configMap,
-                                   NetworkForDisruptionForAllScenarios currentNetwork, int numScenario) throws IloException, IOException{
+                                   NetworkForDisruptionForAllScenarios currentNetwork) throws IloException, IOException{
         int numberOfConnectionArcs = currentNetwork.getTotalNumConnArcs();
-        //System.out.println("numConnArcs=" + numberOfConnectionArcs);
         numberOfConnectionArcs = 2* numberOfConnectionArcs;
 
 
@@ -45,10 +44,10 @@ public class OptimizationAllScenario {
 
         Map<String, NWa> tailNWaMap = currentNetwork.tailNWaMap;
 
-        cost_fuel = new double[f][][];
-        cost_delay = new int[f][][];
-        cost_swap = new int[f][][];
-        cost_cancel = new int[f][];
+        cost_fuel = new double[f][];
+        cost_delay = new int[f][];
+        cost_swap = new int[f][];
+        cost_cancel = new int[f];
 
 
         cplex = new IloCplex();
@@ -76,105 +75,78 @@ public class OptimizationAllScenario {
         //cplex.setParam(IloCplex.BooleanParam.MemoryEmphasis, true);
         //cplex.setParam(IloCplex.Param.MIP.Strategy.File, 3);
 
-        logger.info("Creating the objective function");
-        //Objective function
-        IloLinearNumExpr objectiveFunction = cplex.linearNumExpr();
 
         //z_f binary variable
-        z = new IloNumVar[f][];
-        for (int i = 0; i < f; i++) {
-            z[i] = cplex.boolVarArray(numScenario);
-            cost_cancel[i] = new int[numScenario];
-        }
+        z = new IloNumVar[f];
+        z = cplex.boolVarArray(f);
+
         //y_g binary variable
         logger.info("Allocating y[i]");
 
-        y = new IloNumVar[numberOfConnectionArcs][];
-        for (int i = 0; i < numberOfConnectionArcs; i++) {
-            y[i] = cplex.boolVarArray(numScenario);
-        }
+        y = new IloNumVar[numberOfConnectionArcs];
+        y = cplex.boolVarArray(numberOfConnectionArcs);
 
 
         //x_fk binary variable
-        x = new IloNumVar[f][][];
+        x = new IloNumVar[f][];
         for (int i = 0; i < f; i++) {
             int numCopies = currentNetwork.counterMap.get(i);
-            cost_fuel[i] = new double[numCopies][]; // initialize the two dim array
-            cost_swap[i] = new int[numCopies][]; // initialize the two dim array
-            cost_delay[i] = new int[numCopies][]; // initialize the two dim array
-            x[i] = new IloNumVar[numCopies][]; // initialize x
-            for (int col = 0; col < numCopies; col++) {
-                x[i][col] = cplex.boolVarArray(numScenario);
-                cost_fuel[i][col] = new double[numScenario];
-                cost_swap[i][col] = new int[numScenario];
-                cost_delay[i][col] = new int[numScenario];
-            }
+            x[i] = cplex.boolVarArray(numCopies);
+            cost_fuel[i] =  new double[numCopies];
+            cost_swap[i] = new int[numCopies];
+            cost_delay[i] = new int[numCopies];
         }
 
 
         logger.info("Done creating x[i], y[i] and assigning fuel and swap costs");
         // initialization of fuel and swapping cost
+
         for (int arcNum = 0; arcNum < f; arcNum++) {
             int numCopies = currentNetwork.counterMap.get(arcNum);
             for (int col = 0; col < numCopies; col++) {
-                cost_fuel[arcNum][col] = new double[numScenario];
-                cost_swap[arcNum][col] = new int[numScenario];
-                for (int scn = 0; scn < numScenario; scn++) {
-                    cost_fuel[arcNum][col][scn] = 1000000;
-                    cost_swap[arcNum][col][scn] = swap_parameter;
-                    //cost_swap[arcNum][col][scn] = 0;
-                }
+                cost_fuel[arcNum][col] = 1000000;
+                cost_swap[arcNum][col] = swap_parameter;
             }
         }
 
         //fuel cost
-        for (Map.Entry<String, NWa> entry1 : currentNetwork.tailNWaMap.entrySet()) {
-            List<TopNetworkArcContainer> arcList = entry1.getValue().getTopNetworkArcContainerList();
-            for (TopNetworkArcContainer arcContainer : arcList) {
-                int i = arcContainer.arc1.index;
-                int j = arcContainer.copyNum;
-                for (int scn = 0; scn < numScenario; scn++) {
-                    cost_fuel[i][j][scn] = arcContainer.arc1.fuelBurn * Double.parseDouble(configMap.get("fuel_weight"));
-                    /*System.out.println("fuel " + arcContainer.arc1.fuelBurn + " "
-                            + arcContainer.arc1.orig_ASQP + " " + arcContainer.arc1.dest_ASQP + " " + i + " " + j + " " + cost_fuel[i][j][scn]);
- */               }
+        for(Map.Entry<String,NWa>entry1:currentNetwork.tailNWaMap.entrySet()){
+            List<TopNetworkArcContainer> arcList=entry1.getValue().getTopNetworkArcContainerList();
+            for(TopNetworkArcContainer arcContainer : arcList) {
+                int i=arcContainer.arc1.index;
+                int j=arcContainer.copyNum;
+                cost_fuel[i][j]=arcContainer.arc1.fuelBurn * Double.parseDouble(configMap.get("fuel_weight"));
             }
         }
 
         //swap cost getting assigned here
-        for (Map.Entry<String, NWa> entry1 : tailNWaMap.entrySet()) {
-            String tailNum = entry1.getKey();
-            List<TopNetworkArcContainer> arc = entry1.getValue().getTopNetworkArcContainerList();
-            for (int i = 0; i < arc.size(); i++) {
-                if (tailNum.equals(arc.get(i).arc1.tailNum)) {
-                    for (int scn = 0; scn < numScenario; scn++) {
-                        cost_swap[arc.get(i).arc1.index][arc.get(i).copyNum][scn] = 0;
-                    }
+        for(Map.Entry<String,NWa>entry1:tailNWaMap.entrySet()){
+            String tailNum= entry1.getKey();
+            List<TopNetworkArcContainer> arc=entry1.getValue().getTopNetworkArcContainerList();
+            for(int i=0; i<arc.size();i++) {
+                if(tailNum.equals(arc.get(i).arc1.tailNum)) {
+                    cost_swap[arc.get(i).arc1.index][arc.get(i).copyNum] =0;
                 }
             }
         }
 
-
         //delay cost
-        for (Map.Entry<String, NWa> entry1 : currentNetwork.tailNWaMap.entrySet()) {
-            List<TopNetworkArcContainer> arcList = entry1.getValue().getTopNetworkArcContainerList();
-            for (TopNetworkArcContainer arcContainer : arcList) {
+        for(Map.Entry<String,NWa>entry1:currentNetwork.tailNWaMap.entrySet()){
+            List<TopNetworkArcContainer> arcList=entry1.getValue().getTopNetworkArcContainerList();
+            for(TopNetworkArcContainer arcContainer : arcList) {
                 int i = arcContainer.arc1.index;
-                int j = arcContainer.copyNum;
-                for (int scn = 0; scn < numScenario; scn++) {
-                    cost_delay[i][j][scn] = arcContainer.arc1.delay * delay_parameter;
-                }
+                int j=arcContainer.copyNum;
+                cost_delay[i][j] = arcContainer.arc1.delay * delay_parameter;
             }
         }
 
         //cancellation cost
         for (int row = 0; row < f; row++) {
-            for (int scn = 0; scn < numScenario; scn++) {
-                cost_cancel[row][scn] = Integer.parseInt(configMap.get("cancel_cost")); // set to 8:fixed cost B728=43315, B763 =61453, A320=41961, MD90=43315 A319=34922 B738=43315
-                // MD88=40337, B739=48729; B752=48729 B753=63348; B737=33569; B77L=78779 A333=79320 B744=101790 B764=66597 B772=78779
-                //set to 6: A319=26192
-                //set to 4: A319=17461
-            }
+            cost_cancel[row] = Integer.parseInt(configMap.get("cancel_cost")); // set to 8:fixed cost B728=43315, B763 =61453, A320=41961, MD90=43315 A319=34922 B738=43315
+            // MD88=40337, B739=48729; B752=48729 B753=63348; B737=33569; B77L=78779 A333=79320 B744=101790 B764=66597 B772=78779
+            //set to 6: A319=26192
+            //set to 4: A319=17461
+
         }
 
         logger.info("Done assiging all the costs");
@@ -191,8 +163,6 @@ public class OptimizationAllScenario {
         int start_time = Integer.parseInt(configMap.get("start_time"));
         int inter_time =Integer.parseInt(configMap.get("inter_time"));
 
-        //final int numScenario = networkMap.size();
-        int numScenario = Integer.parseInt(configMap.get("num_scenario"));
         logger.info("Creating the first constraints");
         //1st constraint
         for (int i = 0; i < f; i++) {
@@ -201,12 +171,12 @@ public class OptimizationAllScenario {
             for (int j = 0; j < numCopies; j++) {
                 if((start_time < network.arcs.get(i).origTimeOfOriginalArc) &&
                         (network.arcs.get(i).origTimeOfOriginalArc<=inter_time)) {
-                    sumOfxz.addTerm(1, x[i][j][0]);
+                    sumOfxz.addTerm(1, x[i][j]);
                 } else {
-                    sumOfxz.addTerm(1, x[i][j][scenarioIndex]);
+                    sumOfxz.addTerm(1, x[i][j]);
                 }
             }
-            sumOfxz.addTerm(1, z[i][scenarioIndex]);
+            sumOfxz.addTerm(1, z[i]);
             cplex.addEq(sumOfxz, 1);
         }
 
@@ -267,12 +237,12 @@ public class OptimizationAllScenario {
                     //if start node, only outgoing arcs - move all rhs into lhs except s^n
                     if (node.flagSn == 1) {
                         for (int index : index1) { //outgoing
-                            sumOfyx.addTerm(-1, y[index][scenarioIndex]);
+                            sumOfyx.addTerm(-1, y[index]);
                         }
                         cplex.addEq(sumOfyx, -1);
                     } else if (node.flagSn == 2) {
                         for (int index : index2) {
-                            sumOfyx.addTerm(1, y[index][scenarioIndex]);
+                            sumOfyx.addTerm(1, y[index]);
                         }
                         cplex.addEq(sumOfyx, 1);
                     } else if (node.flagSn == 3) {
@@ -283,31 +253,31 @@ public class OptimizationAllScenario {
                                     (network.arcs.get(index3).origTimeOfOriginalArc<=inter_time)){
                                 logger.trace("1.if: x[" + index3 + "][" + index4 + "]["+0+"]added to the outgoing org time " +
                                         network.arcs.get(index3).origTimeOfOriginalArc);
-                                sumOfyx.addTerm(-1, x[index3][index4][0]);
+                                sumOfyx.addTerm(-1, x[index3][index4]);
 
                             }else if(inter_time <network.arcs.get(index3).origTimeOfOriginalArc ) {
-                                logger.trace("2.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the outgoing time "
+                                logger.trace("2.elseif: x[" + index3 + "][" + index4 + "]"+"added to the outgoing time "
                                         + network.arcs.get(index3).origTimeOfOriginalArc);
-                                sumOfyx.addTerm(-1, x[index3][index4][scenarioIndex]);
+                                sumOfyx.addTerm(-1, x[index3][index4]);
                             }
                         } else {
                             if((start_time < network.arcs.get(index3).origTimeOfOriginalArc) &&
                                     (network.arcs.get(index3).origTimeOfOriginalArc<=inter_time)){
-                                logger.trace("3.if: x[" + index3 + "][" + index4 + "]["+0+"]added to the incoming");
-                                sumOfyx.addTerm(1, x[index3][index4][0]);
+                                logger.trace("3.if: x[" + index3 + "][" + index4 + "]"+"added to the incoming");
+                                sumOfyx.addTerm(1, x[index3][index4]);
 
                             }else if(inter_time<network.arcs.get(index3).origTimeOfOriginalArc) {
-                                logger.trace("4.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the incoming");
-                                sumOfyx.addTerm(1, x[index3][index4][scenarioIndex]);
+                                logger.trace("4.elseif: x[" + index3 + "][" + index4 + "]"+"added to the incoming");
+                                sumOfyx.addTerm(1, x[index3][index4]);
                             }
                         }
                         for (int index : index1) { //outgoing
                             logger.trace("y[" + index + "] is outgoing connection arc");
-                            sumOfyx.addTerm(-1, y[index][scenarioIndex]);
+                            sumOfyx.addTerm(-1, y[index]);
                         }
                         for (int index : index2) {
                             logger.trace("y[" + index + "] is incoming connection arc");
-                            sumOfyx.addTerm(1, y[index][scenarioIndex]);
+                            sumOfyx.addTerm(1, y[index]);
                         }
                         cplex.addEq(sumOfyx, 0);
                     }
@@ -354,16 +324,16 @@ public class OptimizationAllScenario {
 
 
         for (int ii = 0; ii < f; ii++) {
-            objectiveFunction.addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+            objectiveFunction.addTerm(cost_cancel[ii], z[ii]);
             int numCopies = network.counterMap.get(ii);
             for (int j = 0; j < numCopies; j++) {
                 if((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
                         (network.arcs.get(ii).origTimeOfOriginalArc<=inter_time)){
-                    objectiveFunction.addTerm((cost_fuel[ii][j][0] + cost_delay[ii][j][0] + cost_swap[ii][j][0]), x[ii][j][0]);
+                    objectiveFunction.addTerm((cost_fuel[ii][j] + cost_delay[ii][j] + cost_swap[ii][j]), x[ii][j]);
 
                 }else if(inter_time <network.arcs.get(ii).origTimeOfOriginalArc) {
-                    objectiveFunction.addTerm((cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
-                            + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
+                    objectiveFunction.addTerm((cost_fuel[ii][j] + cost_delay[ii][j]
+                            + cost_swap[ii][j]), x[ii][j]);
                 }
             }
         }
@@ -495,7 +465,7 @@ public class OptimizationAllScenario {
                 for (int j = 0; j < numCopies; j++) {
                     //double[] finalConst = cplex.getValues(x[forIter][j]);//verify
                     //if (finalConst[scenarioIndex] > 0) {
-                    if (cplex.getValue(x[forIter][j][scenarioIndex]) > 0 ) {
+                    if (cplex.getValue(x[forIter][j]) > 0 ) {
                         flagSelected = true;
                         String key = forIter + "-" + j;
                         String tailUsed = network.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
@@ -564,19 +534,19 @@ public class OptimizationAllScenario {
                                         resultArc.arc1.orig_time + "," + resultArc.arc1.dest_time + "," + resultArc.arc1.airType + "," + tailUsed);
                                 bwResult.write("\n");
                             }
-                       }
+                        }
                     }
 
                 }
                 if (flagSelected && flagCurrent) {
-                    bw2.write("  " + "not cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
+                    bw2.write("  " + "not cancelled: " + cplex.getValue(z[forIter]));
                     bw2.write("\n");
                     sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*delay_parameter+sum_swap*swap_parameter;
                 } else if(flagCurrent) {
-                    bw2.write((network.arcs.get(forIter).arcnumber + 1) + " " + network.arcs.get(forIter).tailNum + "  " + "cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
+                    bw2.write((network.arcs.get(forIter).arcnumber + 1) + " " + network.arcs.get(forIter).tailNum + "  " + "cancelled: " + cplex.getValue(z[forIter]));
                     bw2.write("\n");
                     total_cancel = total_cancel + 1;
-                    total_cost_cancel = cost_cancel[forIter][scenarioIndex]*total_cancel;
+                    total_cost_cancel = cost_cancel[forIter]*total_cancel;
                     //sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*10+sum_swap*500 + total_cost_cancel;
                 }
                 FinalTotal = sumCurrentTotalCost +total_cost_cancel;

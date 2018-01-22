@@ -46,7 +46,7 @@ public class RobustMainForAllScenarios {
                 logger.info("numConnArcsRobust0=" + numOfConnectionArcs0);
 
                 OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
-                        orgNetwork, Integer.parseInt(config.get("num_scenario")));
+                        orgNetwork);
                 optimizationAllScenario.addObjCon(config, orgNetwork, 0);
                 //sceanrio as a key and corresponding network as a value
                 Map<Integer, NetworkForDisruptionForAllScenarios> networkMap =
