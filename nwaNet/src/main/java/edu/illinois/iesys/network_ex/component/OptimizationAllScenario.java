@@ -100,7 +100,6 @@ public class OptimizationAllScenario {
 
         logger.info("Done creating x[i], y[i] and assigning fuel and swap costs");
         // initialization of fuel and swapping cost
-
         for (int arcNum = 0; arcNum < f; arcNum++) {
             int numCopies = currentNetwork.counterMap.get(arcNum);
             for (int col = 0; col < numCopies; col++) {
@@ -158,7 +157,6 @@ public class OptimizationAllScenario {
     public void addObjCon(Map<String, String> configMap, NetworkForDisruptionForAllScenarios network, int scenarioIndex)
             throws IloException, IOException {
         FileReader fp = null;
-        Map<String, List<String>> snMap = new HashMap<>();
         final int f = network.number_of_flightlegs; //# of flight legs
         int start_time = Integer.parseInt(configMap.get("start_time"));
         int inter_time =Integer.parseInt(configMap.get("inter_time"));
@@ -376,7 +374,7 @@ public class OptimizationAllScenario {
             return 0;
 
         }
-        
+
         final int f=network.number_of_flightlegs;
         Map<String, List<String>> snMap = new HashMap<>();
         int start_time = Integer.parseInt(configMap.get("start_time"));
