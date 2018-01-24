@@ -376,8 +376,7 @@ public class OptimizationAllScenario {
             return 0;
 
         }
-
-        int numScenario = Integer.parseInt(configMap.get("num_scenario"));
+        
         final int f=network.number_of_flightlegs;
         Map<String, List<String>> snMap = new HashMap<>();
         int start_time = Integer.parseInt(configMap.get("start_time"));
@@ -400,18 +399,18 @@ public class OptimizationAllScenario {
         }
 
         File fdir1 = new File(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
-                File.separator + "realizedSchedule" +"_"+numScenario + "_" + configMap.get("current_scenario"));
+                File.separator + "realizedSchedule" +"_"+ configMap.get("current_scenario"));
         if (!fdir1.exists()) {
             Path path1 = Paths.get(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
-                    File.separator + "realizedSchedule" +"_"+numScenario + "_" + configMap.get("current_scenario"));
+                    File.separator + "realizedSchedule" +"_"+ configMap.get("current_scenario"));
             Files.createDirectories(path1);
         }
 
         File fout2 = new File(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
-                File.separator + "realizedSchedule" +"_"+numScenario + "_" + configMap.get("current_scenario") +File.separator+"x_ij_"
+                File.separator + "realizedSchedule" +"_"+ configMap.get("current_scenario") +File.separator+"x_ij_"
                 + configMap.get("fleet_type") + "_" + configMap.get("start_time") + ".txt");
         File foutResult = new File(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
-                File.separator + "realizedSchedule" +"_"+numScenario + "_" + configMap.get("current_scenario") +File.separator
+                File.separator + "realizedSchedule" +"_"+ configMap.get("current_scenario") +File.separator
                 + "realizedSchedule" + "_" + configMap.get("start_time") + "_" + configMap.get("inter_time") + ".txt");
         FileOutputStream fos2 = null;
         try {
@@ -431,9 +430,9 @@ public class OptimizationAllScenario {
         BufferedWriter bwResult = new BufferedWriter(new OutputStreamWriter(fosResult));
 
         if (res) {
-            System.out.println("obj= " + cplex.getObjValue()/numScenario);
+            System.out.println("obj= " + cplex.getObjValue());
             bw2.write("max copy window =" + configMap.get("max_holdingTime"));
-            bw2.write("\ntotal cost of current and look ahead =" + cplex.getObjValue()/numScenario);
+            bw2.write("\ntotal cost of current and look ahead =" + cplex.getObjValue());
             bw2.write("\n---\n");
             int sum_fuel = 0;
             int sum_swap = 0;

@@ -48,29 +48,6 @@ public class RobustMainForAllScenarios {
                 OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
                         orgNetwork);
                 optimizationAllScenario.addObjCon(config, orgNetwork, 0);
-                //sceanrio as a key and corresponding network as a value
-                Map<Integer, NetworkForDisruptionForAllScenarios> networkMap =
-                        new HashMap<Integer, NetworkForDisruptionForAllScenarios>();
-
-                NetworkForDisruptionForAllScenarios network1;
-                for (int i = 1; i < Integer.parseInt(config.get("num_scenario")); i++) {
-                    int scenario = i;
-
-                    network1 = new NetworkForDisruptionForAllScenarios(config, scenario, max_holding, intv_holding);
-                    network1.readTopSortedNetwork();
-                    //to check num of connection arcs for each scenario
-                    int numOfConnectionArcs = network1.getTotalNumConnArcs();
-                    logger.info("numConnArcsRobust=" + numOfConnectionArcs);
-
-                    long start = System.currentTimeMillis();
-                    optimizationAllScenario.addObjCon(config, network1, scenario);
-                    long end = System.currentTimeMillis();
-                    logger.info("Total time to add scenario " + scenario + " : " + (end - start) / (1000) + " secs");
-
-
-                    // TODO Auto-generated method stub
-
-                }
 
                 try {
                     int solveResult = optimizationAllScenario.solveModel(config, orgNetwork);
