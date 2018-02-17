@@ -226,7 +226,7 @@ public class NetworkUtils {
             origin.tailNumber = t.tailNum; // getting the tail number of arc to node
             origin.flagSn = 3; // it's not a supply nor demand node
             nodeList.add(origin);
-
+            arcContainers.get(i).setOrigin(origin);
             Node destination = new Node();
             destination.copyNumber = arcContainers.get(i).copyNum; //added for ease of coding in cplex modeling
             destination.arcNumber = t.index; //added for ease of coding in cplex modeling
@@ -239,6 +239,7 @@ public class NetworkUtils {
             destination.tailNumber = t.tailNum; // getting the tail number of arc to node
             destination.flagSn = 3; // it's not a supply nor demand node
             nodeList.add(destination);
+            arcContainers.get(i).setDestination(destination);
         }
 
     }
@@ -322,7 +323,7 @@ public class NetworkUtils {
                 {
                     Node nodeDest = nodesList.get(j);
                     if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
-                        int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
+                        int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList, nodeOrigin, nodeDest); //should return new arc number, updated (5/20/2015)
                         break;
                     }
                 }
@@ -338,13 +339,14 @@ public class NetworkUtils {
      * @param arcList the list of groundArcs
      * @return
      */
-    public static int createConnectionArcNew(int origin, int dest, List<TopConnectionArc> arcList) {
+    public static int createConnectionArcNew(int origin, int dest, List<TopConnectionArc> arcList, Node org, Node dst) {
         //System.out.println("creating connection arc betwtween " + origin + " " + dest + " " + nodesList.get(origin).flagSn + " " + nodesList.get(dest).flagSn);
         TopConnectionArc tempArc = new TopConnectionArc();
         tempArc.arcnumber = arcList.size() + 1;
         tempArc.dest_top_number = dest; // node position in the top sorted list
         tempArc.orig_top_number = origin; // node position in the top sorted list
-
+        tempArc.setOrigin(org);
+        tempArc.setDestination(dst);
         arcList.add(tempArc);
         return tempArc.arcnumber;
     }

@@ -6,4 +6,23 @@ package edu.illinois.iesys.network_ex.component;
 public class TopNetworkArcContainer {
     TopNetworkArc arc1;
     int copyNum;
+
+    Node origin;
+    Node destination;
+    public Node getOrigin() {
+        return origin;
+    }
+
+    public void setOrigin(Node origin) {
+        this.origin = origin;
+    }
+
+    public Node getDestination() {
+        return destination;
+    }
+
+    public void setDestination(Node destination) {
+        this.destination = destination;
+    }
+
 }
