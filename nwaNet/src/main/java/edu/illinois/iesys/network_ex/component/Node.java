@@ -16,6 +16,9 @@ public class Node implements Comparator<Node>, Comparable<Node>{
     boolean isSnNeighbor = false;
     boolean isDnNeighbor = false;
 
+    Node parent; // The parent node
+    int pathLength; // The path length
+
     public Node(){
     }
 

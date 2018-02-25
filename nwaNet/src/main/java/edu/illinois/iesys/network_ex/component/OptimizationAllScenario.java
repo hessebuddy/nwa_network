@@ -23,12 +23,16 @@ public class OptimizationAllScenario {
     int[][] cost_delay;
     int[][] cost_swap;
     int[] cost_cancel;
+    int[][] cost_reaccommodation;
+
     IloNumVar[] y;
     IloNumVar[][] x;
     IloNumVar[] z;
+    IloNumVar[][] v;
 
     int delay_parameter = 10;
     int swap_parameter = 500;
+    int re_accomo_parameter = 800;
 
     public OptimizationAllScenario(Map<String, String> configMap,
                                    NetworkForDisruptionForAllScenarios currentNetwork) throws IloException, IOException{
@@ -38,6 +42,7 @@ public class OptimizationAllScenario {
 
         final int k = currentNetwork.maxCopyNum; //# of flight copies
         final int f = currentNetwork.number_of_flightlegs; //# of flight legs
+        final int p = currentNetwork.maxPathNum;
 
 
         System.out.println("number_of_flightlegs_considered f = " + f + " max_copies k = " + k);
@@ -48,7 +53,7 @@ public class OptimizationAllScenario {
         cost_delay = new int[f][];
         cost_swap = new int[f][];
         cost_cancel = new int[f];
-
+        cost_reaccommodation = new int[p][];
 
         cplex = new IloCplex();
         objectiveFunction = cplex.linearNumExpr();
@@ -97,6 +102,8 @@ public class OptimizationAllScenario {
             cost_delay[i] = new int[numCopies];
         }
 
+        //v_pr integer variable
+        v = new IloNumVar[p][];
 
         logger.info("Done creating x[i], y[i] and assigning fuel and swap costs");
         // initialization of fuel and swapping cost

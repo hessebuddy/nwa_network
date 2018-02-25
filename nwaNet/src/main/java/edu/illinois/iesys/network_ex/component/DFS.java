@@ -15,6 +15,78 @@ class Path{
 
 public class DFS {
 
+    static int count = 0;
+
+    public static void addPath(List<List<String>> pathList, Node dest) {
+
+        Stack<Node> nodeStack = new Stack<>();
+        while (dest != null) {
+            nodeStack.push(dest);
+            dest = dest.parent;
+        }
+        List<String> path = new ArrayList<>();
+        while (nodeStack.size() > 1) {
+            Node node = nodeStack.pop();
+            if (node.arcNumber == nodeStack.peek().arcNumber
+                    && node.copyNumber == nodeStack.peek().copyNumber) {
+                path.add(node.arcNumber +"-" + node.copyNumber);
+            }
+        }
+
+        pathList.add(path);
+    }
+
+
+    /**
+     * Genius implementation of finding all paths using non recursive DFS with stack.
+     */
+    public static void findPathsUsingStack(Map<Node, List<Node>> graphMap, Node start, Node end, Path path,
+                                           List<List<String>> pathList) {
+
+        Stack<Node> stack = new Stack<>();
+        start.parent = null;
+        stack.push(start);
+
+        while(!stack.empty()) {
+            // Pop a vertex from stack
+            Node node = stack.pop();
+
+            if (end.loc.equals(node.loc)) {
+                addPath(pathList, node);
+                //System.out.println("Adding path");
+                continue;
+            }
+
+            if (node.pathLength == 2) {
+                continue;
+            }
+
+
+            // Get all adjacent vertices of the popped vertex s
+            // If a adjacent has not been visited, then puah it
+            // to the stack.
+            List<Node> nodeList = graphMap.get(node);
+
+            if (nodeList != null) {
+                for (Node v : nodeList) {
+                    v.parent = node;
+                    stack.push(v);
+                    if (node.arcNumber == v.arcNumber
+                            && node.copyNumber == v.copyNumber) {
+                        v.pathLength = node.pathLength + 1;
+                    } else {
+                        v.pathLength = node.pathLength;
+                    }
+                    //System.out.println("pushgin " + v.loc + " " + v.time + " " + stack.size());
+                }
+            }
+            //System.out.println("coming here");
+
+
+        }
+
+    }
+
 
     public static Map<Node, List<Node>> createGraphFromTailMap(Map<String, NWa> tailNWaMap, Node source, Node demand){
         Map<Node, List<Node>> graphMap = new HashMap<>();
@@ -38,6 +110,10 @@ public class DFS {
             }
         }
         Collections.sort(nodeListAll);
+        for(Node node : nodeListAll){
+            node.nodenum = count;
+            ++count;
+        }
         List<TopConnectionArc> connectionArcList = new ArrayList<>();
         NetworkUtils.populateConnectionArcsNew(nodeListAll, connectionArcList);
 
@@ -73,14 +149,15 @@ public class DFS {
 
         Path itinerary = new Path(); //itinerary
         List<List<String>> itList= new ArrayList<>(); //list of itineraries
-        findPaths(graph1, source, demand, itinerary, itList);
+        findPathsUsingStack(graph1, source, demand, itinerary, itList);
+        //findPaths(graph1, source, demand, itinerary, itList);
 
         return itList;
-     }
+    }
 
 
     public static void findPaths(Map<Node, List<Node>> graphMap, Node start, Node end, Path path,
-    List<List<String>> pathList) {
+                                 List<List<String>> pathList) {
 
         if (path.nodeList.isEmpty()) {
             path.nodeList.add(start);
@@ -103,7 +180,7 @@ public class DFS {
                 if (path.nodeList.get(path.nodeList.size() - 1).arcNumber == nextNode.arcNumber
                         && path.nodeList.get(path.nodeList.size() - 1).copyNumber == nextNode.copyNumber) {
                     path.numOfArcs++;
-                    arc = nextNode.arcNumber + "-" + nextNode.copyNumber; // Create the arc object to add
+                    arc = nextNode.arcNumber +"-" + nextNode.copyNumber; // Create the arc object to add
                     path.arcList.add(arc);
                 }
                 path.nodeList.add(nextNode);
@@ -124,48 +201,4 @@ public class DFS {
         }
     }
 
-
-    public static void findPathsUsingStack(Map<Node, List<Node>> graphMap, Node start, Node end, Path path,
-                                 List<List<String>> pathList) {
-
-        Stack<Node> stack = new Stack<>();
-        stack.push(start);
-
-        do {
-            Node cur = stack.peek();
-            if (path.nodeList.isEmpty()) {
-                path.nodeList.add(cur);
-
-            }
-            if (cur.loc.equals(end.loc)) {
-                List<String> tempList = new ArrayList<>();
-                tempList.addAll(path.arcList);
-                pathList.add(tempList);
-                return;
-            }
-            // If we already have two arcs we dont go any further
-            if(path.numOfArcs == 2) {
-                return;
-            }
-            if (graphMap.get(cur) == null) {
-                String arc = null;
-                if(path.nodeList.get(path.nodeList.size() -1).arcNumber == cur.arcNumber
-                        && path.nodeList.get(path.nodeList.size() -1).copyNumber == cur.copyNumber) {
-                    path.numOfArcs++;
-                    arc = cur.arcNumber + "-" + cur.copyNumber; // Create the arc object to add
-                    path.arcList.add(arc);
-                }
-                path.nodeList.add(cur);
-                stack.pop();
-                System.out.println("popping " + cur.loc);
-            } else {
-                for (Node child :graphMap.get(start)) {
-                    stack.push(child);
-                    System.out.println("pushing " + child.loc);
-                }
-            }
-        }
-        while (!stack.isEmpty());
-
-    }
 }

@@ -10,6 +10,13 @@ import java.util.*;
  * Created by janel on 2/8/18.
  */
 public class DFSTest  {
+
+    @Test
+    public void testRunDFS2() throws Exception {
+
+    }
+
+
     @Test
     public void testRunDFS() throws Exception {
         Map<String, String> config = new HashMap<>();
