@@ -42,7 +42,7 @@ public class OptimizationAllScenario {
 
         final int k = currentNetwork.maxCopyNum; //# of flight copies
         final int f = currentNetwork.number_of_flightlegs; //# of flight legs
-        final int p = currentNetwork.maxPathNum;
+        final int p = 1; //currentNetwork.maxPathNum;
 
 
         System.out.println("number_of_flightlegs_considered f = " + f + " max_copies k = " + k);

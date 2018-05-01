@@ -29,7 +29,7 @@ public class DFSTest  {
         config.put("end_time", "80000");
         config.put("max_of_max_holdingTime", "100");
         System.out.println(config.get("input_file_dn"));
-        NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, 0, 20, 10);
+        NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, 0, 100, 10);
         orgNetwork.readTopSortedNetwork();
 
         //NWa nWa = orgNetwork.tailNWaMap.get("NDALA320002");
