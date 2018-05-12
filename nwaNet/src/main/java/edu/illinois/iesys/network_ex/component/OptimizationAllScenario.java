@@ -418,7 +418,11 @@ public class OptimizationAllScenario {
         cplex.addMinimize(objectiveFunction);
         long start = System.currentTimeMillis();
         //cplex.exportModel("lpex1.lp");
-        logger.info("Wrote the lp output file");
+        logger.info("Total number of columns"+cplex.getNcols());
+        logger.info("Total number of rows"+cplex.getNrows());
+        //logger.info("Wrote the lp output file");
+        //program exits after this
+        //exit(1);
         boolean res = cplex.solve();
         long end = System.currentTimeMillis();
         logger.info("Total time taken for solve : " + (end - start) / (1000) + " secs");
