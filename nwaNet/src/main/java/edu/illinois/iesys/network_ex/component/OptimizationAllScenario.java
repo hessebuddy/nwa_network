@@ -190,25 +190,41 @@ public class OptimizationAllScenario {
         final int f = network.number_of_flightlegs; //# of flight legs
         int start_time = Integer.parseInt(configMap.get("start_time"));
         int inter_time =Integer.parseInt(configMap.get("inter_time"));
+        int end_time =Integer.parseInt(configMap.get("end_time"));
 
         //final int numScenario = networkMap.size();
         int numScenario = Integer.parseInt(configMap.get("num_scenario"));
         logger.info("Creating the first constraints");
+        int new_scenario_num = numScenario+1;
         //1st constraint
-        for (int i = 0; i < f; i++) {
-            IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
-            int numCopies = network.counterMap.get(i);
-            for (int j = 0; j < numCopies; j++) {
-                if((start_time < network.arcs.get(i).origTimeOfOriginalArc) &&
-                        (network.arcs.get(i).origTimeOfOriginalArc<=inter_time)) {
-                    sumOfxz.addTerm(1, x[i][j][0]);
-                } else {
-                    sumOfxz.addTerm(1, x[i][j][scenarioIndex]);
+        if (scenarioIndex != new_scenario_num) {
+            for (int i = 0; i < f; i++) {
+                IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
+                int numCopies = network.counterMap.get(i);
+                for (int j = 0; j < numCopies; j++) {
+                    if ((start_time < network.arcs.get(i).origTimeOfOriginalArc) &&
+                            (network.arcs.get(i).origTimeOfOriginalArc <= inter_time)) {
+                        sumOfxz.addTerm(1, x[i][j][0]);
+                    } else {
+                        sumOfxz.addTerm(1, x[i][j][scenarioIndex]);
+                    }
                 }
+                sumOfxz.addTerm(1, z[i][scenarioIndex]);
+                cplex.addEq(sumOfxz, 1);
             }
-            sumOfxz.addTerm(1, z[i][scenarioIndex]);
-            cplex.addEq(sumOfxz, 1);
+        }else if(scenarioIndex == new_scenario_num ) {
+            for (int i = 0; i < f; i++) {
+                IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
+                int numCopies = network.counterMap.get(i);
+                for (int j = 0; j < numCopies; j++) {
+                        sumOfxz.addTerm(1, x[i][j][scenarioIndex]);
+                }
+                sumOfxz.addTerm(1, z[i][scenarioIndex]);
+                cplex.addEq(sumOfxz, 1);
+            }
+
         }
+
 
         ///Read from file and create lists: nodenumber list, connection arc list for each NWa
         try {
@@ -235,105 +251,195 @@ public class OptimizationAllScenario {
 
         //2nd constraint : updated (5/20/2015)
         logger.info("Creating second constraints");
+        if (scenarioIndex != new_scenario_num) {
         while (true && !connection_file_empty) {
-            String[] temp = null;
-            if (line != null) {
-                temp = line.trim().split(",");
+                String[] temp = null;
+                if (line != null) {
+                    temp = line.trim().split(",");
+                }
+                if (temp != null && (Integer.parseInt(temp[0]) == counter)) {
+                    TopConnectionArc connectionArc = new TopConnectionArc();
+                    connectionArc.arcnumber = Integer.parseInt(temp[2]);
+                    connectionArc.orig_top_number = Integer.parseInt(temp[3]);
+                    connectionArc.dest_top_number = Integer.parseInt(temp[4]);
+                    connectionArcList.add(connectionArc);
+                    tailNum = temp[1];
+                } else if ((line == null) || (Integer.parseInt(temp[0]) != counter)) {
+                    NWa nwa = network.tailNWaMap.get(tailNum);
+                    List<Node> nodesList = new ArrayList<>();
+                    nodesList    = nwa.getNodeList();
+                    Map nodeToIncomingArcMap = nodeToIncomingArc(connectionArcList);
+                    Map nodeToOutgoingArcMap = nodeToOutgoingArc(connectionArcList);
+                    for (Node node : nodesList) { //and going through for each node
+                        IloLinearNumExpr sumOfyx = cplex.linearNumExpr();
+                        List<Integer> index1 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToOutgoingArcMap); // ground arc which this node is origin
+                        List<Integer> index2 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToIncomingArcMap); // node is destination
+                        logger.trace(" index1 " + index1.size() + " index2 " + index2.size() + " node flag " + node.flagSn
+                                + " arc num " + node.arcNumber + " flight tail " + node.nodenum + " loc " + node.loc);
+                        //if node is tail then add it to the rhs
+                        //if node is head then add it to lhs
+                        int index3 = node.arcNumber;
+                        int index4 = node.copyNumber;
+
+                        //if start node, only outgoing arcs - move all rhs into lhs except s^n
+                        if (node.flagSn == 1) {
+                            for (int index : index1) { //outgoing
+                                sumOfyx.addTerm(-1, y[index][scenarioIndex]);
+                            }
+                            cplex.addEq(sumOfyx, -1);
+                        } else if (node.flagSn == 2) {
+                            for (int index : index2) {
+                                sumOfyx.addTerm(1, y[index][scenarioIndex]);
+                            }
+                            cplex.addEq(sumOfyx, 1);
+                        } else if (node.flagSn == 3) {
+                            logger.trace("Node number is " + node.nodenum);
+                            if (node.flight_tail == 1) {
+
+                                if((start_time< network.arcs.get(index3).origTimeOfOriginalArc) &&
+                                        (network.arcs.get(index3).origTimeOfOriginalArc<=inter_time)){
+                                    logger.trace("1.if: x[" + index3 + "][" + index4 + "]["+0+"]added to the outgoing org time " +
+                                            network.arcs.get(index3).origTimeOfOriginalArc);
+                                    sumOfyx.addTerm(-1, x[index3][index4][0]);
+
+                                }else if(inter_time <network.arcs.get(index3).origTimeOfOriginalArc ) {
+                                    logger.trace("2.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the outgoing time "
+                                            + network.arcs.get(index3).origTimeOfOriginalArc);
+                                    sumOfyx.addTerm(-1, x[index3][index4][scenarioIndex]);
+                                }
+                            } else {
+                                if((start_time < network.arcs.get(index3).origTimeOfOriginalArc) &&
+                                        (network.arcs.get(index3).origTimeOfOriginalArc<=inter_time)){
+                                    logger.trace("3.if: x[" + index3 + "][" + index4 + "]["+0+"]added to the incoming");
+                                    sumOfyx.addTerm(1, x[index3][index4][0]);
+
+                                }else if(inter_time<network.arcs.get(index3).origTimeOfOriginalArc) {
+                                    logger.trace("4.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the incoming");
+                                    sumOfyx.addTerm(1, x[index3][index4][scenarioIndex]);
+                                }
+                            }
+                            for (int index : index1) { //outgoing
+                                logger.trace("y[" + index + "] is outgoing connection arc");
+                                sumOfyx.addTerm(-1, y[index][scenarioIndex]);
+                            }
+                            for (int index : index2) {
+                                logger.trace("y[" + index + "] is incoming connection arc");
+                                sumOfyx.addTerm(1, y[index][scenarioIndex]);
+                            }
+                            cplex.addEq(sumOfyx, 0);
+                        }
+                    }
+
+                    if (line == null) {
+                        br.close();
+                        break;
+                    }
+                    logger.debug("tailNum: " + tailNum);
+                    nwa.setNodeList(null); //making node list null
+                    nwa.setSetOfFlightLegs(null); // make flight legs null
+                    connectionArcList = new ArrayList<>();
+                    TopConnectionArc connectionArc = new TopConnectionArc();
+                    connectionArc.arcnumber = Integer.parseInt(temp[2]);
+                    connectionArc.orig_top_number = Integer.parseInt(temp[3]);
+                    connectionArc.dest_top_number = Integer.parseInt(temp[4]);
+                    connectionArcList.add(connectionArc);
+                    tailNum = temp[1];
+                    counter++;
+                }
+                try {
+                    line = br.readLine();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
             }
-            if (temp != null && (Integer.parseInt(temp[0]) == counter)) {
-                TopConnectionArc connectionArc = new TopConnectionArc();
-                connectionArc.arcnumber = Integer.parseInt(temp[2]);
-                connectionArc.orig_top_number = Integer.parseInt(temp[3]);
-                connectionArc.dest_top_number = Integer.parseInt(temp[4]);
-                connectionArcList.add(connectionArc);
-                tailNum = temp[1];
-            } else if ((line == null) || (Integer.parseInt(temp[0]) != counter)) {
-                NWa nwa = network.tailNWaMap.get(tailNum);
-                List<Node> nodesList = new ArrayList<>();
-                nodesList    = nwa.getNodeList();
-                Map nodeToIncomingArcMap = nodeToIncomingArc(connectionArcList);
-                Map nodeToOutgoingArcMap = nodeToOutgoingArc(connectionArcList);
-                for (Node node : nodesList) { //and going through for each node
-                    IloLinearNumExpr sumOfyx = cplex.linearNumExpr();
-                    List<Integer> index1 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToOutgoingArcMap); // ground arc which this node is origin
-                    List<Integer> index2 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToIncomingArcMap); // node is destination
-                    logger.trace(" index1 " + index1.size() + " index2 " + index2.size() + " node flag " + node.flagSn
-                            + " arc num " + node.arcNumber + " flight tail " + node.nodenum + " loc " + node.loc);
-                    //if node is tail then add it to the rhs
-                    //if node is head then add it to lhs
-                    int index3 = node.arcNumber;
-                    int index4 = node.copyNumber;
+        }else if(scenarioIndex == new_scenario_num ) {
+                while (true && !connection_file_empty) {
+                    String[] temp = null;
+                    if (line != null) {
+                        temp = line.trim().split(",");
+                    }
+                    if (temp != null && (Integer.parseInt(temp[0]) == counter)) {
+                        TopConnectionArc connectionArc = new TopConnectionArc();
+                        connectionArc.arcnumber = Integer.parseInt(temp[2]);
+                        connectionArc.orig_top_number = Integer.parseInt(temp[3]);
+                        connectionArc.dest_top_number = Integer.parseInt(temp[4]);
+                        connectionArcList.add(connectionArc);
+                        tailNum = temp[1];
+                    } else if ((line == null) || (Integer.parseInt(temp[0]) != counter)) {
+                        NWa nwa = network.tailNWaMap.get(tailNum);
+                        List<Node> nodesList = new ArrayList<>();
+                        nodesList    = nwa.getNodeList();
+                        Map nodeToIncomingArcMap = nodeToIncomingArc(connectionArcList);
+                        Map nodeToOutgoingArcMap = nodeToOutgoingArc(connectionArcList);
+                        for (Node node : nodesList) { //and going through for each node
+                            IloLinearNumExpr sumOfyx = cplex.linearNumExpr();
+                            List<Integer> index1 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToOutgoingArcMap); // ground arc which this node is origin
+                            List<Integer> index2 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToIncomingArcMap); // node is destination
+                            logger.trace(" index1 " + index1.size() + " index2 " + index2.size() + " node flag " + node.flagSn
+                                    + " arc num " + node.arcNumber + " flight tail " + node.nodenum + " loc " + node.loc);
+                            //if node is tail then add it to the rhs
+                            //if node is head then add it to lhs
+                            int index3 = node.arcNumber;
+                            int index4 = node.copyNumber;
 
-                    //if start node, only outgoing arcs - move all rhs into lhs except s^n
-                    if (node.flagSn == 1) {
-                        for (int index : index1) { //outgoing
-                            sumOfyx.addTerm(-1, y[index][scenarioIndex]);
-                        }
-                        cplex.addEq(sumOfyx, -1);
-                    } else if (node.flagSn == 2) {
-                        for (int index : index2) {
-                            sumOfyx.addTerm(1, y[index][scenarioIndex]);
-                        }
-                        cplex.addEq(sumOfyx, 1);
-                    } else if (node.flagSn == 3) {
-                        logger.trace("Node number is " + node.nodenum);
-                        if (node.flight_tail == 1) {
+                            //if start node, only outgoing arcs - move all rhs into lhs except s^n
+                            if (node.flagSn == 1) {
+                                for (int index : index1) { //outgoing
+                                    sumOfyx.addTerm(-1, y[index][scenarioIndex]);
+                                }
+                                cplex.addEq(sumOfyx, -1);
+                            } else if (node.flagSn == 2) {
+                                for (int index : index2) {
+                                    sumOfyx.addTerm(1, y[index][scenarioIndex]);
+                                }
+                                cplex.addEq(sumOfyx, 1);
+                            } else if (node.flagSn == 3) {
+                                logger.trace("Node number is " + node.nodenum);
+                                if (node.flight_tail == 1) {
 
-                            if((start_time< network.arcs.get(index3).origTimeOfOriginalArc) &&
-                                    (network.arcs.get(index3).origTimeOfOriginalArc<=inter_time)){
-                                logger.trace("1.if: x[" + index3 + "][" + index4 + "]["+0+"]added to the outgoing org time " +
-                                        network.arcs.get(index3).origTimeOfOriginalArc);
-                                sumOfyx.addTerm(-1, x[index3][index4][0]);
+                                    logger.trace("2.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the outgoing time "
+                                                + network.arcs.get(index3).origTimeOfOriginalArc);
+                                        sumOfyx.addTerm(-1, x[index3][index4][scenarioIndex]);
 
-                            }else if(inter_time <network.arcs.get(index3).origTimeOfOriginalArc ) {
-                                logger.trace("2.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the outgoing time "
-                                        + network.arcs.get(index3).origTimeOfOriginalArc);
-                                sumOfyx.addTerm(-1, x[index3][index4][scenarioIndex]);
+                                } else {
+                                        logger.trace("4.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the incoming");
+                                        sumOfyx.addTerm(1, x[index3][index4][scenarioIndex]);
+                                }
+                                for (int index : index1) { //outgoing
+                                    logger.trace("y[" + index + "] is outgoing connection arc");
+                                    sumOfyx.addTerm(-1, y[index][scenarioIndex]);
+                                }
+                                for (int index : index2) {
+                                    logger.trace("y[" + index + "] is incoming connection arc");
+                                    sumOfyx.addTerm(1, y[index][scenarioIndex]);
+                                }
+                                cplex.addEq(sumOfyx, 0);
                             }
-                        } else {
-                            if((start_time < network.arcs.get(index3).origTimeOfOriginalArc) &&
-                                    (network.arcs.get(index3).origTimeOfOriginalArc<=inter_time)){
-                                logger.trace("3.if: x[" + index3 + "][" + index4 + "]["+0+"]added to the incoming");
-                                sumOfyx.addTerm(1, x[index3][index4][0]);
+                        }
 
-                            }else if(inter_time<network.arcs.get(index3).origTimeOfOriginalArc) {
-                                logger.trace("4.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the incoming");
-                                sumOfyx.addTerm(1, x[index3][index4][scenarioIndex]);
-                            }
+                        if (line == null) {
+                            br.close();
+                            break;
                         }
-                        for (int index : index1) { //outgoing
-                            logger.trace("y[" + index + "] is outgoing connection arc");
-                            sumOfyx.addTerm(-1, y[index][scenarioIndex]);
-                        }
-                        for (int index : index2) {
-                            logger.trace("y[" + index + "] is incoming connection arc");
-                            sumOfyx.addTerm(1, y[index][scenarioIndex]);
-                        }
-                        cplex.addEq(sumOfyx, 0);
+                        logger.debug("tailNum: " + tailNum);
+                        nwa.setNodeList(null); //making node list null
+                        nwa.setSetOfFlightLegs(null); // make flight legs null
+                        connectionArcList = new ArrayList<>();
+                        TopConnectionArc connectionArc = new TopConnectionArc();
+                        connectionArc.arcnumber = Integer.parseInt(temp[2]);
+                        connectionArc.orig_top_number = Integer.parseInt(temp[3]);
+                        connectionArc.dest_top_number = Integer.parseInt(temp[4]);
+                        connectionArcList.add(connectionArc);
+                        tailNum = temp[1];
+                        counter++;
+                    }
+                    try {
+                        line = br.readLine();
+                    } catch (IOException e) {
+                        e.printStackTrace();
                     }
                 }
 
-                if (line == null) {
-                    br.close();
-                    break;
-                }
-                logger.debug("tailNum: " + tailNum);
-                nwa.setNodeList(null); //making node list null
-                nwa.setSetOfFlightLegs(null); // make flight legs null
-                connectionArcList = new ArrayList<>();
-                TopConnectionArc connectionArc = new TopConnectionArc();
-                connectionArc.arcnumber = Integer.parseInt(temp[2]);
-                connectionArc.orig_top_number = Integer.parseInt(temp[3]);
-                connectionArc.dest_top_number = Integer.parseInt(temp[4]);
-                connectionArcList.add(connectionArc);
-                tailNum = temp[1];
-                counter++;
-            }
-            try {
-                line = br.readLine();
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
         }
 
         File fileToDelete = new File((configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name")+
@@ -352,18 +458,31 @@ public class OptimizationAllScenario {
             logger.info("deleted connection directory ");
         }
 
+        if (scenarioIndex != new_scenario_num) {
+            for (int ii = 0; ii < f; ii++) {
+                objectiveFunction.addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+                int numCopies = network.counterMap.get(ii);
+                for (int j = 0; j < numCopies; j++) {
+                    if ((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
+                            (network.arcs.get(ii).origTimeOfOriginalArc <= inter_time)) {
+                        objectiveFunction.addTerm((cost_fuel[ii][j][0] + cost_delay[ii][j][0] + cost_swap[ii][j][0]), x[ii][j][0]);
 
-        for (int ii = 0; ii < f; ii++) {
-            objectiveFunction.addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
-            int numCopies = network.counterMap.get(ii);
-            for (int j = 0; j < numCopies; j++) {
-                if((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
-                        (network.arcs.get(ii).origTimeOfOriginalArc<=inter_time)){
-                    objectiveFunction.addTerm((cost_fuel[ii][j][0] + cost_delay[ii][j][0] + cost_swap[ii][j][0]), x[ii][j][0]);
-
-                }else if(inter_time <network.arcs.get(ii).origTimeOfOriginalArc) {
-                    objectiveFunction.addTerm((cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
-                            + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
+                    } else if (inter_time < network.arcs.get(ii).origTimeOfOriginalArc) {
+                        objectiveFunction.addTerm((cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
+                                + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
+                    }
+                }
+            }
+        } else if(scenarioIndex == new_scenario_num){
+            for (int ii = 0; ii < f; ii++) {
+                objectiveFunction.addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+                int numCopies = network.counterMap.get(ii);
+                for (int j = 0; j < numCopies; j++) {
+                    objectiveFunction.addTerm((cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex] + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
+                    if ((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
+                            (network.arcs.get(ii).origTimeOfOriginalArc <= inter_time)) {
+                        objectiveFunction.addTerm((-cost_fuel[ii][j][scenarioIndex] - cost_delay[ii][j][scenarioIndex] - cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
+                    }
                 }
             }
         }
