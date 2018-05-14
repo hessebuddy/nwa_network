@@ -478,9 +478,20 @@ public class OptimizationAllScenario {
                 objectiveFunction.addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                 int numCopies = network.counterMap.get(ii);
                 for (int j = 0; j < numCopies; j++) {
-                    objectiveFunction.addTerm((cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex] + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
                     if ((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
                             (network.arcs.get(ii).origTimeOfOriginalArc <= inter_time)) {
+                        objectiveFunction.addTerm((cost_fuel[ii][j][0] + cost_delay[ii][j][0] + cost_swap[ii][j][0]), x[ii][j][0]);
+
+                    } else if (inter_time < network.arcs.get(ii).origTimeOfOriginalArc) {
+                        objectiveFunction.addTerm((cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
+                                + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
+                    }
+                }
+
+                for (int j = 0; j < numCopies; j++) {
+                    if ((inter_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
+                            (network.arcs.get(ii).origTimeOfOriginalArc <= end_time)) {
+                        objectiveFunction.addTerm(-cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                         objectiveFunction.addTerm((-cost_fuel[ii][j][scenarioIndex] - cost_delay[ii][j][scenarioIndex] - cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
                     }
                 }
