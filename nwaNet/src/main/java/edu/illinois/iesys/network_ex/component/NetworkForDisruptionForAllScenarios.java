@@ -16,6 +16,7 @@ public class NetworkForDisruptionForAllScenarios {
     int number_of_flightlegs;
     int leg_count;
     int maxCopyNum;
+    int totalNumberOfArcsIncludingCopies=0;
     boolean readNewCiFile = false;
     List<TopNetworkArc> arcs;
     int max_window;
@@ -270,84 +271,92 @@ public class NetworkForDisruptionForAllScenarios {
 
                 logger.debug(" line:"+line);
                 int delay_idx = timeList.get(0);
-                if(scenario == 0) {
-                    f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
-                    //System.out.println("f_leg's delay:" + f_leg.delay1);
-                } else if(scenario >= 0 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
-                        (f_leg.dept_t <= Integer.parseInt(configMap.get("inter_time")))) {
-                    f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
-                    //System.out.println("f_leg's delay:" + f_leg.delay1);
-                } else if ( scenario >= 0 && (Integer.parseInt(configMap.get("inter_time")) < f_leg.dept_t) &&
-                        (f_leg.dept_t <= Integer.parseInt(configMap.get("inter_time_2nd")) ) ) {
-                    if(f_leg.org.equals("LGA") ) {
-                        for(int i=0; i<timeList.size()-1; i++) {
-                            if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
-                                delay_idx = timeList.get(i+1);
+
+                int omni_scenario_num = Integer.parseInt(configMap.get("num_scenario")) +1 ;
+
+                if (scenario != omni_scenario_num) {
+                    if(scenario >= 0 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
+                            (f_leg.dept_t <= Integer.parseInt(configMap.get("inter_time")))) {
+                        f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
+                        //System.out.println("f_leg's delay:" + f_leg.delay1);
+                    } else if ( scenario >= 0 && (Integer.parseInt(configMap.get("inter_time")) < f_leg.dept_t) &&
+                            (f_leg.dept_t <= Integer.parseInt(configMap.get("inter_time_2nd")) ) ) {
+                        if(f_leg.org.equals("LGA") ) {
+                            for(int i=0; i<timeList.size()-1; i++) {
+                                if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
+                                    delay_idx = timeList.get(i+1);
+                                }
                             }
+                            f_leg.delay1 = scenrioDeptTimeDelayMapLGA.get(scenario).get(delay_idx);
+                            //System.out.println("stochastic delay at LGA:" + f_leg.delay1);
+
                         }
-                        f_leg.delay1 = scenrioDeptTimeDelayMapLGA.get(scenario).get(delay_idx);
-                        //System.out.println("stochastic delay at LGA:" + f_leg.delay1);
 
-                    }
-
-                    if(f_leg.org.equals("ATL") ) {
-                        for(int i=0; i<timeList.size()-1; i++) {
-                            if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
-                                delay_idx = timeList.get(i+1);
+                        if(f_leg.org.equals("ATL") ) {
+                            for(int i=0; i<timeList.size()-1; i++) {
+                                if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
+                                    delay_idx = timeList.get(i+1);
+                                }
                             }
+                            f_leg.delay1 = scenrioDeptTimeDelayMapATL.get(scenario).get(delay_idx);
+                            //System.out.println("stochastic delay at ATL:" + f_leg.delay1);
+
                         }
-                        f_leg.delay1 = scenrioDeptTimeDelayMapATL.get(scenario).get(delay_idx);
-                        //System.out.println("stochastic delay at ATL:" + f_leg.delay1);
 
-                    }
-
-                    if(f_leg.org.equals("DTW") ) {
-                        for(int i=0; i<timeList.size()-1; i++) {
-                            if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
-                                delay_idx = timeList.get(i+1);
+                        if(f_leg.org.equals("DTW") ) {
+                            for(int i=0; i<timeList.size()-1; i++) {
+                                if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
+                                    delay_idx = timeList.get(i+1);
+                                }
                             }
+                            f_leg.delay1 = scenrioDeptTimeDelayMapDTW.get(scenario).get(delay_idx);
+                            //System.out.println("stochastic delay at DTW:" + f_leg.delay1);
+
                         }
-                        f_leg.delay1 = scenrioDeptTimeDelayMapDTW.get(scenario).get(delay_idx);
-                        //System.out.println("stochastic delay at DTW:" + f_leg.delay1);
 
-                    }
-
-                    if(f_leg.org.equals("JFK") ) {
-                        for(int i=0; i<timeList.size()-1; i++) {
-                            if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
-                                delay_idx = timeList.get(i+1);
+                        if(f_leg.org.equals("JFK") ) {
+                            for(int i=0; i<timeList.size()-1; i++) {
+                                if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
+                                    delay_idx = timeList.get(i+1);
+                                }
                             }
+                            f_leg.delay1 = scenrioDeptTimeDelayMapJFK.get(scenario).get(delay_idx);
+                            //System.out.println("stochastic delay at JFK:" + f_leg.delay1);
+
                         }
-                        f_leg.delay1 = scenrioDeptTimeDelayMapJFK.get(scenario).get(delay_idx);
-                        //System.out.println("stochastic delay at JFK:" + f_leg.delay1);
 
-                    }
-
-                    if(f_leg.org.equals("MSP") ) {
-                        for(int i=0; i<timeList.size()-1; i++) {
-                            if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
-                                delay_idx = timeList.get(i+1);
+                        if(f_leg.org.equals("MSP") ) {
+                            for(int i=0; i<timeList.size()-1; i++) {
+                                if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
+                                    delay_idx = timeList.get(i+1);
+                                }
                             }
+                            f_leg.delay1 = scenrioDeptTimeDelayMapMSP.get(scenario).get(delay_idx);
+                            //System.out.println("stochastic delay at MSP:" + f_leg.delay1);
+
                         }
-                        f_leg.delay1 = scenrioDeptTimeDelayMapMSP.get(scenario).get(delay_idx);
-                        //System.out.println("stochastic delay at MSP:" + f_leg.delay1);
 
-                    }
-
-                    if(f_leg.org.equals("SLC") ) {
-                        for(int i=0; i<timeList.size()-1; i++) {
-                            if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
-                                delay_idx = timeList.get(i+1);
+                        if(f_leg.org.equals("SLC") ) {
+                            for(int i=0; i<timeList.size()-1; i++) {
+                                if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
+                                    delay_idx = timeList.get(i+1);
+                                }
                             }
+                            f_leg.delay1 = scenrioDeptTimeDelayMapSLC.get(scenario).get(delay_idx);
+                            //System.out.println("stochastic delay at SLC:" + f_leg.delay1);
+
                         }
-                        f_leg.delay1 = scenrioDeptTimeDelayMapSLC.get(scenario).get(delay_idx);
-                        //System.out.println("stochastic delay at SLC:" + f_leg.delay1);
 
+
+                    } else if ( scenario >= 0 && (Integer.parseInt(configMap.get("inter_time_2nd")) < f_leg.dept_t)) {
+                        f_leg.delay1 = 0;
                     }
-
-
-                } else if ( scenario >= 0 && (Integer.parseInt(configMap.get("inter_time_2nd")) < f_leg.dept_t)) {
-                    f_leg.delay1 = 0;
+                } else if(scenario == omni_scenario_num ) {
+                    if((Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
+                            (f_leg.dept_t <= Integer.parseInt(configMap.get("end_time")))) {
+                        f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
+                        //System.out.println("f_leg's delay:" + f_leg.delay1);
+                    }
                 }
 
                 logger.debug("delay:" +f_leg.delay1);
