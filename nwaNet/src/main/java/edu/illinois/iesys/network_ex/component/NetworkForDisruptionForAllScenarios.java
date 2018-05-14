@@ -270,8 +270,10 @@ public class NetworkForDisruptionForAllScenarios {
 
                 logger.debug(" line:"+line);
                 int delay_idx = timeList.get(0);
-
-                if(scenario >= 0 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
+                if(scenario == 0) {
+                    f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
+                    //System.out.println("f_leg's delay:" + f_leg.delay1);
+                } else if(scenario >= 0 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
                         (f_leg.dept_t <= Integer.parseInt(configMap.get("inter_time")))) {
                     f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
                     //System.out.println("f_leg's delay:" + f_leg.delay1);
