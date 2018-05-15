@@ -354,11 +354,16 @@ public class OptimizationAllScenario {
 
 
         for (int ii = 0; ii < f; ii++) {
-            if (scenarioIndex == 0) {
-                objectiveFunction.addTerm(numScenario*cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
-                objectiveFunction.addTerm(-1*numScenario*cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
-            } else {
-                objectiveFunction.addTerm((numScenario/(numScenario-1))*cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+            if((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
+                    (network.arcs.get(ii).origTimeOfOriginalArc<=inter_time)){
+                objectiveFunction.addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+            } else if(inter_time <network.arcs.get(ii).origTimeOfOriginalArc) {
+                if (scenarioIndex == 0) {
+                    objectiveFunction.addTerm(numScenario * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+                    objectiveFunction.addTerm(-1 * numScenario * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+                } else {
+                    objectiveFunction.addTerm((numScenario / (numScenario - 1)) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+                }
             }
             int numCopies = network.counterMap.get(ii);
             for (int j = 0; j < numCopies; j++) {
