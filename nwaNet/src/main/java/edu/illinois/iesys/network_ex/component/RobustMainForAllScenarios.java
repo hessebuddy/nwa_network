@@ -76,15 +76,6 @@ public class RobustMainForAllScenarios {
                     // TODO Auto-generated method stub
 
                 }
-                // network creation and solve the model for ominiscient-static
-                NetworkForDisruptionForAllScenarios network2 = new NetworkForDisruptionForAllScenarios(config, Integer.parseInt(config.get("num_scenario"))+1, max_holding, intv_holding);
-                network2.readTopSortedNetwork();
-                globalArcCount+=network2.totalNumberOfArcsIncludingCopies;
-                //to check num of connection arcs for each scenario
-                int numOfConnectionArcs = network2.getTotalNumConnArcs();
-                logger.info("numConnArcsRobust_omni=" + numOfConnectionArcs);
-                //optimizationAllScenario.addObjCon(config, network2, Integer.parseInt(config.get("num_scenario"))+1);
-
 
 
                 try {
