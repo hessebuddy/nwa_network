@@ -17,6 +17,8 @@ public class RobustMainForAllScenarios {
         int maxIteration = 4;
         Map<String, String> config = null;
         int count = 0;
+        int globalcount =0 ;
+        Integer globalArcCount = 0; //stores the total arcs across scenarios
         if (args.length > 0) {
             config = parseFile(args[0]);
         }
@@ -26,7 +28,7 @@ public class RobustMainForAllScenarios {
         config.put("max_of_max_holdingTime", new Integer((maxIteration-1)*initialMaxHolding).toString());
 
         System.out.println("max of max:" + Integer.parseInt(config.get("max_of_max_holdingTime")));
-        while(keepRunning) {
+        while(keepRunning && globalcount <2) {
             while (flagSolve && count < maxIteration) {
                 long startall = System.currentTimeMillis();
 
@@ -40,6 +42,7 @@ public class RobustMainForAllScenarios {
                 //the maximum we are willing to hold
                 NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, 0, max_holding, intv_holding);
                 orgNetwork.readTopSortedNetwork();
+                globalArcCount+=orgNetwork.totalNumberOfArcsIncludingCopies;
 
                 //to check num of connection arcs for each scenario
                 int numOfConnectionArcs0 = orgNetwork.getTotalNumConnArcs();
@@ -58,6 +61,7 @@ public class RobustMainForAllScenarios {
 
                     network1 = new NetworkForDisruptionForAllScenarios(config, scenario, max_holding, intv_holding);
                     network1.readTopSortedNetwork();
+                    globalArcCount+=orgNetwork.totalNumberOfArcsIncludingCopies;
                     //to check num of connection arcs for each scenario
                     int numOfConnectionArcs = network1.getTotalNumConnArcs();
                     logger.info("numConnArcsRobust=" + numOfConnectionArcs);
@@ -92,9 +96,11 @@ public class RobustMainForAllScenarios {
 
                 long endall = System.currentTimeMillis();
                 logger.info("Total time for running the program : " + (endall - startall) / (1000) + " secs");
+                logger.info("Total arcs including copies" + globalArcCount);
 
             }
             count = 0;
+            globalcount++;
             config.put("max_holdingTime", initialHoldingTime.toString());
             config.put("removeTail", "true");
         }

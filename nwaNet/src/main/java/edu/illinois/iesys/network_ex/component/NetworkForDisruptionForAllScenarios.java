@@ -16,6 +16,7 @@ public class NetworkForDisruptionForAllScenarios {
     int number_of_flightlegs;
     int leg_count;
     int maxCopyNum;
+    int totalNumberOfArcsIncludingCopies=0;
     boolean readNewCiFile = false;
     List<TopNetworkArc> arcs;
     int max_window;
