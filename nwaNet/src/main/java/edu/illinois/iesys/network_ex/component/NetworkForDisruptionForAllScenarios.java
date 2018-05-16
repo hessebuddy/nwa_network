@@ -347,7 +347,7 @@ public class NetworkForDisruptionForAllScenarios {
                     }
 
 
-                } else if ( scenario >= 0 && (Integer.parseInt(configMap.get("inter_time_2nd")) < f_leg.dept_t)) {
+                } else if ( scenario > 0 && (Integer.parseInt(configMap.get("inter_time_2nd")) < f_leg.dept_t)) {
                     f_leg.delay1 = 0;
                 }
 
