@@ -374,7 +374,7 @@ public class NetworkForDisruptionForAllScenarios {
 
                 TopNetworkArc tempArc = new TopNetworkArc();
 
-                if ((Integer.parseInt(configMap.get("start_time"))< f_leg.dept_t) && (f_leg.dept_t<= Integer.parseInt(configMap.get("end_time"))) ) {
+                if ((scenario == 0 && f_leg.dept_t <= 90900) || ((Integer.parseInt(configMap.get("start_time"))< f_leg.dept_t) && (f_leg.dept_t<= Integer.parseInt(configMap.get("end_time"))) )) {
                     boolean created = NetworkUtils.copyFlightLeg(f_leg, tempArc, fpMap, number_of_flightlegs);
                     indexForArcNumMap.put(tempArc.arcnumber, number_of_flightlegs);
                     number_of_flightlegs++; // increase the flight leg count that will increment the index of the arc
