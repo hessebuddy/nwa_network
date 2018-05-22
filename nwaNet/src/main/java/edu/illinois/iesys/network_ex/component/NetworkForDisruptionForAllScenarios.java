@@ -16,8 +16,9 @@ public class NetworkForDisruptionForAllScenarios {
     int number_of_flightlegs;
     int leg_count;
     int maxCopyNum;
+    int maxOriginalArcNumber = 0; //Get the maximum flight link id
     boolean readNewCiFile = false;
-    List<TopNetworkArc> arcs;
+    Map<Integer,TopNetworkArc> arcs;
     int max_window;
     int interv;
     int scenario = 0; // which scenario to run
@@ -230,7 +231,7 @@ public class NetworkForDisruptionForAllScenarios {
             System.out.println("File opening error " + e);
         }
 
-        arcs = new ArrayList<TopNetworkArc>();
+        arcs = new HashMap<>();
         reverseLookupForConnectionArc = new HashMap<Integer, TopConnectionArc>();
 
         ArrayList<Integer> timeList = new ArrayList();
@@ -374,7 +375,10 @@ public class NetworkForDisruptionForAllScenarios {
                     boolean created = NetworkUtils.copyFlightLeg(f_leg, tempArc, fpMap, number_of_flightlegs);
                     indexForArcNumMap.put(tempArc.arcnumber, number_of_flightlegs);
                     number_of_flightlegs++; // increase the flight leg count that will increment the index of the arc
-                    arcs.add(tempArc); //add to the list
+                    arcs.put(f_leg.FlightLinkID,tempArc); //add to the list
+                    if ( maxOriginalArcNumber < f_leg.FlightLinkID) {
+                        maxOriginalArcNumber = f_leg.FlightLinkID;
+                    }
                     // get the dn map
                     NetworkUtils.populateMapForDnInput(dnInputMap, tempArc);
                     // add the origin node to the hashset
@@ -401,7 +405,7 @@ public class NetworkForDisruptionForAllScenarios {
         }
 
         // typeFlightMap get values from list of original arcs
-        for(TopNetworkArc f:arcs) {
+        for(TopNetworkArc f:arcs.values()) {
             List<TopNetworkArc> arcs0=typeFlightMap.get(f.airType);
             if(arcs0 == null){
                 List<TopNetworkArc> arcs1=new ArrayList<TopNetworkArc>();
@@ -412,12 +416,12 @@ public class NetworkForDisruptionForAllScenarios {
             }
         }
 
-        for(TopNetworkArc f:arcs) {
+        for(TopNetworkArc f:arcs.values()) {
             logger.debug("arcs Here: " + f.originalArcNumber);
         }
 
         // typeTailMap get values from list of original arcs
-        for(TopNetworkArc f:arcs) {
+        for(TopNetworkArc f:arcs.values()) {
             SortedSet<String> t0=typeTailMap.get(f.airType);
             if(t0 == null){
                 SortedSet<String> t1=new TreeSet<String>();
@@ -430,8 +434,8 @@ public class NetworkForDisruptionForAllScenarios {
 
 
         //initialize of copy number in counterMap
-        for(TopNetworkArc f:arcs) {
-            counterMap.put(f.index, 0);
+        for(TopNetworkArc f:arcs.values()) {
+            counterMap.put(f.originalArcNumber, 0);
         }
 
 
@@ -461,7 +465,7 @@ public class NetworkForDisruptionForAllScenarios {
             NWa nwa = entry.getValue();
             List<TopNetworkArcContainer> topNetworkArcContainerList = nwa.getTopNetworkArcContainerList();
             for(TopNetworkArcContainer topNetworkArcContainer:topNetworkArcContainerList){
-                Integer arcNumber = topNetworkArcContainer.arc1.index;
+                Integer arcNumber = topNetworkArcContainer.arc1.originalArcNumber;
                 Integer copyNumber = topNetworkArcContainer.copyNum;
                 String keyForReverseLookUp =  arcNumber.toString() + "-" + copyNumber.toString();
                 String valueForReverseLookUp = nwa.getTailNumber();
