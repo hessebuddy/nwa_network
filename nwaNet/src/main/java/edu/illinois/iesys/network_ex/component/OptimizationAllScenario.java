@@ -38,7 +38,7 @@ public class OptimizationAllScenario {
 
 
         final int k = currentNetwork.maxCopyNum; //# of flight copies
-        final int f = currentNetwork.number_of_flightlegs; //# of flight legs
+        final int f = currentNetwork.maxOriginalArcNumber + 1; //# of flights considered in the schedule
 
 
         System.out.println("number_of_flightlegs_considered f = " + f + " max_copies k = " + k);
@@ -83,6 +83,9 @@ public class OptimizationAllScenario {
         //z_f binary variable
         z = new IloNumVar[f][];
         for (int i = 0; i < f; i++) {
+            if (currentNetwork.counterMap.get(i) == null){
+                continue;
+            }
             z[i] = cplex.boolVarArray(numScenario);
             cost_cancel[i] = new int[numScenario];
         }
@@ -98,6 +101,9 @@ public class OptimizationAllScenario {
         //x_fk binary variable
         x = new IloNumVar[f][][];
         for (int i = 0; i < f; i++) {
+            if (currentNetwork.counterMap.get(i) == null){
+                continue;
+            }
             int numCopies = currentNetwork.counterMap.get(i);
             cost_fuel[i] = new double[numCopies][]; // initialize the two dim array
             cost_swap[i] = new int[numCopies][]; // initialize the two dim array
@@ -115,6 +121,9 @@ public class OptimizationAllScenario {
         logger.info("Done creating x[i], y[i] and assigning fuel and swap costs");
         // initialization of fuel and swapping cost
         for (int arcNum = 0; arcNum < f; arcNum++) {
+            if (currentNetwork.counterMap.get(arcNum) == null){
+                continue;
+            }
             int numCopies = currentNetwork.counterMap.get(arcNum);
             for (int col = 0; col < numCopies; col++) {
                 cost_fuel[arcNum][col] = new double[numScenario];
@@ -131,7 +140,7 @@ public class OptimizationAllScenario {
         for (Map.Entry<String, NWa> entry1 : currentNetwork.tailNWaMap.entrySet()) {
             List<TopNetworkArcContainer> arcList = entry1.getValue().getTopNetworkArcContainerList();
             for (TopNetworkArcContainer arcContainer : arcList) {
-                int i = arcContainer.arc1.index;
+                int i = arcContainer.arc1.originalArcNumber;
                 int j = arcContainer.copyNum;
                 for (int scn = 0; scn < numScenario; scn++) {
                     cost_fuel[i][j][scn] = arcContainer.arc1.fuelBurn * Double.parseDouble(configMap.get("fuel_weight"));
@@ -148,7 +157,7 @@ public class OptimizationAllScenario {
             for (int i = 0; i < arc.size(); i++) {
                 if (tailNum.equals(arc.get(i).arc1.tailNum)) {
                     for (int scn = 0; scn < numScenario; scn++) {
-                        cost_swap[arc.get(i).arc1.index][arc.get(i).copyNum][scn] = 0;
+                        cost_swap[arc.get(i).arc1.originalArcNumber][arc.get(i).copyNum][scn] = 0;
                     }
                 }
             }
@@ -159,7 +168,7 @@ public class OptimizationAllScenario {
         for (Map.Entry<String, NWa> entry1 : currentNetwork.tailNWaMap.entrySet()) {
             List<TopNetworkArcContainer> arcList = entry1.getValue().getTopNetworkArcContainerList();
             for (TopNetworkArcContainer arcContainer : arcList) {
-                int i = arcContainer.arc1.index;
+                int i = arcContainer.arc1.originalArcNumber;
                 int j = arcContainer.copyNum;
                 for (int scn = 0; scn < numScenario; scn++) {
                     cost_delay[i][j][scn] = arcContainer.arc1.delay * delay_parameter;
@@ -169,6 +178,9 @@ public class OptimizationAllScenario {
 
         //cancellation cost
         for (int row = 0; row < f; row++) {
+            if (currentNetwork.counterMap.get(row) == null){
+                continue;
+            }
             for (int scn = 0; scn < numScenario; scn++) {
                 cost_cancel[row][scn] = Integer.parseInt(configMap.get("cancel_cost")); // set to 8:fixed cost B728=43315, B763 =61453, A320=41961, MD90=43315 A319=34922 B738=43315
                 // MD88=40337, B739=48729; B752=48729 B753=63348; B737=33569; B77L=78779 A333=79320 B744=101790 B764=66597 B772=78779
@@ -187,7 +199,7 @@ public class OptimizationAllScenario {
             throws IloException, IOException {
         FileReader fp = null;
         Map<String, List<String>> snMap = new HashMap<>();
-        final int f = network.number_of_flightlegs; //# of flight legs
+        final int f = network.maxOriginalArcNumber + 1; //# of flight legs
         int start_time = Integer.parseInt(configMap.get("start_time"));
         int inter_time =Integer.parseInt(configMap.get("inter_time"));
 
@@ -196,6 +208,9 @@ public class OptimizationAllScenario {
         logger.info("Creating the first constraints");
         //1st constraint
         for (int i = 0; i < f; i++) {
+            if (network.counterMap.get(i) == null){
+                continue;
+            }
             IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
             int numCopies = network.counterMap.get(i);
             for (int j = 0; j < numCopies; j++) {
@@ -354,6 +369,9 @@ public class OptimizationAllScenario {
 
 
         for (int ii = 0; ii < f; ii++) {
+            if (network.counterMap.get(ii) == null){
+                continue;
+            }
             if((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
                     (network.arcs.get(ii).origTimeOfOriginalArc<=inter_time)){
                 objectiveFunction.addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
@@ -425,7 +443,7 @@ public class OptimizationAllScenario {
         }
 
         int numScenario = Integer.parseInt(configMap.get("num_scenario"));
-        final int f=network.number_of_flightlegs;
+        final int f = network.maxOriginalArcNumber+1;
         Map<String, List<String>> snMap = new HashMap<>();
         int start_time = Integer.parseInt(configMap.get("start_time"));
         int inter_time =Integer.parseInt(configMap.get("inter_time"));
@@ -506,6 +524,9 @@ public class OptimizationAllScenario {
 
             int scenarioIndex = 0;
             for (int forIter = 0; forIter < f; forIter++) {
+                if (network.counterMap.get(forIter) == null){
+                    continue;
+                }
                 int numCopies = network.counterMap.get(forIter);
                 boolean flagSelected = false;
                 boolean flagCurrent = false;
@@ -527,7 +548,7 @@ public class OptimizationAllScenario {
                         List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
                         TopNetworkArcContainer resultArc = null;
                         for (TopNetworkArcContainer container : containerList) {
-                            if (container.copyNum == j && container.arc1.index == forIter) {
+                            if (container.copyNum == j && container.arc1.originalArcNumber == forIter) {
                                 resultArc = container;
                                 break;
                             }

@@ -215,7 +215,7 @@ public class NetworkUtils {
             TopNetworkArc t = arcContainers.get(i).arc1;
             Node origin = new Node();
 
-            origin.arcNumber = t.index; //added for ease of coding in cplex modeling assign index
+            origin.arcNumber = t.originalArcNumber; //added for ease of coding in cplex modeling assign index
             origin.copyNumber =arcContainers.get(i).copyNum; //added for ease of coding in cplex modeling
             origin.loc = t.orig_ASQP;
             origin.time = t.orig_time;
@@ -229,7 +229,7 @@ public class NetworkUtils {
 
             Node destination = new Node();
             destination.copyNumber = arcContainers.get(i).copyNum; //added for ease of coding in cplex modeling
-            destination.arcNumber = t.index; //added for ease of coding in cplex modeling
+            destination.arcNumber = t.originalArcNumber; //added for ease of coding in cplex modeling
             destination.loc = t.dest_ASQP;
             destination.time = t.dest_time;
 
