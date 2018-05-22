@@ -372,7 +372,17 @@ public class OptimizationAllScenario {
             if (network.counterMap.get(ii) == null){
                 continue;
             }
-            objectiveFunction.addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+            if((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
+                    (network.arcs.get(ii).origTimeOfOriginalArc<=inter_time)){
+                objectiveFunction.addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+            } else if(inter_time <network.arcs.get(ii).origTimeOfOriginalArc) {
+                if (scenarioIndex == 0) {
+                    objectiveFunction.addTerm(numScenario * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+                    objectiveFunction.addTerm(-1 * numScenario * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+                } else {
+                    objectiveFunction.addTerm((numScenario / (numScenario - 1)) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+                }
+            }
             int numCopies = network.counterMap.get(ii);
             for (int j = 0; j < numCopies; j++) {
                 if((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
@@ -380,8 +390,15 @@ public class OptimizationAllScenario {
                     objectiveFunction.addTerm((cost_fuel[ii][j][0] + cost_delay[ii][j][0] + cost_swap[ii][j][0]), x[ii][j][0]);
 
                 }else if(inter_time <network.arcs.get(ii).origTimeOfOriginalArc) {
-                    objectiveFunction.addTerm((cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
-                            + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
+                    if (scenarioIndex == 0) {
+                        objectiveFunction.addTerm(numScenario*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
+                                + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
+                        objectiveFunction.addTerm(-1*numScenario*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
+                                + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
+                    } else {
+                        objectiveFunction.addTerm((numScenario/(numScenario-1))*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
+                                + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
+                    }
                 }
             }
         }
@@ -436,7 +453,11 @@ public class OptimizationAllScenario {
         cplex.addMinimize(objectiveFunction);
         long start = System.currentTimeMillis();
         //cplex.exportModel("lpex1.lp");
-        logger.info("Wrote the lp output file");
+        logger.info("Total number of columns"+cplex.getNcols());
+        logger.info("Total number of rows"+cplex.getNrows());
+        //logger.info("Wrote the lp output file");
+        //program exits after this
+        //exit(1);
         boolean res = cplex.solve();
         long end = System.currentTimeMillis();
         logger.info("Total time taken for solve : " + (end - start) / (1000) + " secs");
