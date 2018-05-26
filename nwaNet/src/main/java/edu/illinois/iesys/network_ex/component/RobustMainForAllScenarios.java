@@ -14,7 +14,7 @@ public class RobustMainForAllScenarios {
     public static void main(String[] args) throws IOException, IloException {
         boolean flagSolve = true;
         boolean keepRunning = true;
-        int maxIteration = 4;
+        int maxIteration = 1;
         Map<String, String> config = null;
         int count = 0;
         int globalcount = 0;
@@ -25,6 +25,7 @@ public class RobustMainForAllScenarios {
         }
         Integer initialMaxHolding = Integer.parseInt(config.get("max_holdingTime"));
         Integer initialHoldingTime = Integer.parseInt(config.get("holding_interval"));
+        maxIteration = Integer.parseInt(config.get("max_iteration"));
         // the count variable goes upto maxIteration -1
         config.put("max_of_max_holdingTime", new Integer((maxIteration-1)*initialMaxHolding).toString());
 
