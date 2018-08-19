@@ -2,6 +2,7 @@ package edu.illinois.iesys.network_ex.component;
 
 import org.junit.Assert;
 import org.junit.Test;
+import sun.swing.SwingUtilities2;
 
 import java.io.*;
 import java.util.*;
@@ -46,7 +47,7 @@ public class DFSTest  {
         demand.time = 800000;
         demand.arcNumber = random.nextInt();
         demand.copyNumber = random.nextInt();
-        List<List<String>> paths = DFS.runDFS(orgNetwork.tailNWaMap, source, demand);
+        List<List<int[]>> paths = DFS.runDFS(orgNetwork.tailNWaMap, source, demand);
 
 
         File foutResult = new File("/Users/janel/git/nwa_network/day_example" +File.separator
@@ -60,24 +61,24 @@ public class DFSTest  {
         BufferedWriter bwResult = new BufferedWriter(new OutputStreamWriter(fosResult));
 
 
-        Set<String> arcs = new HashSet<>();
+        Set<Integer> arcs = new HashSet<>();
         int maxCopy = 0;
-        for (List<String> strings : paths) {
-            for (String s : strings) {
-                String[] parts = s.split("-");
-                arcs.add(parts[0]);
-                Integer copyNum = Integer.parseInt(parts[1]);
+        for (List<int[]> strings : paths) {
+            for (int[] s : strings) {
+                //String[] parts = s.split("-");
+                arcs.add(s[0]);
+                Integer copyNum = s[1];
                 if(copyNum > maxCopy) {
                     maxCopy = copyNum;
                 }
-                bwResult.write(s);
-                System.out.print(s + " ");
+                bwResult.write(s[0]+'-'+s[1]);
+                System.out.print( s[0]+"-"+s[1] + " ");
             }
             bwResult.write("");
             System.out.println("");
         }
 
-        for(String s: arcs) {
+        for(Integer s : arcs) {
             System.out.println(s);
         }
         System.out.println("Max copies " + maxCopy );

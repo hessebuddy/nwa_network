@@ -6,6 +6,7 @@ import org.apache.log4j.Logger;
 import java.io.*;
 import java.math.BigInteger;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class RobustMainForAllScenarios {
@@ -16,6 +17,8 @@ public class RobustMainForAllScenarios {
         boolean keepRunning = true;
         int maxIteration = 4;
         Map<String, String> config = null;
+
+
         int count = 0;
         if (args.length > 0) {
             config = parseFile(args[0]);
@@ -41,7 +44,50 @@ public class RobustMainForAllScenarios {
                 NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, 0, max_holding, intv_holding);
                 orgNetwork.readTopSortedNetwork();
 
+                //We read in the itinerary here
+                //for each line we create the source and demand nodes
+                //we generate the itineary by following command
+                //        List<List<String>> paths = DFS.runDFS(orgNetwork.tailNWaMap, source, demand);
+                //pass this list to allscenarios
+
                 //to check num of connection arcs for each scenario
+                FileReader fp_it = null;
+                try {
+                    fp_it = new FileReader("/Users/janel/git/nwa_network/small_example/itinerary.csv");
+
+                    BufferedReader br_it = new BufferedReader(fp_it);
+                    String line;
+                    br_it.readLine();// reading first line
+
+                    while ((line = br_it.readLine()) != null) {
+                        String splitValues[] = line.trim().split("\\s*,\\s*");
+                        String pID = splitValues[0];
+                        String src = splitValues[1];
+                        String srcT = splitValues[2];
+                        String dest = splitValues[3];
+                        String destT = splitValues[4];
+                        String numPassgr = splitValues[5];
+
+                        Node source = new Node();
+                        Node destination = new Node();
+
+                        source.loc = src;
+                        source.time = Integer.parseInt(srcT);
+
+                        destination.loc = dest;
+                        destination.time = Integer.parseInt(destT);
+
+                        List<List<int[]>> paths = DFS.runDFS(orgNetwork.tailNWaMap, source, destination);
+                        orgNetwork.itinerary.put(pID,paths);
+                        orgNetwork.itineraryPassenger.put(pID,Integer.parseInt(numPassgr));
+
+                    }
+                } catch (IOException e) {
+                        logger.info("IO Exception " + e.getMessage());
+                    }
+
+
+
                 int numOfConnectionArcs0 = orgNetwork.getTotalNumConnArcs();
                 logger.info("numConnArcsRobust0=" + numOfConnectionArcs0);
 

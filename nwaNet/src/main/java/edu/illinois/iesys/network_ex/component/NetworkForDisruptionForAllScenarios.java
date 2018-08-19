@@ -16,7 +16,6 @@ public class NetworkForDisruptionForAllScenarios {
     int number_of_flightlegs;
     int leg_count;
     int maxCopyNum;
-    int maxPathNum;
     boolean readNewCiFile = false;
     List<TopNetworkArc> arcs;
     int max_window;
@@ -37,6 +36,8 @@ public class NetworkForDisruptionForAllScenarios {
     Map<String, TopNetworkArc> dnInputMap;
     List<String> snFileLines;
     Map<String, Integer> flightLegOriginsMap;
+    Map<String, List<List<int[]>> > itinerary = new HashMap<>(); //stores itinerary
+    Map<String, Integer > itineraryPassenger = new HashMap<>(); // stores number of passengers
     public NetworkForDisruptionForAllScenarios(Map<String, String> config, int scenarioPassed, int maxHolding, int intervalHolding) {
         configMap = config;
         dnInputMap = new HashMap<>();

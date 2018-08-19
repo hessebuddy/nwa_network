@@ -4,7 +4,7 @@ import java.util.*;
 class Path{
     public List<Node> nodeList;
     public Integer numOfArcs;
-    public List<String> arcList;
+    public List<int[]> arcList;
 
     public Path() {
         this.nodeList = new ArrayList<>();
@@ -17,19 +17,23 @@ public class DFS {
 
     static int count = 0;
 
-    public static void addPath(List<List<String>> pathList, Node dest) {
+    public static void addPath(List<List<int[]>> pathList, Node dest) {
 
         Stack<Node> nodeStack = new Stack<>();
         while (dest != null) {
             nodeStack.push(dest);
             dest = dest.parent;
         }
-        List<String> path = new ArrayList<>();
+        List<int[]> path = new ArrayList<>();
         while (nodeStack.size() > 1) {
             Node node = nodeStack.pop();
             if (node.arcNumber == nodeStack.peek().arcNumber
                     && node.copyNumber == nodeStack.peek().copyNumber) {
-                path.add(node.arcNumber +"-" + node.copyNumber);
+                //path.add(node.arcNumber +"-" + node.copyNumber);
+                int[] tempPath = new int[2];
+                tempPath[0] = node.arcNumber;
+                tempPath[1] = node.copyNumber;
+                path.add(tempPath);
             }
         }
 
@@ -41,7 +45,7 @@ public class DFS {
      * Genius implementation of finding all paths using non recursive DFS with stack.
      */
     public static void findPathsUsingStack(Map<Node, List<Node>> graphMap, Node start, Node end, Path path,
-                                           List<List<String>> pathList) {
+                                           List<List<int[]>> pathList) {
 
         Stack<Node> stack = new Stack<>();
         start.parent = null;
@@ -148,7 +152,7 @@ public class DFS {
         //exit(0);
 
         Path itinerary = new Path(); //itinerary
-        List<List<String>> itList= new ArrayList<>(); //list of itineraries
+        List<List<int[]>> itList= new ArrayList<>(); //list of itineraries
         findPathsUsingStack(graph1, source, demand, itinerary, itList);
         //findPaths(graph1, source, demand, itinerary, itList);
 
@@ -157,7 +161,7 @@ public class DFS {
 
 
     public static void findPaths(Map<Node, List<Node>> graphMap, Node start, Node end, Path path,
-                                 List<List<String>> pathList) {
+                                 List<List<int[]>> pathList) {
 
         if (path.nodeList.isEmpty()) {
             path.nodeList.add(start);
@@ -165,7 +169,7 @@ public class DFS {
         }
 
         if (start.loc.equals(end.loc)) {
-            List<String> tempList = new ArrayList<>();
+            List<int[]> tempList = new ArrayList<>();
             tempList.addAll(path.arcList);
             pathList.add(tempList);
             return;
@@ -176,11 +180,13 @@ public class DFS {
         }
         if (null != graphMap.get(start)) {
             for (Node nextNode : graphMap.get(start)) {
-                String arc = null;
+                int arc[] = new int[2];
                 if (path.nodeList.get(path.nodeList.size() - 1).arcNumber == nextNode.arcNumber
                         && path.nodeList.get(path.nodeList.size() - 1).copyNumber == nextNode.copyNumber) {
                     path.numOfArcs++;
-                    arc = nextNode.arcNumber +"-" + nextNode.copyNumber; // Create the arc object to add
+                    arc[0] = nextNode.arcNumber;
+                    arc[1] = nextNode.copyNumber;
+                    //arc = nextNode.arcNumber +"-" + nextNode.copyNumber; // Create the arc object to add
                     path.arcList.add(arc);
                 }
                 path.nodeList.add(nextNode);

@@ -29,10 +29,15 @@ public class OptimizationAllScenario {
     IloNumVar[][] x;
     IloNumVar[] z;
     IloNumVar[][] v;
+    IloNumVar[] w;
 
     int delay_parameter = 10;
     int swap_parameter = 500;
     int re_accomo_parameter = 800;
+
+    public int getReaccomodationConst(){
+        return re_accomo_parameter;
+    }
 
     public OptimizationAllScenario(Map<String, String> configMap,
                                    NetworkForDisruptionForAllScenarios currentNetwork) throws IloException, IOException{
@@ -42,7 +47,8 @@ public class OptimizationAllScenario {
 
         final int k = currentNetwork.maxCopyNum; //# of flight copies
         final int f = currentNetwork.number_of_flightlegs; //# of flight legs
-        final int p = 1; //currentNetwork.maxPathNum;
+        final int maxOriginalItinerary = currentNetwork.itinerary.size();
+        final int maxItineraries = 100;//currentNetwork.maxPathNum;
 
 
         System.out.println("number_of_flightlegs_considered f = " + f + " max_copies k = " + k);
@@ -53,7 +59,7 @@ public class OptimizationAllScenario {
         cost_delay = new int[f][];
         cost_swap = new int[f][];
         cost_cancel = new int[f];
-        cost_reaccommodation = new int[p][];
+        cost_reaccommodation = new int[maxOriginalItinerary][];
 
         cplex = new IloCplex();
         objectiveFunction = cplex.linearNumExpr();
@@ -84,6 +90,7 @@ public class OptimizationAllScenario {
         //z_f binary variable
         z = new IloNumVar[f];
         z = cplex.boolVarArray(f);
+        w = cplex.boolVarArray(maxOriginalItinerary);
 
         //y_g binary variable
         logger.info("Allocating y[i]");
@@ -103,7 +110,15 @@ public class OptimizationAllScenario {
         }
 
         //v_pr integer variable
-        v = new IloNumVar[p][];
+        v = new IloNumVar[maxOriginalItinerary][];
+
+        for (int i = 0; i < maxOriginalItinerary; i++) {
+            v[i] = cplex.intVarArray(maxItineraries, 0, 100);//Creates and returns a new array of n integer variables with the specified bounds.
+            cost_reaccommodation[i] = new int[maxItineraries];
+            for (int col = 0; col < maxItineraries; col++) {
+                cost_reaccommodation[i][col] = getReaccomodationConst(); //re-accommodation cost
+            }
+        }
 
         logger.info("Done creating x[i], y[i] and assigning fuel and swap costs");
         // initialization of fuel and swapping cost
@@ -165,6 +180,8 @@ public class OptimizationAllScenario {
             throws IloException, IOException {
         FileReader fp = null;
         final int f = network.number_of_flightlegs; //# of flight legs
+        final int maxOriginalItinerary = network.itinerary.size();
+        final int maxItinerary = 100;
         int start_time = Integer.parseInt(configMap.get("start_time"));
         int inter_time =Integer.parseInt(configMap.get("inter_time"));
 
@@ -203,6 +220,27 @@ public class OptimizationAllScenario {
         if (line != null) {
             connection_file_empty = false;
         }
+
+        //Adding constraints for vpr<np(1-wr)
+        for(int i = 0; i < maxOriginalItinerary; i++) {
+            for(int j =0; j < maxItinerary; j++) {
+                IloLinearNumExpr ws = cplex.linearNumExpr();
+                ws.addTerm(v[i][j],1);
+                ws.addTerm(w[i],200); //np =200
+                cplex.addLe(ws,200);//np =200
+            }
+
+        }
+
+        //Adding constraints for np(1-wp)=vpp
+        for(int i = 0; i < maxOriginalItinerary; i++) {
+            IloLinearNumExpr ws = cplex.linearNumExpr();
+            ws.addTerm(w[i],-200); //assume np=200
+            ws.addTerm(v[i][i], -1);//assume i i is the same itinenary
+            cplex.addEq(ws,-200);//np =200
+        }
+
+
         int counter = 0;
         List<TopConnectionArc> connectionArcList;
         connectionArcList = new ArrayList<>();
@@ -341,6 +379,14 @@ public class OptimizationAllScenario {
                             + cost_swap[ii][j]), x[ii][j]);
                 }
             }
+        }
+        //Adding the term pi_pr * v_pr
+        for (int p=0; p<maxOriginalItinerary; p++) {
+            for (int r = 0; r < maxItinerary; r++) {
+                    objectiveFunction.addTerm(cost_reaccommodation[p][r], v[p][r]);
+
+            }
+
         }
 
     }
