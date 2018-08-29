@@ -24,6 +24,7 @@ public class OptimizationAllScenario {
     int[][] cost_swap;
     int[] cost_cancel;
     int[][] cost_reaccommodation;
+    int[][] theta;
 
     IloNumVar[] y;
     IloNumVar[][] x;
@@ -60,6 +61,7 @@ public class OptimizationAllScenario {
         cost_swap = new int[f][];
         cost_cancel = new int[f];
         cost_reaccommodation = new int[maxOriginalItinerary][];
+        theta = new int[f][];
 
         cplex = new IloCplex();
         objectiveFunction = cplex.linearNumExpr();

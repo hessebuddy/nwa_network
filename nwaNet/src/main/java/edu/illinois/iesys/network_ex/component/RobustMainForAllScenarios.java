@@ -8,9 +8,60 @@ import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableMap;
+import java.util.TreeMap;
+import java.util.ArrayList;
 
 public class RobustMainForAllScenarios {
     private static Logger logger = Logger.getLogger(RobustMainForAllScenarios.class);
+
+
+    public Map<String, Map<String,NavigableMap<Integer,Integer>>> readAirportAvailability(String fileLocation){
+
+        Map<String, Map<String,NavigableMap<Integer,Integer>>> fleetAvailableMap = new HashMap<>();
+
+        FileReader fp = null; //local
+        try {
+            fp = new FileReader(fileLocation);
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        }
+
+        BufferedReader br = new BufferedReader(fp);
+
+        try
+        {
+            String line1;// = br1.readLine();
+            while ((line1  = br.readLine() )   != null) {
+                String[] temp = line1.trim().split("\\s*,\\s*");
+                String fleetType = temp[0];
+                String airport = temp[1];
+                String startTime = temp[2];
+                String endTime = temp[3];
+                Map<String, NavigableMap<Integer, Integer>> insideAirportAvailableMap = fleetAvailableMap.get(fleetType);
+                NavigableMap<Integer,Integer> notAvailableRangeMap = null;
+                if (insideAirportAvailableMap == null) {
+                    insideAirportAvailableMap = new HashMap<>();
+                    fleetAvailableMap.put(fleetType, insideAirportAvailableMap);
+                } else {
+                    notAvailableRangeMap = insideAirportAvailableMap.get(airport);
+                    if (notAvailableRangeMap == null) {
+                        notAvailableRangeMap = new TreeMap<>();
+                        insideAirportAvailableMap.put(airport,notAvailableRangeMap);
+                    }
+                    else{
+                        notAvailableRangeMap.put(Integer.parseInt(startTime), Integer.parseInt(endTime));
+                    }
+                }
+
+            }
+
+        } catch (IOException e) {
+            System.out.println("File opening error " + e);
+        }
+
+        return fleetAvailableMap;
+    }
 
     public static void main(String[] args) throws IOException, IloException {
         boolean flagSolve = true;
