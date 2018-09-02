@@ -223,7 +223,7 @@ public class OptimizationAllScenario {
             connection_file_empty = false;
         }
 
-        //Adding constraints for vpr<np(1-wr)
+        //Adding constraints for vpr<np(1-wr) - eq(5)
         for(int i = 0; i < maxOriginalItinerary; i++) {
             for(int j =0; j < maxItinerary; j++) {
                 IloLinearNumExpr ws = cplex.linearNumExpr();
@@ -234,12 +234,22 @@ public class OptimizationAllScenario {
 
         }
 
-        //Adding constraints for np(1-wp)=vpp
+        //Adding constraints for np(1-wp)=vpp - eq(6)
         for(int i = 0; i < maxOriginalItinerary; i++) {
             IloLinearNumExpr ws = cplex.linearNumExpr();
             ws.addTerm(w[i],-200); //assume np=200
             ws.addTerm(v[i][i], -1);//assume i i is the same itinenary
             cplex.addEq(ws,-200);//np =200
+        }
+
+        //Adding constraints for vpr=np - eq(8)
+        for(int i = 0; i < maxOriginalItinerary; i++) {
+            for(int j =0; j < maxItinerary; j++) {
+                IloLinearNumExpr ws = cplex.linearNumExpr();
+                ws.addTerm(v[i][j],1);
+                cplex.addEq(ws,200);//np =200
+            }
+
         }
 
 

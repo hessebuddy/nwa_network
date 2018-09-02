@@ -4,13 +4,11 @@ import ilog.concert.IloException;
 import org.apache.log4j.Logger;
 
 import java.io.*;
-import java.math.BigInteger;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.TreeMap;
-import java.util.ArrayList;
 
 public class RobustMainForAllScenarios {
     private static Logger logger = Logger.getLogger(RobustMainForAllScenarios.class);
@@ -31,6 +29,7 @@ public class RobustMainForAllScenarios {
 
         try
         {
+            //aircraft_type 	airport	start_time 	end_time
             String line1;// = br1.readLine();
             while ((line1  = br.readLine() )   != null) {
                 String[] temp = line1.trim().split("\\s*,\\s*");
@@ -61,6 +60,50 @@ public class RobustMainForAllScenarios {
         }
 
         return fleetAvailableMap;
+    }
+
+    public Map<String, Map<String,NavigableMap<Integer,Integer>>> readFleetCapacity(String fileLocation){
+        Map<String, Map<String,NavigableMap<Integer,Integer>>> readFleetCapacityMap = new HashMap<>();
+
+        FileReader fp = null; //local
+        try {
+            fp = new FileReader(fileLocation);
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        }
+
+        BufferedReader br = new BufferedReader(fp);
+
+        try
+        {
+            String line1;// = br1.readLine();
+            while ((line1  = br.readLine() )   != null) {
+                String[] temp = line1.trim().split("\\s*,\\s*");
+                String fleetType = temp[0];
+                String distanceOne = temp[1];
+                String capacity = temp[2];
+                Map<String, NavigableMap<Integer, Integer>> insideFleetCapacityMap = readFleetCapacityMap.get(fleetType);
+                NavigableMap<Integer,Integer> capacityMap = null;
+                if (insideFleetCapacityMap == null) {
+                    insideFleetCapacityMap = new HashMap<>();
+                    readFleetCapacityMap.put(fleetType, insideFleetCapacityMap);
+                } else {
+                    capacityMap = insideFleetCapacityMap.get(fleetType);
+                    if (capacityMap == null) {
+                        capacityMap = new TreeMap<>();
+                        insideFleetCapacityMap.put(fleetType,capacityMap);
+                    }
+                    else{
+                        capacityMap.put(Integer.parseInt(distanceOne), Integer.parseInt(capacity));
+                    }
+                }
+
+            }
+
+        } catch (IOException e) {
+            System.out.println("File opening error " + e);
+        }
+        return readFleetCapacityMap;
     }
 
     public static void main(String[] args) throws IOException, IloException {
