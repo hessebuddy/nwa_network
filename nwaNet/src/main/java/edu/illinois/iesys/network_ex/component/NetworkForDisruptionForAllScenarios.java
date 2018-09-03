@@ -246,15 +246,7 @@ public class NetworkForDisruptionForAllScenarios {
 
                 logger.debug(" line:"+line);
                 int delay_idx = timeList.get(0);
-
-                if(scenario >= 0 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
-                        (f_leg.dept_t <= Integer.parseInt(configMap.get("inter_time")))) {
-                    f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
-                    //System.out.println("f_leg's delay:" + f_leg.delay1);
-                } /*else if ( scenario >= 0 && (Integer.parseInt(configMap.get("inter_time_2nd")) < f_leg.dept_t)) {
-                    f_leg.delay1 = 0;
-                }*/
-
+                
                 logger.debug("delay:" +f_leg.delay1);
 
                 if (tailNumberCiMap.get(tailNum) == null) {
@@ -267,7 +259,7 @@ public class NetworkForDisruptionForAllScenarios {
 
                 //turn time calculation
                 Integer turnTime = turnTimeMap.get(splitValues[9]); //in minutes
-                Integer turnTimeFromInput = Integer.parseInt(splitValues[76]);//reading extra col for BTS delay
+                Integer turnTimeFromInput = Integer.parseInt(splitValues[14]);//reading extra col for BTS delay
                 if (turnTimeFromInput < turnTime * 60) {
                     f_leg.arrv_t = f_leg.arrv_t + turnTimeFromInput; //in seconds
                 } else {
