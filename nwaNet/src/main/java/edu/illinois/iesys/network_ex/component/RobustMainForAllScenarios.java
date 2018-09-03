@@ -62,8 +62,8 @@ public class RobustMainForAllScenarios {
         return fleetAvailableMap;
     }
 
-    public Map<String, Map<String,NavigableMap<Integer,Integer>>> readFleetCapacity(String fileLocation){
-        Map<String, Map<String,NavigableMap<Integer,Integer>>> readFleetCapacityMap = new HashMap<>();
+    public Map<String, NavigableMap<Integer,Integer>> readFleetCapacity(String fileLocation){
+        Map<String, NavigableMap<Integer,Integer>> readFleetCapacityMap = new HashMap<>();
 
         FileReader fp = null; //local
         try {
@@ -73,32 +73,22 @@ public class RobustMainForAllScenarios {
         }
 
         BufferedReader br = new BufferedReader(fp);
-
         try
         {
             String line1;// = br1.readLine();
             while ((line1  = br.readLine() )   != null) {
                 String[] temp = line1.trim().split("\\s*,\\s*");
                 String fleetType = temp[0];
-                String flightNum = temp[1];
-                String distanceOne = temp[2];
-                String capacity = temp[3];
-                Map<String, NavigableMap<Integer, Integer>> insideFleetCapacityMap = readFleetCapacityMap.get(fleetType);
-                NavigableMap<Integer,Integer> capacityMap = null;
-                if (insideFleetCapacityMap == null) {
-                    insideFleetCapacityMap = new HashMap<>();
-                    readFleetCapacityMap.put(flightNum, insideFleetCapacityMap);
-                } else {
-                    capacityMap = insideFleetCapacityMap.get(flightNum);
+                String distanceOne = temp[1];
+                String capacity = temp[2];
+                NavigableMap<Integer, Integer> capacityMap = readFleetCapacityMap.get(fleetType);
                     if (capacityMap == null) {
                         capacityMap = new TreeMap<>();
-                        insideFleetCapacityMap.put(flightNum,capacityMap);
+                        readFleetCapacityMap.put(fleetType,capacityMap);
                     }
                     else{
                         capacityMap.put(Integer.parseInt(distanceOne), Integer.parseInt(capacity));
                     }
-                }
-
             }
 
         } catch (IOException e) {
