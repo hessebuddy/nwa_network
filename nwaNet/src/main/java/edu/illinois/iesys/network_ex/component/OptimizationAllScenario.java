@@ -114,6 +114,7 @@ public class OptimizationAllScenario {
         //v_pr integer variable
         v = new IloNumVar[maxOriginalItinerary][];
 
+        //re-accommodation cost
         for (int i = 0; i < maxOriginalItinerary; i++) {
             v[i] = cplex.intVarArray(maxItineraries, 0, 100);//Creates and returns a new array of n integer variables with the specified bounds.
             cost_reaccommodation[i] = new int[maxItineraries];

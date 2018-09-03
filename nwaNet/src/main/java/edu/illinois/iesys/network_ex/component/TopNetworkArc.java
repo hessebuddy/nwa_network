@@ -13,7 +13,7 @@ public class TopNetworkArc   {
     int dest_time;
     int flight_arc;			//0/1 variable indicating if it is a flight arc
     int count;				//number of times arcs crosses the count line
-    int distance;
+    int distance;   //travel distance in mile
     int numberOfCopies; // keep track of number of copies created
     String airType; //Type of aircraft - added to incorporate aircraft info
     String tailNum; //tail number of each flight leg

@@ -13,7 +13,7 @@ public class TopNetworkFlightLeg {
     int arrv_t;				//arrival time + MTT, in min
     int day;				//which day does the *origin* of this flight leg belong to?
 
-    int distance;
+    int distance; //travel distance in mile
     String aircraft; //type of aircraft - added to incorporate aircraft info
     String tail_num; //tail number of each flight leg
 

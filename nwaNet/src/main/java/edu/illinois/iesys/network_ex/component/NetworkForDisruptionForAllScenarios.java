@@ -243,10 +243,11 @@ public class NetworkForDisruptionForAllScenarios {
                 f_leg.isDestinationOfTImeNet = Integer.parseInt(splitValues[12]); // does it belong to the destination of time space network
                 f_leg.flightTime = Double.parseDouble(splitValues[13]); // flight time in minutes
                 f_leg.delay1=0;
+                f_leg.distance = Integer.parseInt(splitValues[15]); // flight distance in miles
 
                 logger.debug(" line:"+line);
                 int delay_idx = timeList.get(0);
-                
+
                 logger.debug("delay:" +f_leg.delay1);
 
                 if (tailNumberCiMap.get(tailNum) == null) {

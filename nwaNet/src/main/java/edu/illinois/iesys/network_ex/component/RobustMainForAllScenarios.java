@@ -4,27 +4,24 @@ import ilog.concert.IloException;
 import org.apache.log4j.Logger;
 
 import java.io.*;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.NavigableMap;
-import java.util.TreeMap;
+import java.util.*;
 
 public class RobustMainForAllScenarios {
     private static Logger logger = Logger.getLogger(RobustMainForAllScenarios.class);
 
 
-    public Map<String, Map<String,NavigableMap<Integer,Integer>>> readAirportAvailability(String fileLocation){
+    public Map<String, Map<String,NavigableMap<Integer,Integer>>> readAirportAvailability(Map<String,String> configMap){
 
         Map<String, Map<String,NavigableMap<Integer,Integer>>> fleetAvailableMap = new HashMap<>();
 
-        FileReader fp = null; //local
+        FileReader fp = null;
         try {
-            fp = new FileReader(fileLocation);
-        } catch (FileNotFoundException e) {
-            e.printStackTrace();
-        }
 
+            fp = new FileReader(configMap.get("input_dir")+"fleetNonAvailaiblity.csv"); //local
+        } catch (FileNotFoundException e1) {
+            // TODO Auto-generated catch block
+            e1.printStackTrace();
+        }
         BufferedReader br = new BufferedReader(fp);
 
         try
@@ -62,17 +59,19 @@ public class RobustMainForAllScenarios {
         return fleetAvailableMap;
     }
 
-    public Map<String, NavigableMap<Integer,Integer>> readFleetCapacity(String fileLocation){
+
+    public Map<String, NavigableMap<Integer,Integer>> readFleetCapacity(Map<String,String> configMap){
         Map<String, NavigableMap<Integer,Integer>> readFleetCapacityMap = new HashMap<>();
-
-        FileReader fp = null; //local
+        FileReader fp = null;
         try {
-            fp = new FileReader(fileLocation);
-        } catch (FileNotFoundException e) {
-            e.printStackTrace();
-        }
 
+            fp = new FileReader(configMap.get("input_dir")+"fleetCapacity.csv"); //local
+        } catch (FileNotFoundException e1) {
+            // TODO Auto-generated catch block
+            e1.printStackTrace();
+        }
         BufferedReader br = new BufferedReader(fp);
+
         try
         {
             String line1;// = br1.readLine();
@@ -97,6 +96,38 @@ public class RobustMainForAllScenarios {
         return readFleetCapacityMap;
     }
 
+    public static Map<String, Integer> getDistanceFleetMap(Map<String,String> configMap) {
+
+        Map<String, Integer> distanceFleetMap = new HashMap<>();
+        FileReader fp = null;
+        try {
+
+            fp = new FileReader(configMap.get("input_dir")+"TypeA320_dis_BTS.csv"); //local
+        } catch (FileNotFoundException e1) {
+            // TODO Auto-generated catch block
+            e1.printStackTrace();
+        }
+        BufferedReader nbr = new BufferedReader(fp);
+
+        try {
+            String line1 = null;
+            while ((line1 = nbr.readLine()) != null) {
+                String[] temp = line1.trim().split("\\s*,\\s*");
+                String fleetOriginDestinKey = temp[9] +"_" +temp[3] +"_" + temp[5]; //FleetType_origin_destination
+                String distance = temp[15];
+                Integer a = distanceFleetMap.get(fleetOriginDestinKey);
+                if (a == null) {
+                    distanceFleetMap.put(fleetOriginDestinKey, Integer.parseInt(distance));
+                }
+            }
+        } catch (Exception e ) {
+            e.printStackTrace();
+        }
+        return distanceFleetMap;
+    }
+
+
+
     public static void main(String[] args) throws IOException, IloException {
         boolean flagSolve = true;
         boolean keepRunning = true;
@@ -120,8 +151,7 @@ public class RobustMainForAllScenarios {
 
                 config.put("start_time", args[1]);
                 config.put("inter_time", args[2]);
-                config.put("inter_time_2nd", args[3]);
-                config.put("end_time", args[4]);
+                config.put("end_time", args[3]);
 
                 int max_holding = Integer.parseInt(config.get("max_holdingTime"));
                 int intv_holding = Integer.parseInt(config.get("holding_interval"));
