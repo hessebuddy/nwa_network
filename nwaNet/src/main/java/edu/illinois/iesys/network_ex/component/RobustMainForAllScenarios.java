@@ -190,7 +190,7 @@ public class RobustMainForAllScenarios {
                         String numPassgr = splitValues[5];
                         String arc1Str = splitValues[6];
                         String arc2Str = splitValues[7]; // If its missing it is -1
-                        int arc1 = Integer.parseInt(arc1Str) -1;
+                        int arc1 = Integer.parseInt(arc1Str) - 1;
                         int arc2 = Integer.parseInt(arc2Str) - 1;
 
                         Node source = new Node();

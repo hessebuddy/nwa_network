@@ -25,6 +25,7 @@ public class OptimizationAllScenario {
     int[] cost_cancel;
     int[][] cost_reaccommodation;
     int[][] theta;
+    int[] n_p;
 
     IloNumVar[] y;
     IloNumVar[][] x;
@@ -46,7 +47,7 @@ public class OptimizationAllScenario {
      */
     public int getReaccomodationConst(NetworkForDisruptionForAllScenarios inputNetwork, int p, int r ){
         Map<Integer, itineraryDetails > itineraryDetailsMap = inputNetwork.itineraryDetailsMap;
-        List<List<int[]>> paths = itineraryDetailsMap.get(p).paths;
+        List<List<int[]>> paths = itineraryDetailsMap.get(p).paths; //list of itineraries
         List<int[]> itinerary = paths.get(r);
         // itinerary example: {[10,1], [11,200]}
         if (itineraryDetailsMap.get(p).firstArc != -2) {
@@ -65,6 +66,7 @@ public class OptimizationAllScenario {
         }
         return re_accomo_parameter;
     }
+
 
     public OptimizationAllScenario(Map<String, String> configMap,
                                    NetworkForDisruptionForAllScenarios currentNetwork) throws IloException, IOException{
@@ -88,6 +90,7 @@ public class OptimizationAllScenario {
         cost_cancel = new int[f];
         cost_reaccommodation = new int[maxOriginalItinerary][];
         theta = new int[f][];
+        n_p = new int[maxOriginalItinerary];
 
         cplex = new IloCplex();
         objectiveFunction = cplex.linearNumExpr();
@@ -250,33 +253,38 @@ public class OptimizationAllScenario {
             connection_file_empty = false;
         }
 
-        //Adding constraints for vpr<np(1-wr) - eq(5)
+
+        Map<Integer, itineraryDetails > itineraryDetailsMap = network.itineraryDetailsMap; //itineraryDetailsMap that contains passeger Num
+        //Adding constraints for vpr<np(1-wr) - eq(4)
         for(int i = 0; i < maxOriginalItinerary; i++) {
+            n_p[i] = itineraryDetailsMap.get(i).numberOfPassengersInOriginalIt; //get the passenger Num from itineraryDetailsMap
             for(int j =0; j < maxItinerary; j++) {
                 IloLinearNumExpr ws = cplex.linearNumExpr();
                 ws.addTerm(v[i][j],1);
-                ws.addTerm(w[i],200); //np =200
-                cplex.addLe(ws,200);//np =200
+                ws.addTerm(w[i],n_p[i]);
+                cplex.addLe(ws,n_p[i]);
             }
 
         }
 
-        //Adding constraints for np(1-wp)=vpp - eq(6)
+
+        //Adding constraints for np(1-wp)=vpp - eq(5)
         for(int i = 0; i < maxOriginalItinerary; i++) {
             IloLinearNumExpr ws = cplex.linearNumExpr();
-            ws.addTerm(w[i],-200); //assume np=200
+            n_p[i] = itineraryDetailsMap.get(i).numberOfPassengersInOriginalIt;
+            ws.addTerm(w[i],-n_p[i]);
             ws.addTerm(v[i][i], -1);//assume i i is the same itinenary
-            cplex.addEq(ws,-200);//np =200
+            cplex.addEq(ws,-n_p[i]);
         }
 
-        //Adding constraints for vpr=np - eq(8)
+        //Adding constraints for vpr=np - eq(7)
         for(int i = 0; i < maxOriginalItinerary; i++) {
+            n_p[i] = itineraryDetailsMap.get(i).numberOfPassengersInOriginalIt;
             for(int j =0; j < maxItinerary; j++) {
                 IloLinearNumExpr ws = cplex.linearNumExpr();
                 ws.addTerm(v[i][j],1);
-                cplex.addEq(ws,200);//np =200
+                cplex.addEq(ws,n_p[i]);
             }
-
         }
 
 
