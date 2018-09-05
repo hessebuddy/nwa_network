@@ -34,9 +34,35 @@ public class OptimizationAllScenario {
 
     int delay_parameter = 10;
     int swap_parameter = 500;
-    int re_accomo_parameter = 800;
+    int re_accomo_parameter;
 
-    public int getReaccomodationConst(){
+
+    /**
+     *
+     * @param inputNetwork The current network
+     * @param p the p in pi_pr i.e. the passenger itinerary number
+     * @param r the alternate itinerary
+     * @return
+     */
+    public int getReaccomodationConst(NetworkForDisruptionForAllScenarios inputNetwork, int p, int r ){
+        Map<Integer, itineraryDetails > itineraryDetailsMap = inputNetwork.itineraryDetailsMap;
+        List<List<int[]>> paths = itineraryDetailsMap.get(p).paths;
+        List<int[]> itinerary = paths.get(r);
+        // itinerary example: {[10,1], [11,200]}
+        if (itineraryDetailsMap.get(p).firstArc != -2) {
+            if ((itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc)
+                    && (itinerary.get(1)[0] == itineraryDetailsMap.get(p).secondArc)) {
+                return 0;
+            } else{
+                re_accomo_parameter = 800;
+            }
+        } else{
+            if (itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc ) {
+                return 0;
+            }else{
+                re_accomo_parameter = 800;
+            }
+        }
         return re_accomo_parameter;
     }
 
@@ -48,7 +74,7 @@ public class OptimizationAllScenario {
 
         final int k = currentNetwork.maxCopyNum; //# of flight copies
         final int f = currentNetwork.number_of_flightlegs; //# of flight legs
-        final int maxOriginalItinerary = currentNetwork.itinerary.size();
+        final int maxOriginalItinerary = currentNetwork.itineraryDetailsMap.size();
         final int maxItineraries = 100;//currentNetwork.maxPathNum;
 
 
@@ -119,7 +145,7 @@ public class OptimizationAllScenario {
             v[i] = cplex.intVarArray(maxItineraries, 0, 100);//Creates and returns a new array of n integer variables with the specified bounds.
             cost_reaccommodation[i] = new int[maxItineraries];
             for (int col = 0; col < maxItineraries; col++) {
-                cost_reaccommodation[i][col] = getReaccomodationConst(); //re-accommodation cost
+                cost_reaccommodation[i][col] = getReaccomodationConst(currentNetwork, i, col); //re-accommodation cost
             }
         }
 
@@ -183,7 +209,7 @@ public class OptimizationAllScenario {
             throws IloException, IOException {
         FileReader fp = null;
         final int f = network.number_of_flightlegs; //# of flight legs
-        final int maxOriginalItinerary = network.itinerary.size();
+        final int maxOriginalItinerary = network.itineraryDetailsMap.size();
         final int maxItinerary = 100;
         int start_time = Integer.parseInt(configMap.get("start_time"));
         int inter_time =Integer.parseInt(configMap.get("inter_time"));
@@ -397,7 +423,6 @@ public class OptimizationAllScenario {
         for (int p=0; p<maxOriginalItinerary; p++) {
             for (int r = 0; r < maxItinerary; r++) {
                     objectiveFunction.addTerm(cost_reaccommodation[p][r], v[p][r]);
-
             }
 
         }

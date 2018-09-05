@@ -10,6 +10,21 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+class itineraryDetails{
+    int firstArc;
+    int secondArc;
+    int numberOfPassengersInOriginalIt;
+    List<List<int[]>> paths; // (1) int[]: original arc number , copy number; (2) List of (1) means a itinerary;
+    // (3) List of (2) means all possible such (2)
+
+    public itineraryDetails(int i, int j, int numP,List<List<int[]>> pathsInput) {
+        firstArc = i; //arc1
+        secondArc = j; //arc2
+        numberOfPassengersInOriginalIt = numP;
+        this.paths = pathsInput; //list of r including p
+    }
+}
+
 public class NetworkForDisruptionForAllScenarios {
     private static Logger logger = Logger.getLogger(NetworkForDisruptionForAllScenarios.class);
     private int totalNumConnArcs;
@@ -36,8 +51,7 @@ public class NetworkForDisruptionForAllScenarios {
     Map<String, TopNetworkArc> dnInputMap;
     List<String> snFileLines;
     Map<String, Integer> flightLegOriginsMap;
-    Map<String, List<List<int[]>> > itinerary = new HashMap<>(); //stores itinerary
-    Map<String, Integer > itineraryPassenger = new HashMap<>(); // stores number of passengers
+    Map<Integer, itineraryDetails > itineraryDetailsMap = new HashMap<>(); // stores itineraryDetails for each original itinerary p
     public NetworkForDisruptionForAllScenarios(Map<String, String> config, int scenarioPassed, int maxHolding, int intervalHolding) {
         configMap = config;
         dnInputMap = new HashMap<>();

@@ -96,6 +96,12 @@ public class RobustMainForAllScenarios {
         return readFleetCapacityMap;
     }
 
+    /**
+     *
+     * @param configMap
+     * @return
+     */
+
     public static Map<String, Integer> getDistanceFleetMap(Map<String,String> configMap) {
 
         Map<String, Integer> distanceFleetMap = new HashMap<>();
@@ -182,6 +188,10 @@ public class RobustMainForAllScenarios {
                         String dest = splitValues[3];
                         String destT = splitValues[4];
                         String numPassgr = splitValues[5];
+                        String arc1Str = splitValues[6];
+                        String arc2Str = splitValues[7]; // If its missing it is -1
+                        int arc1 = Integer.parseInt(arc1Str) -1;
+                        int arc2 = Integer.parseInt(arc2Str) - 1;
 
                         Node source = new Node();
                         Node destination = new Node();
@@ -193,8 +203,8 @@ public class RobustMainForAllScenarios {
                         destination.time = Integer.parseInt(destT);
 
                         List<List<int[]>> paths = DFS.runDFS(orgNetwork.tailNWaMap, source, destination);
-                        orgNetwork.itinerary.put(pID,paths);
-                        orgNetwork.itineraryPassenger.put(pID,Integer.parseInt(numPassgr));
+                        orgNetwork.itineraryDetailsMap.put(Integer.parseInt(pID) -1, //subtracting one to start from zero
+                                new itineraryDetails(arc1, arc2,Integer.parseInt(numPassgr), paths));
 
                     }
                 } catch (IOException e) {
