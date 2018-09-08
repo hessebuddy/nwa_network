@@ -14,7 +14,7 @@ public class RobustMainForAllScenarios {
     public static void main(String[] args) throws IOException, IloException {
         boolean flagSolve = true;
         boolean keepRunning = true;
-        int maxIteration = 4;
+        int maxIteration = 5;
         Map<String, String> config = null;
         int count = 0;
         if (args.length > 0) {
