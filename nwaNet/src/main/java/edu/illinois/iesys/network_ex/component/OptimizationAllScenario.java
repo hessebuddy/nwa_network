@@ -378,9 +378,10 @@ public class OptimizationAllScenario {
             } else if(inter_time <network.arcs.get(ii).origTimeOfOriginalArc) {
                 if (scenarioIndex == 0) {
                     objectiveFunction.addTerm(numScenario * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+                } else if (scenarioIndex == 1) {
                     objectiveFunction.addTerm(-1 * numScenario * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                 } else {
-                    objectiveFunction.addTerm((numScenario / (numScenario - 1)) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+                    objectiveFunction.addTerm((numScenario / (numScenario - 2)) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                 }
             }
             int numCopies = network.counterMap.get(ii);
@@ -393,10 +394,11 @@ public class OptimizationAllScenario {
                     if (scenarioIndex == 0) {
                         objectiveFunction.addTerm(numScenario*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
                                 + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
+                    } else if (scenarioIndex == 1){
                         objectiveFunction.addTerm(-1*numScenario*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
                                 + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
-                    } else {
-                        objectiveFunction.addTerm((numScenario/(numScenario-1))*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
+                    }else {
+                        objectiveFunction.addTerm((numScenario/(numScenario - 2))*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
                                 + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
                     }
                 }

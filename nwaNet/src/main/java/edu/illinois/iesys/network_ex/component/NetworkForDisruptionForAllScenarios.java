@@ -275,11 +275,15 @@ public class NetworkForDisruptionForAllScenarios {
                 if(scenario == 0) {
                     f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
                     //System.out.println("f_leg's delay:" + f_leg.delay1);
-                } else if(scenario > 0 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
+                } else if(scenario == 1 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
+                        (f_leg.dept_t <= Integer.parseInt(configMap.get("inter_time_2nd")))) {
+                    f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
+                    //System.out.println("f_leg's delay:" + f_leg.delay1);
+                } else if(scenario > 1 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
                         (f_leg.dept_t <= Integer.parseInt(configMap.get("inter_time")))) {
                     f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
                     //System.out.println("f_leg's delay:" + f_leg.delay1);
-                } else if ( scenario > 0 && (Integer.parseInt(configMap.get("inter_time")) < f_leg.dept_t) &&
+                } else if ( scenario > 1 && (Integer.parseInt(configMap.get("inter_time")) < f_leg.dept_t) &&
                         (f_leg.dept_t <= Integer.parseInt(configMap.get("inter_time_2nd")) ) ) {
                     if(f_leg.org.equals("LGA") ) {
                         for(int i=0; i<timeList.size()-1; i++) {
