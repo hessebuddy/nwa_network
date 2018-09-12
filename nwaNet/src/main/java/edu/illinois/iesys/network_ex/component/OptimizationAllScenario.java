@@ -378,7 +378,6 @@ public class OptimizationAllScenario {
             } else if(inter_time <network.arcs.get(ii).origTimeOfOriginalArc) {
                 if (scenarioIndex == 0) {
                     objectiveFunction.addTerm(numScenario * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
-                    objectiveFunction.addTerm(-1 * numScenario * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                 } else {
                     objectiveFunction.addTerm((numScenario / (numScenario - 1)) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                 }
@@ -392,8 +391,6 @@ public class OptimizationAllScenario {
                 }else if(inter_time <network.arcs.get(ii).origTimeOfOriginalArc) {
                     if (scenarioIndex == 0) {
                         objectiveFunction.addTerm(numScenario*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
-                                + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
-                        objectiveFunction.addTerm(-1*numScenario*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
                                 + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
                     } else {
                         objectiveFunction.addTerm((numScenario/(numScenario-1))*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
@@ -610,11 +607,11 @@ public class OptimizationAllScenario {
                     }
 
                 }
-                if (flagSelected && flagCurrent) {
+                if (flagSelected) {
                     bw2.write("  " + "not cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
                     bw2.write("\n");
                     sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*delay_parameter+sum_swap*swap_parameter;
-                } else if(flagCurrent) {
+                } else {
                     bw2.write((network.arcs.get(forIter).arcnumber + 1) + " " + network.arcs.get(forIter).tailNum + "  " + "cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
                     bw2.write("\n");
                     total_cancel = total_cancel + 1;
