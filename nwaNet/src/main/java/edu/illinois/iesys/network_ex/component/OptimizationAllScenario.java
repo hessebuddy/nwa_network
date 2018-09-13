@@ -557,7 +557,7 @@ public class OptimizationAllScenario {
                             populateMapForSn(snMap, resultArc.arc1, tailUsed);
                         }
 
-                        if(flagCurrent){
+                        if(true){
                             int resultDelay = resultArc.arc1.delay;
                             int resultarrDelay = resultArc.arc1.arrDelay;
 
