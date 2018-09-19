@@ -488,7 +488,7 @@ public class OptimizationAllScenario {
                 int numCopies = network.counterMap.get(forIter);
                 boolean flagSelected = false;
                 boolean flagCurrent = false;
-                if (start_time < network.arcs.get(forIter).origTimeOfOriginalArc  &&
+                if (Integer.parseInt(configMap.get("cost_start_time")) < network.arcs.get(forIter).origTimeOfOriginalArc  &&
                         network.arcs.get(forIter).origTimeOfOriginalArc <= inter_time) {
                     flagCurrent = true;
                 }

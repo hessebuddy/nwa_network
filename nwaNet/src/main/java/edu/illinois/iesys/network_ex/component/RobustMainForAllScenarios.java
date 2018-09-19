@@ -34,6 +34,7 @@ public class RobustMainForAllScenarios {
                 config.put("inter_time", args[2]);
                 config.put("inter_time_2nd", args[3]);
                 config.put("end_time", args[4]);
+                config.put("cost_start_time", args[5]);
 
                 int max_holding = Integer.parseInt(config.get("max_holdingTime"));
                 int intv_holding = Integer.parseInt(config.get("holding_interval"));
