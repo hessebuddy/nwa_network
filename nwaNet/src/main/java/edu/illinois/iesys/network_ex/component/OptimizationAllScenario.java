@@ -558,7 +558,7 @@ public class OptimizationAllScenario {
                             populateMapForSn(snMap, resultArc.arc1, tailUsed);
                         }
 
-                        if(true){
+                        if(flagCurrent){
                             int resultDelay = resultArc.arc1.delay;
                             int resultarrDelay = resultArc.arc1.arrDelay;
 
@@ -608,11 +608,11 @@ public class OptimizationAllScenario {
                     }
 
                 }
-                if (flagSelected) {
+                if (flagSelected && flagCurrent) {
                     bw2.write("  " + "not cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
                     bw2.write("\n");
                     sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*delay_parameter+sum_swap*swap_parameter;
-                } else  {
+                } else if(flagCurrent)  {
                     bw2.write((network.arcs.get(forIter).arcnumber + 1) + " " + network.arcs.get(forIter).tailNum + "  " + "cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
                     bw2.write("\n");
                     total_cancel = total_cancel + 1;
