@@ -269,7 +269,7 @@ public class OptimizationAllScenario {
                 IloLinearNumExpr ws = cplex.linearNumExpr();
                 ws.addTerm(v[i][j],1);
                 ws.addTerm(w[i],n_p);
-                cplex.addLe(ws,n_p);
+                //cplex.addLe(ws,n_p);
             }
 
         }
@@ -312,13 +312,12 @@ public class OptimizationAllScenario {
         //Adding constraints for vpr=np - eq(7)
         for(int i = 0; i < maxOriginalItinerary; i++) {
             int n_p = itineraryDetailsMap.get(i).numberOfPassengersInOriginalIt;
+            IloLinearNumExpr ws = cplex.linearNumExpr();
             for(int j =0; j < itineraryDetailsMap.get(i).paths.size(); j++) {
-                IloLinearNumExpr ws = cplex.linearNumExpr();
                 ws.addTerm(v[i][j],1);
-                cplex.addEq(ws,n_p);
             }
+            cplex.addEq(ws,n_p);
         }
-
 
 
         int counter = 0;

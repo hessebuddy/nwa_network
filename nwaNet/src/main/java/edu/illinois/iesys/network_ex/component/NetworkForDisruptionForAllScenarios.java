@@ -61,7 +61,8 @@ public class NetworkForDisruptionForAllScenarios {
     List<String> snFileLines;
     Map<String, Integer> flightLegOriginsMap;
     Map<Integer, itineraryDetails > itineraryDetailsMap = new HashMap<>(); // stores itineraryDetails for each original itinerary p
-    //thetaDetailsMap the key is arc number and values is a map . the internal map has key itinerary number and value the position in path
+    //thetaDetailsMap the key is flight(arc) number and values is a map . the internal map has key - original itinerary number (p)
+    // and value is the position in path (list of r's)
     Map<Integer, Map<Integer, List<Integer>>> thetaDetailsMap = new HashMap<>(); //hashmap for storing theta
     Map<String, Map<String,NavigableMap<Integer,Integer>>> fleetAvailabilityMap;
     Map<String, NavigableMap<Integer,Integer>> airportCapacityMap;
