@@ -349,7 +349,7 @@ public class NetworkForDisruptionForAllScenarios {
 
 
                 } else if ( scenario > 0 && (Integer.parseInt(configMap.get("inter_time_2nd")) < f_leg.dept_t)) {
-                    f_leg.delay1 = 0;
+                    f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
                 }
 
                 logger.debug("delay:" +f_leg.delay1);
@@ -378,7 +378,7 @@ public class NetworkForDisruptionForAllScenarios {
                     boolean created = NetworkUtils.copyFlightLeg(f_leg, tempArc, fpMap, number_of_flightlegs);
                     indexForArcNumMap.put(tempArc.arcnumber, number_of_flightlegs);
                     number_of_flightlegs++; // increase the flight leg count that will increment the index of the arc
-                    arcs.put(f_leg.FlightLinkID,tempArc); //add to the list
+                    arcs.put(f_leg.FlightLinkID, tempArc); //add to the list
                     if ( maxOriginalArcNumber < f_leg.FlightLinkID) {
                         maxOriginalArcNumber = f_leg.FlightLinkID;
                     }
