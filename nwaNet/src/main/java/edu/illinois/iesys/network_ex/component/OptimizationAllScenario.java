@@ -202,6 +202,7 @@ public class OptimizationAllScenario {
         final int f = network.maxOriginalArcNumber + 1; //# of flight legs
         int start_time = Integer.parseInt(configMap.get("start_time"));
         int inter_time =Integer.parseInt(configMap.get("inter_time"));
+        int inter_time2 =Integer.parseInt(configMap.get("inter_time_2nd"));
 
         //final int numScenario = networkMap.size();
         int numScenario = Integer.parseInt(configMap.get("num_scenario"));
@@ -375,7 +376,7 @@ public class OptimizationAllScenario {
             if((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
                     (network.arcs.get(ii).origTimeOfOriginalArc<=inter_time)){
                 objectiveFunction.addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
-            } else if(inter_time <network.arcs.get(ii).origTimeOfOriginalArc) {
+            } else if(inter_time2 <network.arcs.get(ii).origTimeOfOriginalArc) {
                 if (scenarioIndex == 0) {
                     objectiveFunction.addTerm(numScenario * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                 } else {
@@ -388,7 +389,7 @@ public class OptimizationAllScenario {
                         (network.arcs.get(ii).origTimeOfOriginalArc<=inter_time)){
                     objectiveFunction.addTerm((cost_fuel[ii][j][0] + cost_delay[ii][j][0] + cost_swap[ii][j][0]), x[ii][j][0]);
 
-                }else if(inter_time <network.arcs.get(ii).origTimeOfOriginalArc) {
+                }else if(inter_time2 <network.arcs.get(ii).origTimeOfOriginalArc) {
                     if (scenarioIndex == 0) {
                         objectiveFunction.addTerm(numScenario*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
                                 + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
@@ -557,7 +558,7 @@ public class OptimizationAllScenario {
                             populateMapForSn(snMap, resultArc.arc1, tailUsed);
                         }
 
-                        if(flagCurrent){
+                        if(true){
                             int resultDelay = resultArc.arc1.delay;
                             int resultarrDelay = resultArc.arc1.arrDelay;
 
@@ -607,11 +608,11 @@ public class OptimizationAllScenario {
                     }
 
                 }
-                if (flagSelected && flagCurrent) {
+                if (flagSelected) {
                     bw2.write("  " + "not cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
                     bw2.write("\n");
                     sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*delay_parameter+sum_swap*swap_parameter;
-                } else if(flagCurrent) {
+                } else  {
                     bw2.write((network.arcs.get(forIter).arcnumber + 1) + " " + network.arcs.get(forIter).tailNum + "  " + "cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
                     bw2.write("\n");
                     total_cancel = total_cancel + 1;
