@@ -627,7 +627,7 @@ public class OptimizationAllScenario {
             double FinalTotal=0;
             int total_cancel=0;
 
-            for(int i = 0; i < 3; i++) {
+            for(int i = 0; i < 2; i++) {
                 int originalIndex = network.itineraryDetailsMap.get(i).originalIndex;
                 for(int j = 0; j < network.itineraryDetailsMap.get(i).paths.size(); j++) {
                     System.out.println("w[i][j] " + i + " " + j + " " + cplex.getValue(w[i][j]) + "z[i]" + cplex.getValue(z[i]));
