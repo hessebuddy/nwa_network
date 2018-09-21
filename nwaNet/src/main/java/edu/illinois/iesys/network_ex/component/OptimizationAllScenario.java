@@ -1,7 +1,6 @@
 package edu.illinois.iesys.network_ex.component;
 
 import ilog.concert.IloException;
-import ilog.concert.IloLPMatrix;
 import ilog.concert.IloLinearNumExpr;
 import ilog.concert.IloNumVar;
 import ilog.cplex.IloCplex;
@@ -29,7 +28,7 @@ public class OptimizationAllScenario {
     IloNumVar[][] x;
     IloNumVar[] z;
     IloNumVar[][] v;
-    IloNumVar[] w;
+    IloNumVar[][] w;
 
     int delay_parameter = 10;
     int swap_parameter = 500;
@@ -49,7 +48,6 @@ public class OptimizationAllScenario {
         List<int[]> itinerary = paths.get(r);
         // itinerary example: {[10,1], [11,200]}
         if (itineraryDetailsMap.get(p).secondArc != -1) { // if the path contains two arcs
-            System.out.println(itinerary.get(0)[0] + "nik" + itineraryDetailsMap.get(p).firstArc + " " + itineraryDetailsMap.get(p).secondArc);
             if ((itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc)
                     && (itinerary.get(1)[0] == itineraryDetailsMap.get(p).secondArc)) {
                 return 0;
@@ -74,14 +72,56 @@ public class OptimizationAllScenario {
      * @return
      */
     public int getCapacity(NetworkForDisruptionForAllScenarios inputNetwork, int i, int j ) {
-        return 100;
+        int capacity = 100;
+        String key = i + "-" + j;
+        String tailUsed = inputNetwork.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
+        NWa nwa = inputNetwork.tailNWaMap.get(tailUsed);
+        if (nwa == null) {
+            System.out.println(tailUsed + " is null " + key);
+        }
+        List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
+        TopNetworkArcContainer resultArc = null;
+        for (TopNetworkArcContainer container : containerList) {
+            if (container.copyNum == j && container.arc1.index == i) {
+                resultArc = container;
+                break;
+            }
+        }
+        String fleetType = resultArc.arc1.airType;
+        String depAirport = resultArc.origin.loc;
+        String arrAirport = resultArc.destination.loc;
+        Integer departureTime = resultArc.arc1.orig_time;
+        String lookupKey = fleetType+"_"+depAirport+"_"+arrAirport;
+        Integer distance = inputNetwork.distanceFleetMap.get(lookupKey);
+        logger.debug(lookupKey + " " + distance + " " + fleetType);
+        NavigableMap<Integer, Integer> capMap = inputNetwork.fleetCapacityMap.get(fleetType);
+        if (capMap != null) {
+            Map.Entry<Integer, Integer> entry = capMap.ceilingEntry(distance);
+            if (entry != null) {
+                capacity = entry.getValue();
+            }
+        }
+        //Now check if the capacity is zero
+        Map<String, NavigableMap<Integer, Integer>> internal1 = inputNetwork.fleetNonAvailabilityMap.get(fleetType);
+        if (internal1 != null) {
+            NavigableMap interal2 = internal1.get(depAirport);
+            if (interal2 != null) {
+                Map.Entry<Integer, Integer> entry = interal2.floorEntry(departureTime);
+                if (entry != null) {
+                    if (departureTime <= entry.getValue()) {
+                        capacity = 0;
+                    }
+                }
+            }
+        }
+        //System.out.println("returning capacity " + capacity + " " + tailUsed + depAirport + departureTime);
+        return capacity;
     }
 
 
     public OptimizationAllScenario(Map<String, String> configMap,
                                    NetworkForDisruptionForAllScenarios currentNetwork) throws IloException, IOException{
         int numberOfConnectionArcs = currentNetwork.getTotalNumConnArcs();
-        numberOfConnectionArcs = 2* numberOfConnectionArcs;
 
 
         final int k = currentNetwork.maxCopyNum; //# of flight copies
@@ -128,12 +168,11 @@ public class OptimizationAllScenario {
         //z_f binary variable
         z = new IloNumVar[f];
         z = cplex.boolVarArray(f);
-        w = cplex.boolVarArray(maxOriginalItinerary);
+        w = new IloNumVar[maxOriginalItinerary][]; // w implemented as two dimensional array
 
         //y_g binary variable
         logger.info("Allocating y[i]");
 
-        y = new IloNumVar[numberOfConnectionArcs];
         y = cplex.boolVarArray(numberOfConnectionArcs);
 
 
@@ -153,7 +192,8 @@ public class OptimizationAllScenario {
         //re-accommodation cost
         for (int i = 0; i < maxOriginalItinerary; i++) {
             int maxItineraries = currentNetwork.itineraryDetailsMap.get(i).paths.size();
-            v[i] = cplex.intVarArray(maxItineraries, 0, 100);//Creates and returns a new array of n integer variables with the specified bounds.
+            v[i] = cplex.intVarArray(maxItineraries, 0, 1000);//Creates and returns a new array of n integer variables with the specified bounds.
+            w[i] = cplex.boolVarArray(maxItineraries);
             cost_reaccommodation[i] = new int[maxItineraries];
             for (int col = 0; col < maxItineraries; col++) {
                 cost_reaccommodation[i][col] = getReaccomodationConst(currentNetwork, i, col); //re-accommodation cost
@@ -216,7 +256,7 @@ public class OptimizationAllScenario {
     }
 
 
-    public void addObjCon(Map<String, String> configMap, NetworkForDisruptionForAllScenarios network, int scenarioIndex)
+    public void addObjCon(Map<String, String> configMap, NetworkForDisruptionForAllScenarios network)
             throws IloException, IOException {
         FileReader fp = null;
         final int f = network.number_of_flightlegs; //# of flight legs
@@ -244,7 +284,7 @@ public class OptimizationAllScenario {
         ///Read from file and create lists: nodenumber list, connection arc list for each NWa
         try {
             fp = new FileReader(configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name")+
-                    File.separator + "connectionArcs" +File.separator+"connection_arcs_"+scenarioIndex+".txt");
+                    File.separator + "connectionArcs" +File.separator+"connection_arcs.txt");
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }
@@ -261,27 +301,29 @@ public class OptimizationAllScenario {
         }
 
 
+
         Map<Integer, itineraryDetails > itineraryDetailsMap = network.itineraryDetailsMap; //itineraryDetailsMap that contains passeger Num
+
         logger.info("Adding constraints for vpr<np(1-wr) - eq(4)");
         for(int i = 0; i < maxOriginalItinerary; i++) {
             int n_p = itineraryDetailsMap.get(i).numberOfPassengersInOriginalIt; //get the passenger Num from itineraryDetailsMap
             for(int j =0; j < itineraryDetailsMap.get(i).paths.size(); j++) {
                 IloLinearNumExpr ws = cplex.linearNumExpr();
                 ws.addTerm(v[i][j],1);
-                ws.addTerm(w[i],n_p);
-                //cplex.addLe(ws,n_p);
+                ws.addTerm(w[i][j],n_p);
+                cplex.addLe(ws, n_p);
             }
 
         }
 
 
-        logger.info("Adding constraints for np(1-wp)=vpp - eq(5)");
+        logger.info("Adding constraints for np(1-wp)=vpp - eq(5) .. n(p) will be zero for not original iti");
         for(int i = 0; i < maxOriginalItinerary; i++) {
-            IloLinearNumExpr ws = cplex.linearNumExpr();
             int n_p = itineraryDetailsMap.get(i).numberOfPassengersInOriginalIt;
-            ws.addTerm(w[i],-n_p);
-            ws.addTerm(v[i][itineraryDetailsMap.get(i).originalIndex], -1);//assume i i is the same itinenary
-            cplex.addEq(ws,-n_p);
+            IloLinearNumExpr ws = cplex.linearNumExpr();
+            ws.addTerm(w[i][itineraryDetailsMap.get(i).originalIndex], n_p);
+            ws.addTerm(v[i][itineraryDetailsMap.get(i).originalIndex], 1);
+            cplex.addEq(ws, n_p);
         }
 
         logger.info("Adding constraints for capacity - eq(6) and eq (8)");
@@ -292,20 +334,21 @@ public class OptimizationAllScenario {
                 Integer itiNum = entry.getKey();
 
                 for(Integer itiVal : entry.getValue()) {
-                    ws.addTerm(v[itiNum][itiVal],1);
-                }
-                int numCopies = network.counterMap.get(i);
-                for (int j = 0; j < numCopies;j++) {
-                    ws.addTerm(x[i][j], -1*getCapacity(network, i, j));
-                }
-                cplex.addLe(ws, 0);
+                    ws.addTerm(v[itiNum][itiVal],1); //for capacity
 
-                IloLinearNumExpr ws8 = cplex.linearNumExpr(); //constraint 8
-                ws8.addTerm(z[i] ,1);
-                ws8.addTerm(w[itiNum],-1);
-                cplex.addLe(ws8,0);
+                    IloLinearNumExpr ws8 = cplex.linearNumExpr(); //constraint 8
+                    //System.out.println(i + " used " + Arrays.toString(itineraryDetailsMap.get(itiNum).paths.get(itiVal).get(0))
+                    //        + " " + Arrays.toString(itineraryDetailsMap.get(itiNum).paths.get(itiVal).get(1)));
+                    ws8.addTerm(z[i], 1);
+                    ws8.addTerm(w[itiNum][itiVal], -1);
+                    cplex.addLe(ws8, 0);
+                }
             }
-
+            int numCopies = network.counterMap.get(i);
+            for (int j = 0; j < numCopies;j++) {
+                ws.addTerm(x[i][j], -1*getCapacity(network, i, j));
+            }
+            cplex.addLe(ws, 0); //capacity constraint
         }
         logger.info("Creating vpr=np - eq(7) constraints");
 
@@ -318,6 +361,7 @@ public class OptimizationAllScenario {
             }
             cplex.addEq(ws,n_p);
         }
+
 
 
         int counter = 0;
@@ -359,11 +403,13 @@ public class OptimizationAllScenario {
                     //if start node, only outgoing arcs - move all rhs into lhs except s^n
                     if (node.flagSn == 1) {
                         for (int index : index1) { //outgoing
+                            logger.trace("y[" + index + "] is connection arc sn");
                             sumOfyx.addTerm(-1, y[index]);
                         }
                         cplex.addEq(sumOfyx, -1);
                     } else if (node.flagSn == 2) {
                         for (int index : index2) {
+                            logger.trace("y[" + index + "] is connection arc dn");
                             sumOfyx.addTerm(1, y[index]);
                         }
                         cplex.addEq(sumOfyx, 1);
@@ -429,13 +475,13 @@ public class OptimizationAllScenario {
         }
 
         File fileToDelete = new File((configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name")+
-                File.separator + "connectionArcs" +File.separator+"connection_arcs_"+scenarioIndex+".txt"));
+                File.separator + "connectionArcs" +File.separator+"connection_arcs.txt"));
 
 
 
-        if (fileToDelete.delete()) {
-            logger.info("deleted connection arc file " + "connection_arcs_"+scenarioIndex+".txt");
-        }
+        //if (fileToDelete.delete()) {
+        //    logger.info("deleted connection arc file " + "connection_arcs.txt");
+        //}
 
         File fdirToDelete = new File(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
                 File.separator + "connectionArcs");
@@ -580,6 +626,27 @@ public class OptimizationAllScenario {
             double sumCurrentTotalCost =0;
             double FinalTotal=0;
             int total_cancel=0;
+
+            for(int i = 0; i < 3; i++) {
+                int originalIndex = network.itineraryDetailsMap.get(i).originalIndex;
+                for(int j = 0; j < network.itineraryDetailsMap.get(i).paths.size(); j++) {
+                    System.out.println("w[i][j] " + i + " " + j + " " + cplex.getValue(w[i][j]) + "z[i]" + cplex.getValue(z[i]));
+                    if (cplex.getValue(v[i][j]) > 0) {
+                        System.out.println("itinerary " + i + " passengers " + cplex.getValue(v[i][j]));
+                        System.out.println("Old Path");
+                        for (int[] s : (network.itineraryDetailsMap.get(i).paths.get(originalIndex))) {
+                            //String[] parts = s.split("-");
+                            System.out.print( s[0]+"-"+s[1] + " ");
+                        }
+                        System.out.print("\n New Path \n");
+                        for (int[] s : (network.itineraryDetailsMap.get(i).paths.get(j))) {
+                            //String[] parts = s.split("-");
+                            System.out.print( s[0]+"-"+s[1] + " ");
+                        }
+                        System.out.print("\n");
+                    }
+                }
+            }
 
             for (int forIter = 0; forIter < f; forIter++) {
                 int numCopies = network.counterMap.get(forIter);

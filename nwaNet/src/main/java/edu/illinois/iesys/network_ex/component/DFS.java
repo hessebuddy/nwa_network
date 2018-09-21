@@ -114,10 +114,6 @@ public class DFS {
             }
         }
         Collections.sort(nodeListAll);
-        for(Node node : nodeListAll){
-            node.nodenum = count;
-            ++count;
-        }
         List<TopConnectionArc> connectionArcList = new ArrayList<>();
         NetworkUtils.populateConnectionArcsNew(nodeListAll, connectionArcList);
 

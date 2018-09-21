@@ -37,7 +37,7 @@ public class RobustMainForAllScenarios {
                 int max_holding = Integer.parseInt(config.get("max_holdingTime"));
                 int intv_holding = Integer.parseInt(config.get("holding_interval"));
                 //the maximum we are willing to hold
-                NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, 0, max_holding, intv_holding);
+                NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, max_holding, intv_holding);
                 orgNetwork.readTopSortedNetwork();
                 orgNetwork.loadItinerary(); //calculate the itinerary
 
@@ -46,7 +46,7 @@ public class RobustMainForAllScenarios {
 
                 OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
                         orgNetwork);
-                optimizationAllScenario.addObjCon(config, orgNetwork, 0);
+                optimizationAllScenario.addObjCon(config, orgNetwork);
 
                 try {
                     int solveResult = optimizationAllScenario.solveModel(config, orgNetwork);
