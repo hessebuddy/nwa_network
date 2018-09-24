@@ -41,7 +41,6 @@ public class NetworkForDisruptionForAllScenarios {
     int number_of_flightlegs;
     int leg_count;
     int maxCopyNum;
-    boolean readNewCiFile = false;
     List<TopNetworkArc> arcs;
     int max_window;
     int interv;
@@ -232,17 +231,17 @@ public class NetworkForDisruptionForAllScenarios {
             e1.printStackTrace();
         }
 
-        File fdirC = new File(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
+        File fdirC = new File("allFleet"+ File.separator + configMap.get("output_dir_name")+
                 File.separator + "connectionArcs");
         if (!fdirC.exists()) {
-            Path pathC = Paths.get(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
+            Path pathC = Paths.get("allFleet"+ File.separator + configMap.get("output_dir_name")+
                     File.separator + "connectionArcs");
             Files.createDirectories(pathC);
         }
 
-        System.out.println("Creating connection arc file " + configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name") +
+        System.out.println("Creating connection arc file " + "allFleet"+ File.separator + configMap.get("output_dir_name") +
                 File.separator + "connectionArcs" +File.separator+"connection_arcs.txt");
-        fileWriterForConnectionArcs = new FileWriter( configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name") +
+        fileWriterForConnectionArcs = new FileWriter( "allFleet"+ File.separator + configMap.get("output_dir_name") +
                 File.separator + "connectionArcs" +File.separator+"connection_arcs.txt");
 
         BufferedReader br = new BufferedReader(fp);
@@ -287,13 +286,12 @@ public class NetworkForDisruptionForAllScenarios {
                 }
             }
 
-            readNewCiFile = false;
-            if(configMap.get("fleet_type").equals("TypeA320")) {
-                readNewCiFile = true;
-                //ciMap = NetworkUtils.getCiMap(configMap);
-                //fpMap = NetworkUtils.getFPMap(configMap);
+            //We read in the special file for A320 and add it to the existing ciMap and fpMap
+            Map<String, SortedSet<Integer>> ciMapA320 = NetworkUtils.getCiMap(configMap);
+            Map<String, List<Integer>> fpMapA320 = NetworkUtils.getFPMap(configMap);
+            ciMap.putAll(ciMapA320);
+            fpMap.putAll(fpMapA320);
 
-            }
             /**
              * if we do not want to do twisting
              * turn the flag to false it will clear the hashmap and therefore no twisting
@@ -653,8 +651,8 @@ public class NetworkForDisruptionForAllScenarios {
     }
 
     public void checkFleetType(String fleetType) {
-        if (!fleetType.equals("A320")) {
-            //throw new RuntimeException("Error in parsing fleet type.. contains weird characters \"" + fleetType+"\"");
+        if (fleetType.length() !=4) {
+            throw new RuntimeException("Error in parsing fleet type.. contains weird characters \"" + fleetType+"\"");
         }
     }
 
