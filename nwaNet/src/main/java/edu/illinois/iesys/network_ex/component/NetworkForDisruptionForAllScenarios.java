@@ -290,8 +290,8 @@ public class NetworkForDisruptionForAllScenarios {
             readNewCiFile = false;
             if(configMap.get("fleet_type").equals("TypeA320")) {
                 readNewCiFile = true;
-                ciMap = NetworkUtils.getCiMap(configMap);
-                fpMap = NetworkUtils.getFPMap(configMap);
+                //ciMap = NetworkUtils.getCiMap(configMap);
+                //fpMap = NetworkUtils.getFPMap(configMap);
 
             }
             /**
@@ -445,8 +445,23 @@ public class NetworkForDisruptionForAllScenarios {
             counterMap.put(f.index, 0);
         }
 
+        List<TopNetworkArc> orginalArcsAllFleetTypes = new ArrayList<>();
+        orginalArcsAllFleetTypes.addAll(arcs);
+        NetworkUtils.createNewArcs(orginalArcsAllFleetTypes, max_window, interv, ciMap, fpMap);
 
         for(String type:typeTailMap.keySet()) { //for each aircraft type
+            Set<String> tailSet = typeTailMap.get(type); //get the set of tailnumbers for this aircraft type
+            //create new arcs of copies
+            for(String tail:tailSet) {
+                NWa newNWa = new NWa(tail, orginalArcsAllFleetTypes , flightLegOriginsMap, ciMap, fpMap,
+                        counterMap,fileWriterForConnectionArcs, new ArrayList<TopNetworkArc>(dnInputMap.values()),
+                        snFileLines, configMap);
+                tailNWaMap.put(tail, newNWa);
+            }
+        }
+
+
+        /*for(String type:typeTailMap.keySet()) { //for each aircraft type
             Set<String> tailSet = typeTailMap.get(type); //get the set of tailnumbers for this aircraft type
             List<TopNetworkArc> topNetworkArcList = typeFlightMap.get(type); //get the list of arcs for this aircraft type
 
@@ -458,7 +473,7 @@ public class NetworkForDisruptionForAllScenarios {
                         snFileLines, configMap);
                 tailNWaMap.put(tail, newNWa);
             }
-        }
+        }*/
         try {
             fileWriterForConnectionArcs.close();
         } catch (IOException e) {
@@ -639,7 +654,7 @@ public class NetworkForDisruptionForAllScenarios {
 
     public void checkFleetType(String fleetType) {
         if (!fleetType.equals("A320")) {
-            throw new RuntimeException("Error in parsing fleet type.. contains weird characters \"" + fleetType+"\"");
+            //throw new RuntimeException("Error in parsing fleet type.. contains weird characters \"" + fleetType+"\"");
         }
     }
 

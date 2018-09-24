@@ -23,7 +23,8 @@ public class OptimizationAllScenario {
     int[][] cost_swap;
     int[] cost_cancel;
     int[][] cost_reaccommodation;
-
+    final int maxOriginalItinerary;
+    Map<Integer, itineraryDetails > itineraryDetailsMap; //itineraryDetailsMap that contains passeger Num
     IloNumVar[] y;
     IloNumVar[][] x;
     IloNumVar[] z;
@@ -123,10 +124,10 @@ public class OptimizationAllScenario {
                                    NetworkForDisruptionForAllScenarios currentNetwork) throws IloException, IOException{
         int numberOfConnectionArcs = currentNetwork.getTotalNumConnArcs();
 
-
+        maxOriginalItinerary = currentNetwork.itineraryDetailsMap.size();
         final int k = currentNetwork.maxCopyNum; //# of flight copies
         final int f = currentNetwork.number_of_flightlegs; //# of flight legs
-        final int maxOriginalItinerary = currentNetwork.itineraryDetailsMap.size();
+        itineraryDetailsMap = currentNetwork.itineraryDetailsMap; //itineraryDetailsMap that contains passeger Num
 
 
         System.out.println("number_of_flightlegs_considered f = " + f + " max_copies k = " + k);
@@ -260,7 +261,6 @@ public class OptimizationAllScenario {
             throws IloException, IOException {
         FileReader fp = null;
         final int f = network.number_of_flightlegs; //# of flight legs
-        final int maxOriginalItinerary = network.itineraryDetailsMap.size();
         int start_time = Integer.parseInt(configMap.get("start_time"));
         int inter_time =Integer.parseInt(configMap.get("inter_time"));
 
@@ -299,70 +299,6 @@ public class OptimizationAllScenario {
         if (line != null) {
             connection_file_empty = false;
         }
-
-
-
-        Map<Integer, itineraryDetails > itineraryDetailsMap = network.itineraryDetailsMap; //itineraryDetailsMap that contains passeger Num
-
-        logger.info("Adding constraints for vpr<np(1-wr) - eq(4)");
-        for(int i = 0; i < maxOriginalItinerary; i++) {
-            int n_p = itineraryDetailsMap.get(i).numberOfPassengersInOriginalIt; //get the passenger Num from itineraryDetailsMap
-            for(int j =0; j < itineraryDetailsMap.get(i).paths.size(); j++) {
-                IloLinearNumExpr ws = cplex.linearNumExpr();
-                ws.addTerm(v[i][j],1);
-                ws.addTerm(w[i][j],n_p);
-                cplex.addLe(ws, n_p);
-            }
-
-        }
-
-
-        logger.info("Adding constraints for np(1-wp)=vpp - eq(5) .. n(p) will be zero for not original iti");
-        for(int i = 0; i < maxOriginalItinerary; i++) {
-            int n_p = itineraryDetailsMap.get(i).numberOfPassengersInOriginalIt;
-            IloLinearNumExpr ws = cplex.linearNumExpr();
-            ws.addTerm(w[i][itineraryDetailsMap.get(i).originalIndex], n_p);
-            ws.addTerm(v[i][itineraryDetailsMap.get(i).originalIndex], 1);
-            cplex.addEq(ws, n_p);
-        }
-
-        logger.info("Adding constraints for capacity - eq(6) and eq (8)");
-        for(int i = 0; i < f; i++) {
-            IloLinearNumExpr ws = cplex.linearNumExpr();
-            Map<Integer, List<Integer>> itinenaryIndexMap = network.thetaDetailsMap.get(i);
-            for (Map.Entry<Integer, List<Integer>> entry: itinenaryIndexMap.entrySet()) {
-                Integer itiNum = entry.getKey();
-
-                for(Integer itiVal : entry.getValue()) {
-                    ws.addTerm(v[itiNum][itiVal],1); //for capacity
-
-                    IloLinearNumExpr ws8 = cplex.linearNumExpr(); //constraint 8
-                    //System.out.println(i + " used " + Arrays.toString(itineraryDetailsMap.get(itiNum).paths.get(itiVal).get(0))
-                    //        + " " + Arrays.toString(itineraryDetailsMap.get(itiNum).paths.get(itiVal).get(1)));
-                    ws8.addTerm(z[i], 1);
-                    ws8.addTerm(w[itiNum][itiVal], -1);
-                    cplex.addLe(ws8, 0);
-                }
-            }
-            int numCopies = network.counterMap.get(i);
-            for (int j = 0; j < numCopies;j++) {
-                ws.addTerm(x[i][j], -1*getCapacity(network, i, j));
-            }
-            cplex.addLe(ws, 0); //capacity constraint
-        }
-        logger.info("Creating vpr=np - eq(7) constraints");
-
-        //Adding constraints for vpr=np - eq(7)
-        for(int i = 0; i < maxOriginalItinerary; i++) {
-            int n_p = itineraryDetailsMap.get(i).numberOfPassengersInOriginalIt;
-            IloLinearNumExpr ws = cplex.linearNumExpr();
-            for(int j =0; j < itineraryDetailsMap.get(i).paths.size(); j++) {
-                ws.addTerm(v[i][j],1);
-            }
-            cplex.addEq(ws,n_p);
-        }
-
-
 
         int counter = 0;
         List<TopConnectionArc> connectionArcList;
@@ -505,6 +441,85 @@ public class OptimizationAllScenario {
                 }
             }
         }
+        addObjPassenger(); // add objective for passenger
+        addConstraintsPassenger(network); // add constraints for passenger
+
+
+    }
+
+    /**
+     * Add the passenger constraints
+     * @param network
+     * @throws IloException
+     */
+    public void addConstraintsPassenger(NetworkForDisruptionForAllScenarios network) throws IloException{
+        final int f = network.number_of_flightlegs; //# of flight legs
+        logger.info("Adding constraints for vpr<np(1-wr) - eq(4)");
+        for(int i = 0; i < maxOriginalItinerary; i++) {
+            int n_p = itineraryDetailsMap.get(i).numberOfPassengersInOriginalIt; //get the passenger Num from itineraryDetailsMap
+            for(int j =0; j < itineraryDetailsMap.get(i).paths.size(); j++) {
+                IloLinearNumExpr ws = cplex.linearNumExpr();
+                ws.addTerm(v[i][j],1);
+                ws.addTerm(w[i][j],n_p);
+                cplex.addLe(ws, n_p);
+            }
+
+        }
+
+
+        logger.info("Adding constraints for np(1-wp)=vpp - eq(5) .. n(p) will be zero for not original iti");
+        for(int i = 0; i < maxOriginalItinerary; i++) {
+            int n_p = itineraryDetailsMap.get(i).numberOfPassengersInOriginalIt;
+            IloLinearNumExpr ws = cplex.linearNumExpr();
+            ws.addTerm(w[i][itineraryDetailsMap.get(i).originalIndex], n_p);
+            ws.addTerm(v[i][itineraryDetailsMap.get(i).originalIndex], 1);
+            cplex.addEq(ws, n_p);
+        }
+
+        logger.info("Adding constraints for capacity - eq(6) and eq (8)");
+        for(int i = 0; i < f; i++) {
+            IloLinearNumExpr ws = cplex.linearNumExpr();
+            Map<Integer, List<Integer>> itinenaryIndexMap = network.thetaDetailsMap.get(i);
+            for (Map.Entry<Integer, List<Integer>> entry: itinenaryIndexMap.entrySet()) {
+                Integer itiNum = entry.getKey();
+
+                for(Integer itiVal : entry.getValue()) {
+                    ws.addTerm(v[itiNum][itiVal],1); //for capacity
+
+                    IloLinearNumExpr ws8 = cplex.linearNumExpr(); //constraint 8
+                    //System.out.println(i + " used " + Arrays.toString(itineraryDetailsMap.get(itiNum).paths.get(itiVal).get(0))
+                    //        + " " + Arrays.toString(itineraryDetailsMap.get(itiNum).paths.get(itiVal).get(1)));
+                    ws8.addTerm(z[i], 1);
+                    ws8.addTerm(w[itiNum][itiVal], -1);
+                    cplex.addLe(ws8, 0);
+                }
+            }
+            int numCopies = network.counterMap.get(i);
+            for (int j = 0; j < numCopies;j++) {
+                ws.addTerm(x[i][j], -1*getCapacity(network, i, j));
+            }
+            cplex.addLe(ws, 0); //capacity constraint
+        }
+        logger.info("Creating vpr=np - eq(7) constraints");
+
+        //Adding constraints for vpr=np - eq(7)
+        for(int i = 0; i < maxOriginalItinerary; i++) {
+            int n_p = itineraryDetailsMap.get(i).numberOfPassengersInOriginalIt;
+            IloLinearNumExpr ws = cplex.linearNumExpr();
+            for(int j =0; j < itineraryDetailsMap.get(i).paths.size(); j++) {
+                ws.addTerm(v[i][j],1);
+            }
+            cplex.addEq(ws,n_p);
+        }
+
+
+    }
+
+    /**
+     * Adding the passenger constraints here
+     * @throws IloException
+     */
+    public void addObjPassenger() throws IloException{
         //Adding the term pi_pr * v_pr
         for (int p=0; p<maxOriginalItinerary; p++) {
             for (int r = 0; r < itineraryDetailsMap.get(p).paths.size(); r++) {
@@ -512,9 +527,7 @@ public class OptimizationAllScenario {
             }
 
         }
-
     }
-
     public int solveModel(Map<String, String> configMap, NetworkForDisruptionForAllScenarios network) throws IloException, IOException{
 
         if (network.arcs.size() == 0) {
