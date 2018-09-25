@@ -36,34 +36,18 @@ public class RobustMainForAllScenarios {
 
                 int max_holding = Integer.parseInt(config.get("max_holdingTime"));
                 int intv_holding = Integer.parseInt(config.get("holding_interval"));
-                //the maximum we are willing to hold
-                NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, max_holding, intv_holding);
-                orgNetwork.readTopSortedNetwork();
-                orgNetwork.loadItinerary(); //calculate the itinerary
 
-                int numOfConnectionArcs0 = orgNetwork.getTotalNumConnArcs();
-                logger.info("numConnArcsRobust0=" + numOfConnectionArcs0);
+                int solveResult = runModel(config, max_holding, intv_holding);
 
-                OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
-                        orgNetwork);
-                optimizationAllScenario.addObjCon(config, orgNetwork);
-
-                try {
-                    int solveResult = optimizationAllScenario.solveModel(config, orgNetwork);
-                    if (solveResult == 0) {
-                        flagSolve = false;
-                        keepRunning = false;
-                    } else {
-                        count = count + 1;
-                        Integer newMax = initialMaxHolding * count;
-                        config.put("max_holdingTime", newMax.toString());
-                        Integer newIntv = initialHoldingTime * count;
-                        //config.put("holding_interval", newIntv.toString());
-                    }
-                } catch (IloException e) {
-                    e.printStackTrace();
-                } catch (IOException e) {
-                    e.printStackTrace();
+                if (solveResult == 0) {
+                    flagSolve = false;
+                    keepRunning = false;
+                } else {
+                    count = count + 1;
+                    Integer newMax = initialMaxHolding * count;
+                    config.put("max_holdingTime", newMax.toString());
+                    Integer newIntv = initialHoldingTime * count;
+                    //config.put("holding_interval", newIntv.toString());
                 }
 
                 long endall = System.currentTimeMillis();
@@ -76,6 +60,27 @@ public class RobustMainForAllScenarios {
         }
     }
 
+    public static int runModel(Map config, int max_holding, int intv_holding) throws IOException, IloException{
+        NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, max_holding, intv_holding);
+        orgNetwork.readTopSortedNetwork();
+        orgNetwork.loadItinerary(); //calculate the itinerary
+
+        int numOfConnectionArcs0 = orgNetwork.getTotalNumConnArcs();
+        logger.info("numConnArcsRobust0=" + numOfConnectionArcs0);
+
+        OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
+                orgNetwork);
+        optimizationAllScenario.addObjCon(config, orgNetwork);
+        int solveResult = 0;
+        try {
+            solveResult = optimizationAllScenario.solveModel(config, orgNetwork);
+        } catch (IloException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return solveResult;
+    }
 
     public static Map<String, String> parseFile(String fileLocation) {
         Map < String, String > mapOfConfig = new HashMap<String, String>();

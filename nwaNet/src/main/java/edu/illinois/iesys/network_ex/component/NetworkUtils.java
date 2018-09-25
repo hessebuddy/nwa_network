@@ -262,33 +262,48 @@ public class NetworkUtils {
     }
 
     public static Set<String> populateNodesOrg(List<Node> nodeList, String tailNumber, List<String> snFileLines,
-                                               Map<String, Integer> originListMap, Map<String, String> configMap) {
-                    Set<String> snTails = new HashSet<>();
-                    for(String line1: snFileLines) {
-                        Node sn = new Node();
-                        String[] temp = line1.trim().split("\\s*,\\s*");
-                        sn.arcNumber = Integer.parseInt(temp[0]);
-                        sn.nodenum = Integer.parseInt(temp[2]);
-                        sn.loc = temp[3];
-                        sn.time =Integer.parseInt(temp[4]);
-                        sn.aircraftTypeNode = temp[5];
-                        sn.tailNumber = temp[6];
-                        sn.flagSn = 1;
-                        if (sn.tailNumber.equals(tailNumber) && originListMap.containsKey(tailNumber + ":" + sn.loc)) {
-                            if (originListMap.get(tailNumber + ":" + sn.loc) + Integer.parseInt(configMap.get("max_of_max_holdingTime"))*60 < sn.time) {
-                                configMap.put(tailNumber+":" + sn.loc, tailNumber+":" + sn.loc);
-                            }
+                                               Map<String, Integer> originListMap, Map<String, String> configMap,  Map<String, Map<String,NavigableMap<Integer,Integer>>> fleetNonAvailabilityMap) {
+        Set<String> snTails = new HashSet<>();
+        for(String line1: snFileLines) {
+            Node sn = new Node();
+            String[] temp = line1.trim().split("\\s*,\\s*");
+            sn.arcNumber = Integer.parseInt(temp[0]);
+            sn.nodenum = Integer.parseInt(temp[2]);
+            sn.loc = temp[3];
+            sn.time =Integer.parseInt(temp[4]);
+            sn.aircraftTypeNode = temp[5];
+            sn.tailNumber = temp[6];
+            sn.flagSn = 1;
+            if (sn.tailNumber.equals(tailNumber) && originListMap.containsKey(tailNumber + ":" + sn.loc)) {
+                if (originListMap.get(tailNumber + ":" + sn.loc) + Integer.parseInt(configMap.get("max_of_max_holdingTime"))*60 < sn.time) {
+                    configMap.put(tailNumber+":" + sn.loc, tailNumber+":" + sn.loc);
+                }
 
-                            if(configMap.get("removeTail") != null  && configMap.get("removeTail").equals("true")  && configMap.get(tailNumber + ":" + sn.loc) != null) {
-                                continue;
+                if(configMap.get("removeTail") != null  && configMap.get("removeTail").equals("true")  && configMap.get(tailNumber + ":" + sn.loc) != null) {
+                    continue;
+                }
+                //    && originListMap.get(tailNumber + ":" + sn.loc) + Integer.parseInt(configMap.get("max_of_max_holdingTime"))*60 >= sn.time) {
+                boolean addSn = true;
+                Map<String, NavigableMap<Integer, Integer>> internal1 = fleetNonAvailabilityMap.get(sn.aircraftTypeNode);
+                if (internal1 != null) {
+                    NavigableMap interal2 = internal1.get(sn.loc);
+                    if (interal2 != null) {
+                        Map.Entry<Integer, Integer> entry = interal2.floorEntry(sn.time);
+                        if (entry != null) {
+                            if (sn.time <= entry.getValue()) {
+                                addSn = false;
                             }
-                            //    && originListMap.get(tailNumber + ":" + sn.loc) + Integer.parseInt(configMap.get("max_of_max_holdingTime"))*60 >= sn.time) {
-                            snTails.add(tailNumber);
-                            logger.debug("Creating origin node for " + sn.loc + " for time " + sn.time + " for tail " + sn.tailNumber);
-                            nodeList.add(sn);
                         }
-
                     }
+                }
+                if (addSn) {
+                    snTails.add(tailNumber);
+                    logger.debug("Creating origin node for " + sn.loc + " for time " + sn.time + " for tail " + sn.tailNumber);
+                    nodeList.add(sn);
+                }
+            }
+
+        }
         return snTails;
     }
 

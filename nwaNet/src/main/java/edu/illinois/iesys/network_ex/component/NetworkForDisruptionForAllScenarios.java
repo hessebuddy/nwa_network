@@ -453,7 +453,7 @@ public class NetworkForDisruptionForAllScenarios {
             for(String tail:tailSet) {
                 NWa newNWa = new NWa(tail, orginalArcsAllFleetTypes , flightLegOriginsMap, ciMap, fpMap,
                         counterMap,fileWriterForConnectionArcs, new ArrayList<TopNetworkArc>(dnInputMap.values()),
-                        snFileLines, configMap);
+                        snFileLines, configMap, fleetNonAvailabilityMap);
                 tailNWaMap.put(tail, newNWa);
             }
         }
