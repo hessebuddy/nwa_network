@@ -57,7 +57,7 @@ public class OptimizationAllScenario {
         //cplex.setParam(IloCplex.Param.TimeLimit, 600); //  seconds
 //        cplex.setParam(IloCplex.Param.NodeAlgorithm,1);
         cplex.setParam(IloCplex.IntParam.DPriInd, 2);
-        /* IloCplex.Param.RootAlgorithm : 0 let CPLEX choose; default, 1	Primal simplex, 2	Dual simplex, 3 Network simplex, 4	Barrier, 5	Sifting,
+        /* IloCplex.Param.RootAlgorithm : 0 let CPLEX choose; default, 1   Primal simplex, 2  Dual simplex, 3 Network simplex, 4 Barrier, 5 Sifting,
         6 Concurrent (Dual, Barrier, and Primal in opportunistic parallel mode; Dual and Barrier in deterministic parallel mode)*/
         //cplex.setParam(IloCplex.Param.RootAlgorithm, 0);
         //cplex.setParam(IloCplex.Param.MIP.Strategy.NodeSelect, 0);
@@ -222,6 +222,9 @@ public class OptimizationAllScenario {
             }
             IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
             int numCopies = network.counterMap.get(i);
+            if(i == 35 ) {
+                System.out.println(i + " " + numCopies + " " + scenarioIndex);
+            }
             for (int j = 0; j < numCopies; j++) {
                 if((start_time < network.arcs.get(i).origTimeOfOriginalArc) &&
                         (network.arcs.get(i).origTimeOfOriginalArc<=inter_time)) {
@@ -623,7 +626,7 @@ public class OptimizationAllScenario {
                                         resultArc.arc1.orig_time + "," + resultArc.arc1.dest_time + "," + resultArc.arc1.airType + "," + tailUsed);
                                 bwResult.write("\n");
                             }
-                       }
+                        }
                     }
 
                 }

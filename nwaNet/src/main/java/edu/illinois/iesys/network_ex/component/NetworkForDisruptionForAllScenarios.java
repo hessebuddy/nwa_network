@@ -93,8 +93,8 @@ public class NetworkForDisruptionForAllScenarios {
     public void setTotalNumConnArcs(int totalNumConnArcs) {
         this.totalNumConnArcs = totalNumConnArcs;
     }
-    public int readTopSortedNetwork(int scenarioRead) throws IOException {
 
+    public int readTopSortedNetwork(int scenarioRead, List<Integer> interList, List<Integer> interList2) throws IOException {
         FileReader fpSn = null;
         try {
             logger.info("reading for creating sn nodes " + configMap.get("input_dir") +
@@ -205,8 +205,8 @@ public class NetworkForDisruptionForAllScenarios {
             readNewCiFile = false;
             if(configMap.get("fleet_type").equals("TypeA320")) {
                 readNewCiFile = true;
-                    ciMap = NetworkUtils.getCiMap(configMap);
-                    fpMap = NetworkUtils.getFPMap(configMap);
+                ciMap = NetworkUtils.getCiMap(configMap);
+                fpMap = NetworkUtils.getFPMap(configMap);
 
             }
             /**
@@ -244,10 +244,10 @@ public class NetworkForDisruptionForAllScenarios {
         }
 
         // read flight schedule input
-		/*
-		 * This loop is used to populate the variables of the arcs nodes and
-		 * flight legs 1 4 203 MSY 253 IAH 985 1095 1
-		 */
+        /*
+         * This loop is used to populate the variables of the arcs nodes and
+         * flight legs 1 4 203 MSY 253 IAH 985 1095 1
+         */
         try {
             String line;
             while ((line = br.readLine()) != null){
@@ -276,11 +276,11 @@ public class NetworkForDisruptionForAllScenarios {
                     f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
                     //System.out.println("f_leg's delay:" + f_leg.delay1);
                 } else if(scenarioRead > 0 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
-                        (f_leg.dept_t <= Integer.parseInt(configMap.get("inter_time")))) {
+                        (f_leg.dept_t <= interList.get(scenario))) {
                     f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
                     //System.out.println("f_leg's delay:" + f_leg.delay1);
-                } else if ( scenarioRead > 0 && (Integer.parseInt(configMap.get("inter_time")) < f_leg.dept_t) &&
-                        (f_leg.dept_t <= Integer.parseInt(configMap.get("inter_time_2nd")) ) ) {
+                } else if ( scenarioRead > 0 && (interList.get(scenario) < f_leg.dept_t) &&
+                        (f_leg.dept_t <= interList2.get(scenario) ) ) {
                     if(f_leg.org.equals("LGA") ) {
                         for(int i=0; i<timeList.size()-1; i++) {
                             if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
@@ -348,7 +348,7 @@ public class NetworkForDisruptionForAllScenarios {
                     }
 
 
-                } else if ( scenarioRead > 0 && (Integer.parseInt(configMap.get("inter_time_2nd")) < f_leg.dept_t)) {
+                } else if ( scenarioRead > 0 && (interList2.get(scenario) < f_leg.dept_t)) {
                     f_leg.delay1 = 0;
                 }
 
@@ -452,7 +452,7 @@ public class NetworkForDisruptionForAllScenarios {
                 NWa newNWa = new NWa(tail, topNetworkArcList , flightLegOriginsMap, ciMap, fpMap,
                         counterMap,fileWriterForConnectionArcs, new ArrayList<TopNetworkArc>(dnInputMap.values()),
                         snFileLines, configMap);
-                        tailNWaMap.put(tail, newNWa);
+                tailNWaMap.put(tail, newNWa);
             }
         }
         try {
@@ -495,7 +495,7 @@ public class NetworkForDisruptionForAllScenarios {
                     logger.debug("type: " + airType + " " + tailSet);
                 }
         }
-     return 1;
+        return 1;
     }
 
 
