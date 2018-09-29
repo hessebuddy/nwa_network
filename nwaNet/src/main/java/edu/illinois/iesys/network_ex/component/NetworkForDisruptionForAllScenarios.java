@@ -274,7 +274,10 @@ public class NetworkForDisruptionForAllScenarios {
                     f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
                     //System.out.println("f_leg's delay:" + f_leg.delay1);
                 } else if ( scenarioRead >= 0 && interList2.get(scenario) < f_leg.dept_t) {
-                    f_leg.delay1 = 0;
+                    //f_leg.delay1 = 0;
+                    //every where same delay
+                    f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
+
                 }
 
                 logger.debug("delay:" +f_leg.delay1);
