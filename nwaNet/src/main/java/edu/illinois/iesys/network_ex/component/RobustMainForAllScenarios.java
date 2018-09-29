@@ -5,7 +5,9 @@ import org.apache.log4j.Logger;
 
 import java.io.*;
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class RobustMainForAllScenarios {
@@ -14,11 +16,27 @@ public class RobustMainForAllScenarios {
     public static void main(String[] args) throws IOException, IloException {
         boolean flagSolve = true;
         boolean keepRunning = true;
-        int maxIteration = 4;
+        int maxIteration = 5;
         Map<String, String> config = null;
         int count = 0;
         if (args.length > 0) {
             config = parseFile(args[0]);
+        }
+        String listOfInterOne = config.get("inter_times");
+        String[] listOfInter1 = listOfInterOne.split(",");
+        List<Integer> interList = new ArrayList();
+        interList.add(Integer.parseInt(args[1])); //adding start time as intertime 1 for first scenario
+        for (int j = 0; j < listOfInter1.length; j++) {
+            interList.add(Integer.parseInt(listOfInter1[j]));
+            System.out.println("Adding " + Integer.parseInt(listOfInter1[j]));
+        }
+
+        String listOfInterTwo = config.get("inter_times2");
+        String[] listOfInter2 = listOfInterTwo.split(",");
+        List<Integer> interList2 = new ArrayList();
+        interList2.add(Integer.parseInt(args[2])); // adding inter time as inter2 for first scenario
+        for (int j = 0; j < listOfInter2.length; j++) {
+            interList2.add(Integer.parseInt(listOfInter2[j]));
         }
         Integer initialMaxHolding = Integer.parseInt(config.get("max_holdingTime"));
         Integer initialHoldingTime = Integer.parseInt(config.get("holding_interval"));
@@ -32,32 +50,32 @@ public class RobustMainForAllScenarios {
 
                 config.put("start_time", args[1]);
                 config.put("inter_time", args[2]);
-                config.put("inter_time_2nd", args[3]);
-                config.put("end_time", args[4]);
+                config.put("end_time", args[3]);
 
                 int max_holding = Integer.parseInt(config.get("max_holdingTime"));
                 int intv_holding = Integer.parseInt(config.get("holding_interval"));
                 //the maximum we are willing to hold
                 NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, 0, max_holding, intv_holding);
-                orgNetwork.readTopSortedNetwork();
+                orgNetwork.readTopSortedNetwork(0, interList, interList2);
 
                 //to check num of connection arcs for each scenario
                 int numOfConnectionArcs0 = orgNetwork.getTotalNumConnArcs();
                 logger.info("numConnArcsRobust0=" + numOfConnectionArcs0);
+                int newNumScenario = listOfInter1.length;
 
                 OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
-                        orgNetwork, Integer.parseInt(config.get("num_scenario")));
+                        orgNetwork, newNumScenario);
                 optimizationAllScenario.addObjCon(config, orgNetwork, 0);
                 //sceanrio as a key and corresponding network as a value
                 Map<Integer, NetworkForDisruptionForAllScenarios> networkMap =
                         new HashMap<Integer, NetworkForDisruptionForAllScenarios>();
 
                 NetworkForDisruptionForAllScenarios network1;
-                for (int i = 1; i < Integer.parseInt(config.get("num_scenario")); i++) {
+                for (int i = 1; i < newNumScenario; i++) {
                     int scenario = i;
 
                     network1 = new NetworkForDisruptionForAllScenarios(config, scenario, max_holding, intv_holding);
-                    network1.readTopSortedNetwork();
+                    network1.readTopSortedNetwork(0, interList, interList2);
                     //to check num of connection arcs for each scenario
                     int numOfConnectionArcs = network1.getTotalNumConnArcs();
                     logger.info("numConnArcsRobust=" + numOfConnectionArcs);
@@ -91,6 +109,31 @@ public class RobustMainForAllScenarios {
                 }
 
                 long endall = System.currentTimeMillis();
+
+
+                //printing results
+                File fileout = new File(orgNetwork.configMap.get("fleet_type")+
+                        File.separator + orgNetwork.configMap.get("output_dir_name") +File.separator+ "newCosts.txt");
+                FileOutputStream fos = null;
+                try {
+                    fos = new FileOutputStream(fileout);
+                } catch (FileNotFoundException e) {
+                    e.printStackTrace();
+                }
+                //write sn
+                BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(fos));
+                for (int sc = 0; sc < newNumScenario; sc++) {
+                    //to check num of connection arcs for each scenario
+                    print_costs(orgNetwork, optimizationAllScenario,
+                            sc, 0, interList, interList2, bw);
+
+                    // TODO Auto-generated method stub
+
+                }
+                optimizationAllScenario.cplex.end();
+                bw.flush();
+                bw.close();
+
                 logger.info("Total time for running the program : " + (endall - startall) / (1000) + " secs");
 
             }
@@ -99,6 +142,55 @@ public class RobustMainForAllScenarios {
             config.put("removeTail", "true");
         }
     }
+
+    public static void print_costs(NetworkForDisruptionForAllScenarios network,
+                                   OptimizationAllScenario optimizationAllScenario,
+                                   int scenarioIndex,
+                                   int realSc, List<Integer> inter1, List<Integer> inter2, BufferedWriter bw)
+            throws IloException, IOException {
+        final int f = network.number_of_flightlegs;
+
+        double cost = 0.0;
+        double costTotal = 0.0;
+        for (int ii = 0; ii < f; ii++) {
+            if (network.counterMap.get(ii) == null) {
+                continue;
+            }
+            if (inter1.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc) {
+                costTotal += optimizationAllScenario.cost_cancel[ii][scenarioIndex] *
+                        optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][scenarioIndex]);
+            }
+
+            if ((inter2.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc)) {
+                cost += optimizationAllScenario.cost_cancel[ii][scenarioIndex] *
+                        optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][scenarioIndex]);
+            }
+
+            int numCopies = network.counterMap.get(ii);
+            for (int j = 0; j < numCopies; j++) {
+                if (inter1.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc) {
+                    costTotal += (optimizationAllScenario.cost_fuel[ii][j][scenarioIndex]
+                            + optimizationAllScenario.cost_delay[ii][j][scenarioIndex]
+                            + optimizationAllScenario.cost_swap[ii][j][scenarioIndex])
+                            * optimizationAllScenario.getXValue(ii, j, scenarioIndex);
+                }
+                if (inter2.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc) {
+                    cost += (optimizationAllScenario.cost_fuel[ii][j][scenarioIndex]
+                            + optimizationAllScenario.cost_delay[ii][j][scenarioIndex]
+                            + optimizationAllScenario.cost_swap[ii][j][scenarioIndex])
+                            * optimizationAllScenario.getXValue(ii, j, scenarioIndex);
+                }
+            }
+        }
+
+        bw.write("For scenario "
+                + realSc + " ["+ inter1.get(scenarioIndex) +","+ network.configMap.get("end_time")
+                + "] " + costTotal + " ["+ inter2.get(scenarioIndex) +","+ network.configMap.get("end_time")
+                + "] =  " + cost);
+        bw.write("\n");
+
+    }
+
 
 
     public static Map<String, String> parseFile(String fileLocation) {
@@ -127,11 +219,11 @@ public class RobustMainForAllScenarios {
                 mapOfConfig.put(mcKey, mcValue);
             }
 
-    } catch (IOException e) {
-        System.out.println("File opening error " + e);
-    }
+        } catch (IOException e) {
+            System.out.println("File opening error " + e);
+        }
 
-    return mapOfConfig;
+        return mapOfConfig;
     }
 
 }
