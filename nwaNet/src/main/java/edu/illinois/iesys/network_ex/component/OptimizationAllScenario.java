@@ -385,7 +385,7 @@ public class OptimizationAllScenario {
             }
             if((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
                     (network.arcs.get(ii).origTimeOfOriginalArc<=inter_time)){
-                objectiveFunction.addTerm(cost_cancel[ii][0], z[ii][0]);
+                objectiveFunction.addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
             } else if(inter_time <network.arcs.get(ii).origTimeOfOriginalArc) {
                 if (scenarioIndex == 0) {
                     objectiveFunction.addTerm(numScenario * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
