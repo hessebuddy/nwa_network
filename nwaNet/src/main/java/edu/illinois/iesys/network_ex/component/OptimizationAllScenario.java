@@ -183,11 +183,12 @@ public class OptimizationAllScenario {
     }
 
 
-    public void addObjCon(Map<String, String> configMap, NetworkForDisruptionForAllScenarios network, int scenarioIndex)
+    public void addObjCon(Map<String, String> configMap, NetworkForDisruptionForAllScenarios network,
+                          int scenarioIndex, List<Integer> interList)
             throws IloException, IOException {
         FileReader fp = null;
         final int f = network.number_of_flightlegs; //# of flight legs
-
+        int start_time = Integer.parseInt(configMap.get("start_time"));
         //final int numScenario = networkMap.size();
         int numScenario = Integer.parseInt(configMap.get("num_scenario"));
         logger.info("Creating the first constraints");
@@ -196,8 +197,12 @@ public class OptimizationAllScenario {
             IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
             int numCopies = network.counterMap.get(i);
             for (int j = 0; j < numCopies; j++) {
-                sumOfxz.addTerm(1, x[i][j][scenarioIndex]);
-            }
+                if((start_time < network.arcs.get(i).origTimeOfOriginalArc) &&
+                        (network.arcs.get(i).origTimeOfOriginalArc<=interList.get(scenarioIndex))) {
+                    sumOfxz.addTerm(1, x[i][j][0]);
+                } else {
+                    sumOfxz.addTerm(1, x[i][j][scenarioIndex]);
+                }            }
             sumOfxz.addTerm(1, z[i][scenarioIndex]);
             cplex.addEq(sumOfxz, 1);
         }
@@ -328,15 +333,6 @@ public class OptimizationAllScenario {
             logger.info("deleted connection directory ");
         }
 
-        //get the intertimes again
-        String listOfInterOne = configMap.get("inter_times");
-        String[] listOfInter1 = listOfInterOne.split(",");
-        List<Integer> interList = new ArrayList();
-        interList.add(Integer.parseInt(configMap.get("start_time")));
-        for (int i = 0; i < listOfInter1.length; i++) {
-            interList.add(Integer.parseInt(listOfInter1[i]));
-        }
-        //end of getting inter times
 
 
         for (int ii = 0; ii < f; ii++) {
