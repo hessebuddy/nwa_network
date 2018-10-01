@@ -195,7 +195,9 @@ public class OptimizationAllScenario {
     }
 
 
-    public void addObjCon(Map<String, String> configMap, NetworkForDisruptionForAllScenarios network, int scenarioIndex)
+    public void addObjCon(Map<String, String> configMap,
+                          NetworkForDisruptionForAllScenarios network, int scenarioIndex,
+                          List<Integer> interList, List<Integer> interList2)
             throws IloException, IOException {
         FileReader fp = null;
         Map<String, List<String>> snMap = new HashMap<>();
@@ -203,17 +205,13 @@ public class OptimizationAllScenario {
         int start_time = Integer.parseInt(configMap.get("start_time"));
         int inter_time =Integer.parseInt(configMap.get("inter_time"));
 
-        //get the intertimes again
-        String listOfInterOne = configMap.get("inter_times");
-        String[] listOfInter1 = listOfInterOne.split(",");
-        List<Integer> interList = new ArrayList();
-        for (int i = 0; i < listOfInter1.length; i++) {
-            interList.add(Integer.parseInt(listOfInter1[i]));
-        }
+
         //end of getting inter times
 
         //final int numScenario = networkMap.size();
-        int numScenario = 1+(Integer.parseInt(configMap.get("num_scenario"))-1)*interList.size();
+        int numScenario = interList.size();
+
+        //int numScenario = Integer.parseInt(configMap.get("num_scenario"));
         logger.info("Creating the first constraints");
         //1st constraint
         for (int i = 0; i < f; i++) {
@@ -222,12 +220,9 @@ public class OptimizationAllScenario {
             }
             IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
             int numCopies = network.counterMap.get(i);
-            if(i == 35 ) {
-                System.out.println(i + " " + numCopies + " " + scenarioIndex);
-            }
             for (int j = 0; j < numCopies; j++) {
                 if((start_time < network.arcs.get(i).origTimeOfOriginalArc) &&
-                        (network.arcs.get(i).origTimeOfOriginalArc<=inter_time)) {
+                        (network.arcs.get(i).origTimeOfOriginalArc<=interList.get(scenarioIndex))) {
                     sumOfxz.addTerm(1, x[i][j][0]);
                 } else {
                     sumOfxz.addTerm(1, x[i][j][scenarioIndex]);
@@ -384,7 +379,7 @@ public class OptimizationAllScenario {
                 continue;
             }
             if((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
-                    (network.arcs.get(ii).origTimeOfOriginalArc<=inter_time)){
+                    (network.arcs.get(ii).origTimeOfOriginalArc<=interList.get(scenarioIndex))){
                 objectiveFunction.addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
             } else if(inter_time <network.arcs.get(ii).origTimeOfOriginalArc) {
                 if (scenarioIndex == 0) {
@@ -396,10 +391,10 @@ public class OptimizationAllScenario {
             int numCopies = network.counterMap.get(ii);
             for (int j = 0; j < numCopies; j++) {
                 if((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
-                        (network.arcs.get(ii).origTimeOfOriginalArc<=inter_time)){
+                        (network.arcs.get(ii).origTimeOfOriginalArc<=interList.get(scenarioIndex))){
                     objectiveFunction.addTerm((cost_fuel[ii][j][0] + cost_delay[ii][j][0] + cost_swap[ii][j][0]), x[ii][j][0]);
 
-                }else if(scenarioIndex == 0 || interList.get((scenarioIndex-1)%interList.size()) <network.arcs.get(ii).origTimeOfOriginalArc) {
+                }else if(scenarioIndex == 0 || interList.get(scenarioIndex) <network.arcs.get(ii).origTimeOfOriginalArc) {
                     if (scenarioIndex == 0) {
                         objectiveFunction.addTerm(numScenario*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
                                 + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
@@ -455,14 +450,10 @@ public class OptimizationAllScenario {
         //get the intertimes again
         String listOfInterOne = configMap.get("inter_times");
         String[] listOfInter1 = listOfInterOne.split(",");
-        List<Integer> interList = new ArrayList();
-        for (int i = 0; i < listOfInter1.length; i++) {
-            interList.add(Integer.parseInt(listOfInter1[i]));
-        }
         //end of getting inter times
 
         //final int numScenario = networkMap.size();
-        int numScenario = 1+(Integer.parseInt(configMap.get("num_scenario"))-1)*interList.size();
+        int numScenario = 1+(Integer.parseInt(configMap.get("num_scenario"))-1)*listOfInter1.length;
         final int f = network.maxOriginalArcNumber+1;
         Map<String, List<String>> snMap = new HashMap<>();
         int start_time = Integer.parseInt(configMap.get("start_time"));

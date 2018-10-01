@@ -74,7 +74,7 @@ public class RobustMainForAllScenarios {
 
                 OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
                         orgNetwork, newNumScenario);
-                optimizationAllScenario.addObjCon(config, orgNetwork, 0);
+                optimizationAllScenario.addObjCon(config, orgNetwork, 0, interList, interList2);
                 //sceanrio as a key and corresponding network as a value
                 Map<Integer, NetworkForDisruptionForAllScenarios> networkMap =
                         new HashMap<Integer, NetworkForDisruptionForAllScenarios>();
@@ -85,14 +85,14 @@ public class RobustMainForAllScenarios {
                     int scenario = i;
 
                     network1 = new NetworkForDisruptionForAllScenarios(config, scenario, max_holding, intv_holding);
-                    network1.readTopSortedNetwork((i - 1) / interList.size() + 1, interList, interList2);
+                    network1.readTopSortedNetwork((i - 1) / listOfInter1.length + 1, interList, interList2);
                     globalArcCount += orgNetwork.totalNumberOfArcsIncludingCopies;
                     //to check num of connection arcs for each scenario
                     int numOfConnectionArcs = network1.getTotalNumConnArcs();
                     logger.info("numConnArcsRobust=" + numOfConnectionArcs);
 
                     long start = System.currentTimeMillis();
-                    optimizationAllScenario.addObjCon(config, network1, scenario);
+                    optimizationAllScenario.addObjCon(config, network1, scenario, interList, interList2);
                     long end = System.currentTimeMillis();
                     logger.info("Total time to add scenario " + scenario + " : " + (end - start) / (1000) + " secs");
 
@@ -135,8 +135,8 @@ public class RobustMainForAllScenarios {
                 for (int sc = 1; sc < newNumScenario; sc++) {
                     //to check num of connection arcs for each scenario
                     print_costs(orgNetwork, optimizationAllScenario,
-                            sc, (newNumScenario - 1) / interList.size() + 1, interList, interList2, bw);
-
+                            sc, (sc - 1) / listOfInter1.length + 1, interList, interList2, bw);
+                    //(newNumScenario - 1) / interList.size()
                     // TODO Auto-generated method stub
 
                 }
