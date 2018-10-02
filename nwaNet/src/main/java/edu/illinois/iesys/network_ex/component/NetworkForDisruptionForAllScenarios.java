@@ -300,7 +300,7 @@ public class NetworkForDisruptionForAllScenarios {
                     //System.out.println("f_leg's delay:" + f_leg.delay1);
                 } else if ( scenarioRead > 0 && (interList.get(scenario) < f_leg.dept_t) &&
                         (f_leg.dept_t <= interList2.get(scenario) ) ) {
-                    f_leg.delay1 = Double.parseDouble(splitValues[14 + scenarioMapping.get(scenario)]);
+                    f_leg.delay1 = Double.parseDouble(splitValues[14 + scenarioMapping.get(scenarioRead)]);
 
 
                 } else if ( scenarioRead > 0 && (interList2.get(scenario) < f_leg.dept_t)) {
