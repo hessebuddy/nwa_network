@@ -302,23 +302,23 @@ public class OptimizationAllScenario {
                         if (node.flight_tail == 1) {
 
                             if((start_time< network.arcs.get(index3).origTimeOfOriginalArc) &&
-                                    (network.arcs.get(index3).origTimeOfOriginalArc<=inter_time)){
+                                    (network.arcs.get(index3).origTimeOfOriginalArc<=interList.get(scenarioIndex))){
                                 logger.trace("1.if: x[" + index3 + "][" + index4 + "]["+0+"]added to the outgoing org time " +
                                         network.arcs.get(index3).origTimeOfOriginalArc);
                                 sumOfyx.addTerm(-1, x[index3][index4][0]);
 
-                            }else if(inter_time <network.arcs.get(index3).origTimeOfOriginalArc ) {
+                            }else if(interList.get(scenarioIndex) <network.arcs.get(index3).origTimeOfOriginalArc ) {
                                 logger.trace("2.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the outgoing time "
                                         + network.arcs.get(index3).origTimeOfOriginalArc);
                                 sumOfyx.addTerm(-1, x[index3][index4][scenarioIndex]);
                             }
                         } else {
                             if((start_time < network.arcs.get(index3).origTimeOfOriginalArc) &&
-                                    (network.arcs.get(index3).origTimeOfOriginalArc<=inter_time)){
+                                    (network.arcs.get(index3).origTimeOfOriginalArc<=interList.get(scenarioIndex))){
                                 logger.trace("3.if: x[" + index3 + "][" + index4 + "]["+0+"]added to the incoming");
                                 sumOfyx.addTerm(1, x[index3][index4][0]);
 
-                            }else if(inter_time<network.arcs.get(index3).origTimeOfOriginalArc) {
+                            }else if(interList.get(scenarioIndex)<network.arcs.get(index3).origTimeOfOriginalArc) {
                                 logger.trace("4.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the incoming");
                                 sumOfyx.addTerm(1, x[index3][index4][scenarioIndex]);
                             }
@@ -385,7 +385,7 @@ public class OptimizationAllScenario {
                 if (scenarioIndex == 0) {
                     objectiveFunction.addTerm(numScenario * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                 } else {
-                    objectiveFunction.addTerm((numScenario / (numScenarioOrg - 1)) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+                    objectiveFunction.addTerm((numScenario / (numScenario - 1)) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                 }
             }
             int numCopies = network.counterMap.get(ii);
@@ -399,7 +399,7 @@ public class OptimizationAllScenario {
                         objectiveFunction.addTerm(numScenario*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
                                 + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
                     } else {
-                        objectiveFunction.addTerm((numScenario/(numScenarioOrg-1))*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
+                        objectiveFunction.addTerm((numScenario/(numScenario-1))*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
                                 + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
                     }
                 }
