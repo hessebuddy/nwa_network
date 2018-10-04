@@ -92,7 +92,11 @@ public class RobustMainForAllScenarios {
                     logger.info("numConnArcsRobust=" + numOfConnectionArcs);
 
                     long start = System.currentTimeMillis();
-                    optimizationAllScenario.addObjCon(config, network1, scenario, interList, interList2);
+                    try {
+                        optimizationAllScenario.addObjCon(config, network1, scenario, interList, interList2);
+                    } catch (IloException e) {
+                        e.printStackTrace();
+                    }
                     long end = System.currentTimeMillis();
                     logger.info("Total time to add scenario " + scenario + " : " + (end - start) / (1000) + " secs");
 
@@ -113,6 +117,7 @@ public class RobustMainForAllScenarios {
                         //config.put("holding_interval", newIntv.toString());
                     }
                 } catch (IloException e) {
+                    optimizationAllScenario.cplex.end();
                     e.printStackTrace();
                 } catch (IOException e) {
                     e.printStackTrace();
@@ -131,14 +136,18 @@ public class RobustMainForAllScenarios {
                 }
                 //write sn
                 BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(fos));
-                print_costs_org(orgNetwork, optimizationAllScenario, bw);
-                for (int sc = 1; sc < newNumScenario; sc++) {
-                    //to check num of connection arcs for each scenario
-                    print_costs(orgNetwork, optimizationAllScenario,
-                            sc, (sc - 1) / listOfInter1.length + 1, interList, interList2, bw);
-                    //(newNumScenario - 1) / interList.size()
-                    // TODO Auto-generated method stub
+                try {
+                    print_costs_org(orgNetwork, optimizationAllScenario, bw);
+                    for (int sc = 1; sc < newNumScenario; sc++) {
+                        //to check num of connection arcs for each scenario
+                        print_costs(orgNetwork, optimizationAllScenario,
+                                sc, (sc - 1) / listOfInter1.length + 1, interList, interList2, bw);
+                        //(newNumScenario - 1) / interList.size()
+                        // TODO Auto-generated method stub
 
+                    }
+                } catch (IloException e) {
+                    e.printStackTrace();
                 }
                 optimizationAllScenario.cplex.end();
                 bw.flush();
