@@ -204,6 +204,7 @@ public class OptimizationAllScenario {
                     sumOfxz.addTerm(1, x[i][j][scenarioIndex]);
                 }
             }
+
             sumOfxz.addTerm(1, z[i][scenarioIndex]);
             cplex.addEq(sumOfxz, 1);
         }
