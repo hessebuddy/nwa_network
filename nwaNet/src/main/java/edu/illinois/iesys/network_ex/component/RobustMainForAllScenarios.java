@@ -152,10 +152,16 @@ public class RobustMainForAllScenarios {
 
         double cost = 0.0;
         double costTotal = 0.0;
+        double cost1st = 0.0;
         for (int ii = 0; ii < f; ii++) {
             if (network.counterMap.get(ii) == null) {
                 continue;
             }
+            /*if (Integer.parseInt(network.configMap.get("start_time")) < network.arcs.get(ii).origTimeOfOriginalArc
+                    && network.arcs.get(ii).origTimeOfOriginalArc <= inter1.get(scenarioIndex)) {
+                cost1st += optimizationAllScenario.cost_cancel[ii][scenarioIndex] *
+                        optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][scenarioIndex]);
+            }*/
             if (inter1.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc) {
                 costTotal += optimizationAllScenario.cost_cancel[ii][scenarioIndex] *
                         optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][scenarioIndex]);
@@ -174,6 +180,13 @@ public class RobustMainForAllScenarios {
                             + optimizationAllScenario.cost_swap[ii][j][scenarioIndex])
                             * optimizationAllScenario.getXValue(ii, j, scenarioIndex);
                 }
+                /*if ((Integer.parseInt(network.configMap.get("start_time")) < network.arcs.get(ii).origTimeOfOriginalArc
+                        && network.arcs.get(ii).origTimeOfOriginalArc <= inter1.get(scenarioIndex))) {
+                    cost1st += (optimizationAllScenario.cost_fuel[ii][j][scenarioIndex]
+                            + optimizationAllScenario.cost_delay[ii][j][scenarioIndex]
+                            + optimizationAllScenario.cost_swap[ii][j][scenarioIndex])
+                            * optimizationAllScenario.getXValue(ii, j, scenarioIndex);
+                }*/
                 if (inter2.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc) {
                     cost += (optimizationAllScenario.cost_fuel[ii][j][scenarioIndex]
                             + optimizationAllScenario.cost_delay[ii][j][scenarioIndex]
@@ -183,6 +196,10 @@ public class RobustMainForAllScenarios {
             }
         }
 
+      /*  bw.write("For scenario "
+                + realSc + " ["+ inter1.get(scenarioIndex) +","+ network.configMap.get("end_time")
+                + "] " + costTotal + " ["+ inter2.get(scenarioIndex) +","+ network.configMap.get("end_time")
+                + "] =  " + cost + " " + cost1st );*/
         bw.write("For scenario "
                 + realSc + " ["+ inter1.get(scenarioIndex) +","+ network.configMap.get("end_time")
                 + "] " + costTotal + " ["+ inter2.get(scenarioIndex) +","+ network.configMap.get("end_time")
