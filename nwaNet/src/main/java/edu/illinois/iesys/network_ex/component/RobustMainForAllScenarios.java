@@ -162,6 +162,7 @@ public class RobustMainForAllScenarios {
                 cost1st += optimizationAllScenario.cost_cancel[ii][scenarioIndex] *
                         optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][scenarioIndex]);
             }*/
+            
             if (inter1.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc) {
                 costTotal += optimizationAllScenario.cost_cancel[ii][scenarioIndex] *
                         optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][scenarioIndex]);
