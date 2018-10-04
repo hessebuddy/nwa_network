@@ -277,12 +277,28 @@ public class OptimizationAllScenario {
                     } else if (node.flagSn == 3) {
                         logger.trace("Node number is " + node.nodenum);
                         if (node.flight_tail == 1) {
-                            logger.trace("2.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the outgoing time "
-                                    + network.arcs.get(index3).origTimeOfOriginalArc);
-                            sumOfyx.addTerm(-1, x[index3][index4][scenarioIndex]);
+
+                            if((start_time< network.arcs.get(index3).origTimeOfOriginalArc) &&
+                                    (network.arcs.get(index3).origTimeOfOriginalArc<=interList.get(scenarioIndex))){
+                                logger.trace("1.if: x[" + index3 + "][" + index4 + "]["+0+"]added to the outgoing org time " +
+                                        network.arcs.get(index3).origTimeOfOriginalArc);
+                                sumOfyx.addTerm(-1, x[index3][index4][0]);
+
+                            }else if(interList.get(scenarioIndex) <network.arcs.get(index3).origTimeOfOriginalArc ) {
+                                logger.trace("2.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the outgoing time "
+                                        + network.arcs.get(index3).origTimeOfOriginalArc);
+                                sumOfyx.addTerm(-1, x[index3][index4][scenarioIndex]);
+                            }
                         } else {
-                            logger.trace("4.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the incoming");
-                            sumOfyx.addTerm(1, x[index3][index4][scenarioIndex]);
+                            if((start_time < network.arcs.get(index3).origTimeOfOriginalArc) &&
+                                    (network.arcs.get(index3).origTimeOfOriginalArc<=interList.get(scenarioIndex))){
+                                logger.trace("3.if: x[" + index3 + "][" + index4 + "]["+0+"]added to the incoming");
+                                sumOfyx.addTerm(1, x[index3][index4][0]);
+
+                            }else if(interList.get(scenarioIndex)<network.arcs.get(index3).origTimeOfOriginalArc) {
+                                logger.trace("4.elseif: x[" + index3 + "][" + index4 + "]["+scenarioIndex+"]added to the incoming");
+                                sumOfyx.addTerm(1, x[index3][index4][scenarioIndex]);
+                            }
                         }
                         for (int index : index1) { //outgoing
                             logger.trace("y[" + index + "] is outgoing connection arc");
