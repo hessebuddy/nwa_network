@@ -273,10 +273,9 @@ public class NetworkUtils {
                         sn.aircraftTypeNode = temp[5];
                         sn.tailNumber = temp[6];
                         sn.flagSn = 1;
-                        if (sn.tailNumber.equals(tailNumber) && originListMap.containsKey(tailNumber + ":" + sn.loc)) {
-                            if (originListMap.get(tailNumber + ":" + sn.loc) + Integer.parseInt(configMap.get("max_of_max_holdingTime"))*60 < sn.time) {
-                                configMap.put(tailNumber+":" + sn.loc, tailNumber+":" + sn.loc);
-                            }
+                        if (sn.tailNumber.equals(tailNumber)) {
+                            configMap.put(tailNumber+":" + sn.loc, tailNumber+":" + sn.loc);
+
 
                             if(configMap.get("removeTail") != null  && configMap.get("removeTail").equals("true")  && configMap.get(tailNumber + ":" + sn.loc) != null) {
                                 continue;

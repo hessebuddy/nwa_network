@@ -61,7 +61,7 @@ public class RobustMainForAllScenarios {
                 //to check num of connection arcs for each scenario
                 int numOfConnectionArcs0 = orgNetwork.getTotalNumConnArcs();
                 logger.info("numConnArcsRobust0=" + numOfConnectionArcs0);
-                int newNumScenario = listOfInter1.length;
+                int newNumScenario = interList.size();
 
                 OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
                         orgNetwork, newNumScenario);
