@@ -33,7 +33,7 @@ public class RobustMainForAllScenarios {
         String listOfInterOne = config.get("inter_times");
         String[] listOfInter1 = listOfInterOne.split(",");
         List<Integer> interList = new ArrayList();
-        interList.add(Integer.parseInt(args[2])); //adding original inter1
+        interList.add(Integer.parseInt(listOfInter1[0])); //adding original inter1
         for (int i = 0; i < (Integer.parseInt(config.get("num_scenario")) - 1); i++) {
             for (int j = 0; j < listOfInter1.length; j++) {
                 interList.add(Integer.parseInt(listOfInter1[j]));
@@ -44,7 +44,7 @@ public class RobustMainForAllScenarios {
         String listOfInterTwo = config.get("inter_times2");
         String[] listOfInter2 = listOfInterTwo.split(",");
         List<Integer> interList2 = new ArrayList();
-        interList2.add(Integer.parseInt(args[3])); // adding original inter2
+        interList2.add(Integer.parseInt(listOfInter2[0])); // adding original inter2
         for (int i = 0; i < (Integer.parseInt(config.get("num_scenario")) - 1); i++) {
             for (int j = 0; j < listOfInter2.length; j++) {
                 interList2.add(Integer.parseInt(listOfInter2[j]));
@@ -137,7 +137,7 @@ public class RobustMainForAllScenarios {
                 //write sn
                 BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(fos));
                 try {
-                    print_costs_org(orgNetwork, optimizationAllScenario, bw);
+                    print_costs_org(orgNetwork, optimizationAllScenario, interList, bw);
                     for (int sc = 1; sc < newNumScenario; sc++) {
                         //to check num of connection arcs for each scenario
                         print_costs(orgNetwork, optimizationAllScenario,
@@ -165,7 +165,7 @@ public class RobustMainForAllScenarios {
     }
 
     public static void print_costs_org(NetworkForDisruptionForAllScenarios network,
-                                       OptimizationAllScenario optimizationAllScenario,
+                                       OptimizationAllScenario optimizationAllScenario, List<Integer> inter1,
                                        BufferedWriter bw) throws IloException, IOException {
         final int f = network.maxOriginalArcNumber + 1;
 
@@ -180,7 +180,7 @@ public class RobustMainForAllScenarios {
                         optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][0]);
             }
 
-            if (Integer.parseInt(network.configMap.get("inter_time")) < network.arcs.get(ii).origTimeOfOriginalArc) {
+            if (inter1.get(0) < network.arcs.get(ii).origTimeOfOriginalArc) {
                 cost += optimizationAllScenario.cost_cancel[ii][0] *
                         optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][0]);
             }
@@ -193,7 +193,7 @@ public class RobustMainForAllScenarios {
                             + optimizationAllScenario.cost_swap[ii][j][0])
                             * optimizationAllScenario.getXValue(ii, j, 0);
                 }
-                if (Integer.parseInt(network.configMap.get("inter_time")) < network.arcs.get(ii).origTimeOfOriginalArc) {
+                if (inter1.get(0) < network.arcs.get(ii).origTimeOfOriginalArc) {
                     cost += (optimizationAllScenario.cost_fuel[ii][j][0]
                             + optimizationAllScenario.cost_delay[ii][j][0]
                             + optimizationAllScenario.cost_swap[ii][j][0])

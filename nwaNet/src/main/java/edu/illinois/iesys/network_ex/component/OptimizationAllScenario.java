@@ -1,5 +1,6 @@
 package edu.illinois.iesys.network_ex.component;
 
+import com.sun.xml.internal.ws.policy.privateutil.PolicyUtils;
 import ilog.concert.IloException;
 import ilog.concert.IloLPMatrix;
 import ilog.concert.IloLinearNumExpr;
@@ -203,7 +204,6 @@ public class OptimizationAllScenario {
         Map<String, List<String>> snMap = new HashMap<>();
         final int f = network.maxOriginalArcNumber + 1; //# of flight legs
         int start_time = Integer.parseInt(configMap.get("start_time"));
-        int inter_time =Integer.parseInt(configMap.get("inter_time"));
 
 
         //end of getting inter times
@@ -381,11 +381,11 @@ public class OptimizationAllScenario {
             if((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
                     (network.arcs.get(ii).origTimeOfOriginalArc<=interList.get(scenarioIndex))){
                 objectiveFunction.addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
-            } else if(inter_time <network.arcs.get(ii).origTimeOfOriginalArc) {
+            } else if(interList.get(scenarioIndex) <network.arcs.get(ii).origTimeOfOriginalArc) {
                 if (scenarioIndex == 0) {
                     objectiveFunction.addTerm(numScenario * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                 } else {
-                    objectiveFunction.addTerm((numScenario / (numScenario - 1)) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+                    objectiveFunction.addTerm((numScenario / (numScenarioOrg - 1)) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                 }
             }
             int numCopies = network.counterMap.get(ii);
@@ -394,12 +394,12 @@ public class OptimizationAllScenario {
                         (network.arcs.get(ii).origTimeOfOriginalArc<=interList.get(scenarioIndex))){
                     objectiveFunction.addTerm((cost_fuel[ii][j][0] + cost_delay[ii][j][0] + cost_swap[ii][j][0]), x[ii][j][0]);
 
-                }else if(scenarioIndex == 0 || interList.get(scenarioIndex) <network.arcs.get(ii).origTimeOfOriginalArc) {
+                }else if(interList.get(scenarioIndex) <network.arcs.get(ii).origTimeOfOriginalArc) {
                     if (scenarioIndex == 0) {
                         objectiveFunction.addTerm(numScenario*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
                                 + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
                     } else {
-                        objectiveFunction.addTerm((numScenario/(numScenario-1))*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
+                        objectiveFunction.addTerm((numScenario/(numScenarioOrg-1))*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
                                 + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
                     }
                 }
@@ -457,7 +457,6 @@ public class OptimizationAllScenario {
         final int f = network.maxOriginalArcNumber+1;
         Map<String, List<String>> snMap = new HashMap<>();
         int start_time = Integer.parseInt(configMap.get("start_time"));
-        int inter_time =Integer.parseInt(configMap.get("inter_time"));
 
 
         logger.info("Going to solve the model now");
@@ -472,6 +471,22 @@ public class OptimizationAllScenario {
         boolean res = cplex.solve();
         long end = System.currentTimeMillis();
         logger.info("Total time taken for solve : " + (end - start) / (1000) + " secs");
+
+        if (res) {
+            for (String interTime: listOfInter1) {
+                printResults(start_time, Integer.parseInt(interTime), configMap, network, numScenario, snMap, f);
+            }
+
+        } else {
+            System.out.println("Model not solved " + cplex.getStatus() + cplex.isPrimalFeasible() + cplex.isDualFeasible());
+            return -1;
+        }
+        return 0;
+    }
+
+    public void printResults(int start_time, int inter_time, Map<String, String> configMap,
+                             NetworkForDisruptionForAllScenarios network, int numScenario,
+                             Map<String, List<String>>  snMap, int f) throws IloException, IOException{
 
         File fdir = new File(configMap.get("fleet_type") + File.separator + configMap.get("output_dir_name"));
         if (!fdir.exists()) {
@@ -492,15 +507,13 @@ public class OptimizationAllScenario {
                 + configMap.get("fleet_type") + "_" + configMap.get("start_time") + ".txt");
         File foutResult = new File(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
                 File.separator + "realizedSchedule" +"_"+numScenario + "_" + configMap.get("current_scenario") +File.separator
-                + "realizedSchedule" + "_" + configMap.get("start_time") + "_" + configMap.get("inter_time") + ".txt");
+                + "realizedSchedule" + "_" + configMap.get("start_time") + "_" + inter_time + ".txt");
         FileOutputStream fos2 = null;
         try {
             fos2 = new FileOutputStream(fout2);
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }
-        BufferedWriter bw2 = new BufferedWriter(new OutputStreamWriter(fos2));
-
         FileOutputStream fosResult = null;
         try {
             fosResult = new FileOutputStream(foutResult);
@@ -509,188 +522,181 @@ public class OptimizationAllScenario {
         }
 
         BufferedWriter bwResult = new BufferedWriter(new OutputStreamWriter(fosResult));
+        BufferedWriter bw2 = new BufferedWriter(new OutputStreamWriter(fos2));
+        System.out.println("obj= " + cplex.getObjValue()/numScenario);
+        bw2.write("max copy window =" + configMap.get("max_holdingTime"));
+        bw2.write("\ntotal cost of current and look ahead =" + cplex.getObjValue()/numScenario);
+        bw2.write("\n---\n");
+        int sum_fuel = 0;
+        int sum_swap = 0;
+        int sum_ci_changed = 0;
+        int sum_delay = 0;
+        int sum_depDelay_sht = 0;
+        int sum_depDelay_long = 0;
+        int sum_depDelay_med = 0;
+        int sum_arrDelay_sht = 0;
+        int sum_arrDelay_long = 0;
+        int sum_arrDelay_med = 0;
+        int total_cost_cancel = 0;
+        int sum_longHaul = 0;
+        int sum_medHaul = 0;
+        int sum_shortHaul = 0;
+        double sumCurrentTotalCost =0;
+        double FinalTotal=0;
+        int total_cancel=0;
 
-        if (res) {
-            System.out.println("obj= " + cplex.getObjValue()/numScenario);
-            bw2.write("max copy window =" + configMap.get("max_holdingTime"));
-            bw2.write("\ntotal cost of current and look ahead =" + cplex.getObjValue()/numScenario);
-            bw2.write("\n---\n");
-            int sum_fuel = 0;
-            int sum_swap = 0;
-            int sum_ci_changed = 0;
-            int sum_delay = 0;
-            int sum_depDelay_sht = 0;
-            int sum_depDelay_long = 0;
-            int sum_depDelay_med = 0;
-            int sum_arrDelay_sht = 0;
-            int sum_arrDelay_long = 0;
-            int sum_arrDelay_med = 0;
-            int total_cost_cancel = 0;
-            int sum_longHaul = 0;
-            int sum_medHaul = 0;
-            int sum_shortHaul = 0;
-            double sumCurrentTotalCost =0;
-            double FinalTotal=0;
-            int total_cancel=0;
-
-            int scenarioIndex = 0;
-            for (int forIter = 0; forIter < f; forIter++) {
-                if (network.counterMap.get(forIter) == null){
-                    continue;
-                }
-                int numCopies = network.counterMap.get(forIter);
-                boolean flagSelected = false;
-                boolean flagCurrent = false;
-                if (start_time < network.arcs.get(forIter).origTimeOfOriginalArc  &&
-                        network.arcs.get(forIter).origTimeOfOriginalArc <= inter_time) {
-                    flagCurrent = true;
-                }
-                for (int j = 0; j < numCopies; j++) {
-                    //double[] finalConst = cplex.getValues(x[forIter][j]);//verify
-                    //if (finalConst[scenarioIndex] > 0) {
-                    if (cplex.getValue(x[forIter][j][scenarioIndex]) > 0 ) {
-                        flagSelected = true;
-                        String key = forIter + "-" + j;
-                        String tailUsed = network.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
-                        NWa nwa = network.tailNWaMap.get(tailUsed);
-                        if (nwa == null) {
-                            System.out.println(tailUsed + " is null " + key);
-                        }
-                        List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
-                        TopNetworkArcContainer resultArc = null;
-                        for (TopNetworkArcContainer container : containerList) {
-                            if (container.copyNum == j && container.arc1.originalArcNumber == forIter) {
-                                resultArc = container;
-                                break;
-                            }
-                        }
-                        //System.out.println("Z["+forIter+"]=" + cplex.getValue(z[forIter][scenarioIndex])+" " + resultArc.arc1.tailNum);
-
-                        //populate snMap here
-                        if (flagCurrent) {
-                            populateMapForSn(snMap, resultArc.arc1, tailUsed);
-                        }
-
-                        if(true){
-                            int resultDelay = resultArc.arc1.delay;
-                            int resultarrDelay = resultArc.arc1.arrDelay;
-
-                            sum_delay = sum_delay + resultDelay;
-                            if (resultArc.arc1.haulType == 3) {
-                                int resultdepDelay1 = resultArc.arc1.delay;
-                                int resultarrDelay1 = resultArc.arc1.arrDelay;
-                                sum_depDelay_long = sum_depDelay_long + resultdepDelay1;
-                                sum_arrDelay_long = sum_arrDelay_long + resultarrDelay1;
-                                sum_longHaul = sum_longHaul + 1;
-                            }
-
-                            if (resultArc.arc1.haulType == 2) {
-                                int resultdepDelay2 = resultArc.arc1.delay;
-                                int resultarrDelay2 = resultArc.arc1.arrDelay;
-                                sum_depDelay_med = sum_depDelay_med + resultdepDelay2;
-                                sum_arrDelay_med = sum_arrDelay_med + resultarrDelay2;
-                                sum_medHaul = sum_medHaul + 1;
-                            }
-
-                            if (resultArc.arc1.haulType == 1) {
-                                int resultdepDelay3 = resultArc.arc1.delay;
-                                int resultarrDelay3 = resultArc.arc1.arrDelay;
-                                sum_depDelay_sht = sum_depDelay_sht + resultdepDelay3;
-                                sum_arrDelay_sht = sum_arrDelay_sht + resultarrDelay3;
-                                sum_shortHaul = sum_shortHaul + 1;
-                            }
-                            int CI = resultArc.arc1.CI;
-                            int fuel = resultArc.arc1.fuelBurn;
-                            sum_fuel = sum_fuel + fuel;
-                            int swapHappened = 0;
-                            if (!network.arcs.get(forIter).tailNum.equals(tailUsed)) {
-                                swapHappened = 1;
-                                sum_swap = sum_swap + swapHappened;
-                            }
-                            if (CI != 30) {
-                                sum_ci_changed = sum_ci_changed + 1;
-                            }
-                            bw2.write((resultArc.arc1.originalArcNumber + 1) + " "
-                                    + resultArc.arc1.tailNum + " solved using " + tailUsed + "  " + "dep delay:  " + resultDelay + "  " + "arr delay:  " + resultarrDelay + "  " + "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " + swapHappened + " " + "haul type: " + resultArc.arc1.haulType);
-                            if ((start_time < resultArc.arc1.origTimeOfOriginalArc) && resultArc.arc1.origTimeOfOriginalArc <= (inter_time)) {
-                                bwResult.write((resultArc.arc1.originalArcNumber + 1) + "," + resultArc.arc1.orig_ASQP + "," + resultArc.arc1.dest_ASQP + "," +
-                                        resultArc.arc1.orig_time + "," + resultArc.arc1.dest_time + "," + resultArc.arc1.airType + "," + tailUsed);
-                                bwResult.write("\n");
-                            }
+        int scenarioIndex = 0;
+        for (int forIter = 0; forIter < f; forIter++) {
+            if (network.counterMap.get(forIter) == null){
+                continue;
+            }
+            int numCopies = network.counterMap.get(forIter);
+            boolean flagSelected = false;
+            boolean flagCurrent = false;
+            if (start_time < network.arcs.get(forIter).origTimeOfOriginalArc  &&
+                    network.arcs.get(forIter).origTimeOfOriginalArc <= inter_time) {
+                flagCurrent = true;
+            }
+            for (int j = 0; j < numCopies; j++) {
+                //double[] finalConst = cplex.getValues(x[forIter][j]);//verify
+                //if (finalConst[scenarioIndex] > 0) {
+                if (cplex.getValue(x[forIter][j][scenarioIndex]) > 0 ) {
+                    flagSelected = true;
+                    String key = forIter + "-" + j;
+                    String tailUsed = network.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
+                    NWa nwa = network.tailNWaMap.get(tailUsed);
+                    if (nwa == null) {
+                        System.out.println(tailUsed + " is null " + key);
+                    }
+                    List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
+                    TopNetworkArcContainer resultArc = null;
+                    for (TopNetworkArcContainer container : containerList) {
+                        if (container.copyNum == j && container.arc1.originalArcNumber == forIter) {
+                            resultArc = container;
+                            break;
                         }
                     }
+                    //System.out.println("Z["+forIter+"]=" + cplex.getValue(z[forIter][scenarioIndex])+" " + resultArc.arc1.tailNum);
 
-                }
-                if (flagSelected && flagCurrent) {
-                    bw2.write("  " + "not cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
-                    bw2.write("\n");
-                    sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*delay_parameter+sum_swap*swap_parameter;
-                } else if (flagCurrent){
-                    bw2.write((network.arcs.get(forIter).arcnumber + 1) + " " + network.arcs.get(forIter).tailNum + "  " + "cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
-                    bw2.write("\n");
-                    total_cancel = total_cancel + 1;
-                    total_cost_cancel = cost_cancel[forIter][scenarioIndex]*total_cancel;
-                    //sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*10+sum_swap*500 + total_cost_cancel;
-                }
-                FinalTotal = sumCurrentTotalCost +total_cost_cancel;
-            }
-            bw2.write("---\n");
-            bw2.write("total current cost:"+ FinalTotal +" " +"total dep delay_long:" + sum_depDelay_long + "  " + "total dep delay_med:" + sum_depDelay_med + "  " +"total dep delay_shrt:" + sum_depDelay_sht + "  "
-                    + "total arrival delay_long:" + sum_arrDelay_long + " " + "total arrival delay_med:" + sum_arrDelay_med + " " + "total arrival delay_shrt:" + sum_arrDelay_sht+" " + "total fuel burn:"
-                    + sum_fuel + "  " + "total swap:" + sum_swap + "  " + "total num cancellation:" + total_cancel  + " total_ci_change:" +  sum_ci_changed
-                    + " Num longHaul:" + sum_longHaul + " " + "Num medHaul:" + sum_medHaul + " " + "Num shortHaul:" + sum_shortHaul + " "+ "sum_delay:" +sum_delay);
-            bw2.close();
-            bwResult.close();
+                    //populate snMap here
+                    if (flagCurrent) {
+                        populateMapForSn(snMap, resultArc.arc1, tailUsed);
+                    }
 
-            //sub cost
+                    if(true){
+                        int resultDelay = resultArc.arc1.delay;
+                        int resultarrDelay = resultArc.arc1.arrDelay;
 
-            //cplex.end();
+                        sum_delay = sum_delay + resultDelay;
+                        if (resultArc.arc1.haulType == 3) {
+                            int resultdepDelay1 = resultArc.arc1.delay;
+                            int resultarrDelay1 = resultArc.arc1.arrDelay;
+                            sum_depDelay_long = sum_depDelay_long + resultdepDelay1;
+                            sum_arrDelay_long = sum_arrDelay_long + resultarrDelay1;
+                            sum_longHaul = sum_longHaul + 1;
+                        }
 
-            //open sn file for reading and
-            // read line by line and check in snMap
-            //if not in map write the line as is
-            //else update values and write the updated value to the new sn file
-            FileReader snfp = null;
+                        if (resultArc.arc1.haulType == 2) {
+                            int resultdepDelay2 = resultArc.arc1.delay;
+                            int resultarrDelay2 = resultArc.arc1.arrDelay;
+                            sum_depDelay_med = sum_depDelay_med + resultdepDelay2;
+                            sum_arrDelay_med = sum_arrDelay_med + resultarrDelay2;
+                            sum_medHaul = sum_medHaul + 1;
+                        }
 
-            snfp = new FileReader(configMap.get("input_dir") + configMap.get("input_file_sn") + "_" + configMap.get("start_time")
-                    + configMap.get("input_file_sn_format"));
-            logger.info("opening Sn for writing the new Sn" + configMap.get("input_dir") + configMap.get("input_file_sn") + "_" + configMap.get("start_time")
-                    + configMap.get("input_file_sn_format"));
-            BufferedReader snbr = new BufferedReader(snfp);
-
-            File foutSn = new File(configMap.get("input_dir") + configMap.get("input_file_sn") + "_" + configMap.get("inter_time")
-                    + configMap.get("input_file_sn_format"));
-            FileOutputStream fosSn = null;
-            try {
-                fosSn = new FileOutputStream(foutSn);
-            } catch (FileNotFoundException e) {
-                e.printStackTrace();
-            }
-            BufferedWriter bwSn = new BufferedWriter(new OutputStreamWriter(fosSn));
-            try {
-                String lineInFile;
-                while ((lineInFile = snbr.readLine()) != null) {
-                    String splitValues[] = lineInFile.trim().split("\\s*,\\s*");
-                    if (snMap.get(splitValues[6]) == null) {
-                        bwSn.write(lineInFile);
-                        bwSn.write("\n");
-                    } else {
-                        List list = snMap.get(splitValues[6]);
-                        bwSn.write(splitValues[0] + "," + splitValues[1] + "," + splitValues[2] + "," + list.get(1) + "," + list.get(0) + "," + splitValues[5] + "," + splitValues[6] + "," + splitValues[7] + "," + splitValues[8]);
-                        bwSn.write("\n");
+                        if (resultArc.arc1.haulType == 1) {
+                            int resultdepDelay3 = resultArc.arc1.delay;
+                            int resultarrDelay3 = resultArc.arc1.arrDelay;
+                            sum_depDelay_sht = sum_depDelay_sht + resultdepDelay3;
+                            sum_arrDelay_sht = sum_arrDelay_sht + resultarrDelay3;
+                            sum_shortHaul = sum_shortHaul + 1;
+                        }
+                        int CI = resultArc.arc1.CI;
+                        int fuel = resultArc.arc1.fuelBurn;
+                        sum_fuel = sum_fuel + fuel;
+                        int swapHappened = 0;
+                        if (!network.arcs.get(forIter).tailNum.equals(tailUsed)) {
+                            swapHappened = 1;
+                            sum_swap = sum_swap + swapHappened;
+                        }
+                        if (CI != 30) {
+                            sum_ci_changed = sum_ci_changed + 1;
+                        }
+                        bw2.write((resultArc.arc1.originalArcNumber + 1) + " "
+                                + resultArc.arc1.tailNum + " solved using " + tailUsed + "  " + "dep delay:  " + resultDelay + "  " + "arr delay:  " + resultarrDelay + "  " + "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " + swapHappened + " " + "haul type: " + resultArc.arc1.haulType);
+                        if ((start_time < resultArc.arc1.origTimeOfOriginalArc) && resultArc.arc1.origTimeOfOriginalArc <= (inter_time)) {
+                            bwResult.write((resultArc.arc1.originalArcNumber + 1) + "," + resultArc.arc1.orig_ASQP + "," + resultArc.arc1.dest_ASQP + "," +
+                                    resultArc.arc1.orig_time + "," + resultArc.arc1.dest_time + "," + resultArc.arc1.airType + "," + tailUsed);
+                            bwResult.write("\n");
+                        }
                     }
                 }
-                bwSn.flush();
-                bwSn.close();
-            } catch (IOException e) {
-                System.out.println("File opening error " + e);
-            }
 
-        } else {
-            System.out.println("Model not solved " + cplex.getStatus() + cplex.isPrimalFeasible() + cplex.isDualFeasible());
-            return -1;
+            }
+            if (flagSelected && flagCurrent) {
+                bw2.write("  " + "not cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
+                bw2.write("\n");
+                sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*delay_parameter+sum_swap*swap_parameter;
+            } else if (flagCurrent){
+                bw2.write((network.arcs.get(forIter).arcnumber + 1) + " " + network.arcs.get(forIter).tailNum + "  " + "cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
+                bw2.write("\n");
+                total_cancel = total_cancel + 1;
+                total_cost_cancel = cost_cancel[forIter][scenarioIndex]*total_cancel;
+                //sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*10+sum_swap*500 + total_cost_cancel;
+            }
+            FinalTotal = sumCurrentTotalCost +total_cost_cancel;
         }
-        return 0;
+        bw2.write("---\n");
+        bw2.write("total current cost:"+ FinalTotal +" " +"total dep delay_long:" + sum_depDelay_long + "  " + "total dep delay_med:" + sum_depDelay_med + "  " +"total dep delay_shrt:" + sum_depDelay_sht + "  "
+                + "total arrival delay_long:" + sum_arrDelay_long + " " + "total arrival delay_med:" + sum_arrDelay_med + " " + "total arrival delay_shrt:" + sum_arrDelay_sht+" " + "total fuel burn:"
+                + sum_fuel + "  " + "total swap:" + sum_swap + "  " + "total num cancellation:" + total_cancel  + " total_ci_change:" +  sum_ci_changed
+                + " Num longHaul:" + sum_longHaul + " " + "Num medHaul:" + sum_medHaul + " " + "Num shortHaul:" + sum_shortHaul + " "+ "sum_delay:" +sum_delay);
+        bw2.close();
+        bwResult.close();
+
+        //sub cost
+
+        //cplex.end();
+
+        //open sn file for reading and
+        // read line by line and check in snMap
+        //if not in map write the line as is
+        //else update values and write the updated value to the new sn file
+        FileReader snfp = null;
+
+        snfp = new FileReader(configMap.get("input_dir") + configMap.get("input_file_sn") + "_" + configMap.get("start_time")
+                + configMap.get("input_file_sn_format"));
+        logger.info("opening Sn for writing the new Sn" + configMap.get("input_dir") + configMap.get("input_file_sn") + "_" + configMap.get("start_time")
+                + configMap.get("input_file_sn_format"));
+        BufferedReader snbr = new BufferedReader(snfp);
+
+        File foutSn = new File(configMap.get("input_dir") + configMap.get("input_file_sn") + "_" + inter_time
+                + configMap.get("input_file_sn_format"));
+        FileOutputStream fosSn = null;
+        try {
+            fosSn = new FileOutputStream(foutSn);
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        }
+        BufferedWriter bwSn = new BufferedWriter(new OutputStreamWriter(fosSn));
+        try {
+            String lineInFile;
+            while ((lineInFile = snbr.readLine()) != null) {
+                String splitValues[] = lineInFile.trim().split("\\s*,\\s*");
+                if (snMap.get(splitValues[6]) == null) {
+                    bwSn.write(lineInFile);
+                    bwSn.write("\n");
+                } else {
+                    List list = snMap.get(splitValues[6]);
+                    bwSn.write(splitValues[0] + "," + splitValues[1] + "," + splitValues[2] + "," + list.get(1) + "," + list.get(0) + "," + splitValues[5] + "," + splitValues[6] + "," + splitValues[7] + "," + splitValues[8]);
+                    bwSn.write("\n");
+                }
+            }
+            bwSn.flush();
+            bwSn.close();
+        } catch (IOException e) {
+            System.out.println("File opening error " + e);
+        }
     }
 
     public double getXValue(int i , int j, int k) throws IloException {
