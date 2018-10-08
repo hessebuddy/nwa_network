@@ -29,7 +29,6 @@ public class RobustMainForAllScenarios {
         Integer initialMaxHolding = Integer.parseInt(config.get("max_holdingTime"));
         Integer initialHoldingTime = Integer.parseInt(config.get("holding_interval"));
         // the count variable goes upto maxIteration -1
-        config.put("max_of_max_holdingTime", new Integer((maxIteration - 1) * initialMaxHolding).toString());
         String listOfInterOne = config.get("inter_times");
         String[] listOfInter1 = listOfInterOne.split(",");
         List<Integer> interList = new ArrayList();
@@ -50,7 +49,6 @@ public class RobustMainForAllScenarios {
                 interList2.add(Integer.parseInt(listOfInter2[j]));
             }
         }
-        System.out.println("max of max:" + Integer.parseInt(config.get("max_of_max_holdingTime")));
         while (keepRunning && globalcount < 2) {
             while (flagSolve && count < maxIteration) {
                 long startall = System.currentTimeMillis();
@@ -127,7 +125,7 @@ public class RobustMainForAllScenarios {
 
                 //printing results
                 File fileout = new File(orgNetwork.configMap.get("fleet_type")+
-                        File.separator + orgNetwork.configMap.get("output_dir_name") +File.separator+ "newCosts.txt");
+                        File.separator + orgNetwork.configMap.get("output_dir_name") +File.separator+ "newCosts.csv");
                 FileOutputStream fos = null;
                 try {
                     fos = new FileOutputStream(fileout);
@@ -137,7 +135,9 @@ public class RobustMainForAllScenarios {
                 //write sn
                 BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(fos));
                 try {
-                    print_costs_org(orgNetwork, optimizationAllScenario, interList, bw);
+                    for (int i = 1; i < listOfInter1.length + 1; i++) {
+                        print_costs_org(orgNetwork, optimizationAllScenario, bw, interList.get(i), interList2.get(i));
+                    }
                     for (int sc = 1; sc < newNumScenario; sc++) {
                         //to check num of connection arcs for each scenario
                         print_costs(orgNetwork, optimizationAllScenario,
@@ -165,11 +165,12 @@ public class RobustMainForAllScenarios {
     }
 
     public static void print_costs_org(NetworkForDisruptionForAllScenarios network,
-                                       OptimizationAllScenario optimizationAllScenario, List<Integer> inter1,
-                                       BufferedWriter bw) throws IloException, IOException {
+                                       OptimizationAllScenario optimizationAllScenario,
+                                       BufferedWriter bw, int interTime1, int interTime2) throws IloException, IOException {
         final int f = network.maxOriginalArcNumber + 1;
 
-        double cost = 0.0;
+        double cost1 = 0.0;
+        double cost2 = 0.0;
         double costTotal = 0.0;
         for (int ii = 0; ii < f; ii++) {
             if (network.counterMap.get(ii) == null) {
@@ -180,8 +181,13 @@ public class RobustMainForAllScenarios {
                         optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][0]);
             }
 
-            if (inter1.get(0) < network.arcs.get(ii).origTimeOfOriginalArc) {
-                cost += optimizationAllScenario.cost_cancel[ii][0] *
+            if (interTime1 < network.arcs.get(ii).origTimeOfOriginalArc) {
+                cost1 += optimizationAllScenario.cost_cancel[ii][0] *
+                        optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][0]);
+            }
+
+            if (interTime2 < network.arcs.get(ii).origTimeOfOriginalArc) {
+                cost2 += optimizationAllScenario.cost_cancel[ii][0] *
                         optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][0]);
             }
 
@@ -193,8 +199,14 @@ public class RobustMainForAllScenarios {
                             + optimizationAllScenario.cost_swap[ii][j][0])
                             * optimizationAllScenario.getXValue(ii, j, 0);
                 }
-                if (inter1.get(0) < network.arcs.get(ii).origTimeOfOriginalArc) {
-                    cost += (optimizationAllScenario.cost_fuel[ii][j][0]
+                if (interTime1 < network.arcs.get(ii).origTimeOfOriginalArc) {
+                    cost1 += (optimizationAllScenario.cost_fuel[ii][j][0]
+                            + optimizationAllScenario.cost_delay[ii][j][0]
+                            + optimizationAllScenario.cost_swap[ii][j][0])
+                            * optimizationAllScenario.getXValue(ii, j, 0);
+                }
+                if (interTime2 < network.arcs.get(ii).origTimeOfOriginalArc) {
+                    cost2 += (optimizationAllScenario.cost_fuel[ii][j][0]
                             + optimizationAllScenario.cost_delay[ii][j][0]
                             + optimizationAllScenario.cost_swap[ii][j][0])
                             * optimizationAllScenario.getXValue(ii, j, 0);
@@ -202,9 +214,10 @@ public class RobustMainForAllScenarios {
             }
         }
         bw.write("For scenario 0 "
-                + " ["+ network.configMap.get("start_time") +","+ network.configMap.get("end_time")
-                + "] " + costTotal + " ["+ network.configMap.get("inter_time") +","+ network.configMap.get("end_time")
-                + "] =  " + cost);
+                + ",["+ network.configMap.get("start_time") +"-"+ network.configMap.get("end_time")
+                + "]," + costTotal +  ",["+ interTime1 +"-"+ network.configMap.get("end_time")
+                + "]," + cost1 + ",["+ interTime2 +"-"+ network.configMap.get("end_time")
+                + "]," + cost2);
         bw.write("\n");
 
     }
@@ -250,9 +263,9 @@ public class RobustMainForAllScenarios {
         }
 
         bw.write("For scenario "
-                + realSc + " ["+ inter1.get(scenarioIndex) +","+ network.configMap.get("end_time")
-                + "] " + costTotal + " ["+ inter2.get(scenarioIndex) +","+ network.configMap.get("end_time")
-                + "] =  " + cost);
+                + realSc + ",["+ inter1.get(scenarioIndex) +"-"+ network.configMap.get("end_time")
+                + "]," + costTotal + ",["+ inter2.get(scenarioIndex) +"-"+ network.configMap.get("end_time")
+                + "]," + cost);
         bw.write("\n");
 
     }
