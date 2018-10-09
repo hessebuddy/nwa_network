@@ -504,7 +504,7 @@ public class OptimizationAllScenario {
 
         File fout2 = new File(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
                 File.separator + "realizedSchedule" +"_"+numScenario + "_" + configMap.get("current_scenario") +File.separator+"x_ij_"
-                + configMap.get("fleet_type") + "_" + configMap.get("start_time") + ".txt");
+                + configMap.get("fleet_type") + "_" + configMap.get("start_time") + "_" + inter_time + ".txt");
         File foutResult = new File(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
                 File.separator + "realizedSchedule" +"_"+numScenario + "_" + configMap.get("current_scenario") +File.separator
                 + "realizedSchedule" + "_" + configMap.get("start_time") + "_" + inter_time + ".txt");
