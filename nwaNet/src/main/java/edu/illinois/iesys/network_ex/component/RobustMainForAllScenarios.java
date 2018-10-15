@@ -72,7 +72,7 @@ public class RobustMainForAllScenarios {
 
                 OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
                         orgNetwork, newNumScenario);
-                optimizationAllScenario.addObjCon(config, orgNetwork, 0, interList, interList2);
+                optimizationAllScenario.addObjCon(0, config, orgNetwork, 0, interList, interList2);
                 //sceanrio as a key and corresponding network as a value
                 Map<Integer, NetworkForDisruptionForAllScenarios> networkMap =
                         new HashMap<Integer, NetworkForDisruptionForAllScenarios>();
@@ -91,7 +91,7 @@ public class RobustMainForAllScenarios {
 
                     long start = System.currentTimeMillis();
                     try {
-                        optimizationAllScenario.addObjCon(config, network1, scenario, interList, interList2);
+                        optimizationAllScenario.addObjCon((i - 1) / listOfInter1.length + 1, config, network1, scenario, interList, interList2);
                     } catch (IloException e) {
                         e.printStackTrace();
                     }
