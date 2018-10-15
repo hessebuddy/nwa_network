@@ -59,10 +59,10 @@ public class Node implements Comparator<Node>, Comparable<Node>{
      */
     public int compareTo(Node o) {
         if (this.time == o.time) {
-            if (this.flagSn ==1 ) {
+            if (this.flagSn ==1 || this.flight_tail == 0) {
                 return -1;
             }
-            if (o.flagSn == 1) {
+            if (o.flagSn == 1 || o.flight_tail == 0) {
                 return 1;
             }
         }
@@ -111,10 +111,10 @@ public class Node implements Comparator<Node>, Comparable<Node>{
      */
     public int compare(Node o1, Node o2) {
         if (o1.time == o2.time) {
-            if (o1.flagSn ==1 ) {
+            if (o1.flagSn ==1 || o1.flight_tail == 0) {
                 return -1;
             }
-            if (o2.flagSn == 1) {
+            if (o2.flagSn == 1 || o2.flight_tail == 0) {
                 return 1;
             }
         }
