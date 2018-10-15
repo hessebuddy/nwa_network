@@ -6,3 +6,4 @@
 *.iml
 *.csv
 src/main/java/META-INF/*
+!src/test/resorces

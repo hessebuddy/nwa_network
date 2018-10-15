@@ -1,0 +1,3 @@
+IT_num,src,src_time,dest,dest_time,num_pasgr,arc1,arc2
+1,LAX,47400,SAN,67560,90,1,2
+2,LAX,54000,SAN,60240,10,3,na
