@@ -274,7 +274,6 @@ public class NetworkUtils {
                         sn.tailNumber = temp[6];
                         sn.flagSn = 1;
                         if (sn.tailNumber.equals(tailNumber)) {
-                            configMap.put(tailNumber+":" + sn.loc, tailNumber+":" + sn.loc);
                             snTails.add(tailNumber);
                             logger.debug("Creating origin node for " + sn.loc + " for time " + sn.time + " for tail " + sn.tailNumber);
                             nodeList.add(sn);
