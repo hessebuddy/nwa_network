@@ -49,7 +49,7 @@ public class RobustMainForAllScenarios {
                 interList2.add(Integer.parseInt(listOfInter2[j]));
             }
         }
-        while (keepRunning && globalcount < 2) {
+        while (keepRunning && globalcount < 1) {
             while (flagSolve && count < maxIteration) {
                 long startall = System.currentTimeMillis();
 
@@ -72,7 +72,8 @@ public class RobustMainForAllScenarios {
 
                 OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
                         orgNetwork, newNumScenario);
-                optimizationAllScenario.addObjCon(0, config, orgNetwork, 0, interList, interList2);
+                optimizationAllScenario.addObjCon(0, config,
+                        orgNetwork, 0, interList, interList2, listOfInter2.length);
                 //sceanrio as a key and corresponding network as a value
                 Map<Integer, NetworkForDisruptionForAllScenarios> networkMap =
                         new HashMap<Integer, NetworkForDisruptionForAllScenarios>();
@@ -91,7 +92,8 @@ public class RobustMainForAllScenarios {
 
                     long start = System.currentTimeMillis();
                     try {
-                        optimizationAllScenario.addObjCon((i - 1) / listOfInter1.length + 1, config, network1, scenario, interList, interList2);
+                        optimizationAllScenario.addObjCon((i - 1) / listOfInter1.length + 1,
+                                config, network1, scenario, interList, interList2, listOfInter2.length);
                     } catch (IloException e) {
                         e.printStackTrace();
                     }
@@ -111,12 +113,17 @@ public class RobustMainForAllScenarios {
                         count = count + 1;
                         Integer newMax = initialMaxHolding * count;
                         config.put("max_holdingTime", newMax.toString());
-                        Integer newIntv = initialHoldingTime * count;
+                        continue;
+                        //Integer newIntv = initialHoldingTime * count;
                         //config.put("holding_interval", newIntv.toString());
                     }
                 } catch (IloException e) {
+                    count = count + 1;
+                    Integer newMax = initialMaxHolding * count;
+                    config.put("max_holdingTime", newMax.toString());
                     optimizationAllScenario.cplex.end();
                     e.printStackTrace();
+                    continue;
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
