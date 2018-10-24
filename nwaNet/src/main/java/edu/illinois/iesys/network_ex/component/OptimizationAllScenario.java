@@ -27,7 +27,7 @@ public class OptimizationAllScenario {
     IloNumVar[][] y;
     IloNumVar[][][] x;
     IloNumVar[][] z;
-    double alpha = 1.01;
+    double alpha = 1;
     Map <Integer, IloLinearNumExpr> mapOfNewConstraints= new HashMap<>();
     Map <Integer, Double> costMap = new HashMap<>();
 
@@ -403,7 +403,7 @@ public class OptimizationAllScenario {
                 if (scenarioIndex == 0) {
                     objectiveFunction.addTerm(numScenario * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                 } else if (realScenario == 1) {
-                    objectiveFunction.addTerm(1*(numScenario/numberOfInter2) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+                    objectiveFunction.addTerm(-1*(numScenario/numberOfInter2) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                     if (interList.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc
                             && network.arcs.get(ii).origTimeOfOriginalArc <= interList.get(scenarioIndex)+3600) {
                         //mapOfNewConstraints.get(interList2.get(scenarioIndex)).addTerm(-1*alpha*cost_cancel[ii][0], z[ii][0] );
@@ -424,7 +424,7 @@ public class OptimizationAllScenario {
                         objectiveFunction.addTerm(numScenario*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
                                 + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
                     } else if (realScenario == 1) {
-                        objectiveFunction.addTerm(1* (numScenario/numberOfInter2)*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
+                        objectiveFunction.addTerm(-1* (numScenario/numberOfInter2)*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
                                 + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
                         if (interList.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc
                                 && network.arcs.get(ii).origTimeOfOriginalArc <= interList.get(scenarioIndex)+3600) {
