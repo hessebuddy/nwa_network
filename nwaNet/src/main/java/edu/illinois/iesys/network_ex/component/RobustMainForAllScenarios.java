@@ -371,7 +371,8 @@ public class RobustMainForAllScenarios {
                             * optimizationAllScenario.getXValue(ii, j, scenarioIndex);
                 }
                 if ((inter1.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc) &&
-                        (network.arcs.get(ii).origTimeOfOriginalArc <= inter1.get(scenarioIndex)+3600)) {                    cost += (optimizationAllScenario.cost_fuel[ii][j][scenarioIndex]
+                        (network.arcs.get(ii).origTimeOfOriginalArc <= inter1.get(scenarioIndex)+3600)) {
+                    cost += (optimizationAllScenario.cost_fuel[ii][j][scenarioIndex]
                         + optimizationAllScenario.cost_delay[ii][j][scenarioIndex]
                         + optimizationAllScenario.cost_swap[ii][j][scenarioIndex])
                         * optimizationAllScenario.getXValue(ii, j, scenarioIndex);
