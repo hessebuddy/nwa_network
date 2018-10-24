@@ -281,6 +281,11 @@ public class NetworkForDisruptionForAllScenarios {
                     //System.out.println("f_leg's delay:" + f_leg.delay1);
                 } else if ( scenarioRead > 0 && (interList.get(scenario) < f_leg.dept_t) &&
                         (f_leg.dept_t <= interList2.get(scenario) ) ) {
+                    if (f_leg.dept_t <= interList.get(scenario)+3600) {
+                        f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
+                    } else {
+                        break;
+                    }
                     if(f_leg.org.equals("LGA") ) {
                         for(int i=0; i<timeList.size()-1; i++) {
                             if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
