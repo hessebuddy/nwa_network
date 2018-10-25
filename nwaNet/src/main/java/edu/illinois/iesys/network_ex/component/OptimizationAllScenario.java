@@ -397,7 +397,7 @@ public class OptimizationAllScenario {
                 continue;
             }
             if((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
-                    (network.arcs.get(ii).origTimeOfOriginalArc<=interList.get(scenarioIndex))){
+                    (network.arcs.get(ii).origTimeOfOriginalArc<=interList.get(0))){
                 objectiveFunction.addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
             } else if(interList.get(scenarioIndex) <network.arcs.get(ii).origTimeOfOriginalArc) {
                 if (scenarioIndex == 0) {
@@ -416,7 +416,7 @@ public class OptimizationAllScenario {
             int numCopies = network.counterMap.get(ii);
             for (int j = 0; j < numCopies; j++) {
                 if((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
-                        (network.arcs.get(ii).origTimeOfOriginalArc<=interList.get(scenarioIndex))){
+                        (network.arcs.get(ii).origTimeOfOriginalArc<=interList.get(0))){
                     objectiveFunction.addTerm((cost_fuel[ii][j][0] + cost_delay[ii][j][0] + cost_swap[ii][j][0]), x[ii][j][0]);
 
                 }else if(interList.get(scenarioIndex) <network.arcs.get(ii).origTimeOfOriginalArc) {
