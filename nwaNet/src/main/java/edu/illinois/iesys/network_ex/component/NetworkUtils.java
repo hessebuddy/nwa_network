@@ -274,9 +274,6 @@ public class NetworkUtils {
                         sn.tailNumber = temp[6];
                         sn.flagSn = 1;
                         if (sn.tailNumber.equals(tailNumber)) {
-                            configMap.put(tailNumber+":" + sn.loc, tailNumber+":" + sn.loc);
-
-
                             if(configMap.get("removeTail") != null  && configMap.get("removeTail").equals("true")  && configMap.get(tailNumber + ":" + sn.loc) != null) {
                                 continue;
                             }

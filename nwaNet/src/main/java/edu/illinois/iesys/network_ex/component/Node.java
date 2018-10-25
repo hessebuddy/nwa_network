@@ -4,10 +4,10 @@ import java.util.Comparator;
 
 public class Node implements Comparator<Node>, Comparable<Node>{
 
-    int nodenum;			//The number of the node in the topological sort
-    int time;				//The time of the node
-    String loc;			//The location of the node
-    int flight_tail;		//is 1 if it is the tail of a flight node
+    int nodenum;         //The number of the node in the topological sort
+    int time;           //The time of the node
+    String loc;          //The location of the node
+    int flight_tail;      //is 1 if it is the tail of a flight node
     int arcNumber; // arcs that this node belongs to - added for cplex coding 5/20, 2015
     int copyNumber; // copy of arc that this node belongs to - added for cplex coding 5/20, 2015
     String aircraftTypeNode; //aircraft type - added to incorporate aircraft info
@@ -59,10 +59,10 @@ public class Node implements Comparator<Node>, Comparable<Node>{
      */
     public int compareTo(Node o) {
         if (this.time == o.time) {
-            if (this.flagSn ==1 ) {
+            if (this.flagSn ==1 || this.flight_tail == 0) {
                 return -1;
             }
-            if (o.flagSn == 1) {
+            if (o.flagSn == 1 || o.flight_tail == 0) {
                 return 1;
             }
         }
@@ -111,14 +111,14 @@ public class Node implements Comparator<Node>, Comparable<Node>{
      */
     public int compare(Node o1, Node o2) {
         if (o1.time == o2.time) {
-            if (o1.flagSn ==1 ) {
+            if (o1.flagSn ==1 || o1.flight_tail == 0) {
                 return -1;
             }
-            if (o2.flagSn == 1) {
+            if (o2.flagSn == 1 || o2.flight_tail == 0) {
                 return 1;
             }
         }
         return o1.time - o2.time;
     }
 }
-	
+
