@@ -17,6 +17,6 @@ cancel_cost=21961
 num_scenario=1
 current_scenario=1
 do_twisting=true
-max_holdingTime=20
+max_holdingTime=600
 holding_interval=10
 max_iteration=1
