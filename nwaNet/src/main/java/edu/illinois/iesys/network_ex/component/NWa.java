@@ -73,7 +73,7 @@ public class NWa {
      */
     public NWa(String tailNumber, List<TopNetworkArc> originalArcs, Map<String, Integer> originSetMap, Map<String, SortedSet<Integer>> ciMap,
                Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs,
-               List<TopNetworkArc> dnArcs, List<String> snFileLines, Map configMap, Map nonAvailMap) {
+               List<TopNetworkArc> dnArcs, List<String> snFileLines, Map configMap, Map nonAvailMap, String fleetType) {
 
 
         for(TopNetworkArc networkArc : originalArcs) {
@@ -98,6 +98,7 @@ public class NWa {
             TopNetworkArcContainer topNetworkArcContainer = new TopNetworkArcContainer();
             topNetworkArcContainer.arc1 = topNetworkArc;
             topNetworkArcContainer.copyNum =0;
+            topNetworkArcContainer.fleetType = fleetType;
             topNetworkArcContainerList.add(topNetworkArcContainer);
         }
 

@@ -57,7 +57,9 @@ public class DFS {
 
             if (end.loc.equals(node.loc)) {
                 addPath(pathList, node);
-                //System.out.println("Adding path");
+                if(pathList.size() > 1000) {
+                    return;
+                }
                 continue;
             }
 

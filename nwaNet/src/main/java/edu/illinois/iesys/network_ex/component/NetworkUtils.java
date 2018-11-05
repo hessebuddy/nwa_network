@@ -10,10 +10,10 @@ import java.util.*;
 public class NetworkUtils {
     private static Logger logger = Logger.getLogger(NetworkUtils.class);
 
-	/*
-	 * This function takes in source Flight leg as first parameter and arc as
-	 * second parameter and creates the arc from the flight leg
-	 */
+    /*
+     * This function takes in source Flight leg as first parameter and arc as
+     * second parameter and creates the arc from the flight leg
+     */
 
     public static boolean copyFlightLeg(TopNetworkFlightLeg F1, TopNetworkArc arc, Map<String, List<Integer>> fpMap, int index) {
         int l;
@@ -92,16 +92,16 @@ public class NetworkUtils {
             //twisting the first arc copy (original)
 
             if(ciSet != null) {
-                 for (Integer ci : ciSet) {
+                for (Integer ci : ciSet) {
                     String fpKey = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + ci.toString();
                     //getting CI 30 value
                     String fpKeyCI30 = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + 30;
                     String fpKeyCI0 = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + 0;
-                     List<Integer> fpValCI30 = fpMap.get(fpKeyCI30);
-                     List<Integer> fpValCI0 = fpMap.get(fpKeyCI0);
+                    List<Integer> fpValCI30 = fpMap.get(fpKeyCI30);
+                    List<Integer> fpValCI0 = fpMap.get(fpKeyCI0);
 
                     Integer flightTimeCI30 = fpValCI30.get(1);
- //
+                    //
                     Integer flightTimeCI0 = fpValCI0.get(1);
 //
                     Integer bufferTime =  (topNetworkArc.dest_time - topNetworkArc.orig_time) - flightTimeCI30*60; //make ci time in seconds
@@ -112,10 +112,10 @@ public class NetworkUtils {
                                 +" "+"difference(sched-CI0):"+ ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60-flightTimeCI0));
                     } else {
                         Integer flightTimeCI30_org = flightTimeCI30;
-                       logger.debug(  "buffer is positive"+" "+"origin:"+(topNetworkArc.orig_ASQP)+" "+"destin:"+(topNetworkArc.dest_ASQP)+" "+"fleet type:"+" "+topNetworkArc.airType+" "+"tail number:"+topNetworkArc.tailNum+"/ "+"scheduled:" + ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60) +"/ "+"CI0:" + flightTimeCI0 + "/ " +"CI30:" + flightTimeCI30_org+"/ "+"CI70:"
+                        logger.debug(  "buffer is positive"+" "+"origin:"+(topNetworkArc.orig_ASQP)+" "+"destin:"+(topNetworkArc.dest_ASQP)+" "+"fleet type:"+" "+topNetworkArc.airType+" "+"tail number:"+topNetworkArc.tailNum+"/ "+"scheduled:" + ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60) +"/ "+"CI0:" + flightTimeCI0 + "/ " +"CI30:" + flightTimeCI30_org+"/ "+"CI70:"
                                 +"CI100:"
-                               +" "+"difference(sched-CI30):"+ ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60-flightTimeCI30_org)+"/ "
-                               +" "+"difference(sched-CI0):"+ ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60-flightTimeCI0));
+                                +" "+"difference(sched-CI30):"+ ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60-flightTimeCI30_org)+"/ "
+                                +" "+"difference(sched-CI0):"+ ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60-flightTimeCI0));
                     }
                     List<Integer> fpVal = fpMap.get(fpKey);
                     Integer fuelBurn = fpVal.get(0);
@@ -124,8 +124,8 @@ public class NetworkUtils {
                     TopNetworkArc a1 = createArcCopy(arcList.get(i), 0, twistOffset, arcList.size(), ci, fuelBurn);
                     a1.arrDelay = a1.delay+twistOffset;
                     arcList.add(a1);
-                     logger.debug("departure delay" + " of " + a1.tailNum + " is " + a1.delay);
-                     logger.debug("arrival delay" + " of " + a1.tailNum + " is " + a1.arrDelay);
+                    logger.debug("departure delay" + " of " + a1.tailNum + " is " + a1.delay);
+                    logger.debug("arrival delay" + " of " + a1.tailNum + " is " + a1.arrDelay);
                 }
             }
             //shifting and twisting
@@ -205,9 +205,9 @@ public class NetworkUtils {
 
     }
     //NEW CHANGE: March/26/2015
-	/*
-	 * Rewritten populateNodes function that add nodes in nodeArray, which are end nodes of each arc in arcArrayList
-	 */
+    /*
+     * Rewritten populateNodes function that add nodes in nodeArray, which are end nodes of each arc in arcArrayList
+     */
     //public static void populateNodes(edu.illinois.iesys.network_ex.component.Node[] nodeArray, List <edu.illinois.iesys.network_ex.component.TopNetworkArc> arcArray){
 
     public static void populateNodes(List<Node> nodeList, List<TopNetworkArcContainer> arcContainers){
@@ -274,11 +274,7 @@ public class NetworkUtils {
             sn.aircraftTypeNode = temp[5];
             sn.tailNumber = temp[6];
             sn.flagSn = 1;
-            if (sn.tailNumber.equals(tailNumber) && originListMap.containsKey(tailNumber + ":" + sn.loc)) {
-
-                if(configMap.get("removeTail") != null  && configMap.get("removeTail").equals("true")  && configMap.get(tailNumber + ":" + sn.loc) != null) {
-                    continue;
-                }
+            if (sn.tailNumber.equals(tailNumber)) {
                 //    && originListMap.get(tailNumber + ":" + sn.loc) + Integer.parseInt(configMap.get("max_of_max_holdingTime"))*60 >= sn.time) {
                 boolean addSn = true;
                 Map<String, NavigableMap<Integer, Integer>> internal1 = fleetNonAvailabilityMap.get(sn.aircraftTypeNode);
@@ -288,7 +284,8 @@ public class NetworkUtils {
                         Map.Entry<Integer, Integer> entry = interal2.floorEntry(sn.time);
                         if (entry != null) {
                             if (sn.time <= entry.getValue()) {
-                                addSn = false;
+                                //logger.debug("Do not add Sn"); commented out for now
+                                //addSn = false;
                             }
                         }
                     }
@@ -328,17 +325,17 @@ public class NetworkUtils {
 */
 
     //ground arcs
-   public static int populateConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
+    public static int populateConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
         for (int i = 0; i < nodesList.size()-1; i++) {
             Node nodeOrigin = nodesList.get(i);
-                for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
-                {
-                    Node nodeDest = nodesList.get(j);
-                    if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
-                        int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList, nodeOrigin, nodeDest); //should return new arc number, updated (5/20/2015)
-                        break;
-                    }
+            for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
+            {
+                Node nodeDest = nodesList.get(j);
+                if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
+                    int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList, nodeOrigin, nodeDest); //should return new arc number, updated (5/20/2015)
+                    break;
                 }
+            }
         }
 
         return 1;

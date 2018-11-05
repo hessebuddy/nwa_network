@@ -9,6 +9,7 @@ public class TopNetworkArcContainer {
 
     Node origin;
     Node destination;
+    String fleetType;
     public Node getOrigin() {
         return origin;
     }

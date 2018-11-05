@@ -18,22 +18,22 @@ public class OptimizationAllScenario {
     public IloLinearNumExpr objectiveFunction;
 
 
-    double[][] cost_fuel;
-    int[][] cost_delay;
-    int[][] cost_swap;
-    int[] cost_cancel;
-    int[][] cost_reaccommodation;
+    double[][] costFuel;
+    int[][] costDelay;
+    int[][] costSwap;
+    int[] costCancel;
+    int[][] costReaccommodation;
     final int maxOriginalItinerary;
-    Map<Integer, itineraryDetails > itineraryDetailsMap; //itineraryDetailsMap that contains passeger Num
+    Map<Integer, ItineraryDetails> itineraryDetailsMap; //itineraryDetailsMap that contains passeger Num
     IloNumVar[] y;
     IloNumVar[][] x;
     IloNumVar[] z;
     IloNumVar[][] v;
     IloNumVar[][] w;
 
-    int delay_parameter = 10;
-    int swap_parameter = 500;
-    int re_accomo_parameter;
+    int delayParameter = 10;
+    int swapParameter = 500;
+    int recommodationParameterOtherAirline = 100000;
 
 
     /**
@@ -44,9 +44,10 @@ public class OptimizationAllScenario {
      * @return
      */
     public int getReaccomodationConst(NetworkForDisruptionForAllScenarios inputNetwork, int p, int r ){
-        Map<Integer, itineraryDetails > itineraryDetailsMap = inputNetwork.itineraryDetailsMap;
+        Map<Integer, ItineraryDetails> itineraryDetailsMap = inputNetwork.itineraryDetailsMap;
         List<List<int[]>> paths = itineraryDetailsMap.get(p).paths; //list of itineraries
         List<int[]> itinerary = paths.get(r);
+        int re_accomo_parameter;
         // itinerary example: {[10,1], [11,200]}
         if (itineraryDetailsMap.get(p).secondArc != -1) { // if the path contains two arcs
             if ((itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc)
@@ -81,19 +82,19 @@ public class OptimizationAllScenario {
             System.out.println(tailUsed + " is null " + key);
         }
         List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
-        TopNetworkArcContainer resultArc = null;
+        TopNetworkArcContainer topNetworkArcContainer = null;
         for (TopNetworkArcContainer container : containerList) {
             if (container.copyNum == j && container.arc1.index == i) {
-                resultArc = container;
+                topNetworkArcContainer = container;
                 break;
             }
         }
-        String fleetType = resultArc.arc1.airType;
-        String depAirport = resultArc.origin.loc;
-        String arrAirport = resultArc.destination.loc;
-        Integer departureTime = resultArc.arc1.orig_time;
-        String lookupKey = fleetType+"_"+depAirport+"_"+arrAirport;
-        Integer distance = inputNetwork.distanceFleetMap.get(lookupKey);
+        String fleetType = topNetworkArcContainer.fleetType;
+        String depAirport = topNetworkArcContainer.origin.loc;
+        String arrAirport = topNetworkArcContainer.destination.loc;
+        Integer departureTime = topNetworkArcContainer.arc1.orig_time;
+        String lookupKey = depAirport+"_"+arrAirport;
+        Integer distance = inputNetwork.distanceMap.get(lookupKey);
         logger.debug(lookupKey + " " + distance + " " + fleetType);
         NavigableMap<Integer, Integer> capMap = inputNetwork.fleetCapacityMap.get(fleetType);
         if (capMap != null) {
@@ -134,11 +135,11 @@ public class OptimizationAllScenario {
 
         Map<String, NWa> tailNWaMap = currentNetwork.tailNWaMap;
 
-        cost_fuel = new double[f][];
-        cost_delay = new int[f][];
-        cost_swap = new int[f][];
-        cost_cancel = new int[f];
-        cost_reaccommodation = new int[maxOriginalItinerary][];
+        costFuel = new double[f][];
+        costDelay = new int[f][];
+        costSwap = new int[f][];
+        costCancel = new int[f];
+        costReaccommodation = new int[maxOriginalItinerary][];
 
         cplex = new IloCplex();
         objectiveFunction = cplex.linearNumExpr();
@@ -182,9 +183,9 @@ public class OptimizationAllScenario {
         for (int i = 0; i < f; i++) {
             int numCopies = currentNetwork.counterMap.get(i);
             x[i] = cplex.boolVarArray(numCopies);
-            cost_fuel[i] =  new double[numCopies];
-            cost_swap[i] = new int[numCopies];
-            cost_delay[i] = new int[numCopies];
+            costFuel[i] =  new double[numCopies];
+            costSwap[i] = new int[numCopies];
+            costDelay[i] = new int[numCopies];
         }
 
         //v_pr integer variable
@@ -192,13 +193,15 @@ public class OptimizationAllScenario {
 
         //re-accommodation cost
         for (int i = 0; i < maxOriginalItinerary; i++) {
-            int maxItineraries = currentNetwork.itineraryDetailsMap.get(i).paths.size();
+            // add one for the hypothetical itinerary. the last is hypothetical indicating other airlines
+            int maxItineraries = currentNetwork.itineraryDetailsMap.get(i).paths.size() + 1;
             v[i] = cplex.intVarArray(maxItineraries, 0, 1000);//Creates and returns a new array of n integer variables with the specified bounds.
             w[i] = cplex.boolVarArray(maxItineraries);
-            cost_reaccommodation[i] = new int[maxItineraries];
-            for (int col = 0; col < maxItineraries; col++) {
-                cost_reaccommodation[i][col] = getReaccomodationConst(currentNetwork, i, col); //re-accommodation cost
+            costReaccommodation[i] = new int[maxItineraries];
+            for (int col = 0; col < maxItineraries-1; col++) {
+                costReaccommodation[i][col] = getReaccomodationConst(currentNetwork, i, col); //re-accommodation cost
             }
+            costReaccommodation[i][maxItineraries-1] = recommodationParameterOtherAirline; // cost of switching to other airline
         }
 
         logger.info("Done creating x[i], y[i] and assigning fuel and swap costs");
@@ -206,8 +209,8 @@ public class OptimizationAllScenario {
         for (int arcNum = 0; arcNum < f; arcNum++) {
             int numCopies = currentNetwork.counterMap.get(arcNum);
             for (int col = 0; col < numCopies; col++) {
-                cost_fuel[arcNum][col] = 1000000;
-                cost_swap[arcNum][col] = swap_parameter;
+                costFuel[arcNum][col] = 1000000;
+                costSwap[arcNum][col] = swapParameter;
             }
         }
 
@@ -217,7 +220,7 @@ public class OptimizationAllScenario {
             for(TopNetworkArcContainer arcContainer : arcList) {
                 int i=arcContainer.arc1.index;
                 int j=arcContainer.copyNum;
-                cost_fuel[i][j]=arcContainer.arc1.fuelBurn * Double.parseDouble(configMap.get("fuel_weight"));
+                costFuel[i][j]=arcContainer.arc1.fuelBurn * Double.parseDouble(configMap.get("fuel_weight"));
             }
         }
 
@@ -227,7 +230,7 @@ public class OptimizationAllScenario {
             List<TopNetworkArcContainer> arc=entry1.getValue().getTopNetworkArcContainerList();
             for(int i=0; i<arc.size();i++) {
                 if(tailNum.equals(arc.get(i).arc1.tailNum)) {
-                    cost_swap[arc.get(i).arc1.index][arc.get(i).copyNum] =0;
+                    costSwap[arc.get(i).arc1.index][arc.get(i).copyNum] =0;
                 }
             }
         }
@@ -238,13 +241,13 @@ public class OptimizationAllScenario {
             for(TopNetworkArcContainer arcContainer : arcList) {
                 int i = arcContainer.arc1.index;
                 int j=arcContainer.copyNum;
-                cost_delay[i][j] = arcContainer.arc1.delay * delay_parameter;
+                costDelay[i][j] = arcContainer.arc1.delay * delayParameter;
             }
         }
 
         //cancellation cost
         for (int row = 0; row < f; row++) {
-            cost_cancel[row] = Integer.parseInt(configMap.get("cancel_cost")); // set to 8:fixed cost B728=43315, B763 =61453, A320=41961, MD90=43315 A319=34922 B738=43315
+            costCancel[row] = Integer.parseInt(configMap.get("cancel_cost")); // set to 8:fixed cost B728=43315, B763 =61453, A320=41961, MD90=43315 A319=34922 B738=43315
             // MD88=40337, B739=48729; B752=48729 B753=63348; B737=33569; B77L=78779 A333=79320 B744=101790 B764=66597 B772=78779
             //set to 6: A319=26192
             //set to 4: A319=17461
@@ -428,23 +431,21 @@ public class OptimizationAllScenario {
 
 
         for (int ii = 0; ii < f; ii++) {
-            objectiveFunction.addTerm(cost_cancel[ii], z[ii]);
+            objectiveFunction.addTerm(costCancel[ii], z[ii]);
             int numCopies = network.counterMap.get(ii);
             for (int j = 0; j < numCopies; j++) {
                 if((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
                         (network.arcs.get(ii).origTimeOfOriginalArc<=inter_time)){
-                    objectiveFunction.addTerm((cost_fuel[ii][j] + cost_delay[ii][j] + cost_swap[ii][j]), x[ii][j]);
+                    objectiveFunction.addTerm((costFuel[ii][j] + costDelay[ii][j] + costSwap[ii][j]), x[ii][j]);
 
                 }else if(inter_time <network.arcs.get(ii).origTimeOfOriginalArc) {
-                    objectiveFunction.addTerm((cost_fuel[ii][j] + cost_delay[ii][j]
-                            + cost_swap[ii][j]), x[ii][j]);
+                    objectiveFunction.addTerm((costFuel[ii][j] + costDelay[ii][j]
+                            + costSwap[ii][j]), x[ii][j]);
                 }
             }
         }
         addObjPassenger(); // add objective for passenger
         addConstraintsPassenger(network); // add constraints for passenger
-
-
     }
 
     /**
@@ -454,10 +455,16 @@ public class OptimizationAllScenario {
      */
     public void addConstraintsPassenger(NetworkForDisruptionForAllScenarios network) throws IloException{
         final int f = network.number_of_flightlegs; //# of flight legs
-        logger.info("Adding constraints for vpr<np(1-wr) - eq(4)");
+        logger.info("Adding constraints for vpr<=np(1-wr) - eq(5)");
+        /**
+         * This constraint says that the number of passengers of p on itinerary r is zero if that
+         * itinerary is disrupted i.e. 1-w_r = 0 as w_r >= z and if the flight gets cancelled then
+         * w_r becomes 1. For hypothetical we have the same constraint but there won't be a z_i for
+         * hypothetical itinerary so it will effectively say that vpr <= np for hypothetical
+         */
         for(int i = 0; i < maxOriginalItinerary; i++) {
             int n_p = itineraryDetailsMap.get(i).numberOfPassengersInOriginalIt; //get the passenger Num from itineraryDetailsMap
-            for(int j =0; j < itineraryDetailsMap.get(i).paths.size(); j++) {
+            for(int j =0; j < itineraryDetailsMap.get(i).paths.size()+1; j++) { //add one for hypothetical itinerary
                 IloLinearNumExpr ws = cplex.linearNumExpr();
                 ws.addTerm(v[i][j],1);
                 ws.addTerm(w[i][j],n_p);
@@ -467,7 +474,7 @@ public class OptimizationAllScenario {
         }
 
 
-        logger.info("Adding constraints for np(1-wp)=vpp - eq(5) .. n(p) will be zero for not original iti");
+        logger.info("Adding constraints for np(1-wp)=vpp - eq(6) .. n(p) will be zero for not original iti");
         for(int i = 0; i < maxOriginalItinerary; i++) {
             int n_p = itineraryDetailsMap.get(i).numberOfPassengersInOriginalIt;
             IloLinearNumExpr ws = cplex.linearNumExpr();
@@ -476,10 +483,13 @@ public class OptimizationAllScenario {
             cplex.addEq(ws, n_p);
         }
 
-        logger.info("Adding constraints for capacity - eq(6) and eq (8)");
+        logger.info("Adding constraints for capacity - eq(7) and eq (9) and another amazing constraint");
         for(int i = 0; i < f; i++) {
             IloLinearNumExpr ws = cplex.linearNumExpr();
             Map<Integer, List<Integer>> itinenaryIndexMap = network.thetaDetailsMap.get(i);
+            if (itinenaryIndexMap == null) {
+                continue;
+            }
             for (Map.Entry<Integer, List<Integer>> entry: itinenaryIndexMap.entrySet()) {
                 Integer itiNum = entry.getKey();
 
@@ -497,10 +507,12 @@ public class OptimizationAllScenario {
             int numCopies = network.counterMap.get(i);
             for (int j = 0; j < numCopies;j++) {
                 ws.addTerm(x[i][j], -1*getCapacity(network, i, j));
+                //This constraint ensures that x[i][j] is zero if capacity is zero so that cannot be picked
+                cplex.addLe(x[i][j], getCapacity(network,i,j));
             }
             cplex.addLe(ws, 0); //capacity constraint
         }
-        logger.info("Creating vpr=np - eq(7) constraints");
+        logger.info("Creating vpr=np - eq(8) constraints");
 
         //Adding constraints for vpr=np - eq(7)
         for(int i = 0; i < maxOriginalItinerary; i++) {
@@ -509,6 +521,7 @@ public class OptimizationAllScenario {
             for(int j =0; j < itineraryDetailsMap.get(i).paths.size(); j++) {
                 ws.addTerm(v[i][j],1);
             }
+            ws.addTerm(v[i][itineraryDetailsMap.get(i).paths.size()],1); // Adding the hypothetical itinerary term
             cplex.addEq(ws,n_p);
         }
 
@@ -522,12 +535,13 @@ public class OptimizationAllScenario {
     public void addObjPassenger() throws IloException{
         //Adding the term pi_pr * v_pr
         for (int p=0; p<maxOriginalItinerary; p++) {
-            for (int r = 0; r < itineraryDetailsMap.get(p).paths.size(); r++) {
-                objectiveFunction.addTerm(cost_reaccommodation[p][r], v[p][r]);
+            for (int r = 0; r < itineraryDetailsMap.get(p).paths.size()+1; r++) { //Add one for hypothetical itinerary
+                objectiveFunction.addTerm(costReaccommodation[p][r], v[p][r]);
             }
 
         }
     }
+
     public int solveModel(Map<String, String> configMap, NetworkForDisruptionForAllScenarios network) throws IloException, IOException{
 
         if (network.arcs.size() == 0) {
@@ -640,33 +654,11 @@ public class OptimizationAllScenario {
             double FinalTotal=0;
             int total_cancel=0;
 
-            for(int i = 0; i < 2; i++) {
-                int originalIndex = network.itineraryDetailsMap.get(i).originalIndex;
-                for(int j = 0; j < network.itineraryDetailsMap.get(i).paths.size(); j++) {
-                    System.out.println("w[i][j] " + i + " " + j + " " + cplex.getValue(w[i][j]) + "z[i]" + cplex.getValue(z[i]));
-                    if (cplex.getValue(v[i][j]) > 0) {
-                        System.out.println("itinerary " + i + " passengers " + cplex.getValue(v[i][j]));
-                        System.out.println("Old Path");
-                        for (int[] s : (network.itineraryDetailsMap.get(i).paths.get(originalIndex))) {
-                            //String[] parts = s.split("-");
-                            System.out.print( s[0]+"-"+s[1] + " ");
-                        }
-                        System.out.print("\n New Path \n");
-                        for (int[] s : (network.itineraryDetailsMap.get(i).paths.get(j))) {
-                            //String[] parts = s.split("-");
-                            System.out.print( s[0]+"-"+s[1] + " ");
-                        }
-                        System.out.print("\n");
-                    }
-                }
-            }
-
             for (int forIter = 0; forIter < f; forIter++) {
                 int numCopies = network.counterMap.get(forIter);
                 boolean flagSelected = false;
                 boolean flagCurrent = false;
-                if (start_time < network.arcs.get(forIter).origTimeOfOriginalArc  &&
-                        network.arcs.get(forIter).origTimeOfOriginalArc <= inter_time) {
+                if (start_time < network.arcs.get(forIter).origTimeOfOriginalArc) {
                     flagCurrent = true;
                 }
                 for (int j = 0; j < numCopies; j++) {
@@ -748,12 +740,12 @@ public class OptimizationAllScenario {
                 if (flagSelected && flagCurrent) {
                     bw2.write("  " + "not cancelled: " + cplex.getValue(z[forIter]));
                     bw2.write("\n");
-                    sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*delay_parameter+sum_swap*swap_parameter;
+                    sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay* delayParameter +sum_swap* swapParameter;
                 } else if(flagCurrent) {
                     bw2.write((network.arcs.get(forIter).arcnumber + 1) + " " + network.arcs.get(forIter).tailNum + "  " + "cancelled: " + cplex.getValue(z[forIter]));
                     bw2.write("\n");
                     total_cancel = total_cancel + 1;
-                    total_cost_cancel = cost_cancel[forIter]*total_cancel;
+                    total_cost_cancel = costCancel[forIter]*total_cancel;
                     //sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*10+sum_swap*500 + total_cost_cancel;
                 }
                 FinalTotal = sumCurrentTotalCost +total_cost_cancel;
@@ -768,7 +760,7 @@ public class OptimizationAllScenario {
 
             //sub cost
 
-            cplex.end();
+            //cplex.end();
 
             //open sn file for reading and
             // read line by line and check in snMap
