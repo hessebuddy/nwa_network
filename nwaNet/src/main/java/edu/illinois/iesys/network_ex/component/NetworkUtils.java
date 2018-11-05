@@ -277,7 +277,7 @@ public class NetworkUtils {
             if (sn.tailNumber.equals(tailNumber)) {
                 //    && originListMap.get(tailNumber + ":" + sn.loc) + Integer.parseInt(configMap.get("max_of_max_holdingTime"))*60 >= sn.time) {
                 boolean addSn = true;
-                Map<String, NavigableMap<Integer, Integer>> internal1 = fleetNonAvailabilityMap.get(sn.aircraftTypeNode);
+/*                Map<String, NavigableMap<Integer, Integer>> internal1 = fleetNonAvailabilityMap.get(sn.aircraftTypeNode);
                 if (internal1 != null) {
                     NavigableMap interal2 = internal1.get(sn.loc);
                     if (interal2 != null) {
@@ -289,7 +289,7 @@ public class NetworkUtils {
                             }
                         }
                     }
-                }
+                }*/
                 if (addSn) {
                     snTails.add(tailNumber);
                     logger.debug("Creating origin node for " + sn.loc + " for time " + sn.time + " for tail " + sn.tailNumber);
