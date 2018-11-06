@@ -17,6 +17,6 @@ public class RobustMainForAllScenariosTest {
         m1.put("start_time", "0");
         m1.put("end_time", "98100");
         m1.put("inter_time", "28500");
-        RobustMainForAllScenarios.runModel(m1, 30, 10);
+        RobustMainForAllScenarios.runModel(m1, Integer.parseInt(m1.get("max_holdingTime")), Integer.parseInt(m1.get("holding_interval")));
     }
 }
