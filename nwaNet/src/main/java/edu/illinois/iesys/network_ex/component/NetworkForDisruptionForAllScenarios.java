@@ -187,7 +187,9 @@ public class NetworkForDisruptionForAllScenarios {
                 destination.time = Integer.parseInt(destT);
                 destination.arcNumber = random.nextInt();
                 destination.copyNumber = random.nextInt();
-                List<List<int[]>> paths = DFS.runDFS(tailNWaMap, source, destination);
+
+                int pathSizeLimit=Integer.parseInt(configMap.get("pathSize_limit"));
+                List<List<int[]>> paths = DFS.runDFS(tailNWaMap, source, destination, pathSizeLimit);
                 //printPaths(paths);
                 logger.info("This is the size of paths for " + src + " dest " + dest + " "+ paths.size());
                 if (paths.size() == 0) {

@@ -45,7 +45,7 @@ public class DFS {
      * Genius implementation of finding all paths using non recursive DFS with stack.
      */
     public static void findPathsUsingStack(Map<Node, List<Node>> graphMap, Node start, Node end, Path path,
-                                           List<List<int[]>> pathList) {
+                                           List<List<int[]>> pathList, int pathSizeLimit) {
 
         Stack<Node> stack = new Stack<>();
         start.parent = null;
@@ -57,7 +57,7 @@ public class DFS {
 
             if (end.loc.equals(node.loc)) {
                 addPath(pathList, node);
-                if(pathList.size() > 1000) {
+                if(pathList.size() > pathSizeLimit) {
                     return;
                 }
                 continue;
@@ -144,14 +144,14 @@ public class DFS {
         return graphMap;
     }
 
-    public static List runDFS(Map<String, NWa> tailNWaMap, Node source, Node demand) {
+    public static List runDFS(Map<String, NWa> tailNWaMap, Node source, Node demand, int pathSizeLimit) {
 
         Map<Node, List<Node>> graph1 = createGraphFromTailMap(tailNWaMap, source, demand);
         //exit(0);
 
         Path itinerary = new Path(); //itinerary
         List<List<int[]>> itList= new ArrayList<>(); //list of itineraries
-        findPathsUsingStack(graph1, source, demand, itinerary, itList);
+        findPathsUsingStack(graph1, source, demand, itinerary, itList, pathSizeLimit);
         //findPaths(graph1, source, demand, itinerary, itList);
 
         return itList;
