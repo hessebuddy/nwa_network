@@ -2,7 +2,6 @@ package edu.illinois.iesys.network_ex.component;
 
 import org.junit.Assert;
 import org.junit.Test;
-import sun.swing.SwingUtilities2;
 
 import java.io.*;
 import java.util.*;
@@ -10,7 +9,7 @@ import java.util.*;
 /**
  * Created by janel on 2/8/18.
  */
-public class DFSTest  {
+public class FindPathsTest {
 
     @Test
     public void testRunDFS2() throws Exception {
@@ -21,7 +20,7 @@ public class DFSTest  {
     @Test
     public void testRunDFS() throws Exception {
         Map<String, String> config = new HashMap<>();
-        config = RobustMainForAllScenarios.parseFile("/Users/janel/git/nwa_network/small_example/config320small.txt");
+        config = RobustMainForAllScenarios.parseFile("src/test/resources/config320Small.txt");
         //config = RobustMainForAllScenarios.parseFile("/Users/janel/git/nwa_network/config320BTS.txt");
         //config = RobustMainForAllScenarios.parseFile("/Users/janel/git/nwa_network/config320Day.txt");
         config.put("start_time", "0");
@@ -47,10 +46,10 @@ public class DFSTest  {
         demand.time = 800000;
         demand.arcNumber = random.nextInt();
         demand.copyNumber = random.nextInt();
-        List<List<int[]>> paths = DFS.runDFS(orgNetwork.tailNWaMap, source, demand);
+        List<List<int[]>> paths = FindPaths.findPaths(orgNetwork.tailNWaMap, source, demand, 10000);
 
 
-        File foutResult = new File("/Users/janel/git/nwa_network/day_example" +File.separator
+        File foutResult = new File("src/test/resources/" +File.separator
                 + "out" + ".txt");
         FileOutputStream fosResult = null;
         try {
@@ -81,9 +80,10 @@ public class DFSTest  {
         for(Integer s : arcs) {
             System.out.println(s);
         }
+        Assert.assertEquals(2024, paths.size());
         System.out.println("Max copies " + maxCopy );
-        bwResult.write("the length of nodeList:" + paths.size());
-        System.out.println("the length of nodeList:" + paths.size());
+        bwResult.write("the length of paths:" + paths.size());
+        System.out.println("the length of paths:" + paths.size());
         //Assert.assertEquals(96, postPaths.size());
 
     }
