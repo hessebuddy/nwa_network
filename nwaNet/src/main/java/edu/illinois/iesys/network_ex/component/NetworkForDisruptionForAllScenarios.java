@@ -140,14 +140,14 @@ public class NetworkForDisruptionForAllScenarios {
 
 
     /**
-     * Run the DFS and get all the alternate paths for all itinerary
+     * Run the FindPaths and get all the alternate paths for all itinerary
      */
 
     public void loadItinerary() {
         //We read in the itinerary here
         //for each line we create the source and demand nodes
         //we generate the itineary by following command
-        //        List<List<String>> paths = DFS.runDFS(orgNetwork.tailNWaMap, source, demand);
+        //        List<List<String>> paths = FindPaths.runDFS(orgNetwork.tailNWaMap, source, demand);
         //pass this list to allscenarios
 
         //to check num of connection arcs for each scenario
@@ -188,8 +188,8 @@ public class NetworkForDisruptionForAllScenarios {
                 destination.arcNumber = random.nextInt();
                 destination.copyNumber = random.nextInt();
 
-                int pathSizeLimit=Integer.parseInt(configMap.get("pathSize_limit"));
-                List<List<int[]>> paths = DFS.runDFS(tailNWaMap, source, destination, pathSizeLimit);
+                int pathSizeLimit=Integer.parseInt(configMap.get("pathSizeLimit"));
+                List<List<int[]>> paths = FindPaths.findPaths(tailNWaMap, source, destination, pathSizeLimit);
                 //printPaths(paths);
                 logger.info("This is the size of paths for " + src + " dest " + dest + " "+ paths.size());
                 if (paths.size() == 0) {

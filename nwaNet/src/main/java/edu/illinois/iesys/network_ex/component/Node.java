@@ -15,7 +15,7 @@ public class Node implements Comparator<Node>, Comparable<Node>{
     int flagSn; // if supply node 1, demand node 2, intermediate node 3
     boolean isSnNeighbor = false;
     boolean isDnNeighbor = false;
-
+    boolean visited = false; //For BFS
     Node parent; // The parent node
     int pathLength; // The path length
 

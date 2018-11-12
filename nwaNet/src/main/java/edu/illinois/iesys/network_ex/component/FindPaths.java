@@ -13,7 +13,7 @@ class Path{
     }
 }
 
-public class DFS {
+public class FindPaths {
 
     static int count = 0;
 
@@ -42,7 +42,76 @@ public class DFS {
 
 
     /**
-     * Genius implementation of finding all paths using non recursive DFS with stack.
+     * Genius implementation of finding all paths using non recursive BFS with stack.
+     */
+    public static void findPathsUsingQueue(Map<Node, List<Node>> graphMap, Node start, Node end, Path path,
+                                           List<List<int[]>> pathList, int pathSizeLimit) {
+        Queue<Node> queue = new PriorityQueue<>();
+        start.parent = null;
+        start.visited = true;
+        queue.add(start);
+
+        while(!queue.isEmpty()) {
+            // get the node from the head
+            Node node = queue.poll();
+
+            if (end.loc.equals(node.loc)) {
+                addPath(pathList, node);
+                if(pathList.size() > pathSizeLimit) {
+                    return;
+                }
+                continue;
+            }
+
+            if (node.pathLength == 2) {
+                continue;
+            }
+
+
+            // Get all adjacent vertices of the popped vertex s
+            // If a adjacent has not been visited, then push it
+            // to the stack.
+            List<Node> nodeList = graphMap.get(node);
+
+            if (nodeList != null) {
+                for (Node v : nodeList) {
+                    if (!v.visited) {
+                        v.parent = node;
+                        //v.visited = true;
+                        queue.add(v);
+                        if (node.arcNumber == v.arcNumber
+                                && node.copyNumber == v.copyNumber) {
+                            v.pathLength = node.pathLength + 1;
+                        } else {
+                            v.pathLength = node.pathLength;
+                        }
+                        //System.out.println("pushing " + v.loc + " " + v.time + " " + stack.size());
+                    }
+                }
+            }
+            //System.out.println("coming here");
+
+
+        }
+
+    }
+
+    public static void clearNodeValues(Map<Node, List<Node>> graph1) {
+        //Reset the values for nodes
+        for(Map.Entry<Node, List<Node>> entry: graph1.entrySet()) {
+            entry.getKey().pathLength = 0;
+            entry.getKey().parent = null;
+            entry.getKey().visited = false;
+            for (Node n: entry.getValue()) {
+                n.pathLength = 0;
+                n.parent = null;
+                n.visited = false;
+            }
+        }
+    }
+
+    /**
+     * Genius implementation of finding all paths using non recursive FindPaths with stack.
      */
     public static void findPathsUsingStack(Map<Node, List<Node>> graphMap, Node start, Node end, Path path,
                                            List<List<int[]>> pathList, int pathSizeLimit) {
@@ -144,16 +213,17 @@ public class DFS {
         return graphMap;
     }
 
-    public static List runDFS(Map<String, NWa> tailNWaMap, Node source, Node demand, int pathSizeLimit) {
+    public static List findPaths(Map<String, NWa> tailNWaMap, Node source, Node demand, int pathSizeLimit) {
 
         Map<Node, List<Node>> graph1 = createGraphFromTailMap(tailNWaMap, source, demand);
         //exit(0);
 
         Path itinerary = new Path(); //itinerary
         List<List<int[]>> itList= new ArrayList<>(); //list of itineraries
-        findPathsUsingStack(graph1, source, demand, itinerary, itList, pathSizeLimit);
+        //findPathsUsingStack(graph1, source, demand, itinerary, itList, pathSizeLimit); //FindPaths DFS
+        findPathsUsingQueue(graph1, source, demand, itinerary, itList, pathSizeLimit); //BFS
         //findPaths(graph1, source, demand, itinerary, itList);
-
+        clearNodeValues(graph1);
         return itList;
     }
 
