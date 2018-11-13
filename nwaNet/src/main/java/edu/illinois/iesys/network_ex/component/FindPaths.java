@@ -48,7 +48,6 @@ public class FindPaths {
                                            List<List<int[]>> pathList, int pathSizeLimit) {
         Queue<Node> queue = new PriorityQueue<>();
         start.parent = null;
-        start.visited = true;
         queue.add(start);
 
         while(!queue.isEmpty()) {
@@ -70,22 +69,18 @@ public class FindPaths {
 
             // Get all adjacent vertices of the popped vertex s
             // If a adjacent has not been visited, then push it
-            // to the stack.
+            // to the queue.
             List<Node> nodeList = graphMap.get(node);
 
             if (nodeList != null) {
                 for (Node v : nodeList) {
-                    if (!v.visited) {
-                        v.parent = node;
-                        //v.visited = true;
-                        queue.add(v);
-                        if (node.arcNumber == v.arcNumber
-                                && node.copyNumber == v.copyNumber) {
-                            v.pathLength = node.pathLength + 1;
-                        } else {
-                            v.pathLength = node.pathLength;
-                        }
-                        //System.out.println("pushing " + v.loc + " " + v.time + " " + stack.size());
+                    v.parent = node;
+                    queue.add(v);
+                    if (node.arcNumber == v.arcNumber
+                            && node.copyNumber == v.copyNumber) {
+                        v.pathLength = node.pathLength + 1;
+                    } else {
+                        v.pathLength = node.pathLength;
                     }
                 }
             }
@@ -101,11 +96,9 @@ public class FindPaths {
         for(Map.Entry<Node, List<Node>> entry: graph1.entrySet()) {
             entry.getKey().pathLength = 0;
             entry.getKey().parent = null;
-            entry.getKey().visited = false;
             for (Node n: entry.getValue()) {
                 n.pathLength = 0;
                 n.parent = null;
-                n.visited = false;
             }
         }
     }
@@ -220,8 +213,8 @@ public class FindPaths {
 
         Path itinerary = new Path(); //itinerary
         List<List<int[]>> itList= new ArrayList<>(); //list of itineraries
-        //findPathsUsingStack(graph1, source, demand, itinerary, itList, pathSizeLimit); //FindPaths DFS
-        findPathsUsingQueue(graph1, source, demand, itinerary, itList, pathSizeLimit); //BFS
+        findPathsUsingStack(graph1, source, demand, itinerary, itList, pathSizeLimit); //FindPaths DFS
+        //findPathsUsingQueue(graph1, source, demand, itinerary, itList, pathSizeLimit); //BFS
         //findPaths(graph1, source, demand, itinerary, itList);
         clearNodeValues(graph1);
         return itList;
