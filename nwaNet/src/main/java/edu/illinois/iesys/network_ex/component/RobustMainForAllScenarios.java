@@ -22,6 +22,7 @@ public class RobustMainForAllScenarios {
         Map<String, String> config = null;
         int count = 0;
         int globalcount = 0;
+        Map<Integer, NetworkForDisruptionForAllScenarios> networkForDisruptionForAllScenariosMap = new HashMap<>();
         Integer globalArcCount = 0; //stores the total arcs across scenarios
         if (args.length > 0) {
             config = parseFile(args[0]);
@@ -73,7 +74,7 @@ public class RobustMainForAllScenarios {
                 int newNumScenario = ((Integer.parseInt(config.get("num_scenario")) - 1) * listOfInter1.length) + 1;
 
                 OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
-                        orgNetwork, newNumScenario);
+                        orgNetwork, newNumScenario,networkForDisruptionForAllScenariosMap);
                 optimizationAllScenario.addObjCon(0, config,
                         orgNetwork, 0, interList, interList2, listOfInter2.length);
                 //sceanrio as a key and corresponding network as a value
@@ -91,7 +92,7 @@ public class RobustMainForAllScenarios {
                     //to check num of connection arcs for each scenario
                     int numOfConnectionArcs = network1.getTotalNumConnArcs();
                     logger.info("numConnArcsRobust=" + numOfConnectionArcs);
-
+                    networkForDisruptionForAllScenariosMap.put(i, network1);
                     long start = System.currentTimeMillis();
                     try {
                         optimizationAllScenario.addObjCon((i - 1) / listOfInter1.length + 1,
@@ -149,7 +150,7 @@ public class RobustMainForAllScenarios {
                     }
                     for (int sc = 1; sc < newNumScenario; sc++) {
                         //to check num of connection arcs for each scenario
-                        print_costsNew(orgNetwork, optimizationAllScenario,
+                        print_costsNew(networkForDisruptionForAllScenariosMap.get(sc), optimizationAllScenario,
                                 sc, (sc - 1) / listOfInter1.length + 1, interList, interList2, bw);
                         //(newNumScenario - 1) / interList.size()
                         // TODO Auto-generated method stub
@@ -207,6 +208,11 @@ public class RobustMainForAllScenarios {
                             + optimizationAllScenario.cost_delay[ii][j][0]
                             + optimizationAllScenario.cost_swap[ii][j][0])
                             * optimizationAllScenario.getXValue(ii, j, 0);
+                    if (false && optimizationAllScenario.getXValue(ii, j, 0) ==1) {
+                        System.out.println("is one " + ii + " " + j + " "
+                                + optimizationAllScenario.cost_delay[ii][j][0]
+                                + " " + optimizationAllScenario.cost_fuel[ii][j][0] + " " + costTotal);
+                    }
                 }
                 if (interTime1 < network.arcs.get(ii).origTimeOfOriginalArc
                         && network.arcs.get(ii).origTimeOfOriginalArc <= interTime1+3600) {
@@ -354,6 +360,9 @@ public class RobustMainForAllScenarios {
             if (inter1.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc) {
                 costTotal += optimizationAllScenario.cost_cancel[ii][scenarioIndex] *
                         optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][scenarioIndex]);
+                if (optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][scenarioIndex]) ==1) {
+                    System.out.println("cancelled " + ii);
+                }
             }
 
             if ((inter1.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc) &&
@@ -369,13 +378,18 @@ public class RobustMainForAllScenarios {
                             + optimizationAllScenario.cost_delay[ii][j][scenarioIndex]
                             + optimizationAllScenario.cost_swap[ii][j][scenarioIndex])
                             * optimizationAllScenario.getXValue(ii, j, scenarioIndex);
+                    if (false && optimizationAllScenario.getXValue(ii, j, scenarioIndex) ==1) {
+                        System.out.println("is one " + ii + " " + j + " "
+                                + optimizationAllScenario.cost_delay[ii][j][scenarioIndex]
+                                + " " + optimizationAllScenario.cost_fuel[ii][j][0] + " " + costTotal);
+                    }
                 }
                 if ((inter1.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc) &&
                         (network.arcs.get(ii).origTimeOfOriginalArc <= inter1.get(scenarioIndex)+3600)) {
                     cost += (optimizationAllScenario.cost_fuel[ii][j][scenarioIndex]
-                        + optimizationAllScenario.cost_delay[ii][j][scenarioIndex]
-                        + optimizationAllScenario.cost_swap[ii][j][scenarioIndex])
-                        * optimizationAllScenario.getXValue(ii, j, scenarioIndex);
+                            + optimizationAllScenario.cost_delay[ii][j][scenarioIndex]
+                            + optimizationAllScenario.cost_swap[ii][j][scenarioIndex])
+                            * optimizationAllScenario.getXValue(ii, j, scenarioIndex);
                 }
             }
         }

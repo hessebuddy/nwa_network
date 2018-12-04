@@ -20,6 +20,12 @@ public class NWa {
     private List<Node> nodeList;
     private List<TopNetworkArcContainer> topNetworkArcContainerList;
 
+    public Map<Integer, List<TopNetworkArcContainer>> getTopNetworkArcContainerMap() {
+        return topNetworkArcContainerMap;
+    }
+
+    private Map<Integer, List<TopNetworkArcContainer>> topNetworkArcContainerMap;
+
 
     public List<TopNetworkArcContainer> getTopNetworkArcContainerList() {
         return topNetworkArcContainerList;
@@ -66,6 +72,15 @@ public class NWa {
      *
      * @param tailNumber The tail number of the flight
      * @param originalArcs list of original arcs
+     * @param originSetMap
+     * @param ciMap
+     * @param fpMap
+     * @param counterMap
+     * @param fileWriterForConnectionArcs
+     * @param dnArcs
+     * @param snFileLines
+     * @param configMap
+     * @param scenario
      *
      *  This constructor takes tail number, initial arc list, maximum shifting window and interval, CI map, Flight Plan map, Number of Copies map as arguments
      *  It contains functions to create NWa for each aircraft
@@ -73,9 +88,11 @@ public class NWa {
      */
     public NWa(String tailNumber, List<TopNetworkArc> originalArcs, Map<String, Integer> originSetMap, Map<String, SortedSet<Integer>> ciMap,
                Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs,
-               List<TopNetworkArc> dnArcs, List<String> snFileLines, Map configMap) {
+               List<TopNetworkArc> dnArcs, List<String> snFileLines,
+               Map configMap, int scenario, int realScenario,
+               List<Integer> interList, Map<Integer, List<TopNetworkArcContainer>> topNetworkArcContainerMap) {
 
-
+        this.topNetworkArcContainerMap = topNetworkArcContainerMap;
         for(TopNetworkArc networkArc : originalArcs) {
             logger.debug("Org Arc " + tailNumber + " " + networkArc.tailNum + " " + networkArc.isOriginOfNWA + " " + networkArc.isDestinationOfNWA);
         }
@@ -90,15 +107,18 @@ public class NWa {
         this.tailNumber = tailNumber;
         nodeList = new ArrayList<Node>();
         connectionArcList1 = new ArrayList<TopConnectionArc>();
-
         topNetworkArcContainerList = new ArrayList<TopNetworkArcContainer>(); //list of objects of topNetworkArcWrapper class
 
 
         for(TopNetworkArc topNetworkArc : originalArcs) {
-            TopNetworkArcContainer topNetworkArcContainer = new TopNetworkArcContainer();
-            topNetworkArcContainer.arc1 = topNetworkArc;
-            topNetworkArcContainer.copyNum =0;
-            topNetworkArcContainerList.add(topNetworkArcContainer);
+            if (realScenario == 0 || (realScenario > 0
+                    && topNetworkArc.origTimeOfOriginalArc <= interList.get(scenario))
+                    || realScenario > 0 && tailNumber.equals(topNetworkArc.tailNum)) {
+                TopNetworkArcContainer topNetworkArcContainer = new TopNetworkArcContainer();
+                topNetworkArcContainer.arc1 = topNetworkArc;
+                topNetworkArcContainer.copyNum = 0;
+                topNetworkArcContainerList.add(topNetworkArcContainer);
+            }
         }
 
 
@@ -107,6 +127,13 @@ public class NWa {
             int copyNumberSofar = counterMap.get(arcContainer.arc1.originalArcNumber);
             arcContainer.copyNum = copyNumberSofar;
             counterMap.put(arcContainer.arc1.originalArcNumber, copyNumberSofar +1);
+            if (scenario > 0) {
+                List listOfCopies = topNetworkArcContainerMap.get(arcContainer.arc1.originalArcNumber);
+                if (listOfCopies == null) {
+                    topNetworkArcContainerMap.put(arcContainer.arc1.originalArcNumber, new ArrayList<TopNetworkArcContainer>());
+                }
+                topNetworkArcContainerMap.get(arcContainer.arc1.originalArcNumber).add(arcContainer);
+            }
         }
 
         //populate nodes

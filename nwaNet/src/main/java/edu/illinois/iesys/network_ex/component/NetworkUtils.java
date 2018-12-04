@@ -10,10 +10,10 @@ import java.util.*;
 public class NetworkUtils {
     private static Logger logger = Logger.getLogger(NetworkUtils.class);
 
-	/*
-	 * This function takes in source Flight leg as first parameter and arc as
-	 * second parameter and creates the arc from the flight leg
-	 */
+    /*
+     * This function takes in source Flight leg as first parameter and arc as
+     * second parameter and creates the arc from the flight leg
+     */
 
     public static boolean copyFlightLeg(TopNetworkFlightLeg F1, TopNetworkArc arc, Map<String, List<Integer>> fpMap, int index) {
         int l;
@@ -28,6 +28,7 @@ public class NetworkUtils {
         arc.dest_ASQP = F1.des;
 
         arc.orig_time = F1.dept_t + (int) (F1.delay1) *60;// origin time in seconds
+        arc.orig_time_planned = F1.dept_t;//+ (int) (F1.delay1) *60;
         arc.origTimeOfOriginalArc = F1.dept_t;
 
         if (F1.arrv_t < F1.dept_t)
@@ -60,7 +61,7 @@ public class NetworkUtils {
         arc.isOriginOfNWA = F1.isOriginOfTimeNet;
         String fpKey = arc.orig_ASQP.trim() + arc.dest_ASQP.trim() + arc.airType.trim() + "CI"+arc.CI;
         List<Integer> fpVal = fpMap.get(fpKey);
-        arc.delay = (int) F1.delay1;  //if we put arc.delay = 0; then only departure holding will be counted as delay cost, not the initial delay
+        arc.delay = 0;//(int) F1.delay1;  //if we put arc.delay = 0; then only departure holding will be counted as delay cost, not the initial delay
         if (fpVal == null) {
             arc.fuelBurn = 0;
             return false;
@@ -92,16 +93,16 @@ public class NetworkUtils {
             //twisting the first arc copy (original)
 
             if(ciSet != null) {
-                 for (Integer ci : ciSet) {
+                for (Integer ci : ciSet) {
                     String fpKey = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + ci.toString();
                     //getting CI 30 value
                     String fpKeyCI30 = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + 30;
                     String fpKeyCI0 = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + 0;
-                     List<Integer> fpValCI30 = fpMap.get(fpKeyCI30);
-                     List<Integer> fpValCI0 = fpMap.get(fpKeyCI0);
+                    List<Integer> fpValCI30 = fpMap.get(fpKeyCI30);
+                    List<Integer> fpValCI0 = fpMap.get(fpKeyCI0);
 
                     Integer flightTimeCI30 = fpValCI30.get(1);
- //
+                    //
                     Integer flightTimeCI0 = fpValCI0.get(1);
 //
                     Integer bufferTime =  (topNetworkArc.dest_time - topNetworkArc.orig_time) - flightTimeCI30*60; //make ci time in seconds
@@ -112,10 +113,10 @@ public class NetworkUtils {
                                 +" "+"difference(sched-CI0):"+ ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60-flightTimeCI0));
                     } else {
                         Integer flightTimeCI30_org = flightTimeCI30;
-                       logger.debug(  "buffer is positive"+" "+"origin:"+(topNetworkArc.orig_ASQP)+" "+"destin:"+(topNetworkArc.dest_ASQP)+" "+"fleet type:"+" "+topNetworkArc.airType+" "+"tail number:"+topNetworkArc.tailNum+"/ "+"scheduled:" + ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60) +"/ "+"CI0:" + flightTimeCI0 + "/ " +"CI30:" + flightTimeCI30_org+"/ "+"CI70:"
+                        logger.debug(  "buffer is positive"+" "+"origin:"+(topNetworkArc.orig_ASQP)+" "+"destin:"+(topNetworkArc.dest_ASQP)+" "+"fleet type:"+" "+topNetworkArc.airType+" "+"tail number:"+topNetworkArc.tailNum+"/ "+"scheduled:" + ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60) +"/ "+"CI0:" + flightTimeCI0 + "/ " +"CI30:" + flightTimeCI30_org+"/ "+"CI70:"
                                 +"CI100:"
-                               +" "+"difference(sched-CI30):"+ ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60-flightTimeCI30_org)+"/ "
-                               +" "+"difference(sched-CI0):"+ ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60-flightTimeCI0));
+                                +" "+"difference(sched-CI30):"+ ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60-flightTimeCI30_org)+"/ "
+                                +" "+"difference(sched-CI0):"+ ((topNetworkArc.dest_time - topNetworkArc.orig_time)/60-flightTimeCI0));
                     }
                     List<Integer> fpVal = fpMap.get(fpKey);
                     Integer fuelBurn = fpVal.get(0);
@@ -124,8 +125,8 @@ public class NetworkUtils {
                     TopNetworkArc a1 = createArcCopy(arcList.get(i), 0, twistOffset, arcList.size(), ci, fuelBurn);
                     a1.arrDelay = a1.delay+twistOffset;
                     arcList.add(a1);
-                     logger.debug("departure delay" + " of " + a1.tailNum + " is " + a1.delay);
-                     logger.debug("arrival delay" + " of " + a1.tailNum + " is " + a1.arrDelay);
+                    logger.debug("departure delay" + " of " + a1.tailNum + " is " + a1.delay);
+                    logger.debug("arrival delay" + " of " + a1.tailNum + " is " + a1.arrDelay);
                 }
             }
             //shifting and twisting
@@ -205,9 +206,9 @@ public class NetworkUtils {
 
     }
     //NEW CHANGE: March/26/2015
-	/*
-	 * Rewritten populateNodes function that add nodes in nodeArray, which are end nodes of each arc in arcArrayList
-	 */
+    /*
+     * Rewritten populateNodes function that add nodes in nodeArray, which are end nodes of each arc in arcArrayList
+     */
     //public static void populateNodes(edu.illinois.iesys.network_ex.component.Node[] nodeArray, List <edu.illinois.iesys.network_ex.component.TopNetworkArc> arcArray){
 
     public static void populateNodes(List<Node> nodeList, List<TopNetworkArcContainer> arcContainers){
@@ -262,24 +263,24 @@ public class NetworkUtils {
 
     public static Set<String> populateNodesOrg(List<Node> nodeList, String tailNumber, List<String> snFileLines,
                                                Map<String, Integer> originListMap, Map<String, String> configMap) {
-                    Set<String> snTails = new HashSet<>();
-                    for(String line1: snFileLines) {
-                        Node sn = new Node();
-                        String[] temp = line1.trim().split("\\s*,\\s*");
-                        sn.arcNumber = Integer.parseInt(temp[0]);
-                        sn.nodenum = Integer.parseInt(temp[2]);
-                        sn.loc = temp[3];
-                        sn.time =Integer.parseInt(temp[4]);
-                        sn.aircraftTypeNode = temp[5];
-                        sn.tailNumber = temp[6];
-                        sn.flagSn = 1;
-                        if (sn.tailNumber.equals(tailNumber)) {
-                            snTails.add(tailNumber);
-                            logger.debug("Creating origin node for " + sn.loc + " for time " + sn.time + " for tail " + sn.tailNumber);
-                            nodeList.add(sn);
-                        }
+        Set<String> snTails = new HashSet<>();
+        for(String line1: snFileLines) {
+            Node sn = new Node();
+            String[] temp = line1.trim().split("\\s*,\\s*");
+            sn.arcNumber = Integer.parseInt(temp[0]);
+            sn.nodenum = Integer.parseInt(temp[2]);
+            sn.loc = temp[3];
+            sn.time =Integer.parseInt(temp[4]);
+            sn.aircraftTypeNode = temp[5];
+            sn.tailNumber = temp[6];
+            sn.flagSn = 1;
+            if (sn.tailNumber.equals(tailNumber)) {
+                snTails.add(tailNumber);
+                logger.info("Creating origin node for " + sn.loc + " for time " + sn.time + " for tail " + sn.tailNumber);
+                nodeList.add(sn);
+            }
 
-                    }
+        }
         return snTails;
     }
 
@@ -307,17 +308,17 @@ public class NetworkUtils {
 */
 
     //ground arcs
-   public static int populateConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
+    public static int populateConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
         for (int i = 0; i < nodesList.size()-1; i++) {
             Node nodeOrigin = nodesList.get(i);
-                for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
-                {
-                    Node nodeDest = nodesList.get(j);
-                    if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
-                        int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
-                        break;
-                    }
+            for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
+            {
+                Node nodeDest = nodesList.get(j);
+                if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
+                    int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
+                    break;
                 }
+            }
         }
 
         return 1;
@@ -549,43 +550,43 @@ public class NetworkUtils {
     }
 
 
-     public static Map<Integer, Map<Integer, Double>> getStocasticDelay(String fileName )  {
-         Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMap = new HashMap<>();
-         FileReader fpScenario = null;
-         try {
-             fpScenario = new FileReader(fileName);
-         } catch (FileNotFoundException e1) {
-             // TODO Auto-generated catch block
-             e1.printStackTrace();
-         }
+    public static Map<Integer, Map<Integer, Double>> getStocasticDelay(String fileName )  {
+        Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMap = new HashMap<>();
+        FileReader fpScenario = null;
+        try {
+            fpScenario = new FileReader(fileName);
+        } catch (FileNotFoundException e1) {
+            // TODO Auto-generated catch block
+            e1.printStackTrace();
+        }
 
-         BufferedReader brScenario = new BufferedReader(fpScenario);
+        BufferedReader brScenario = new BufferedReader(fpScenario);
 
-         //read disruption scenario for departure time
-         try {
-             String lineScenario = brScenario.readLine();
-             String cellHour[] = lineScenario.trim().split("\\s*,\\s*");
+        //read disruption scenario for departure time
+        try {
+            String lineScenario = brScenario.readLine();
+            String cellHour[] = lineScenario.trim().split("\\s*,\\s*");
 
-             lineScenario = brScenario.readLine();
-             String cellMin[] = lineScenario.trim().split("\\s*,\\s*");
+            lineScenario = brScenario.readLine();
+            String cellMin[] = lineScenario.trim().split("\\s*,\\s*");
 
-             int scenario_row = 0;
-             while ((lineScenario = brScenario.readLine()) != null) {
-                 String delayValues[] = lineScenario.trim().split("\\s*,\\s*");
-                 Map<Integer,Double> deptTimeDelayMap = new HashMap();
-                 for(int col=0; col<72 ; col++){
-                     int deptTimeDelayMapKey = Integer.parseInt(cellHour[col])*3600+Integer.parseInt(cellMin[col])*15*60;
-                     deptTimeDelayMap.put(deptTimeDelayMapKey,  Double.parseDouble(delayValues[col]) );
-                 }
-                 scenrioDeptTimeDelayMap.put(scenario_row,deptTimeDelayMap );
-                 scenario_row = scenario_row+1;
-             }
-         } catch (IOException e) {
-             logger.info("IO Exception " + e.getMessage());
-         }
+            int scenario_row = 0;
+            while ((lineScenario = brScenario.readLine()) != null) {
+                String delayValues[] = lineScenario.trim().split("\\s*,\\s*");
+                Map<Integer,Double> deptTimeDelayMap = new HashMap();
+                for(int col=0; col<72 ; col++){
+                    int deptTimeDelayMapKey = Integer.parseInt(cellHour[col])*3600+Integer.parseInt(cellMin[col])*15*60;
+                    deptTimeDelayMap.put(deptTimeDelayMapKey,  Double.parseDouble(delayValues[col]) );
+                }
+                scenrioDeptTimeDelayMap.put(scenario_row,deptTimeDelayMap );
+                scenario_row = scenario_row+1;
+            }
+        } catch (IOException e) {
+            logger.info("IO Exception " + e.getMessage());
+        }
 
-         return scenrioDeptTimeDelayMap;
-     }
+        return scenrioDeptTimeDelayMap;
+    }
 
 
 }

@@ -29,6 +29,7 @@ public class NetworkForDisruptionForAllScenarios {
     Map<String, SortedSet<String>> typeTailMap; // map for tail number: key is aircraft type and value is set of tail number
     Map<String, NWa> tailNWaMap; // key is tail number and values is NWa
     Map<Integer, Integer> counterMap; //store counter for each flight leg
+    Map<Integer, List<TopNetworkArcContainer>> topNetworkArcContainerMap;
     Map<Integer, TopConnectionArc> reverseLookupForConnectionArc; //store connection arc reverse lookup
     Map<String, Set<String>> tailNumberCiMap; //map for tail Number and set of  different origin + destination + aircraft type
     Map<String, String> reverseLookUpForTailNumber; //map to get tail number from arc number and copy number
@@ -50,6 +51,7 @@ public class NetworkForDisruptionForAllScenarios {
         flightLegOriginsMap = new HashMap<>();
         indexForArcNumMap = new HashMap<Integer, Integer>();
         counterMap = new HashMap<Integer, Integer>();
+        topNetworkArcContainerMap = new HashMap<>();
         tailNWaMap = new HashMap<String, NWa>();
         ciMap = new HashMap<String, SortedSet<Integer>>();
         tailNumberCiMap = new HashMap<String, Set<String>>();
@@ -274,17 +276,17 @@ public class NetworkForDisruptionForAllScenarios {
                 int delay_idx = timeList.get(0);
                 if(scenarioRead == 0 || scenarioRead == 1) {
                     f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
-                    //System.out.println("f_leg's delay:" + f_leg.delay1);
+                    logger.info("f_leg's delay:" + f_leg.delay1);
                 } else if(scenarioRead > 0 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
                         (f_leg.dept_t <= interList.get(scenario))) {
                     f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
                     //System.out.println("f_leg's delay:" + f_leg.delay1);
                 } else if ( scenarioRead > 0 && (interList.get(scenario) < f_leg.dept_t) &&
                         (f_leg.dept_t <= interList2.get(scenario) ) ) {
-                    if (f_leg.dept_t <= interList.get(scenario)+3600) {
+                    /*if (f_leg.dept_t <= interList.get(scenario)+3600) {
                         f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
-                    }
-                    /*if(f_leg.org.equals("LGA") ) {
+                    }*/
+                    if(f_leg.org.equals("LGA") ) {
                         for(int i=0; i<timeList.size()-1; i++) {
                             if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
                                 delay_idx = timeList.get(i+1);
@@ -348,7 +350,7 @@ public class NetworkForDisruptionForAllScenarios {
                         f_leg.delay1 = scenrioDeptTimeDelayMapSLC.get(scenarioRead).get(delay_idx);
                         //System.out.println("stochastic delay at SLC:" + f_leg.delay1);
 
-                    }*/
+                    }
 
 
                 } else if ( scenarioRead > 0 && (interList2.get(scenario) < f_leg.dept_t)) {
@@ -454,7 +456,7 @@ public class NetworkForDisruptionForAllScenarios {
             for(String tail:tailSet) {
                 NWa newNWa = new NWa(tail, topNetworkArcList , flightLegOriginsMap, ciMap, fpMap,
                         counterMap,fileWriterForConnectionArcs, new ArrayList<TopNetworkArc>(dnInputMap.values()),
-                        snFileLines, configMap);
+                        snFileLines, configMap, scenario, scenarioRead, interList, topNetworkArcContainerMap); // pass the real scenario (1 for eq8 2 for eq7)
                 tailNWaMap.put(tail, newNWa);
             }
         }

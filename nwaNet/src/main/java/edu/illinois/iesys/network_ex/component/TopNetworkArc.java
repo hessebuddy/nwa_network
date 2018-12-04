@@ -10,6 +10,7 @@ public class TopNetworkArc   {
     String dest_ASQP;			//ASQP code of the destination
     int day;
     int orig_time;          //original departure time + actual delay
+    int orig_time_planned; // planned origin time
     int dest_time;
     int flight_arc;			//0/1 variable indicating if it is a flight arc
     int count;				//number of times arcs crosses the count line
