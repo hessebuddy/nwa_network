@@ -108,7 +108,7 @@ public class RobustMainForAllScenarios {
                 }
 
                 try {
-                    int solveResult = optimizationAllScenario.solveModel(config, orgNetwork, interList.subList(1, interList.size()));
+                    int solveResult = optimizationAllScenario.solveModel(config, orgNetwork, interList);
                     if (solveResult == 0) {
                         flagSolve = false;
                         keepRunning = false;
