@@ -187,7 +187,8 @@ public class NetworkUtils {
         copyArc.orig_ASQP = originalArc.orig_ASQP;
         copyArc.dest_ASQP = originalArc.dest_ASQP;
 
-        copyArc.orig_time_planned = originalArc.orig_time_planned + timeInMinutes*60; //updated to plannec time
+        copyArc.orig_time = originalArc.orig_time + timeInMinutes*60; //orig_time is in seconds and timeInMinutes is is in minutes
+        copyArc.orig_time_planned = originalArc.orig_time_planned*60; //updated
         copyArc.dest_time = originalArc.dest_time + (timeInMinutes + blockChangeMin)*60; //dest_time is in seconds and timeInMinutes is is in minutes
         copyArc.haulType=originalArc.haulType; //short haul = 1, medium haul =2 , long haul = 3
 
