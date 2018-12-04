@@ -292,10 +292,6 @@ public class OptimizationAllScenario {
             } else if (realScenario == 1 &&
                     (network.arcs.get(i).origTimeOfOriginalArc > interList.get(scenarioIndex))) {
                 logger.info("Adding new constraints for w's");
-                IloLinearNumExpr zPlannedLess = cplex.linearNumExpr();
-                zPlannedLess.addTerm(1,z_planned[i][scenarioIndex]);
-                zPlannedLess.addTerm(-1,z[i][scenarioIndex]);
-                cplex.addEq(zPlannedLess, 0);
                 int numCopies = network.counterMap.get(i);
                 for (int j = 0; j < numCopies; j++) {
                     if (j == 0) {
@@ -370,6 +366,10 @@ public class OptimizationAllScenario {
                     (network.arcs.get(i).origTimeOfOriginalArc > interList.get(scenarioIndex))) {
                 logger.info("Adding scenario 2");
                 logger.info("Adding new constraints for w's");
+                IloLinearNumExpr zPlannedLess = cplex.linearNumExpr();
+                zPlannedLess.addTerm(1,z_planned[i][scenarioIndex]);
+                zPlannedLess.addTerm(-1,z[i][scenarioIndex]);
+                cplex.addEq(zPlannedLess, 0);
                 int numCopies = network.counterMap.get(i);
                 for (int j = 0; j < numCopies; j++) {
                     if (j == 0) {
