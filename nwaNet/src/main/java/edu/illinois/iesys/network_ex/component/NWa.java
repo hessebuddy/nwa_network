@@ -113,7 +113,7 @@ public class NWa {
         for(TopNetworkArc topNetworkArc : originalArcs) {
             if (realScenario == 0 || (realScenario > 0
                     && topNetworkArc.origTimeOfOriginalArc <= interList.get(scenario))
-                    || realScenario > 0 && tailNumber.equals(topNetworkArc.tailNum)) {
+                    || (realScenario > 0 && tailNumber.equals(topNetworkArc.tailNum))) {
                 TopNetworkArcContainer topNetworkArcContainer = new TopNetworkArcContainer();
                 topNetworkArcContainer.arc1 = topNetworkArc;
                 topNetworkArcContainer.copyNum = 0;
