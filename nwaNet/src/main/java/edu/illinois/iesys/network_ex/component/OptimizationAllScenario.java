@@ -334,12 +334,14 @@ public class OptimizationAllScenario {
                         sumOfxz1.addTerm(LARGE_NUMBER, w[i][j][scenarioIndex]);
                         cplex.addLe(sumOfxz1, LARGE_NUMBER + origTime);*/
                         sumOfxz.addTerm(-1*LARGE_NUMBER,w[i][j][scenarioIndex]);
-                        sumOfxz.addTerm(origTime, w[i][j][scenarioIndex]);
-                        cplex.addLe(sumOfxz,0);
+                        sumOfxz.addTerm(-1*LARGE_NUMBER,z[i-1][scenarioIndex]);
+                        //sumOfxz.addTerm(origTime, w[i][j][scenarioIndex]);
+                        cplex.addLe(sumOfxz,-1*origTime);
+
 
                         sumOfxz1.addTerm(LARGE_NUMBER,w[i][j][scenarioIndex]);
-                        sumOfxz1.addTerm(-1*origTime,w[i][j][scenarioIndex]);
-                        cplex.addLe(sumOfxz1,LARGE_NUMBER);
+                        //sumOfxz1.addTerm(-1*origTime,x[i][j][scenarioIndex]);
+                        cplex.addLe(sumOfxz1,LARGE_NUMBER+origTime);
 
                     } else {
                         int snTime = 0;
@@ -439,12 +441,15 @@ public class OptimizationAllScenario {
 
 
                         sumOfxz.addTerm(-1*LARGE_NUMBER,w_planned[i][j][scenarioIndex]);
-                        sumOfxz.addTerm(origTime, w_planned[i][j][scenarioIndex]);
-                        cplex.addLe(sumOfxz,0);
+                        //sumOfxz.addTerm(origTime, w_planned[i][j][scenarioIndex]);
+                        sumOfxz.addTerm(-1*LARGE_NUMBER,z_planned[i-1][scenarioIndex]);
+                        cplex.addLe(sumOfxz,-1*origTime);
+
+
 
                         sumOfxz1.addTerm(LARGE_NUMBER,w_planned[i][j][scenarioIndex]);
-                        sumOfxz1.addTerm(-1*origTime,w_planned[i][j][scenarioIndex]);
-                        cplex.addLe(sumOfxz1,LARGE_NUMBER);
+                        //sumOfxz1.addTerm(-1*origTime,x_planned[i][j][scenarioIndex]);
+                        cplex.addLe(sumOfxz1,LARGE_NUMBER + origTime);
 
                     } else {
                         int snTime = 0;
