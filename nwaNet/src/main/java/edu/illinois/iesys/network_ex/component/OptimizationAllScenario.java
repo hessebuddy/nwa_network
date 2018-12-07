@@ -440,6 +440,7 @@ public class OptimizationAllScenario {
                         cplex.addLe(sumOfxz1, LARGE_NUMBER + origTime);*/
 
 
+                        
                         sumOfxz.addTerm(-1*LARGE_NUMBER,w_planned[i][j][scenarioIndex]);
                         //sumOfxz.addTerm(origTime, w_planned[i][j][scenarioIndex]);
                         sumOfxz.addTerm(-1*LARGE_NUMBER,z_planned[i-1][scenarioIndex]);

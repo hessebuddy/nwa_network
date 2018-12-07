@@ -274,18 +274,19 @@ public class NetworkForDisruptionForAllScenarios {
 
                 logger.debug(" line:"+line);
                 int delay_idx = timeList.get(0);
-                if(scenarioRead == 0 || scenarioRead == 1) {
+                if(true || scenarioRead == 0 || scenarioRead == 1) {
                     f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
-                    logger.info("f_leg's delay:" + f_leg.delay1);
+                    logger.info("f_leg's delay:" + f_leg.delay1 + " " + scenarioRead);
                 } else if(scenarioRead > 0 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
                         (f_leg.dept_t <= interList.get(scenario))) {
                     f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
-                    //System.out.println("f_leg's delay:" + f_leg.delay1);
+                    logger.info("f_leg's delay:" + f_leg.delay1 + " " + scenarioRead);
                 } else if ( scenarioRead > 0 && (interList.get(scenario) < f_leg.dept_t) &&
                         (f_leg.dept_t <= interList2.get(scenario) ) ) {
                     if (f_leg.dept_t <= interList.get(scenario)+3600) {
                         f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
                     }
+                    logger.info("f_leg's delay:" + f_leg.delay1 + " " + scenarioRead);
                     /*if(f_leg.org.equals("LGA") ) {
                         for(int i=0; i<timeList.size()-1; i++) {
                             if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
@@ -355,6 +356,7 @@ public class NetworkForDisruptionForAllScenarios {
 
                 } else if ( scenarioRead > 0 && (interList2.get(scenario) < f_leg.dept_t)) {
                     f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
+                    logger.info("f_leg's delay:" + f_leg.delay1 + " " + scenarioRead);
                 }
 
                 logger.debug("delay:" +f_leg.delay1);
@@ -376,7 +378,7 @@ public class NetworkForDisruptionForAllScenarios {
                     f_leg.arrv_t = f_leg.arrv_t + turnTime * 60; //in seconds
                 }
 
-
+                logger.info("turn time:" +turnTime);
                 TopNetworkArc tempArc = new TopNetworkArc();
 
                 if (((Integer.parseInt(configMap.get("start_time"))< f_leg.dept_t) && (f_leg.dept_t<= Integer.parseInt(configMap.get("end_time"))) )) {
