@@ -321,7 +321,7 @@ public class OptimizationAllScenario {
                         int numCopiesEarlier = network.counterMap.get(i-1);
                         for (int jj = 0; jj < numCopiesEarlier; jj++) {
                             int destTime = network.topNetworkArcContainerMap.get(network.arcs.get(i-1).originalArcNumber).get(jj).arc1.dest_time;
-                            if (network.arcs.get(i - 1).orig_time <= interList.get(scenarioIndex)) {
+                            if (network.arcs.get(i - 1).origTimeOfOriginalArc <= interList.get(scenarioIndex)) {
                                 sumOfxz.addTerm(-1 * destTime, x[i - 1][jj][0]);
                                 sumOfxz1.addTerm(1 * destTime, x[i - 1][jj][0]);
                             } else {
@@ -336,7 +336,7 @@ public class OptimizationAllScenario {
                         sumOfxz.addTerm(-1*LARGE_NUMBER,w[i][j][scenarioIndex]);
                         sumOfxz.addTerm(-1*LARGE_NUMBER,z[i-1][scenarioIndex]);
                         //sumOfxz.addTerm(origTime, w[i][j][scenarioIndex]);
-                        cplex.addLe(sumOfxz,-1*origTime);
+                        cplex.addLe(sumOfxz,-1*origTime-0.1);
 
 
                         sumOfxz1.addTerm(LARGE_NUMBER,w[i][j][scenarioIndex]);
@@ -426,7 +426,7 @@ public class OptimizationAllScenario {
                         int numCopiesEarlier = network.counterMap.get(i-1);
                         for (int jj = 0; jj < numCopiesEarlier; jj++) {
                             int destTime = network.topNetworkArcContainerMap.get(network.arcs.get(i-1).originalArcNumber).get(jj).arc1.dest_time;
-                            if (network.arcs.get(i - 1).orig_time <= interList.get(scenarioIndex)) {
+                            if (network.arcs.get(i - 1).origTimeOfOriginalArc <= interList.get(scenarioIndex)) {
                                 sumOfxz.addTerm(-1 * destTime, x[i - 1][jj][0]);
                                 sumOfxz1.addTerm(1 * destTime, x[i - 1][jj][0]);
                             } else {
@@ -444,7 +444,7 @@ public class OptimizationAllScenario {
                         sumOfxz.addTerm(-1*LARGE_NUMBER,w_planned[i][j][scenarioIndex]);
                         //sumOfxz.addTerm(origTime, w_planned[i][j][scenarioIndex]);
                         sumOfxz.addTerm(-1*LARGE_NUMBER,z_planned[i-1][scenarioIndex]);
-                        cplex.addLe(sumOfxz,-1*origTime);
+                        cplex.addLe(sumOfxz,-1*origTime-0.001);
 
 
 
@@ -847,6 +847,10 @@ public class OptimizationAllScenario {
                 scenarioIndex = 0;
             }
             for (int j = 0; j < numCopies; j++) {
+                if (scenarioIndex >= 1 &&
+                        (network.arcs.get(forIter).origTimeOfOriginalArc > inter_time)) {
+                    System.out.println(forIter + " " + j + scenarioIndex + " " + cplex.getValue(w[forIter][j][scenarioIndex]));
+                }
                 //double[] finalConst = cplex.getValues(x[forIter][j]);//verify
                 //if (finalConst[scenarioIndex] > 0) {
                 if (cplex.getValue(x[forIter][j][scenarioIndex]) > 0 ) {
