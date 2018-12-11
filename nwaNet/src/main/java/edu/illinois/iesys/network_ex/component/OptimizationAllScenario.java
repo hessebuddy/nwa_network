@@ -521,6 +521,7 @@ public class OptimizationAllScenario {
             if (line != null) {
                 temp = line.trim().split(",");
             }
+            //counter is index of NWA
             if (temp != null && (Integer.parseInt(temp[0]) == counter)) {
                 TopConnectionArc connectionArc = new TopConnectionArc();
                 connectionArc.arcnumber = Integer.parseInt(temp[2]);
@@ -536,8 +537,9 @@ public class OptimizationAllScenario {
                 Map nodeToOutgoingArcMap = nodeToOutgoingArc(connectionArcList);
                 for (Node node : nodesList) { //and going through for each node
                     IloLinearNumExpr sumOfyx = cplex.linearNumExpr();
-                    List<Integer> index1 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToOutgoingArcMap); // ground arc which this node is origin
-                    List<Integer> index2 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToIncomingArcMap); // node is destination
+                    //index 1 and index 2 are ground arc numbers to/from a node
+                    List<Integer> index1 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToOutgoingArcMap); // node is origin hence outgoing ground arcs
+                    List<Integer> index2 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToIncomingArcMap); // node is destination hence incoming ground arcs
                     logger.trace(" index1 " + index1.size() + " index2 " + index2.size() + " node flag " + node.flagSn
                             + " arc num " + node.arcNumber + " flight tail " + node.nodenum + " loc " + node.loc);
                     //if node is tail then add it to the rhs
@@ -550,11 +552,20 @@ public class OptimizationAllScenario {
                         for (int index : index1) { //outgoing
                             sumOfyx.addTerm(-1, y[index][scenarioIndex]);
                         }
+                        /*if((realScenario==0) || (realScenario==2)){
+                        IloNumVar sn = cplex.intVar(-1,0);
+                        cplex.addEq(sumOfyx,sn);
+                        }*/
+
                         cplex.addEq(sumOfyx, -1);
-                    } else if (node.flagSn == 2) {
+                    } else if (node.flagSn == 2) { //incoming
                         for (int index : index2) {
                             sumOfyx.addTerm(1, y[index][scenarioIndex]);
                         }
+                        /*if((realScenario==0) || (realScenario==2)){
+                        IloNumVar dn = cplex.intVar(0,1);
+                        cplex.addEq(sumOfyx,dn);
+                        }*/
                         cplex.addEq(sumOfyx, 1);
                     } else if (node.flagSn == 3) {
                         logger.trace("Node number is " + node.nodenum);
@@ -571,6 +582,17 @@ public class OptimizationAllScenario {
                                         + network.arcs.get(index3).origTimeOfOriginalArc);
                                 sumOfyx.addTerm(-1, x[index3][index4][scenarioIndex]);
                             }
+                            //new constraints added (december 10 2018) for ground arc and w
+                            if ((realScenario==1)  && (interList.get(scenarioIndex) <network.arcs.get(index3).origTimeOfOriginalArc)){
+                                IloLinearNumExpr ywConstraint = cplex.linearNumExpr();
+                                for (int index : index2) {
+                                    ywConstraint.addTerm(1, y[index][scenarioIndex]);
+                                }
+                                ywConstraint.addTerm(-1,w[node.arcNumber][node.copyNumber][scenarioIndex]);
+                                //ywConstraint.addTerm(-1,w[index3][index4][scenarioIndex]);
+                                cplex.addLe(ywConstraint,0);
+                            }
+
                         } else {
                             if((start_time < network.arcs.get(index3).origTimeOfOriginalArc) &&
                                     (network.arcs.get(index3).origTimeOfOriginalArc<=interList.get(scenarioIndex))){
@@ -638,33 +660,33 @@ public class OptimizationAllScenario {
                 continue;
             }
             if((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
-                    (network.arcs.get(ii).origTimeOfOriginalArc<=interList.get(0))){
+                    (network.arcs.get(ii).origTimeOfOriginalArc<=interList.get(0))){ //  t_0< flights <= t_1
                 objectiveFunction.addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
-            } else if(interList.get(scenarioIndex) <network.arcs.get(ii).origTimeOfOriginalArc) {
-                if (scenarioIndex == 0) {
+            } else if(interList.get(scenarioIndex) <network.arcs.get(ii).origTimeOfOriginalArc) { // flights >t_1
+                if (scenarioIndex == 0) { //6_t
                     objectiveFunction.addTerm(numScenario * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
-                } else if (realScenario == 1) {
+                } else if (realScenario == 1)  { //8_t
                     objectiveFunction.addTerm(-1*(numScenario/numberOfInter2) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                     if (interList.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc
                             && network.arcs.get(ii).origTimeOfOriginalArc <= interList.get(scenarioIndex)+3600) {
                         //mapOfNewConstraints.get(interList2.get(scenarioIndex)).addTerm(-1*alpha*cost_cancel[ii][0], z[ii][0] );
                         mapOfNewConstraints.get(interList.get(scenarioIndex)).addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                     }
-                } else {
+                } else { //7_t
                     objectiveFunction.addTerm((numScenario / (numScenario - 1 - numberOfInter2)) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                 }
             }
             int numCopies = network.counterMap.get(ii);
             for (int j = 0; j < numCopies; j++) {
                 if((start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
-                        (network.arcs.get(ii).origTimeOfOriginalArc<=interList.get(0))){
+                        (network.arcs.get(ii).origTimeOfOriginalArc<=interList.get(0))){ //  t_0< flights <= t_1
                     objectiveFunction.addTerm((cost_fuel[ii][j][0] + cost_delay[ii][j][0] + cost_swap[ii][j][0]), x[ii][j][0]);
 
-                }else if(interList.get(scenarioIndex) <network.arcs.get(ii).origTimeOfOriginalArc) {
-                    if (scenarioIndex == 0) {
+                }else if(interList.get(scenarioIndex) <network.arcs.get(ii).origTimeOfOriginalArc) { // flights >t_1
+                    if (scenarioIndex == 0) { //6_t
                         objectiveFunction.addTerm(numScenario*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
                                 + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
-                    } else if (realScenario == 1) {
+                    } else if (realScenario == 1) { //8_t
                         objectiveFunction.addTerm(-1* (numScenario/numberOfInter2)*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
                                 + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
                         if (interList.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc
@@ -674,7 +696,7 @@ public class OptimizationAllScenario {
                             mapOfNewConstraints.get(interList.get(scenarioIndex)).addTerm((cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
                                     + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
                         }
-                    } else {
+                    } else { //7_t
                         objectiveFunction.addTerm((numScenario/(numScenario - 1 - numberOfInter2))*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
                                 + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
                     }
@@ -847,10 +869,32 @@ public class OptimizationAllScenario {
                 scenarioIndex = 0;
             }
             for (int j = 0; j < numCopies; j++) {
-                if (scenarioIndex >= 1 &&
+                if (scenario == 1 && (forIter == 1 || forIter == 2) &&
                         (network.arcs.get(forIter).origTimeOfOriginalArc > inter_time)) {
-                    System.out.println(forIter + " " + j + scenarioIndex + " " + cplex.getValue(w[forIter][j][scenarioIndex]));
+                    System.out.println("w " + (forIter + 1)
+                            + " " + j + " " + cplex.getValue(w[forIter][j][scenarioIndex]));
+
                 }
+
+                /*if (scenario == 4 && (forIter == 1 || forIter == 2) &&
+                        (network.arcs.get(forIter).origTimeOfOriginalArc > inter_time)) {
+                    System.out.println("w_planned " + (forIter + 1)
+                            + " " + j + " " + cplex.getValue(w_planned[forIter][j][scenarioIndex]));
+                }*/
+
+                /*if (scenario == 4 && (forIter == 1 || forIter == 2) &&
+                        (network.arcs.get(forIter).origTimeOfOriginalArc > inter_time)) {
+                    System.out.println("z " + (forIter + 1)
+                            + " " + cplex.getValue(z[forIter][scenarioIndex]));
+                }*/
+
+                /*
+                if (scenario == 4 && (forIter == 1 || forIter == 2) &&
+                        (network.arcs.get(forIter).origTimeOfOriginalArc > inter_time)) {
+                    System.out.println("z_planned " + (forIter + 1)
+                            + " " + cplex.getValue(z_planned[forIter][scenarioIndex]));
+                }*/
+
                 //double[] finalConst = cplex.getValues(x[forIter][j]);//verify
                 //if (finalConst[scenarioIndex] > 0) {
                 if (cplex.getValue(x[forIter][j][scenarioIndex]) > 0 ) {
