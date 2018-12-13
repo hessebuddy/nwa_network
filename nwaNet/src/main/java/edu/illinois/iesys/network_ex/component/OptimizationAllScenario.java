@@ -514,7 +514,8 @@ public class OptimizationAllScenario {
         connectionArcList = new ArrayList<>();
         String tailNum = null;
 
-        //2nd constraint : updated (5/20/2015)
+        List<IloNumVar> iloNumVarList = new ArrayList<>();
+        //2nd constraint : updated (5/20/2015) - flow conservation
         logger.info("Creating second constraints");
         while (true && !connection_file_empty) {
             String[] temp = null;
@@ -562,11 +563,15 @@ public class OptimizationAllScenario {
                         for (int index : index2) {
                             sumOfyx.addTerm(1, y[index][scenarioIndex]);
                         }
-                        /*if((realScenario==0) || (realScenario==2)){
+
+
+                        /*if((realScenario==1) || (realScenario==2)){
                         IloNumVar dn = cplex.intVar(0,1);
                         cplex.addEq(sumOfyx,dn);
                         }*/
-                        cplex.addEq(sumOfyx, 1);
+                        //cplex.addEq(sumOfyx, 1);
+
+
                     } else if (node.flagSn == 3) {
                         logger.trace("Node number is " + node.nodenum);
                         if (node.flight_tail == 1) {
@@ -604,15 +609,29 @@ public class OptimizationAllScenario {
                                 sumOfyx.addTerm(1, x[index3][index4][scenarioIndex]);
                             }
                         }
+
+                        boolean addedOutGoing = false;
                         for (int index : index1) { //outgoing
                             logger.trace("y[" + index + "] is outgoing connection arc");
                             sumOfyx.addTerm(-1, y[index][scenarioIndex]);
+                            addedOutGoing = true;
                         }
                         for (int index : index2) {
                             logger.trace("y[" + index + "] is incoming connection arc");
                             sumOfyx.addTerm(1, y[index][scenarioIndex]);
                         }
-                        cplex.addEq(sumOfyx, 0);
+                        if (realScenario == 0 || realScenario == 1 || realScenario == 2) {
+                            if (!addedOutGoing) {
+                                IloNumVar ub = cplex.intVar(0, 1);
+                                cplex.addEq(sumOfyx, ub);
+                                iloNumVarList.add(ub);
+                            } else {
+                                cplex.addEq(sumOfyx, 0);
+                            }
+                        } else {
+                            cplex.addEq(sumOfyx, 0);
+                        }
+
                     }
                 }
 
@@ -671,6 +690,17 @@ public class OptimizationAllScenario {
                             && network.arcs.get(ii).origTimeOfOriginalArc <= interList.get(scenarioIndex)+3600) {
                         //mapOfNewConstraints.get(interList2.get(scenarioIndex)).addTerm(-1*alpha*cost_cancel[ii][0], z[ii][0] );
                         mapOfNewConstraints.get(interList.get(scenarioIndex)).addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+
+                        /*NWa nwa = network.tailNWaMap.get(tailNum);
+                        List<Node> nodesList = new ArrayList<>();
+                        nodesList    = nwa.getNodeList();
+                        for (Node node : nodesList) {
+                            if (node.flagSn == 2) {
+                              IloNumVar dn = cplex.intVar(0,1);
+                              objectiveFunction.addTerm( 20318,dn);
+                            }
+                        }*/
+
                     }
                 } else { //7_t
                     objectiveFunction.addTerm((numScenario / (numScenario - 1 - numberOfInter2)) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
@@ -683,22 +713,21 @@ public class OptimizationAllScenario {
                     objectiveFunction.addTerm((cost_fuel[ii][j][0] + cost_delay[ii][j][0] + cost_swap[ii][j][0]), x[ii][j][0]);
 
                 }else if(interList.get(scenarioIndex) <network.arcs.get(ii).origTimeOfOriginalArc) { // flights >t_1
-                    if (scenarioIndex == 0) { //6_t
-                        objectiveFunction.addTerm(numScenario*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
-                                + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
-                    } else if (realScenario == 1) { //8_t
-                        objectiveFunction.addTerm(-1* (numScenario/numberOfInter2)*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
-                                + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
-                        if (interList.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc
-                                && network.arcs.get(ii).origTimeOfOriginalArc <= interList.get(scenarioIndex)+3600) {
-                            //mapOfNewConstraints.get(interList2.get(scenarioIndex)).addTerm(-1*alpha*(cost_fuel[ii][j][0] + cost_delay[ii][j][0]
-                            //        + cost_swap[ii][j][0]), x[ii][j][0]);
-                            mapOfNewConstraints.get(interList.get(scenarioIndex)).addTerm((cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
-                                    + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
+                    if (scenarioIndex == 0) {
+                        objectiveFunction.addTerm(numScenario * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+                        for (IloNumVar v1: iloNumVarList) {
+                            objectiveFunction.addTerm(numScenario * Integer.parseInt(configMap.get("cancel_cost")), v1);
                         }
-                    } else { //7_t
-                        objectiveFunction.addTerm((numScenario/(numScenario - 1 - numberOfInter2))*(cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
-                                + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
+                    } else if (realScenario == 1) {
+                        objectiveFunction.addTerm(-1*(numScenario/numberOfInter2) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+                        for (IloNumVar v1: iloNumVarList) {
+                            objectiveFunction.addTerm(-1*(numScenario/numberOfInter2) * Integer.parseInt(configMap.get("cancel_cost")), v1);
+                        }
+                    } else {
+                        objectiveFunction.addTerm((numScenario / (numScenario - 1 - numberOfInter2)) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+                        for (IloNumVar v1: iloNumVarList) {
+                            objectiveFunction.addTerm((numScenario / (numScenario - 1 - numberOfInter2)) * Integer.parseInt(configMap.get("cancel_cost")), v1);
+                        }
                     }
                 }
             }
