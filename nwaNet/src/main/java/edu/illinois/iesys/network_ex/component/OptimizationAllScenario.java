@@ -443,7 +443,7 @@ public class OptimizationAllScenario {
                         
                         sumOfxz.addTerm(-1*LARGE_NUMBER,w_planned[i][j][scenarioIndex]);
                         //sumOfxz.addTerm(origTime, w_planned[i][j][scenarioIndex]);
-                        sumOfxz.addTerm(-1*LARGE_NUMBER,z_planned[i-1][scenarioIndex]);
+                        sumOfxz.addTerm(-1*LARGE_NUMBER,z[i-1][scenarioIndex]);
                         cplex.addLe(sumOfxz,-1*origTime-0.001);
 
 
@@ -597,6 +597,15 @@ public class OptimizationAllScenario {
                                 //ywConstraint.addTerm(-1,w[index3][index4][scenarioIndex]);
                                 cplex.addLe(ywConstraint,0);
                             }
+                            /*if ((realScenario==2)  && (interList.get(scenarioIndex) <network.arcs.get(index3).origTimeOfOriginalArc)){
+                                IloLinearNumExpr ywplannedConstraint = cplex.linearNumExpr();
+                                for (int index : index2) {
+                                    ywplannedConstraint.addTerm(1, y[index][scenarioIndex]);
+                                }
+                                ywplannedConstraint.addTerm(-1,w_planned[node.arcNumber][node.copyNumber][scenarioIndex]);
+                                //ywConstraint.addTerm(-1,w[index3][index4][scenarioIndex]);
+                                cplex.addLe(ywplannedConstraint,0);
+                            }*/
 
                         } else {
                             if((start_time < network.arcs.get(index3).origTimeOfOriginalArc) &&
