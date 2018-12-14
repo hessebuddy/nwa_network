@@ -597,7 +597,7 @@ public class OptimizationAllScenario {
                                 //ywConstraint.addTerm(-1,w[index3][index4][scenarioIndex]);
                                 cplex.addLe(ywConstraint,0);
                             }
-                            /*if ((realScenario==2)  && (interList.get(scenarioIndex) <network.arcs.get(index3).origTimeOfOriginalArc)){
+                            if ((realScenario>=2)  && (interList.get(scenarioIndex) <network.arcs.get(index3).origTimeOfOriginalArc)){
                                 IloLinearNumExpr ywplannedConstraint = cplex.linearNumExpr();
                                 for (int index : index2) {
                                     ywplannedConstraint.addTerm(1, y[index][scenarioIndex]);
@@ -605,7 +605,7 @@ public class OptimizationAllScenario {
                                 ywplannedConstraint.addTerm(-1,w_planned[node.arcNumber][node.copyNumber][scenarioIndex]);
                                 //ywConstraint.addTerm(-1,w[index3][index4][scenarioIndex]);
                                 cplex.addLe(ywplannedConstraint,0);
-                            }*/
+                            }
 
                         } else {
                             if((start_time < network.arcs.get(index3).origTimeOfOriginalArc) &&
@@ -629,7 +629,7 @@ public class OptimizationAllScenario {
                             logger.trace("y[" + index + "] is incoming connection arc");
                             sumOfyx.addTerm(1, y[index][scenarioIndex]);
                         }
-                        if (realScenario == 0 || realScenario == 1 || realScenario == 2) {
+                        if (realScenario == 0 || realScenario == 1 || realScenario >= 2) {
                             if (!addedOutGoing) {
                                 IloNumVar ub = cplex.intVar(0, 1);
                                 cplex.addEq(sumOfyx, ub);
