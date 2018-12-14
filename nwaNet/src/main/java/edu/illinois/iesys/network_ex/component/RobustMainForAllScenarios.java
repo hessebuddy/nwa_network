@@ -186,7 +186,8 @@ public class RobustMainForAllScenarios {
             if (network.counterMap.get(ii) == null) {
                 continue;
             }
-            if (interTime1 < network.arcs.get(ii).origTimeOfOriginalArc) {
+            if ((Integer.parseInt(network.configMap.get("start_time")) < network.arcs.get(ii).origTimeOfOriginalArc) &&
+                    (network.arcs.get(ii).origTimeOfOriginalArc) <=76500 ) {
                 costTotal += optimizationAllScenario.cost_cancel[ii][0] *
                         optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][0]);
             }
@@ -203,7 +204,8 @@ public class RobustMainForAllScenarios {
 
             int numCopies = network.counterMap.get(ii);
             for (int j = 0; j < numCopies; j++) {
-                if (interTime1 < network.arcs.get(ii).origTimeOfOriginalArc) {
+                if ((Integer.parseInt(network.configMap.get("start_time")) < network.arcs.get(ii).origTimeOfOriginalArc) &&
+                        (network.arcs.get(ii).origTimeOfOriginalArc) <=76500 ) {
                     costTotal += (optimizationAllScenario.cost_fuel[ii][j][0]
                             + optimizationAllScenario.cost_delay[ii][j][0]
                             + optimizationAllScenario.cost_swap[ii][j][0])
@@ -230,7 +232,7 @@ public class RobustMainForAllScenarios {
             }
         }
         bw.write("For scenario 0 "
-                + ",["+ interTime1 +"-"+ network.configMap.get("end_time")
+                + ",["+ Integer.parseInt(network.configMap.get("start_time")) +"-"+ "76500" 
                 + "]," + costTotal +  ",["+ interTime1 +"-"+ (interTime1+3600)
                 + "]," + cost1 + ",["+ interTime2 +"-"+ network.configMap.get("end_time")
                 + "]," + cost2);
