@@ -232,7 +232,7 @@ public class RobustMainForAllScenarios {
             }
         }
         bw.write("For scenario 0 "
-                + ",["+ Integer.parseInt(network.configMap.get("start_time")) +"-"+ "76500" 
+                + ",["+ Integer.parseInt(network.configMap.get("start_time")) +"-"+ "76500"
                 + "]," + costTotal +  ",["+ interTime1 +"-"+ (interTime1+3600)
                 + "]," + cost1 + ",["+ interTime2 +"-"+ network.configMap.get("end_time")
                 + "]," + cost2);
@@ -240,6 +240,7 @@ public class RobustMainForAllScenarios {
 
     }
 
+    
     public static void print_costs_org(NetworkForDisruptionForAllScenarios network,
                                        OptimizationAllScenario optimizationAllScenario,
                                        BufferedWriter bw, int interTime1, int interTime2) throws IloException, IOException {
