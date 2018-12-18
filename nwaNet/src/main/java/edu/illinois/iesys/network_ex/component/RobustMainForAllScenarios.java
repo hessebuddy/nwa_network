@@ -171,7 +171,7 @@ public class RobustMainForAllScenarios {
                         cost = print_costsNew(networkForDisruptionForAllScenariosMap.get(sc), optimizationAllScenario,
                                 sc, listOfAllEq.get(sc), interList, interList2, bw);
 
-                        totalCost+=(1/listOfAveragingScenarios.length )*cost;
+                        totalCost+=(1.0/listOfAveragingScenarios.length )*cost;
 
                     }
                 } catch (IloException e) {

@@ -224,7 +224,7 @@ public class OptimizationAllScenario {
                           NetworkForDisruptionForAllScenarios network, int scenarioIndex,
                           Integer interTime1,
                           Integer interTime2,
-                          int totalScenarios)
+                          int totalAveragingScenarios)
             throws IloException, IOException {
 
 
@@ -692,12 +692,12 @@ public class OptimizationAllScenario {
                         // objectiveFunction.addTerm(Integer.parseInt(configMap.get("cancel_cost")), v1);
                     }
                 } else if (equationNumber == 8) { //8_t
-                    objectiveFunction.addTerm(-1 * (1 / totalScenarios) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+                    objectiveFunction.addTerm(-1.0 * (1.0 / totalAveragingScenarios) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                     for (IloNumVar v1 : iloNumVarList) {
                         //objectiveFunction.addTerm(Integer.parseInt(configMap.get("cancel_cost")), v1);
                     }
                 } else { //7_t
-                    objectiveFunction.addTerm((1 / totalScenarios) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
+                    objectiveFunction.addTerm((1.0 / totalAveragingScenarios) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                     for (IloNumVar v1 : iloNumVarList) {
                         //objectiveFunction.addTerm(Integer.parseInt(configMap.get("cancel_cost")), v1);
                     }
@@ -714,10 +714,10 @@ public class OptimizationAllScenario {
                         objectiveFunction.addTerm( (cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
                                 + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
                     } else if (equationNumber == 8) { //8_t
-                        objectiveFunction.addTerm(-1 * (1 / totalScenarios) * (cost_fuel[ii][j][scenarioIndex]
+                        objectiveFunction.addTerm(-1.0 * (1.0 / totalAveragingScenarios) * (cost_fuel[ii][j][scenarioIndex]
                                 + cost_delay[ii][j][scenarioIndex] + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
                     } else { //7_t
-                        objectiveFunction.addTerm((1 / totalScenarios) * (cost_fuel[ii][j][scenarioIndex]
+                        objectiveFunction.addTerm((1.0 / totalAveragingScenarios) * (cost_fuel[ii][j][scenarioIndex]
                                 + cost_delay[ii][j][scenarioIndex] + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
                     }
                 }
