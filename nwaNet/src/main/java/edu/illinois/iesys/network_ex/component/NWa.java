@@ -80,7 +80,6 @@ public class NWa {
      * @param dnArcs
      * @param snFileLines
      * @param configMap
-     * @param scenario
      *
      *  This constructor takes tail number, initial arc list, maximum shifting window and interval, CI map, Flight Plan map, Number of Copies map as arguments
      *  It contains functions to create NWa for each aircraft
@@ -89,8 +88,8 @@ public class NWa {
     public NWa(String tailNumber, List<TopNetworkArc> originalArcs, Map<String, Integer> originSetMap, Map<String, SortedSet<Integer>> ciMap,
                Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs,
                List<TopNetworkArc> dnArcs, List<String> snFileLines,
-               Map configMap, int scenario, int realScenario,
-               List<Integer> interList, Map<Integer, List<TopNetworkArcContainer>> topNetworkArcContainerMap) {
+               Map configMap, int equationNumber,
+               Integer interTime1, Map<Integer, List<TopNetworkArcContainer>> topNetworkArcContainerMap) {
 
         this.topNetworkArcContainerMap = topNetworkArcContainerMap;
         for(TopNetworkArc networkArc : originalArcs) {
@@ -111,9 +110,9 @@ public class NWa {
 
 
         for(TopNetworkArc topNetworkArc : originalArcs) {
-            if (realScenario == 0 || (realScenario > 0
-                    && topNetworkArc.origTimeOfOriginalArc <= interList.get(scenario))
-                    || (realScenario > 0 && tailNumber.equals(topNetworkArc.tailNum))) {
+            if (equationNumber == 6 || (equationNumber > 6
+                    && topNetworkArc.origTimeOfOriginalArc <= interTime1)
+                    || (equationNumber > 0 && tailNumber.equals(topNetworkArc.tailNum))) {
                 TopNetworkArcContainer topNetworkArcContainer = new TopNetworkArcContainer();
                 topNetworkArcContainer.arc1 = topNetworkArc;
                 topNetworkArcContainer.copyNum = 0;
@@ -121,13 +120,23 @@ public class NWa {
             }
         }
 
+        Map<String, Integer> lastArcBeforeT1 = new HashMap<>();
+        Map<String, Integer> firstArcAfterT1 = new HashMap<>();
 
         //counting the number of copies for each original arc and put it in the counterMap value field
         for(TopNetworkArcContainer arcContainer : topNetworkArcContainerList) {
             int copyNumberSofar = counterMap.get(arcContainer.arc1.originalArcNumber);
             arcContainer.copyNum = copyNumberSofar;
+            if (arcContainer.arc1.origTimeOfOriginalArc <= interTime1) {
+                lastArcBeforeT1.put(arcContainer.arc1.tailNum, arcContainer.copyNum);
+            }
+            if (arcContainer.arc1.origTimeOfOriginalArc > interTime1 && equationNumber > 6) {
+                if (firstArcAfterT1.get(arcContainer.arc1.tailNum) == null) {
+                    firstArcAfterT1.put(arcContainer.arc1.tailNum, arcContainer.copyNum);
+                }
+            }
             counterMap.put(arcContainer.arc1.originalArcNumber, copyNumberSofar +1);
-            if (scenario > 0) {
+            if (equationNumber > 6) {
                 List listOfCopies = topNetworkArcContainerMap.get(arcContainer.arc1.originalArcNumber);
                 if (listOfCopies == null) {
                     topNetworkArcContainerMap.put(arcContainer.arc1.originalArcNumber, new ArrayList<TopNetworkArcContainer>());
@@ -136,8 +145,9 @@ public class NWa {
             }
         }
 
+
         //populate nodes
-        NetworkUtils.populateNodes(nodeList, topNetworkArcContainerList);
+        NetworkUtils.populateNodes(nodeList, topNetworkArcContainerList, lastArcBeforeT1, firstArcAfterT1);
 
 
         //populateSn
@@ -163,7 +173,9 @@ public class NWa {
         //populate connection arcs between nodes at a location
         //NetworkUtils.populateConnectionArcs(nodeList, connectionArcList);
         NetworkUtils.populateConnectionArcsNew(nodeList, connectionArcList1);
-
+        if (equationNumber > 6) {
+            //NetworkUtils.populateSpecialConnectionArcsNew(nodeList, connectionArcList1);
+        }
         for(TopConnectionArc carc : connectionArcList1) {
             carc.arcnumber = connectionArcNumber;
             connectionArcNumber++;

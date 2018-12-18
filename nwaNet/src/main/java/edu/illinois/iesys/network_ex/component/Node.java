@@ -4,10 +4,10 @@ import java.util.Comparator;
 
 public class Node implements Comparator<Node>, Comparable<Node>{
 
-    int nodenum;			//The number of the node in the topological sort
-    int time;				//The time of the node
-    String loc;			//The location of the node
-    int flight_tail;		//is 1 if it is the tail of a flight node
+    int nodenum;         //The number of the node in the topological sort
+    int time;           //The time of the node
+    String loc;          //The location of the node
+    int flight_tail;      //is 1 if it is the tail of a flight node
     int arcNumber; // arcs that this node belongs to - added for cplex coding 5/20, 2015
     int copyNumber; // copy of arc that this node belongs to - added for cplex coding 5/20, 2015
     String aircraftTypeNode; //aircraft type - added to incorporate aircraft info
@@ -15,6 +15,8 @@ public class Node implements Comparator<Node>, Comparable<Node>{
     int flagSn; // if supply node 1, demand node 2, intermediate node 3
     boolean isSnNeighbor = false;
     boolean isDnNeighbor = false;
+    boolean isLastBeforeT1 = false; // is last node before t1
+    boolean isFirstAfterT1 = false; // is first node after t1
 
     public Node(){
     }
@@ -121,4 +123,3 @@ public class Node implements Comparator<Node>, Comparable<Node>{
         return o1.time - o2.time;
     }
 }
-	

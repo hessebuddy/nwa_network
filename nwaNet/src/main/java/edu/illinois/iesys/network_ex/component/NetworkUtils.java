@@ -1,7 +1,5 @@
 package edu.illinois.iesys.network_ex.component;
 
-import edu.illinois.iesys.network_ex.component.Node;
-import ilog.cplex.IloCplex;
 import org.apache.log4j.Logger;
 
 import java.io.*;
@@ -212,7 +210,10 @@ public class NetworkUtils {
      */
     //public static void populateNodes(edu.illinois.iesys.network_ex.component.Node[] nodeArray, List <edu.illinois.iesys.network_ex.component.TopNetworkArc> arcArray){
 
-    public static void populateNodes(List<Node> nodeList, List<TopNetworkArcContainer> arcContainers){
+    public static void populateNodes(List<Node> nodeList,
+                                     List<TopNetworkArcContainer> arcContainers,
+                                     Map<String, Integer> lastArcBeforeT1,
+                                     Map<String, Integer> firstArcAfterT1){
         for (int i = 0; i < arcContainers.size(); ++i){
             TopNetworkArc t = arcContainers.get(i).arc1;
             Node origin = new Node();
@@ -240,6 +241,15 @@ public class NetworkUtils {
             destination.aircraftTypeNode = t.airType; // getting aircraft type of arc to node
             destination.tailNumber = t.tailNum; // getting the tail number of arc to node
             destination.flagSn = 3; // it's not a supply nor demand node
+
+            if (lastArcBeforeT1.get(arcContainers.get(i).arc1.tailNum) != null
+                    && destination.copyNumber == lastArcBeforeT1.get(arcContainers.get(i).arc1.tailNum)) {
+                destination.isLastBeforeT1 = true;
+            }
+            if (firstArcAfterT1.get(arcContainers.get(i).arc1.tailNum) != null &&
+                    origin.copyNumber == firstArcAfterT1.get(arcContainers.get(i).arc1.tailNum)) {
+                origin.isFirstAfterT1 = true;
+            }
             nodeList.add(destination);
         }
 
@@ -318,6 +328,25 @@ public class NetworkUtils {
                 if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
                     int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
                     break;
+                }
+            }
+        }
+
+        return 1;
+    }
+
+
+    //special ground arcs
+    public static int populateSpecialConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
+        for (int i = 0; i < nodesList.size(); i++) {
+            Node firstNode = nodesList.get(i);
+            if (firstNode.isLastBeforeT1 == true) {
+                for (int j = 0; j < nodesList.size(); j++)// check only these because topologically sorted
+                {
+                    Node secondNode = nodesList.get(j);
+                    if (secondNode.isFirstAfterT1 == true && secondNode.time >= firstNode.time) {
+                        int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
+                    }
                 }
             }
         }

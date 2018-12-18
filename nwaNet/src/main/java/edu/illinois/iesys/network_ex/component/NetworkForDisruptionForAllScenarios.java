@@ -22,7 +22,8 @@ public class NetworkForDisruptionForAllScenarios {
     Map<Integer,TopNetworkArc> arcs;
     int max_window;
     int interv;
-    int scenario = 0; // which scenario to run
+    int averagingScenario = 0; // which scenario to run
+    int currentScenario = 0;
     Map<String, SortedSet<Integer>> ciMap; //map for Cost Index with different origin + destination + aircraft type
     Map<String, List<Integer>> fpMap; // map for flight plan including fuel burn and flight time
     Map<String,List<TopNetworkArc>> typeFlightMap; //map for flight legs : key is aircraft type and value is list of original arcs(flight legs)
@@ -45,7 +46,8 @@ public class NetworkForDisruptionForAllScenarios {
     Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMapSLC; // map for scenario number as key and DeptTimeDelayMap as value
     List<String> snFileLines;
     Map<String, Integer> flightLegOriginsMap;
-    public NetworkForDisruptionForAllScenarios(Map<String, String> config, int scenarioPassed, int maxHolding, int intervalHolding) {
+    public NetworkForDisruptionForAllScenarios(Map<String, String> config, int delayScenario, int currentSc,
+                                               int maxHolding, int intervalHolding) {
         configMap = config;
         dnInputMap = new HashMap<>();
         flightLegOriginsMap = new HashMap<>();
@@ -62,8 +64,8 @@ public class NetworkForDisruptionForAllScenarios {
         turnTimeMap = new HashMap<String, Integer>();
         scenrioDeptTimeDelayMapLGA = new HashMap<Integer, Map<Integer, Double>> ();
         snFileLines = new ArrayList<>();
-
-        scenario = scenarioPassed;
+        currentScenario = currentSc;
+        averagingScenario = delayScenario;
         max_window = maxHolding;
         interv = intervalHolding;
 
@@ -96,7 +98,10 @@ public class NetworkForDisruptionForAllScenarios {
         this.totalNumConnArcs = totalNumConnArcs;
     }
 
-    public int readTopSortedNetwork(int scenarioRead, List<Integer> interList, List<Integer> interList2) throws IOException {
+    public int readTopSortedNetwork(int equationNumber,
+                                    Integer scenarioIndex,
+                                    Integer interTime1,
+                                    Integer interTime2) throws IOException {
         FileReader fpSn = null;
         try {
             logger.info("reading for creating sn nodes " + configMap.get("input_dir") +
@@ -139,7 +144,7 @@ public class NetworkForDisruptionForAllScenarios {
 
         try {
             fileWriterForConnectionArcs = new FileWriter( configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name") +
-                    File.separator + "connectionArcs" +File.separator+"connection_arcs_"+scenario+".txt");
+                    File.separator + "connectionArcs" +File.separator+"connection_arcs_"+scenarioIndex+".txt");
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -274,16 +279,16 @@ public class NetworkForDisruptionForAllScenarios {
 
                 logger.debug(" line:"+line);
                 int delay_idx = timeList.get(0);
-                if(scenarioRead == 0 || scenarioRead == 1) {
-                    f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
-                    logger.info("f_leg's delay:" + f_leg.delay1 + " " + scenarioRead);
-                } else if(scenarioRead > 1 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
-                        (f_leg.dept_t <= interList.get(scenario))) {
-                    f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
-                    logger.info("f_leg's delay:" + f_leg.delay1 + " " + scenarioRead);
-                } else if ( scenarioRead > 1 && (interList.get(scenario) < f_leg.dept_t)) {
-                    f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario")) + scenarioRead]);
-                    logger.info("f_leg's delay:" + f_leg.delay1 + " " + scenarioRead);
+                if(equationNumber == 6) {
+                    f_leg.delay1 = Double.parseDouble(splitValues[14 + currentScenario]);
+                    logger.info(f_leg.tail_num +" f_leg's delay:" + f_leg.delay1 + " " + equationNumber);
+                } else if(equationNumber > 6 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
+                        (f_leg.dept_t <= interTime1)) {
+                    f_leg.delay1 = Double.parseDouble(splitValues[14 + currentScenario]);
+                    logger.info(f_leg.tail_num +" f_leg's delay:" + f_leg.delay1 + " " + equationNumber);
+                } else if ( equationNumber > 6 && (interTime1 < f_leg.dept_t)) {
+                    f_leg.delay1 = Double.parseDouble(splitValues[14 + averagingScenario]);
+                    logger.info(f_leg.tail_num +" f_leg's delay:" + f_leg.delay1 + " " + equationNumber);
                     /*if (f_leg.dept_t <= interList.get(scenario)+3600) {
                         f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
                     }
@@ -354,9 +359,6 @@ public class NetworkForDisruptionForAllScenarios {
                     }
 */
 
-                } else if ( scenarioRead > 0 && (interList2.get(scenario) < f_leg.dept_t)) {
-                    f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
-                    logger.info("f_leg's delay:" + f_leg.delay1 + " " + scenarioRead);
                 }
 
                 logger.debug("delay:" +f_leg.delay1);
@@ -458,7 +460,7 @@ public class NetworkForDisruptionForAllScenarios {
             for(String tail:tailSet) {
                 NWa newNWa = new NWa(tail, topNetworkArcList , flightLegOriginsMap, ciMap, fpMap,
                         counterMap,fileWriterForConnectionArcs, new ArrayList<TopNetworkArc>(dnInputMap.values()),
-                        snFileLines, configMap, scenario, scenarioRead, interList, topNetworkArcContainerMap); // pass the real scenario (1 for eq8 2 for eq7)
+                        snFileLines, configMap, equationNumber, interTime1, topNetworkArcContainerMap); // pass the real scenario (1 for eq8 2 for eq7)
                 tailNWaMap.put(tail, newNWa);
             }
         }
