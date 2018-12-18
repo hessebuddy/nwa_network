@@ -112,7 +112,7 @@ public class NWa {
         for(TopNetworkArc topNetworkArc : originalArcs) {
             if (equationNumber == 6 || (equationNumber > 6
                     && topNetworkArc.origTimeOfOriginalArc <= interTime1)
-                    || (equationNumber > 0 && tailNumber.equals(topNetworkArc.tailNum))) {
+                    || (equationNumber > 6 && tailNumber.equals(topNetworkArc.tailNum))) {
                 TopNetworkArcContainer topNetworkArcContainer = new TopNetworkArcContainer();
                 topNetworkArcContainer.arc1 = topNetworkArc;
                 topNetworkArcContainer.copyNum = 0;
