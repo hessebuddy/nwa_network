@@ -154,7 +154,10 @@ public class NWa {
         Set<String> tailSnSet = NetworkUtils.populateNodesOrg(nodeList, tailNumber, snFileLines, originSetMap, configMap);
 
         //populateDn
-        // Not used anymore NetworkUtils.populateNodesDest(nodeList, dnArcs, tailNumber, tailSnSet);
+        // Only used for 6
+        if (equationNumber == 6) {
+            NetworkUtils.populateNodesDest(nodeList, dnArcs, tailNumber, tailSnSet);
+        }
 
         //sort node numbers (top numbers)
         Collections.sort(nodeList);

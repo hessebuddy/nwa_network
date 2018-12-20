@@ -565,7 +565,9 @@ public class OptimizationAllScenario {
                         IloNumVar dn = cplex.intVar(0,1);
                         cplex.addEq(sumOfyx,dn);
                         }*/
-                        //cplex.addEq(sumOfyx, 1);
+                        if (equationNumber == 6) {
+                            cplex.addEq(sumOfyx, 1);
+                        }
 
 
                     } else if (node.flagSn == 3) {
@@ -625,7 +627,7 @@ public class OptimizationAllScenario {
                             logger.trace("y[" + index + "] is incoming connection arc");
                             sumOfyx.addTerm(1, y[index][scenarioIndex]);
                         }
-                        if (equationNumber == 6 || equationNumber == 7 || equationNumber == 8) {
+                        if ((equationNumber == 7 || equationNumber == 8) && node.flight_tail == 0) {
                             if (!addedOutGoing) {
                                 IloNumVar ub = cplex.intVar(0, 1);
                                 cplex.addEq(sumOfyx, ub);
