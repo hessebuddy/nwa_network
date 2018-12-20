@@ -594,13 +594,13 @@ public class OptimizationAllScenario {
                                 cplex.addLe(ywConstraint, 0);
                             }
                             if ((equationNumber == 7) && (interTime1 < network.arcs.get(index3).origTimeOfOriginalArc)) {
-                                IloLinearNumExpr ywplannedConstraint = cplex.linearNumExpr();
+                                IloLinearNumExpr yw7Constraint = cplex.linearNumExpr();
                                 for (int index : index2) {
-                                    ywplannedConstraint.addTerm(1, y[index][scenarioIndex]);
+                                    yw7Constraint.addTerm(1, y[index][scenarioIndex]);
                                 }
-                                ywplannedConstraint.addTerm(-1, w_planned[node.arcNumber][node.copyNumber][scenarioIndex]);
+                                yw7Constraint.addTerm(-1, w[node.arcNumber][node.copyNumber][scenarioIndex]);
                                 //ywConstraint.addTerm(-1,w[index3][index4][scenarioIndex]);
-                                cplex.addLe(ywplannedConstraint, 0);
+                                cplex.addLe(yw7Constraint, 0);
                             }
 
                         } else {

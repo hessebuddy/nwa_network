@@ -154,7 +154,7 @@ public class NWa {
         Set<String> tailSnSet = NetworkUtils.populateNodesOrg(nodeList, tailNumber, snFileLines, originSetMap, configMap);
 
         //populateDn
-        NetworkUtils.populateNodesDest(nodeList, dnArcs, tailNumber, tailSnSet);
+        // Not used anymore NetworkUtils.populateNodesDest(nodeList, dnArcs, tailNumber, tailSnSet);
 
         //sort node numbers (top numbers)
         Collections.sort(nodeList);
