@@ -327,10 +327,6 @@ public class OptimizationAllScenario {
                                 sumOfxz1.addTerm(1 * destTime, x[i - 1][jj][scenarioIndex]);
                             }
                         }
-                        /*sumOfxz.addTerm(-1*LARGE_NUMBER, w[i][j][scenarioIndex]);
-                        cplex.addLe(sumOfxz, -1*origTime);
-                        sumOfxz1.addTerm(LARGE_NUMBER, w[i][j][scenarioIndex]);
-                        cplex.addLe(sumOfxz1, LARGE_NUMBER + origTime);*/
                         sumOfxz.addTerm(-1 * LARGE_NUMBER, w[i][j][scenarioIndex]);
                         sumOfxz.addTerm(-1 * LARGE_NUMBER, z[i - 1][scenarioIndex]);
                         //sumOfxz.addTerm(origTime, w[i][j][scenarioIndex]);
@@ -586,7 +582,7 @@ public class OptimizationAllScenario {
                                 sumOfyx.addTerm(-1, x[index3][index4][scenarioIndex]);
                             }
                             //new constraints added (december 10 2018) for ground arc and w
-                            if ((equationNumber == 8) && (interTime1 < network.arcs.get(index3).origTimeOfOriginalArc)) {
+                            if ((node.flight_tail==1) && (equationNumber == 8) && (interTime1 < network.arcs.get(index3).origTimeOfOriginalArc)) {
                                 IloLinearNumExpr ywConstraint = cplex.linearNumExpr();
                                 for (int index : index2) {
                                     ywConstraint.addTerm(1, y[index][scenarioIndex]);
@@ -595,7 +591,7 @@ public class OptimizationAllScenario {
                                 //ywConstraint.addTerm(-1,w[index3][index4][scenarioIndex]);
                                 cplex.addLe(ywConstraint, 0);
                             }
-                            if ((equationNumber == 7) && (interTime1 < network.arcs.get(index3).origTimeOfOriginalArc)) {
+                            if ((node.flight_tail==1) && (equationNumber == 7) && (interTime1 < network.arcs.get(index3).origTimeOfOriginalArc)) {
                                 IloLinearNumExpr yw7Constraint = cplex.linearNumExpr();
                                 for (int index : index2) {
                                     yw7Constraint.addTerm(1, y[index][scenarioIndex]);
@@ -627,7 +623,8 @@ public class OptimizationAllScenario {
                             logger.trace("y[" + index + "] is incoming connection arc");
                             sumOfyx.addTerm(1, y[index][scenarioIndex]);
                         }
-                        if ((equationNumber == 7 || equationNumber == 8) && node.flight_tail == 0) {
+                        //if ((equationNumber == 7 || equationNumber == 8) && node.flight_tail == 0) {
+                        if ((equationNumber == 7 || equationNumber == 8)) {
                             if (!addedOutGoing) {
                                 IloNumVar ub = cplex.intVar(0, 1);
                                 cplex.addEq(sumOfyx, ub);

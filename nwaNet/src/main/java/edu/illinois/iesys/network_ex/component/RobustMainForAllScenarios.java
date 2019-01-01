@@ -37,6 +37,7 @@ public class RobustMainForAllScenarios {
 
         String averagingScenariosString = config.get("averaging_scenarios");
         String[] listOfAveragingScenarios = averagingScenariosString.split(",");
+        //listOfAveragingScenarios = new String[0];
         List<Integer> listOfAllScenarios = new ArrayList();
         listOfAllScenarios.add(Integer.parseInt(config.get("current_scenario"))); //first add the current
 
