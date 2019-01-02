@@ -78,7 +78,7 @@ public class NetworkUtils {
      * negative is reducing
      */
     public static int createNewArcs(List<TopNetworkArc> arcList, int maxWindow, int interval, Map<String, SortedSet<Integer>> ciMap,
-                                    Map<String, List<Integer>> fpMap) {
+                                    Map<String, List<Integer>> fpMap, int interTime1, int equationNumber) {
         int numberArcs = arcList.size();
         int longHaul = 0;
 
@@ -86,6 +86,12 @@ public class NetworkUtils {
             TopNetworkArc topNetworkArc = arcList.get(i);
             String ciKey = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim();
             Set<Integer> ciSet = ciMap.get(ciKey);
+
+
+            if((equationNumber >= 7 ) && (topNetworkArc.origTimeOfOriginalArc > interTime1))
+            {
+                ciSet = null;
+            }
 
             //This for loop is added to create arc copy for block intervals from the zero shifting of interval
             //twisting the first arc copy (original)
