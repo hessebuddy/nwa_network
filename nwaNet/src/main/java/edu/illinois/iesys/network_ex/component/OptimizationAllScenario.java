@@ -711,12 +711,12 @@ public class OptimizationAllScenario {
                 } else if (equationNumber == 8) { //8_t
                     objectiveFunction.addTerm(eq8Factor * (1.0 / totalAveragingScenarios) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                     for (IloNumVar v1 : iloNumVarList) {
-                        objectiveFunction.addTerm(Integer.parseInt(configMap.get("cancel_cost")), v1);
+                        //objectiveFunction.addTerm(Integer.parseInt(configMap.get("cancel_cost")), v1);
                     }
                 } else { //7_t
                     objectiveFunction.addTerm((1.0 / totalAveragingScenarios) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                     for (IloNumVar v1 : iloNumVarList) {
-                        objectiveFunction.addTerm(Integer.parseInt(configMap.get("cancel_cost")), v1);
+                        //objectiveFunction.addTerm(Integer.parseInt(configMap.get("cancel_cost")), v1);
                     }
                 }
             }
