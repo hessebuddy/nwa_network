@@ -20,19 +20,9 @@ public class NWa {
     private List<Node> nodeList;
     private List<TopNetworkArcContainer> topNetworkArcContainerList;
 
-    public Map<Integer, List<TopNetworkArcContainer>> getTopNetworkArcContainerMap() {
-        return topNetworkArcContainerMap;
-    }
-
-    private Map<Integer, List<TopNetworkArcContainer>> topNetworkArcContainerMap;
-
 
     public List<TopNetworkArcContainer> getTopNetworkArcContainerList() {
         return topNetworkArcContainerList;
-    }
-
-    public void setTopNetworkArcContainerList(List<TopNetworkArcContainer> topNetworkArcContainerList) {
-        this.topNetworkArcContainerList = topNetworkArcContainerList;
     }
 
     public String getTailNumber() {
@@ -85,13 +75,19 @@ public class NWa {
      *  It contains functions to create NWa for each aircraft
      *  It will be called in Network1.java inside the loop over each tail number o tailNWa map
      */
-    public NWa(String tailNumber, List<TopNetworkArc> originalArcs, Map<String, Integer> originSetMap, Map<String, SortedSet<Integer>> ciMap,
-               Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs,
+    public NWa(Map<Integer,TopNetworkArc> arcs, String tailNumber,
+               List<TopNetworkArc> originalArcs,
+               Map<String, Integer> originSetMap,
+               Map<String, SortedSet<Integer>> ciMap,
+               Map<String, List<Integer>> fpMap,
+               Map<Integer, Integer> counterMap,
+               FileWriter fileWriterForConnectionArcs,
                List<TopNetworkArc> dnArcs, List<String> snFileLines,
                Map configMap, int equationNumber,
-               Integer interTime1, Map<Integer, List<TopNetworkArcContainer>> topNetworkArcContainerMap) {
+               Integer interTime1,
+               Map<String, Map<Integer, List<TopNetworkArcContainer>>> topNetworkArcContainerMap) {
 
-        this.topNetworkArcContainerMap = topNetworkArcContainerMap;
+        System.out.println("New NWA " + tailNumber);
         for(TopNetworkArc networkArc : originalArcs) {
             logger.debug("Org Arc " + tailNumber + " " + networkArc.tailNum + " " + networkArc.isOriginOfNWA + " " + networkArc.isDestinationOfNWA);
         }
@@ -110,7 +106,7 @@ public class NWa {
 
 
         for(TopNetworkArc topNetworkArc : originalArcs) {
-            if (equationNumber == 6 || (equationNumber > 6
+            if (true || equationNumber == 6 || (equationNumber > 6
                     && topNetworkArc.origTimeOfOriginalArc <= interTime1)
                     || (equationNumber > 6 && tailNumber.equals(topNetworkArc.tailNum))) {
                 TopNetworkArcContainer topNetworkArcContainer = new TopNetworkArcContainer();
@@ -121,40 +117,64 @@ public class NWa {
         }
 
         Map<String, Integer> lastArcBeforeT1 = new HashMap<>();
-        Map<String, Integer> firstArcAfterT1 = new HashMap<>();
+        Map<String, Integer> lastArcBeforeT1Time = new HashMap<>();
 
         //counting the number of copies for each original arc and put it in the counterMap value field
         for(TopNetworkArcContainer arcContainer : topNetworkArcContainerList) {
             int copyNumberSofar = counterMap.get(arcContainer.arc1.originalArcNumber);
             arcContainer.copyNum = copyNumberSofar;
-            if (arcContainer.arc1.origTimeOfOriginalArc <= interTime1) {
-                lastArcBeforeT1.put(arcContainer.arc1.tailNum, arcContainer.copyNum);
-            }
-            if (arcContainer.arc1.origTimeOfOriginalArc > interTime1 && equationNumber > 6) {
-                if (firstArcAfterT1.get(arcContainer.arc1.tailNum) == null) {
-                    firstArcAfterT1.put(arcContainer.arc1.tailNum, arcContainer.copyNum);
+            if (arcContainer.arc1.origTimeOfOriginalArc <= interTime1 && equationNumber > 6) {
+                String key = arcContainer.arc1.tailNum+","+arcContainer.arc1.orig_ASQP + "org";
+                if (lastArcBeforeT1.get(key) == null) {
+                    lastArcBeforeT1.put(key,
+                            1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum);
+                    lastArcBeforeT1Time.put(key, arcContainer.arc1.orig_time);
+                } else if (lastArcBeforeT1Time.get(key) <= arcContainer.arc1.orig_time){
+                    lastArcBeforeT1.put(key,
+                            1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum);
+                    lastArcBeforeT1Time.put(key, arcContainer.arc1.orig_time);
+                    //System.out.println("Adding " + key + " " + (1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum));
                 }
+
+                key = arcContainer.arc1.tailNum+","+arcContainer.arc1.dest_ASQP + "dst";
+                if (lastArcBeforeT1.get(key) == null) {
+                    lastArcBeforeT1.put(key,
+                            1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum);
+                    lastArcBeforeT1Time.put(key, arcContainer.arc1.dest_time);
+                } else if (lastArcBeforeT1Time.get(key) <= arcContainer.arc1.dest_time){
+                    lastArcBeforeT1.put(key,
+                            1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum);
+                    lastArcBeforeT1Time.put(key, arcContainer.arc1.dest_time);
+                    //System.out.println("Adding " + key + " " + (1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum));
+                }
+
             }
+
             counterMap.put(arcContainer.arc1.originalArcNumber, copyNumberSofar +1);
             if (equationNumber > 6) {
-                List listOfCopies = topNetworkArcContainerMap.get(arcContainer.arc1.originalArcNumber);
-                if (listOfCopies == null) {
-                    topNetworkArcContainerMap.put(arcContainer.arc1.originalArcNumber, new ArrayList<TopNetworkArcContainer>());
+                Map<Integer, List<TopNetworkArcContainer>> m1 = topNetworkArcContainerMap.get(tailNumber);
+                if (m1 == null) {
+                    m1 = new HashMap<>();
+                    topNetworkArcContainerMap.put(tailNumber, m1);
                 }
-                topNetworkArcContainerMap.get(arcContainer.arc1.originalArcNumber).add(arcContainer);
+                List listOfCopies = m1.get(arcContainer.arc1.originalArcNumber);
+                if (listOfCopies == null) {
+                    m1.put(arcContainer.arc1.originalArcNumber, new ArrayList<TopNetworkArcContainer>());
+                }
+                m1.get(arcContainer.arc1.originalArcNumber).add(arcContainer);
             }
         }
 
 
         //populate nodes
-        NetworkUtils.populateNodes(nodeList, topNetworkArcContainerList, lastArcBeforeT1, firstArcAfterT1);
+        NetworkUtils.populateNodes(nodeList, topNetworkArcContainerList, lastArcBeforeT1, tailNumber);
 
 
         //populateSn
         Set<String> tailSnSet = NetworkUtils.populateNodesOrg(nodeList, tailNumber, snFileLines, originSetMap, configMap);
 
         //populateDn
-        // Only used for 6
+        // Not used anymore
         if (equationNumber == 6) {
             NetworkUtils.populateNodesDest(nodeList, dnArcs, tailNumber, tailSnSet);
         }
@@ -175,9 +195,13 @@ public class NWa {
 
         //populate connection arcs between nodes at a location
         //NetworkUtils.populateConnectionArcs(nodeList, connectionArcList);
-        NetworkUtils.populateConnectionArcsNew(nodeList, connectionArcList1);
+        if (equationNumber == 6) {
+            NetworkUtils.populateConnectionArcsNew(nodeList, connectionArcList1);
+        } else {
+            NetworkUtils.populateConnectionArcsNew78(arcs, nodeList,connectionArcList1, interTime1);
+        }
         if (equationNumber > 6) {
-            //NetworkUtils.populateSpecialConnectionArcsNew(nodeList, connectionArcList1);
+            //NetworkUtils.populateSpecialConnectionArcsNew(nodeList, connectionArcList1, equationNumber);
         }
         for(TopConnectionArc carc : connectionArcList1) {
             carc.arcnumber = connectionArcNumber;

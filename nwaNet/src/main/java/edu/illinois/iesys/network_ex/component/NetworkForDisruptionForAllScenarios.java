@@ -30,7 +30,7 @@ public class NetworkForDisruptionForAllScenarios {
     Map<String, SortedSet<String>> typeTailMap; // map for tail number: key is aircraft type and value is set of tail number
     Map<String, NWa> tailNWaMap; // key is tail number and values is NWa
     Map<Integer, Integer> counterMap; //store counter for each flight leg
-    Map<Integer, List<TopNetworkArcContainer>> topNetworkArcContainerMap;
+    Map<String, Map<Integer, List<TopNetworkArcContainer>>> topNetworkArcContainerMap;
     Map<Integer, TopConnectionArc> reverseLookupForConnectionArc; //store connection arc reverse lookup
     Map<String, Set<String>> tailNumberCiMap; //map for tail Number and set of  different origin + destination + aircraft type
     Map<String, String> reverseLookUpForTailNumber; //map to get tail number from arc number and copy number
@@ -380,7 +380,7 @@ public class NetworkForDisruptionForAllScenarios {
                     f_leg.arrv_t = f_leg.arrv_t + turnTime * 60; //in seconds
                 }
 
-                logger.info("turn time:" +turnTime);
+                logger.debug("turn time:" +turnTime);
                 TopNetworkArc tempArc = new TopNetworkArc();
 
                 if (((Integer.parseInt(configMap.get("start_time"))< f_leg.dept_t) && (f_leg.dept_t<= Integer.parseInt(configMap.get("end_time"))) )) {
@@ -456,10 +456,10 @@ public class NetworkForDisruptionForAllScenarios {
             List<TopNetworkArc> topNetworkArcList = typeFlightMap.get(type); //get the list of arcs for this aircraft type
 
             //create new arcs of copies
-            NetworkUtils.createNewArcs(topNetworkArcList, max_window, interv, ciMap, fpMap, interTime1, equationNumber);
+            List<TopNetworkArc> newArcList = NetworkUtils.createNewArcs(topNetworkArcList, max_window, interv, ciMap, fpMap, interTime1, equationNumber);
             for(String tail:tailSet) {
-                NWa newNWa = new NWa(tail, topNetworkArcList , flightLegOriginsMap, ciMap, fpMap,
-                        counterMap,fileWriterForConnectionArcs, new ArrayList<TopNetworkArc>(dnInputMap.values()),
+                NWa newNWa = new NWa(arcs, tail, newArcList , flightLegOriginsMap, ciMap, fpMap,
+                        counterMap, fileWriterForConnectionArcs, new ArrayList<TopNetworkArc>(dnInputMap.values()),
                         snFileLines, configMap, equationNumber, interTime1, topNetworkArcContainerMap); // pass the real scenario (1 for eq8 2 for eq7)
                 tailNWaMap.put(tail, newNWa);
             }

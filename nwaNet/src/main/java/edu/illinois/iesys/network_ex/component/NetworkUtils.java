@@ -77,24 +77,23 @@ public class NetworkUtils {
      * positive values means increasing block time
      * negative is reducing
      */
-    public static int createNewArcs(List<TopNetworkArc> arcList, int maxWindow, int interval, Map<String, SortedSet<Integer>> ciMap,
-                                    Map<String, List<Integer>> fpMap, int interTime1, int equationNumber) {
+    public static List<TopNetworkArc> createNewArcs(List<TopNetworkArc> arcList, int maxWindow, int interval, Map<String, SortedSet<Integer>> ciMap,
+                                                    Map<String, List<Integer>> fpMap, int intertime1, int eqNum) {
         int numberArcs = arcList.size();
         int longHaul = 0;
-
+        List<TopNetworkArc> sortedByArcArcList = new ArrayList<>();
         for (int i = 0; i < numberArcs; i++) {
             TopNetworkArc topNetworkArc = arcList.get(i);
+            sortedByArcArcList.add(topNetworkArc);
             String ciKey = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim();
             Set<Integer> ciSet = ciMap.get(ciKey);
 
-
-            if((equationNumber >= 7 ) && (topNetworkArc.origTimeOfOriginalArc > interTime1))
-            {
-                ciSet = null;
-            }
-
             //This for loop is added to create arc copy for block intervals from the zero shifting of interval
             //twisting the first arc copy (original)
+
+            if (eqNum >=7 && topNetworkArc.origTimeOfOriginalArc > intertime1) {
+                ciSet = null;
+            }
 
             if(ciSet != null) {
                 for (Integer ci : ciSet) {
@@ -129,6 +128,7 @@ public class NetworkUtils {
                     TopNetworkArc a1 = createArcCopy(arcList.get(i), 0, twistOffset, arcList.size(), ci, fuelBurn);
                     a1.arrDelay = a1.delay+twistOffset;
                     arcList.add(a1);
+                    sortedByArcArcList.add(a1);
                     logger.debug("departure delay" + " of " + a1.tailNum + " is " + a1.delay);
                     logger.debug("arrival delay" + " of " + a1.tailNum + " is " + a1.arrDelay);
                 }
@@ -139,6 +139,7 @@ public class NetworkUtils {
                 a1.delay = a1.delay+k;
                 a1.arrDelay =a1.delay;
                 arcList.add(a1); // adding the original shifted
+                sortedByArcArcList.add(a1);
                 if(a1.dest_time - a1.orig_time >0){
                     longHaul++;
                     if(ciSet != null) {
@@ -163,12 +164,13 @@ public class NetworkUtils {
                             logger.debug("departure delay" + " of " + a1.tailNum + " is " + a1.delay);
                             logger.debug("arrival delay" + " of " + a1.tailNum + " is " + a1.arrDelay);
                             arcList.add(a1);
+                            sortedByArcArcList.add(a1);
                         }
                     }
                 }
             }
         }
-        return arcList.size();
+        return sortedByArcArcList;
     }
 
 
@@ -218,8 +220,7 @@ public class NetworkUtils {
 
     public static void populateNodes(List<Node> nodeList,
                                      List<TopNetworkArcContainer> arcContainers,
-                                     Map<String, Integer> lastArcBeforeT1,
-                                     Map<String, Integer> firstArcAfterT1){
+                                     Map<String, Integer> lastArcBeforeT1, String tailNumber){
         for (int i = 0; i < arcContainers.size(); ++i){
             TopNetworkArc t = arcContainers.get(i).arc1;
             Node origin = new Node();
@@ -228,7 +229,7 @@ public class NetworkUtils {
             origin.copyNumber =arcContainers.get(i).copyNum; //added for ease of coding in cplex modeling
             origin.loc = t.orig_ASQP;
             origin.time = t.orig_time;
-
+            origin.time_planned = t.orig_time_planned;
             origin.flight_tail = 1; // origin is a tail node
             origin.nodenum = t.orig_top_number;
             origin.aircraftTypeNode = t.airType; // getting aircraft type of arc to node
@@ -241,20 +242,21 @@ public class NetworkUtils {
             destination.arcNumber = t.originalArcNumber; //added for ease of coding in cplex modeling
             destination.loc = t.dest_ASQP;
             destination.time = t.dest_time;
-
             destination.flight_tail = 0; // destination is a head node
             destination.nodenum = t.dest_top_number;
             destination.aircraftTypeNode = t.airType; // getting aircraft type of arc to node
             destination.tailNumber = t.tailNum; // getting the tail number of arc to node
             destination.flagSn = 3; // it's not a supply nor demand node
-
-            if (lastArcBeforeT1.get(arcContainers.get(i).arc1.tailNum) != null
-                    && destination.copyNumber == lastArcBeforeT1.get(arcContainers.get(i).arc1.tailNum)) {
-                destination.isLastBeforeT1 = true;
+            String key = arcContainers.get(i).arc1.tailNum + "," + origin.loc + "org";
+            //System.out.println(key + " " + (1000000*origin.arcNumber+origin.copyNumber));
+            if (lastArcBeforeT1.get(key) != null
+                    && 1000000*origin.arcNumber+origin.copyNumber == lastArcBeforeT1.get(key)) {
+                origin.isLastBeforeT1 = true;
             }
-            if (firstArcAfterT1.get(arcContainers.get(i).arc1.tailNum) != null &&
-                    origin.copyNumber == firstArcAfterT1.get(arcContainers.get(i).arc1.tailNum)) {
-                origin.isFirstAfterT1 = true;
+            key = arcContainers.get(i).arc1.tailNum + "," + destination.loc + "dst";
+            if (lastArcBeforeT1.get(key) != null
+                    && 1000000*destination.arcNumber+destination.copyNumber == lastArcBeforeT1.get(key)) {
+                destination.isLastBeforeT1 = true;
             }
             nodeList.add(destination);
         }
@@ -341,24 +343,77 @@ public class NetworkUtils {
         return 1;
     }
 
-
-    //special ground arcs
-    public static int populateSpecialConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
-        for (int i = 0; i < nodesList.size(); i++) {
-            Node firstNode = nodesList.get(i);
-            if (firstNode.isLastBeforeT1 == true) {
-                for (int j = 0; j < nodesList.size(); j++)// check only these because topologically sorted
+    public static int populateConnectionArcsNew78(Map<Integer,TopNetworkArc> arcs, List<Node> nodesList,
+                                                  List<TopConnectionArc> connectionArcList,
+                                                  int interTime1) {
+        for (int i = 0; i < nodesList.size()-1; i++) {
+            Node nodeOrigin = nodesList.get(i);//arcs.get(nodeOrigin.arcNumber).origTimeOfOriginalArc
+            if (nodeOrigin.flagSn != 1 && arcs.get(nodeOrigin.arcNumber).origTimeOfOriginalArc <= interTime1) {
+                for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
                 {
-                    Node secondNode = nodesList.get(j);
-                    if (secondNode.isFirstAfterT1 == true && secondNode.time >= firstNode.time) {
+                    Node nodeDest = nodesList.get(j);
+                    if (nodeDest.loc.equals(nodeOrigin.loc)) {
+                        //System.out.println("Creating conn arc between inter " + nodeOrigin.arcNumber + " " + nodeDest.arcNumber + " " + nodeDest.loc);
                         int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
+                        break;
+                    } else if (nodeDest.loc.equals(nodeOrigin.loc) && nodeDest.tailNumber.equals(nodeOrigin.tailNumber) ) {
+                        //System.out.println("Creating conn arc between inter " + nodeOrigin.arcNumber + " " + nodeDest.arcNumber + " " + nodeDest.loc);
+                        int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
+                        break;
                     }
+                }
+            } else if (nodeOrigin.flagSn == 1 && nodeOrigin.time <= interTime1) {
+                for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
+                {
+                    Node nodeDest = nodesList.get(j);
+                    if (nodeDest.loc.equals(nodeOrigin.loc)) {
+                        //System.out.println("Creating conn arc between sn " + nodeOrigin.arcNumber + " " + nodeDest.arcNumber + " " + nodeDest.loc);
+                        int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
+                        break;
+                    }
+                }
+                for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
+                {
+                    Node nodeDest = nodesList.get(j);
+                    if (nodeDest.loc.equals(nodeOrigin.loc) && nodeDest.tailNumber.equals(nodeOrigin.tailNumber)) {
+                        //System.out.println("Creating conn arc between sn " + nodeOrigin.arcNumber + " " + nodeDest.arcNumber + " " + nodeDest.loc);
+                        int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
+                        break;
+                    }
+                }
+            } else {
+                for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
+                {
+                    Node nodeDest = nodesList.get(j);
+                    if ( (nodeDest.loc.equals(nodeOrigin.loc)) && nodeDest.tailNumber.equals(nodeOrigin.tailNumber)) {
+                        //System.out.println("Creating conn arc between " + nodeOrigin.arcNumber + " " + nodeDest.arcNumber + " " + nodeDest.loc);
+                        int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
+                        break;
+                    }
+                }
+            }
+            if (nodeOrigin.isLastBeforeT1 == true) {
+                boolean formedConnection = false;
+                for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
+                {
+                    Node nodeDest = nodesList.get(j);
+                    if ( (nodeDest.loc.equals(nodeOrigin.loc)) && nodeDest.tailNumber.equals(nodeOrigin.tailNumber)) {
+                        //System.out.println("Last Creating conn arc between " + nodeOrigin.arcNumber + " " + nodeDest.arcNumber + " " + nodeDest.loc);
+                        int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
+                        formedConnection = true;
+                        break;
+                    }
+                }
+                if (!formedConnection) {
+                    //System.out.println(nodeOrigin.arcNumber + " is last arc end node");
+                    nodeOrigin.isEndNode = true;
                 }
             }
         }
 
         return 1;
     }
+
 
     /**
      * This function reads origin node, destination node, and create arc between these two nodes

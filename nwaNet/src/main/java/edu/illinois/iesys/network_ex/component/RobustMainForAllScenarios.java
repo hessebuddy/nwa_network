@@ -276,11 +276,12 @@ public class RobustMainForAllScenarios {
             if (network.counterMap.get(ii) == null) {
                 continue;
             }
-            if (inter1.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc) {
+            if (inter1.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc &&
+                    (network.arcs.get(ii).origTimeOfOriginalArc) <= 76500) {
                 costTotal += optimizationAllScenario.cost_cancel[ii][scenarioIndex] *
                         optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][scenarioIndex]);
                 if (optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][scenarioIndex]) == 1) {
-                    System.out.println("cancelled " + ii);
+                    System.out.println("cancelled " + ii + " " + scenarioIndex);
                 }
             }
 
@@ -292,7 +293,8 @@ public class RobustMainForAllScenarios {
 
             int numCopies = network.counterMap.get(ii);
             for (int j = 0; j < numCopies; j++) {
-                if (inter1.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc) {
+                if (inter1.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc &&
+                        (network.arcs.get(ii).origTimeOfOriginalArc) <= 76500) {
                     costTotal += (optimizationAllScenario.cost_fuel[ii][j][scenarioIndex]
                             + optimizationAllScenario.cost_delay[ii][j][scenarioIndex]
                             + optimizationAllScenario.cost_swap[ii][j][scenarioIndex])
@@ -314,7 +316,7 @@ public class RobustMainForAllScenarios {
         }
 
         bw.write("For equation "
-                + eqNum + ",[" + inter1.get(scenarioIndex) + "-" + network.configMap.get("end_time")
+                + eqNum + ",[" + inter1.get(scenarioIndex) + "-" + "76500"
                 + "]," + costTotal + ",[" + inter1.get(scenarioIndex) + "-" + (inter1.get(scenarioIndex) + 3600)
                 + "]," + cost);
         bw.write("\n");
