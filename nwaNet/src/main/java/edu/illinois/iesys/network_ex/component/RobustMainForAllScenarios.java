@@ -37,7 +37,10 @@ public class RobustMainForAllScenarios {
 
         String averagingScenariosString = config.get("averaging_scenarios");
         String[] listOfAveragingScenarios = averagingScenariosString.split(",");
+
+        //if uncommented it's running only (6)
         //listOfAveragingScenarios = new String[0];
+
         List<Integer> listOfAllScenarios = new ArrayList();
         listOfAllScenarios.add(Integer.parseInt(config.get("current_scenario"))); //first add the current
 
@@ -322,9 +325,11 @@ public class RobustMainForAllScenarios {
         bw.write("\n");
 
         if (eqNum == 7) {
-            return costTotal;
+            return cost;
+            //return costTotal;//old
         } else if (eqNum == 8) {
-            return -1*costTotal;
+            return -1*cost;
+            //return -1*costTotal;//old
         }
         throw new RuntimeException();
     }

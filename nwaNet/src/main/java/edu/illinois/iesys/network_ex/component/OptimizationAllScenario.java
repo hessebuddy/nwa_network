@@ -346,8 +346,10 @@ public class OptimizationAllScenario {
 
 
                             sumOfxw1.addTerm(LARGE_NUMBER, w[i][cpNum][scenarioIndex]);
+                            sumOfxw1.addTerm(-1*origTime,w[i][cpNum][scenarioIndex]); // new
                             //sumOfxz1.addTerm(-1*origTime,x[i][j][scenarioIndex]);
-                            cplex.addLe(sumOfxw1, LARGE_NUMBER + origTime).setName("xw8_"+i);
+                            cplex.addLe(sumOfxw1, LARGE_NUMBER).setName("xw8_"+i); // new
+                            //cplex.addLe(sumOfxw1, LARGE_NUMBER + origTime).setName("xw8_"+i); //old
 
                         } else if (network.arcs.get(i).tailNum.equals(whichTail)) {
                             int snTime = 0;
@@ -459,7 +461,10 @@ public class OptimizationAllScenario {
 
                             sumOfwx1.addTerm(LARGE_NUMBER, w[i][cpNum][scenarioIndex]);
                             //sumOfxz1.addTerm(-1*origTime,x_planned[i][j][scenarioIndex]);
-                            cplex.addLe(sumOfwx1, LARGE_NUMBER + origTime).setName("sumOfwx_planned_7_"+i);
+                            sumOfwx1.addTerm(-1*origTime,w[i][cpNum][scenarioIndex]); // new
+                            cplex.addLe(sumOfwx1, LARGE_NUMBER).setName("sumOfwx_planned_7_"+i); //new
+
+                            //cplex.addLe(sumOfwx1, LARGE_NUMBER + origTime).setName("sumOfwx_planned_7_"+i); //old
 
                         } else if (network.arcs.get(i).tailNum.equals(whichTail)) {
                             int snTime = 0;
