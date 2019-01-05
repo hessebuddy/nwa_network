@@ -325,16 +325,15 @@ public class RobustMainForAllScenarios {
         bw.write("\n");
 
         if (eqNum == 7) {
-            return cost;
-            //return costTotal;//old
+            //return cost;
+            return costTotal;//old
         } else if (eqNum == 8) {
-            return -1*cost;
-            //return -1*costTotal;//old
+            //return -1*cost;
+            return -1*costTotal;//old
         }
         throw new RuntimeException();
     }
-
-
+    
     public static Map<String, String> parseFile(String fileLocation) {
         Map<String, String> mapOfConfig = new HashMap<String, String>();
         FileReader fp = null; //local
