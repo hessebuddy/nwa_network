@@ -611,7 +611,7 @@ public class OptimizationAllScenario {
                                 }
                                 ywConstraint.addTerm(-1, w[node.arcNumber][node.copyNumber][scenarioIndex]);
                                 //ywConstraint.addTerm(-1,w[index3][index4][scenarioIndex]);
-                                cplex.addLe(ywConstraint, 0).setName("yw8_" + node.arcNumber);
+                                //cplex.addLe(ywConstraint, 0).setName("yw8_" + node.arcNumber);
                             }
                             if ((node.flight_tail == 1) && (equationNumber == 7) && (interTime1 < network.arcs.get(index3).origTimeOfOriginalArc)) {
                                 IloLinearNumExpr yw7Constraint = cplex.linearNumExpr();
@@ -620,7 +620,7 @@ public class OptimizationAllScenario {
                                 }
                                 yw7Constraint.addTerm(-1, w[node.arcNumber][node.copyNumber][scenarioIndex]);
                                 //ywConstraint.addTerm(-1,w[index3][index4][scenarioIndex]);
-                                cplex.addLe(yw7Constraint, 0).setName("yw7_" + node.arcNumber);
+                                //cplex.addLe(yw7Constraint, 0).setName("yw7_" + node.arcNumber);
                             }
 
                         } else {
