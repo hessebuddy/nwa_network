@@ -126,6 +126,7 @@ public class NetworkForDisruptionForAllScenarios {
         turnTimeMap.put("B772", 55);
         turnTimeMap.put("MD88", 35);
         turnTimeMap.put("MD90", 35);
+        turnTimeMap.put("B712", 35);
 
     }
 
@@ -400,6 +401,7 @@ public class NetworkForDisruptionForAllScenarios {
                 Integer turnTimeFromInput = Integer.parseInt(splitValues[14]);//reading extra col for BTS delay
                 if (turnTimeFromInput < turnTime * 60) {
                     f_leg.arrv_t = f_leg.arrv_t + turnTimeFromInput; //in seconds
+                    System.out.println("Here"+turnTimeMap);
                 } else {
                     f_leg.arrv_t = f_leg.arrv_t + turnTime * 60; //in seconds
                 }
@@ -599,7 +601,7 @@ public class NetworkForDisruptionForAllScenarios {
         FileReader fp = null;
         try {
 
-            fp = new FileReader(configMap.get("input_dir")+"fleetCapacity.csv"); //local
+            fp = new FileReader(configMap.get("input_dir")+"fleetCapacity_formatted.csv"); //local
         } catch (FileNotFoundException e1) {
             // TODO Auto-generated catch block
             e1.printStackTrace();
