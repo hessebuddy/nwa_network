@@ -153,7 +153,7 @@ public class NetworkForDisruptionForAllScenarios {
 
         //to check num of connection arcs for each scenario
         try {
-            FileReader fp_it = new FileReader(configMap.get("input_dir")+"itinerary.csv");
+            FileReader fp_it = new FileReader(configMap.get("input_dir")+configMap.get("itinerary_file"));
 
             BufferedReader br_it = new BufferedReader(fp_it);
             String line;
