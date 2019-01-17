@@ -401,7 +401,6 @@ public class NetworkForDisruptionForAllScenarios {
                 Integer turnTimeFromInput = Integer.parseInt(splitValues[14]);//reading extra col for BTS delay
                 if (turnTimeFromInput < turnTime * 60) {
                     f_leg.arrv_t = f_leg.arrv_t + turnTimeFromInput; //in seconds
-                    System.out.println("Here"+turnTimeMap);
                 } else {
                     f_leg.arrv_t = f_leg.arrv_t + turnTime * 60; //in seconds
                 }
