@@ -703,7 +703,7 @@ public class OptimizationAllScenario {
                 continue;
             }
             double factor = 10000.0;
-            double eq8Factor = 1.0;
+            double eq8Factor = -1.0;
             if (equationNumber == 6 && (start_time < network.arcs.get(ii).origTimeOfOriginalArc) &&
                     (network.arcs.get(ii).origTimeOfOriginalArc <= interTime1)) { //  t_0< flights <= t_1
                 objectiveFunction.addTerm(factor*cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
