@@ -341,7 +341,7 @@ public class OptimizationAllScenario {
                             //sumOfxz.addTerm(-1 * LARGE_NUMBER, z[i - 1][scenarioIndex]);
                             //sumOfxz.addTerm(origTime, w[i][j][scenarioIndex]);
                             //cplex.addLe(sumOfxz, -1 * origTime - 0.1);
-                            //cplex.addLe(sumOfxw, -1 * origTime - 0.001 + LARGE_NUMBER).setName("xww8_"+i);
+                            cplex.addLe(sumOfxw, -1 * origTime - 0.001 + LARGE_NUMBER).setName("xww8_"+i);
 
 
 
