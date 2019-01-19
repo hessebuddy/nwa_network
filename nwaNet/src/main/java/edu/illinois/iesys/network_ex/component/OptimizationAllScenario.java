@@ -456,7 +456,7 @@ public class OptimizationAllScenario {
                             sumOfwx.addTerm(-1 * LARGE_NUMBER, w[i][cpNum][scenarioIndex]);
                             //sumOfxz.addTerm(origTime, w_planned[i][j][scenarioIndex]);
                             //sumOfxz.addTerm(-1 * LARGE_NUMBER, z[i - 1][scenarioIndex]);
-                            //cplex.addLe(sumOfwx, -1 * origTime - 0.001 + LARGE_NUMBER).setName("sumOfwx7_"+i);
+                            cplex.addLe(sumOfwx, -1 * origTime - 0.001 + LARGE_NUMBER).setName("sumOfwx7_"+i);
 
 
                             sumOfwx1.addTerm(LARGE_NUMBER, w[i][cpNum][scenarioIndex]);
