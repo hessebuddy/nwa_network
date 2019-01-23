@@ -59,7 +59,7 @@ public class NetworkUtils {
         arc.isOriginOfNWA = F1.isOriginOfTimeNet;
         String fpKey = arc.orig_ASQP.trim() + arc.dest_ASQP.trim() + arc.airType.trim() + "CI"+arc.CI;
         List<Integer> fpVal = fpMap.get(fpKey);
-        arc.delay = 0;//(int) F1.delay1;  //if we put arc.delay = 0; then only departure holding will be counted as delay cost, not the initial delay
+        arc.delay = (int) F1.delay1;  //if we put arc.delay = 0; then only departure holding will be counted as delay cost, not the initial delay
         if (fpVal == null) {
             arc.fuelBurn = 0;
             return false;
