@@ -286,7 +286,7 @@ public class OptimizationAllScenario {
                     sumOfxz.addTerm(1, x[i][j][0]);
                 }
                 sumOfxz.addTerm(1, z[i][scenarioIndex]);
-                cplex.addEq(sumOfxz, 1);
+                cplex.addEq(sumOfxz, 1).setName("firest_"+scenarioIndex+"_"+i);
             } else if (equationNumber == 8 &&
                     (network.arcs.get(i).origTimeOfOriginalArc > interTime1)) {
                 logger.info("Adding new constraints for w's");
@@ -295,18 +295,18 @@ public class OptimizationAllScenario {
                     if (j == 0) {
                         IloLinearNumExpr sumOfxw = cplex.linearNumExpr();
                         sumOfxw.addTerm(1, x[i][j][scenarioIndex]);
-                        cplex.addEq(sumOfxw, w[i][j][scenarioIndex]);
+                        cplex.addEq(sumOfxw, w[i][j][scenarioIndex]).setName("sumxw8_w"+i);
                     } else {
                         IloLinearNumExpr sumOfxw = cplex.linearNumExpr();
                         sumOfxw.addTerm(1, x[i][j][scenarioIndex]);
                         sumOfxw.addTerm(-1, w[i][j][scenarioIndex]);
                         sumOfxw.addTerm(1, w[i][j - 1][scenarioIndex]);
-                        cplex.addEq(sumOfxw, 0);
+                        cplex.addEq(sumOfxw, 0).setName("sumxw1_8"+i);
 
                         sumOfxw = cplex.linearNumExpr();
                         sumOfxw.addTerm(1, w[i][j - 1][scenarioIndex]);
                         sumOfxw.addTerm(-1, w[i][j][scenarioIndex]);
-                        cplex.addLe(sumOfxw, 0);
+                        cplex.addLe(sumOfxw, 0).setName("sumxw2_8"+i);
                     }
                     int origTime = network.topNetworkArcContainerMap.get(network.arcs.get(i).originalArcNumber).get(j).arc1.orig_time;
 
@@ -330,12 +330,12 @@ public class OptimizationAllScenario {
                         sumOfxz.addTerm(-1 * LARGE_NUMBER, w[i][j][scenarioIndex]);
                         sumOfxz.addTerm(-1 * LARGE_NUMBER, z[i - 1][scenarioIndex]);
                         //sumOfxz.addTerm(origTime, w[i][j][scenarioIndex]);
-                        cplex.addLe(sumOfxz, -1 * origTime - 0.1);
+                        cplex.addLe(sumOfxz, -1 * origTime - 0.1).setName("xww8_"+i);
 
 
                         sumOfxz1.addTerm(LARGE_NUMBER, w[i][j][scenarioIndex]);
                         //sumOfxz1.addTerm(-1*origTime,x[i][j][scenarioIndex]);
-                        cplex.addLe(sumOfxz1, LARGE_NUMBER + origTime);
+                        cplex.addLe(sumOfxz1, LARGE_NUMBER + origTime).setName("xw8_"+i);
 
                     } else {
                         int snTime = 0;
@@ -358,14 +358,14 @@ public class OptimizationAllScenario {
                         System.out.println("sn time " + snTime + " " + origTime);
 
                         sumOfxz.addTerm(-1 * LARGE_NUMBER, w[i][j][scenarioIndex]);
-                        cplex.addLe(sumOfxz, snTime - 1 - origTime);
+                        cplex.addLe(sumOfxz, snTime - 1 - origTime).setName("snEq8_"+i);
 
                     }
                 }
                 IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
                 sumOfxz.addTerm(1, w[i][numCopies - 1][scenarioIndex]);
                 sumOfxz.addTerm(1, z[i][scenarioIndex]);
-                cplex.addEq(sumOfxz, 1);
+                cplex.addEq(sumOfxz, 1).setName("endzw8_"+i);
             } else if (equationNumber == 7 &&
                     (network.arcs.get(i).origTimeOfOriginalArc > interTime1)) {
                 logger.info("Adding scenario 2");
@@ -373,7 +373,7 @@ public class OptimizationAllScenario {
                 IloLinearNumExpr zPlannedLess = cplex.linearNumExpr();
                 zPlannedLess.addTerm(1, z_planned[i][scenarioIndex]);
                 zPlannedLess.addTerm(-1, z[i][scenarioIndex]);
-                cplex.addEq(zPlannedLess, 0);
+                cplex.addEq(zPlannedLess, 0).setName("endzw8_"+i);
                 int numCopies = network.counterMap.get(i);
                 for (int j = 0; j < numCopies; j++) {
                     if (j == 0) {
@@ -437,12 +437,12 @@ public class OptimizationAllScenario {
                         sumOfxz.addTerm(-1 * LARGE_NUMBER, w_planned[i][j][scenarioIndex]);
                         //sumOfxz.addTerm(origTime, w_planned[i][j][scenarioIndex]);
                         sumOfxz.addTerm(-1 * LARGE_NUMBER, z[i - 1][scenarioIndex]);
-                        cplex.addLe(sumOfxz, -1 * origTime - 0.001);
+                        cplex.addLe(sumOfxz, -1 * origTime - 0.001).setName("sumOfwx_7"+i);
 
 
                         sumOfxz1.addTerm(LARGE_NUMBER, w_planned[i][j][scenarioIndex]);
                         //sumOfxz1.addTerm(-1*origTime,x_planned[i][j][scenarioIndex]);
-                        cplex.addLe(sumOfxz1, LARGE_NUMBER + origTime);
+                        cplex.addLe(sumOfxz1, LARGE_NUMBER + origTime).setName("sumOfwx_planned_7"+i);
 
                     } else {
                         int snTime = 0;
@@ -465,21 +465,21 @@ public class OptimizationAllScenario {
                         System.out.println("sn time " + snTime + " " + origTime);
 
                         sumOfxz.addTerm(-1 * LARGE_NUMBER, w_planned[i][j][scenarioIndex]);
-                        cplex.addLe(sumOfxz, snTime - 1 - origTime);
+                        cplex.addLe(sumOfxz, snTime - 1 - origTime).setName("sn7_"+i);
 
                     }
                 }
                 IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
                 sumOfxz.addTerm(1, w[i][numCopies - 1][scenarioIndex]);
                 sumOfxz.addTerm(1, z[i][scenarioIndex]);
-                cplex.addEq(sumOfxz, 1);
+                cplex.addEq(sumOfxz, 1).setName("wz7end_"+i);
 
                 // planned copies
 
                 sumOfxz = cplex.linearNumExpr();
                 sumOfxz.addTerm(1, w_planned[i][numCopies - 1][scenarioIndex]);
                 sumOfxz.addTerm(1, z_planned[i][scenarioIndex]);
-                cplex.addEq(sumOfxz, 1);
+                cplex.addEq(sumOfxz, 1).setName("wzplanned7_"+i);
             }
         }
 
@@ -550,7 +550,7 @@ public class OptimizationAllScenario {
                         cplex.addEq(sumOfyx,sn);
                         }*/
 
-                        cplex.addEq(sumOfyx, -1);
+                        cplex.addEq(sumOfyx, -1).setName("sn"+scenarioIndex+"_"+node.arcNumber);
                     } else if (node.flagSn == 2) { //incoming
                         for (int index : index2) {
                             sumOfyx.addTerm(1, y[index][scenarioIndex]);
@@ -562,7 +562,7 @@ public class OptimizationAllScenario {
                         cplex.addEq(sumOfyx,dn);
                         }*/
                         if (equationNumber == 6) {
-                            cplex.addEq(sumOfyx, 1);
+                            cplex.addEq(sumOfyx, 1).setName("dn"+node.arcNumber);
                         }
 
 
@@ -589,7 +589,7 @@ public class OptimizationAllScenario {
                                 }
                                 ywConstraint.addTerm(-1, w[node.arcNumber][node.copyNumber][scenarioIndex]);
                                 //ywConstraint.addTerm(-1,w[index3][index4][scenarioIndex]);
-                                cplex.addLe(ywConstraint, 0);
+                                cplex.addLe(ywConstraint, 0).setName("yw_8"+node.arcNumber);
                             }
                             if ((node.flight_tail==1) && (equationNumber == 7) && (interTime1 < network.arcs.get(index3).origTimeOfOriginalArc)) {
                                 IloLinearNumExpr yw7Constraint = cplex.linearNumExpr();
@@ -598,7 +598,7 @@ public class OptimizationAllScenario {
                                 }
                                 yw7Constraint.addTerm(-1, w[node.arcNumber][node.copyNumber][scenarioIndex]);
                                 //ywConstraint.addTerm(-1,w[index3][index4][scenarioIndex]);
-                                cplex.addLe(yw7Constraint, 0);
+                                cplex.addLe(yw7Constraint, 0).setName("yw_7"+node.arcNumber);
                             }
 
                         } else {
@@ -627,13 +627,13 @@ public class OptimizationAllScenario {
                         if ((equationNumber == 7 || equationNumber == 8)) {
                             if (!addedOutGoing) {
                                 IloNumVar ub = cplex.intVar(0, 1);
-                                cplex.addEq(sumOfyx, ub);
+                                cplex.addEq(sumOfyx, ub).setName("in_out_ub_"+equationNumber+"_"+node.arcNumber);
                                 iloNumVarList.add(ub);
                             } else {
-                                cplex.addEq(sumOfyx, 0);
+                                cplex.addEq(sumOfyx, 0).setName("in_out"+equationNumber+"_"+node.arcNumber);
                             }
                         } else {
-                            cplex.addEq(sumOfyx, 0);
+                            cplex.addEq(sumOfyx, 0).setName("in_6_out_"+node.arcNumber);
                         }
 
                     }
