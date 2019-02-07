@@ -97,27 +97,20 @@ public class RobustMainForAllScenarios {
             bw.write("itinerary " + network.itineraryNumberMapping.get(i));
             bw.write("\n Old Path "+ originalPassengers +" \n");
             System.out.println("Old Path");
-            for (int[] s : (network.itineraryDetailsMap.get(i).paths.get(originalIndex))) {
+            for (Integer s : (network.itineraryDetailsMap.get(i).paths.get(originalIndex))) {
                 //String[] parts = s.split("-");
-                System.out.print( s[0]+"-"+s[1] + " ");
-                String key = s[0] + "-" + s[1];
-                String tailUsed = network.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
-                NWa nwa = network.tailNWaMap.get(tailUsed);
-                if (nwa == null) {
-                    System.out.println(tailUsed + " is null " + key);
-                }
-                List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
-                TopNetworkArcContainer resultArc = null;
-                for (TopNetworkArcContainer container : containerList) {
-                    if (container.copyNum == s[1] && container.arc1.index == s[0]) {
-                        resultArc = container;
+                System.out.print( s +"-" + " ");
+                TopNetworkArc resultArc = null;
+                for (TopNetworkArc arc : network.arcs) {
+                    if (arc.index == s) {
+                        resultArc = arc;
                         break;
                     }
                 }
                 if (resultArc != null) {
-                    bw.write(resultArc.fleetType + " , "+ tailUsed + " , " + resultArc.origin.loc + " , " + resultArc.destination.loc + " , "
-                            + resultArc.arc1.orig_time + " , "
-                            + resultArc.arc1.dest_time + " , "
+                    bw.write(resultArc.airType + " , "+ resultArc.tailNum + " , " + resultArc.orig_ASQP + " , " + resultArc.dest_ASQP + " , "
+                            + resultArc.orig_time + " , "
+                            + resultArc.dest_time + " , "
                             + originalPassengers+ "\n");
                 }
             }
@@ -133,10 +126,17 @@ public class RobustMainForAllScenarios {
                         bw.write("hypothetical,other_airline,N/A,N/A,N/A,N/A,"
                                 + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])+ "\n");
                     } else {
-                        for (int[] s : (network.itineraryDetailsMap.get(i).paths.get(j))) {
+                        for (Integer s : (network.itineraryDetailsMap.get(i).paths.get(j))) {
                             //String[] parts = s.split("-");
-                            System.out.print(s[0] + "-" + s[1] + "-" + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])+ " ");
-                            String key = s[0] + "-" + s[1];
+                            System.out.print(s + "-" + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])+ " ");
+                            Integer jj = -1;
+                            for (int k = 0; k < network.counterMap.get(s); k++) {
+                                if (optimizationAllScenario.cplex.getValue(optimizationAllScenario.x[s][k]) > 0) {
+                                    jj = k;
+                                    break;
+                                }
+                            }
+                            String key = s.toString() + "-" + jj.toString();
                             String tailUsed = network.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
                             NWa nwa = network.tailNWaMap.get(tailUsed);
                             if (nwa == null) {
@@ -145,7 +145,7 @@ public class RobustMainForAllScenarios {
                             List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
                             TopNetworkArcContainer resultArc = null;
                             for (TopNetworkArcContainer container : containerList) {
-                                if (container.copyNum == s[1] && container.arc1.index == s[0]) {
+                                if (container.copyNum == jj && container.arc1.index == s) {
                                     resultArc = container;
                                     break;
                                 }

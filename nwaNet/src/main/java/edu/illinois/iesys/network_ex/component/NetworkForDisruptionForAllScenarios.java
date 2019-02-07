@@ -16,38 +16,22 @@ class ItineraryDetails {
     int secondArc;
     int numberOfPassengersInOriginalIt;
     int originalIndex;
-    List<List<int[]>> paths; // (1) int[]: original arc number , copy number; (2) List of (1) means a itinerary;
+    List<List<Integer>> paths; // (1) int[]: original arc number , copy number; (2) List of (1) means a itinerary;
     // (3) List of (2) means all possible such (2)
 
-    public ItineraryDetails(int first, int second, int numP, List<List<int[]>> pathsInput, NetworkForDisruptionForAllScenarios network) {
+    public ItineraryDetails(int first, int second, int numP, List<List<Integer>> pathsInput, NetworkForDisruptionForAllScenarios network) {
         firstArc = first; //arc1
         secondArc = second; //arc2
-        int orgCopyNumFirst = 0;
-        int orgCopyNumSecond = 0;
         String tailNum = network.arcs.get(firstArc).tailNum;
         List<TopNetworkArcContainer> topNetworkArcContainerList = network.tailNWaMap.get(tailNum).getTopNetworkArcContainerList();
-        for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
-            if (topNetworkArcContainer.arc1.originalArcNumber == firstArc && topNetworkArcContainer.arc1.numberOfCopies == 0) {
-                orgCopyNumFirst = topNetworkArcContainer.copyNum;
-            }
-        }
-        if(secondArc != -1) {
-            tailNum = network.arcs.get(secondArc).tailNum;
-            topNetworkArcContainerList = network.tailNWaMap.get(tailNum).getTopNetworkArcContainerList();
-            for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
-                if (topNetworkArcContainer.arc1.originalArcNumber == secondArc && topNetworkArcContainer.arc1.numberOfCopies == 0) {
-                    orgCopyNumSecond = topNetworkArcContainer.copyNum;
-                }
-            }
-        }
         numberOfPassengersInOriginalIt = numP;
         this.paths = pathsInput; //list of r including p
         logger.info("creating itinerary for " + firstArc + " " + secondArc);
         for (int i = 0; i < paths.size(); i++) {
-            if (secondArc == -1 && paths.get(i).get(0)[0] == firstArc && paths.get(i).get(0)[1] == orgCopyNumFirst) {
+            if (secondArc == -1 && paths.get(i).get(0) == firstArc) {
                 originalIndex = i;
-            } else if ( paths.get(i).get(0)[0] == firstArc && paths.get(i).get(0)[1] == orgCopyNumFirst
-                    &&  paths.get(i).get(1)[0] == secondArc && paths.get(i).get(1)[1] == orgCopyNumSecond) {
+            } else if ( paths.get(i).get(0) == firstArc
+                    &&  paths.get(i).get(1) == secondArc) {
                 originalIndex = i;
             }
         }
@@ -190,7 +174,9 @@ public class NetworkForDisruptionForAllScenarios {
                 destination.copyNumber = random.nextInt();
 
                 int pathSizeLimit=Integer.parseInt(configMap.get("pathSizeLimit"));
-                List<List<int[]>> paths = FindPaths.findPaths(tailNWaMap, source, destination, pathSizeLimit);
+                //List<List<int[]>> paths = FindPaths.findPaths(tailNWaMap, source, destination, pathSizeLimit);
+                Set<List<Integer>> pathSet = FindPaths.findPathsReturnsSet(tailNWaMap, source, destination, pathSizeLimit);
+                List<List<Integer>> paths = new ArrayList<>(pathSet);
                 //printPaths(paths);
                 logger.info("This is the size of paths for " + src + " dest " + dest + " "+ paths.size());
                 if (paths.size() == 0) {
@@ -200,17 +186,17 @@ public class NetworkForDisruptionForAllScenarios {
                 Integer itiNumReal = Integer.parseInt(pID);
                 itineraryNumberMapping.put(itineraryNumberUsed, itiNumReal);
                 itineraryDetailsMap.put(itineraryNumberUsed,
-                        new ItineraryDetails(arc1, arc2,Integer.parseInt(numPassgr), paths, this));
+                        new ItineraryDetails(arc1, arc2, Integer.parseInt(numPassgr), new ArrayList<>(paths), this));
 
                 for (int i = 0; i < paths.size(); i++) {
-                    List<int[]> path = paths.get(i);
+                    List<Integer> path = paths.get(i);
                     for (int j = 0; j < path.size(); j++) {
-                        int[] arcnumber_copynumber = path.get(j);
-                        Map<Integer, List<Integer>> hashMapForItinerary = thetaDetailsMap.get(arcnumber_copynumber[0]);
+                        Integer arcnumber = path.get(j);
+                        Map<Integer, List<Integer>> hashMapForItinerary = thetaDetailsMap.get(arcnumber);
                         if( hashMapForItinerary == null) {
-                            logger.info("Adding map for " + arcnumber_copynumber[0]);
+                            logger.info("Adding map for " + arcnumber);
                             hashMapForItinerary = new HashMap();
-                            thetaDetailsMap.put(arcnumber_copynumber[0], hashMapForItinerary);
+                            thetaDetailsMap.put(arcnumber, hashMapForItinerary);
                         }
                         List<Integer> itiNumIndexList = hashMapForItinerary.get(itineraryNumberUsed);
                         if (itiNumIndexList == null) {
@@ -629,11 +615,11 @@ public class NetworkForDisruptionForAllScenarios {
         }
         return readFleetCapacityMap;
     }
-    public static void printPaths(List<List<int[]> > paths) {
-        for (List<int[]> strings : paths) {
-            for (int[] s : strings) {
+    public static void printPaths(List<List<Integer> > paths) {
+        for (List<Integer> strings : paths) {
+            for (Integer s : strings) {
                 //String[] parts = s.split("-");
-                System.out.print( s[0]+"-"+s[1] + " ");
+                System.out.print( s + " ");
             }
             System.out.println("");
         }

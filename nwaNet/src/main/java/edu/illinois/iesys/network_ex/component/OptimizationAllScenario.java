@@ -45,19 +45,19 @@ public class OptimizationAllScenario {
      */
     public int getReaccomodationConst(NetworkForDisruptionForAllScenarios inputNetwork, int p, int r ){
         Map<Integer, ItineraryDetails> itineraryDetailsMap = inputNetwork.itineraryDetailsMap;
-        List<List<int[]>> paths = itineraryDetailsMap.get(p).paths; //list of itineraries
-        List<int[]> itinerary = paths.get(r);
+        List<List<Integer>> paths = itineraryDetailsMap.get(p).paths; //list of itineraries
+        List<Integer> itinerary = paths.get(r);
         int re_accomo_parameter;
         // itinerary example: {[10,1], [11,200]}
         if (itineraryDetailsMap.get(p).secondArc != -1) { // if the path contains two arcs
-            if ((itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc)
-                    && (itinerary.get(1)[0] == itineraryDetailsMap.get(p).secondArc)) {
+            if ((itinerary.get(0) == itineraryDetailsMap.get(p).firstArc)
+                    && (itinerary.get(1) == itineraryDetailsMap.get(p).secondArc)) {
                 return 0;
             } else{
                 re_accomo_parameter = 800;
             }
         } else { //if the path has only one arc
-            if (itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc ) {
+            if (itinerary.get(0) == itineraryDetailsMap.get(p).firstArc ) {
                 return 0;
             }else{
                 re_accomo_parameter = 800;

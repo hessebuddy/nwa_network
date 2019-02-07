@@ -78,18 +78,16 @@ public class NetworkUtils {
      * positive values means increasing block time
      * negative is reducing
      */
-    public static int createNewArcs(List<TopNetworkArc> arcList, int maxWindow, int interval, Map<String, SortedSet<Integer>> ciMap,
-                                    Map<String, List<Integer>> fpMap) {
+    public static List<TopNetworkArc> createNewArcs(List<TopNetworkArc> arcList, int maxWindow, int interval, Map<String, SortedSet<Integer>> ciMap,
+                                                    Map<String, List<Integer>> fpMap) {
         int numberArcs = arcList.size();
         int longHaul = 0;
-
+        List<TopNetworkArc> sortedByArcArcList = new ArrayList<>();
         for (int i = 0; i < numberArcs; i++) {
             TopNetworkArc topNetworkArc = arcList.get(i);
+            sortedByArcArcList.add(topNetworkArc);
             String ciKey = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim();
             Set<Integer> ciSet = ciMap.get(ciKey);
-
-            //This for loop is added to create arc copy for block intervals from the zero shifting of interval
-            //twisting the first arc copy (original)
 
             if(ciSet != null) {
                 for (Integer ci : ciSet) {
@@ -124,6 +122,7 @@ public class NetworkUtils {
                     TopNetworkArc a1 = createArcCopy(arcList.get(i), 0, twistOffset, arcList.size(), ci, fuelBurn);
                     a1.arrDelay = a1.delay+twistOffset;
                     arcList.add(a1);
+                    sortedByArcArcList.add(a1);
                     logger.debug("departure delay" + " of " + a1.tailNum + " is " + a1.delay);
                     logger.debug("arrival delay" + " of " + a1.tailNum + " is " + a1.arrDelay);
                 }
@@ -134,6 +133,7 @@ public class NetworkUtils {
                 a1.delay = a1.delay+k;
                 a1.arrDelay =a1.delay;
                 arcList.add(a1); // adding the original shifted
+                sortedByArcArcList.add(a1);
                 if(a1.dest_time - a1.orig_time >0){
                     longHaul++;
                     if(ciSet != null) {
@@ -158,13 +158,16 @@ public class NetworkUtils {
                             logger.debug("departure delay" + " of " + a1.tailNum + " is " + a1.delay);
                             logger.debug("arrival delay" + " of " + a1.tailNum + " is " + a1.arrDelay);
                             arcList.add(a1);
+                            sortedByArcArcList.add(a1);
                         }
                     }
                 }
             }
         }
-        return arcList.size();
+        return sortedByArcArcList;
     }
+
+
 
 
     /*
@@ -247,7 +250,7 @@ public class NetworkUtils {
     public static void populateNodesDest(List<Node> nodeList, List<TopNetworkArc> dnArcs, String tailNumber, Set<String> originSet) {
         for (TopNetworkArc arc: dnArcs) {
             Node dn = new Node();
-            dn.arcNumber = arc.originalArcNumber;
+            dn.arcNumber = arc.index;
             dn.nodenum = 0;
             dn.loc = arc.dest_ASQP;
             dn.time = 80000000;
