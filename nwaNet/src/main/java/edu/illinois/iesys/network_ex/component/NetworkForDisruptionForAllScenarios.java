@@ -143,14 +143,22 @@ public class NetworkForDisruptionForAllScenarios {
             String line;
             br_it.readLine();// reading first line
             int itineraryNumberUsed = 0;
+            List<Node> startNodes = new ArrayList<>();
+            List<Node> endNodes = new ArrayList<>();
+            List<String> pidList = new ArrayList<>();
+            List<Integer> arc1List = new ArrayList<>();
+            List<Integer> arc2List = new ArrayList<>();
+            List<String> numPassgrList = new ArrayList<>();
             while ((line = br_it.readLine()) != null) {
                 String splitValues[] = line.trim().split("\\s*,\\s*");
                 String pID = splitValues[0];
+                pidList.add(pID);
                 String src = splitValues[1];
                 String srcT = splitValues[2];
                 String dest = splitValues[3];
                 String destT = splitValues[4];
                 String numPassgr = splitValues[5];
+                numPassgrList.add(numPassgr);
                 String arc1Str = splitValues[6];
                 String arc2Str = splitValues[7]; // If its missing it is "na"
                 int arc1 = Integer.parseInt(arc1Str); //As all arcs start from 0 in the code after reading input
@@ -159,7 +167,7 @@ public class NetworkForDisruptionForAllScenarios {
                     arc2 = Integer.parseInt(arc2Str); //As the original arc number in input file starts at 1
                 }
 
-                for (TopNetworkArc arc: this.arcs) {
+                for (TopNetworkArc arc : this.arcs) {
                     if (arc1 == arc.originalArcNumber) {
                         arc1 = arc.index;
                     }
@@ -168,8 +176,12 @@ public class NetworkForDisruptionForAllScenarios {
                     }
                 }
 
+                arc1List.add(arc1);
+                arc2List.add(arc2);
                 Node source = new Node();
                 Node destination = new Node();
+                source.isOnlyForFindingPathStart = true;
+                destination.isOnlyForFindingPathEnd = true;
                 Random random = new Random();
 
                 source.loc = src;
@@ -181,21 +193,32 @@ public class NetworkForDisruptionForAllScenarios {
                 destination.time = Integer.parseInt(destT);
                 destination.arcNumber = random.nextInt();
                 destination.copyNumber = random.nextInt();
-
+                startNodes.add(source);
+                endNodes.add(destination);
+            }
+            logger.info("Going to create the graph");
+            Map<Node, List<Node>> graph1 = FindPaths.createGraphFromTailMap(tailNWaMap, startNodes, endNodes);
+            //exit(0);
+            logger.info("Done creating the graph");
+            for (int k = 0; k < startNodes.size(); k++) {
+                Node source = startNodes.get(k);
+                Node destination = endNodes.get(k);
                 int pathSizeLimit=Integer.parseInt(configMap.get("pathSizeLimit"));
+                logger.info("Going to find paths for " + source.loc + " dest " + destination.loc);
                 //List<List<int[]>> paths = FindPaths.findPaths(tailNWaMap, source, destination, pathSizeLimit);
-                Set<List<Integer>> pathSet = FindPaths.findPathsReturnsSet(tailNWaMap, source, destination, pathSizeLimit);
+                Set<List<Integer>> pathSet = FindPaths.findPathsReturnsSet(source, destination, pathSizeLimit, graph1);
                 List<List<Integer>> paths = new ArrayList<>(pathSet);
                 //printPaths(paths);
-                logger.info("This is the size of paths for " + src + " dest " + dest + " "+ paths.size());
+                logger.info("This is the size of paths for " + source.loc + " dest " + destination.loc + " "+ paths.size());
                 if (paths.size() == 0) {
-                    logger.info("There is no original feasible itinerary.. need atleast one " + src + " " + dest);
+                    logger.info("There is no original feasible itinerary.. need atleast one " + source.loc + " " + destination.loc);
                     continue;
                 }
-                Integer itiNumReal = Integer.parseInt(pID);
+                Integer itiNumReal = Integer.parseInt(pidList.get(k));
                 itineraryNumberMapping.put(itineraryNumberUsed, itiNumReal);
                 itineraryDetailsMap.put(itineraryNumberUsed,
-                        new ItineraryDetails(arc1, arc2, Integer.parseInt(numPassgr), new ArrayList<>(paths), this));
+                        new ItineraryDetails(arc1List.get(k), arc2List.get(k), Integer.parseInt(numPassgrList.get(k)),
+                                new ArrayList<>(paths), this));
 
                 for (int i = 0; i < paths.size(); i++) {
                     List<Integer> path = paths.get(i);

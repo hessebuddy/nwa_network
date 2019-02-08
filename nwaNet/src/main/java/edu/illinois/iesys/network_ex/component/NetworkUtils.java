@@ -85,11 +85,13 @@ public class NetworkUtils {
         List<TopNetworkArc> sortedByArcArcList = new ArrayList<>();
         for (int i = 0; i < numberArcs; i++) {
             TopNetworkArc topNetworkArc = arcList.get(i);
+            topNetworkArc.considerForPathCalculation = true;
             sortedByArcArcList.add(topNetworkArc);
             String ciKey = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim();
             Set<Integer> ciSet = ciMap.get(ciKey);
 
             if(ciSet != null) {
+                boolean first = true;
                 for (Integer ci : ciSet) {
                     String fpKey = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim() + "CI" + ci.toString();
                     //getting CI 30 value
@@ -121,6 +123,10 @@ public class NetworkUtils {
                     Integer twistOffset =  (newFlightTime - flightTimeCI30); // twistOffset is in minutes
                     TopNetworkArc a1 = createArcCopy(arcList.get(i), 0, twistOffset, arcList.size(), ci, fuelBurn);
                     a1.arrDelay = a1.delay+twistOffset;
+                    if (first) {
+                        first = false;
+                        a1.considerForPathCalculation = true;
+                    }
                     arcList.add(a1);
                     sortedByArcArcList.add(a1);
                     logger.debug("departure delay" + " of " + a1.tailNum + " is " + a1.delay);
@@ -132,6 +138,9 @@ public class NetworkUtils {
                 TopNetworkArc a1 = createArcCopy(arcList.get(i), k, 0, arcList.size(), arcList.get(i).CI, arcList.get(i).fuelBurn);
                 a1.delay = a1.delay+k;
                 a1.arrDelay =a1.delay;
+                if (k == maxWindow) {
+                    a1.considerForPathCalculation = true;
+                }
                 arcList.add(a1); // adding the original shifted
                 sortedByArcArcList.add(a1);
                 if(a1.dest_time - a1.orig_time >0){
@@ -157,6 +166,9 @@ public class NetworkUtils {
                             a1.arrDelay = a1.delay+twistOffset;
                             logger.debug("departure delay" + " of " + a1.tailNum + " is " + a1.delay);
                             logger.debug("arrival delay" + " of " + a1.tailNum + " is " + a1.arrDelay);
+                            if (k == maxWindow) {
+                                a1.considerForPathCalculation = true;
+                            }
                             arcList.add(a1);
                             sortedByArcArcList.add(a1);
                         }
@@ -334,9 +346,14 @@ public class NetworkUtils {
             for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
             {
                 Node nodeDest = nodesList.get(j);
+                if (nodeDest.isOnlyForFindingPathStart) {
+                    continue;
+                }
                 if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
                     int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList, nodeOrigin, nodeDest); //should return new arc number, updated (5/20/2015)
-                    break;
+                    if (!nodeDest.isOnlyForFindingPathEnd) {
+                        break;
+                    }
                 }
             }
         }

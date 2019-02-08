@@ -208,7 +208,7 @@ public class FindPaths {
 
 
             // Get all adjacent vertices of the popped vertex s
-            // If a adjacent has not been visited, then puah it
+            // If a adjacent has not been visited, then push it
             // to the stack.
             List<Node> nodeList = graphMap.get(node);
 
@@ -225,25 +225,32 @@ public class FindPaths {
                     //System.out.println("pushgin " + v.loc + " " + v.time + " " + stack.size());
                 }
             }
-            //System.out.println("coming here");
+            //System.out.println("coming here  " + System.nanoTime());
 
         }
 
     }
 
-    public static Map<Node, List<Node>> createGraphFromTailMap(Map<String, NWa> tailNWaMap, Node source, Node demand){
+    public static Map<Node, List<Node>> createGraphFromTailMap(Map<String,
+            NWa> tailNWaMap, List<Node> startNodes, List<Node> endNodes) {
         Map<Node, List<Node>> graphMap = new HashMap<>();
         //We now need to create the connection arcs
         List<Node> nodeListAll = new ArrayList<>(); //store all the nodes
         List<TopNetworkArcContainer> topNetworkArcContainerList = new ArrayList<>(); // store all the arcs from all nwa's
 
-        nodeListAll.add(source);
-        nodeListAll.add(demand);
+        nodeListAll.addAll(startNodes);
+        nodeListAll.addAll(endNodes);
 
         //First we add all the nodes in the new list and sort it
         for(NWa nWa: tailNWaMap.values()) {
             nodeListAll.addAll(nWa.getNodeList());
-            topNetworkArcContainerList.addAll(nWa.getTopNetworkArcContainerList());
+            List<TopNetworkArcContainer> topNetworkArcContainerList1 = nWa.getTopNetworkArcContainerList();
+            for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList1) {
+                if (topNetworkArcContainer.arc1.considerForPathCalculation == true) {
+                    topNetworkArcContainerList.add(topNetworkArcContainer);
+                }
+            }
+            break; // we just take one nwa to find all the paths
         }
         //We remove all the Dn and Sn nodes first
         for (int i = 0; i < nodeListAll.size(); i++) {
@@ -283,7 +290,7 @@ public class FindPaths {
 
     public static List findPaths(Map<String, NWa> tailNWaMap, Node source, Node demand, int pathSizeLimit) {
 
-        Map<Node, List<Node>> graph1 = createGraphFromTailMap(tailNWaMap, source, demand);
+        Map<Node, List<Node>> graph1 = createGraphFromTailMap(tailNWaMap, null, null);
         //exit(0);
 
         Path itinerary = new Path(); //itinerary
@@ -295,12 +302,8 @@ public class FindPaths {
         return itList;
     }
 
-    public static Set findPathsReturnsSet(Map<String, NWa> tailNWaMap, Node source, Node demand, int pathSizeLimit) {
-        logger.info("Going to create the graph");
-        Map<Node, List<Node>> graph1 = createGraphFromTailMap(tailNWaMap, source, demand);
-        //exit(0);
-        logger.info("Done creating the graph");
-
+    public static Set findPathsReturnsSet(Node source, Node demand,
+                                          int pathSizeLimit, Map<Node, List<Node>> graph1) {
         Path itinerary = new Path(); //itinerary
         Set<List<Integer>> itList= new HashSet<>(); //list of itineraries
         findPathsUsingStackWithOnlyArcs(graph1, source, demand, itinerary, itList, pathSizeLimit); //FindPaths DFS
