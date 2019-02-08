@@ -153,10 +153,19 @@ public class NetworkForDisruptionForAllScenarios {
                 String numPassgr = splitValues[5];
                 String arc1Str = splitValues[6];
                 String arc2Str = splitValues[7]; // If its missing it is "na"
-                int arc1 = Integer.parseInt(arc1Str) - 1; //As all arcs start from 0 in the code after reading input
+                int arc1 = Integer.parseInt(arc1Str); //As all arcs start from 0 in the code after reading input
                 int arc2 = -1; //arc2 is -1 if there is no arc2
                 if (!arc2Str.equals("na")) {
-                    arc2 = Integer.parseInt(arc2Str) - 1; //As the original arc number in input file starts at 1
+                    arc2 = Integer.parseInt(arc2Str); //As the original arc number in input file starts at 1
+                }
+
+                for (TopNetworkArc arc: this.arcs) {
+                    if (arc1 == arc.originalArcNumber) {
+                        arc1 = arc.index;
+                    }
+                    if (arc2 == arc.originalArcNumber) {
+                        arc2 = arc.index;
+                    }
                 }
 
                 Node source = new Node();

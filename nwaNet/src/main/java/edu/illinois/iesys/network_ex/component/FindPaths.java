@@ -1,4 +1,6 @@
 package edu.illinois.iesys.network_ex.component;
+import org.apache.log4j.Logger;
+
 import java.util.*;
 
 class Path{
@@ -14,6 +16,7 @@ class Path{
 }
 
 public class FindPaths {
+    private static Logger logger = Logger.getLogger(FindPaths.class);
 
     static int count = 0;
 
@@ -293,9 +296,10 @@ public class FindPaths {
     }
 
     public static Set findPathsReturnsSet(Map<String, NWa> tailNWaMap, Node source, Node demand, int pathSizeLimit) {
-
+        logger.info("Going to create the graph");
         Map<Node, List<Node>> graph1 = createGraphFromTailMap(tailNWaMap, source, demand);
         //exit(0);
+        logger.info("Done creating the graph");
 
         Path itinerary = new Path(); //itinerary
         Set<List<Integer>> itList= new HashSet<>(); //list of itineraries
