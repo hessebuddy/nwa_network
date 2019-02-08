@@ -143,7 +143,7 @@ public class FindPaths {
 
             if (end.loc.equals(node.loc)) {
                 addPath(pathList, node);
-                if(pathList.size() > pathSizeLimit) {
+                if(pathList.size() >= pathSizeLimit) {
                     return;
                 }
                 continue;
@@ -196,7 +196,7 @@ public class FindPaths {
 
             if (end.loc.equals(node.loc)) {
                 addPathOnlyArcs(pathList, node);
-                if(pathList.size() > pathSizeLimit) {
+                if(pathList.size() >= pathSizeLimit) {
                     return;
                 }
                 continue;
