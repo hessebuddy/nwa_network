@@ -592,7 +592,7 @@ public class OptimizationAllScenario {
         logger.info("Wrote the lp output file");
         boolean res = cplex.solve();
         long end = System.currentTimeMillis();
-        logger.info("Total time taken for solve : " + (end - start) / (1000) + " secs");
+        logger.info("Total time taken for solve : " + (end - start) / (1000*60) + " min");
 
         File fdir = new File("allFleet" + File.separator + configMap.get("output_dir_name"));
         if (!fdir.exists()) {
