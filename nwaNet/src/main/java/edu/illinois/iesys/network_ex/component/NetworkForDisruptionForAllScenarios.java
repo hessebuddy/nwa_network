@@ -570,7 +570,7 @@ public class NetworkForDisruptionForAllScenarios {
         FileReader fp = null;
         try {
 
-            fp = new FileReader(configMap.get("input_dir")+"fleetNonAvailaiblity.csv"); //local
+            fp = new FileReader(configMap.get("input_dir")+"fleetNonAvailability.csv"); //local
         } catch (FileNotFoundException e1) {
             // TODO Auto-generated catch block
             e1.printStackTrace();
@@ -618,7 +618,7 @@ public class NetworkForDisruptionForAllScenarios {
         FileReader fp = null;
         try {
 
-            fp = new FileReader(configMap.get("input_dir")+"fleetCapacity_formatted.csv"); //local
+            fp = new FileReader(configMap.get("input_dir")+"fleetCapacity.csv"); //local
         } catch (FileNotFoundException e1) {
             // TODO Auto-generated catch block
             e1.printStackTrace();
