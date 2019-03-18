@@ -115,8 +115,8 @@ public class RobustMainForAllScenarios {
                 }
             }
             for(int j = 0; j < network.itineraryDetailsMap.get(i).paths.size()+1; j++) {
-                logger.debug("w[i][j] " + i + " " + j + " "
-                        + optimizationAllScenario.cplex.getValue(optimizationAllScenario.w[i][j]));
+                //logger.debug("w[i][j] " + i + " " + j + " "
+                //        + optimizationAllScenario.cplex.getValue(optimizationAllScenario.w[i][j]));
                 if (optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]) > 0) {
                     bw.write("New Path \n");
                     System.out.print("\n New Path \n");

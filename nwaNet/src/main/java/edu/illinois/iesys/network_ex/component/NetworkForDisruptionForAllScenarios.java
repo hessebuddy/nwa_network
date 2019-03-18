@@ -16,7 +16,7 @@ class ItineraryDetails {
     int secondArc;
     int numberOfPassengersInOriginalIt;
     int originalIndex;
-    List<List<Integer>> paths; // (1) int[]: original arc number , copy number; (2) List of (1) means a itinerary;
+    List<List<Integer>> paths; // (1) Integer: original arc number (2) List of (1) means a itinerary;
     // (3) List of (2) means all possible such (2)
 
     public ItineraryDetails(int first, int second, int numP, List<List<Integer>> pathsInput, NetworkForDisruptionForAllScenarios network) {
@@ -69,6 +69,9 @@ public class NetworkForDisruptionForAllScenarios {
     Map<String, NavigableMap<Integer,Integer>> fleetCapacityMap;
     Map<String, Integer> distanceMap;
     Map<Integer, Integer> itineraryNumberMapping; // maps original itinerary number to the real used one starting at 0
+    Map<String, Integer> mapOfDepartureTime;
+    Map<String, Integer> mapOfArrivalTime;
+    Map<String, Integer> mapOfDelays;
 
     public NetworkForDisruptionForAllScenarios(Map<String, String> config, int maxHolding, int intervalHolding) {
         itineraryNumberMapping = new HashMap<>();
@@ -85,6 +88,9 @@ public class NetworkForDisruptionForAllScenarios {
         typeTailMap = new HashMap<String, SortedSet<String>>();
         reverseLookUpForTailNumber = new HashMap<String, String>();
         turnTimeMap = new HashMap<String, Integer>();
+        mapOfArrivalTime = new HashMap<>();
+        mapOfDelays = new HashMap<>();
+        mapOfDepartureTime = new HashMap<>();
         snFileLines = new ArrayList<>();
         fleetNonAvailabilityMap = readAirportNonAvailability(configMap);
         fleetCapacityMap = readFleetCapacity(configMap);
@@ -500,7 +506,8 @@ public class NetworkForDisruptionForAllScenarios {
             for(String tail:tailSet) {
                 NWa newNWa = new NWa(tail, orginalArcsAllFleetTypes , flightLegOriginsMap, ciMap, fpMap,
                         counterMap,fileWriterForConnectionArcs, new ArrayList<TopNetworkArc>(dnInputMap.values()),
-                        snFileLines, configMap, fleetNonAvailabilityMap, type);
+                        snFileLines, configMap, fleetNonAvailabilityMap, type, mapOfDepartureTime, mapOfArrivalTime,
+                        mapOfDelays);
                 tailNWaMap.put(tail, newNWa);
             }
         }
