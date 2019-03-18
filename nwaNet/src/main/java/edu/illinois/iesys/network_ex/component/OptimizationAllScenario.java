@@ -467,7 +467,7 @@ public class OptimizationAllScenario {
             for(int j =0; j < itineraryDetailsMap.get(i).paths.size()+1; j++) { //add one for hypothetical itinerary
                 IloLinearNumExpr ws = cplex.linearNumExpr();
                 ws.addTerm(v[i][j],1);
-                ws.addTerm(w[i][j],n_p);
+                ws.addTerm(w[i][j], n_p);
                 cplex.addLe(ws, n_p);
             }
 
@@ -522,7 +522,7 @@ public class OptimizationAllScenario {
                 ws.addTerm(v[i][j],1);
             }
             ws.addTerm(v[i][itineraryDetailsMap.get(i).paths.size()],1); // Adding the hypothetical itinerary term
-            cplex.addEq(ws,n_p);
+            cplex.addEq(ws, n_p);
         }
 
 
