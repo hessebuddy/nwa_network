@@ -173,78 +173,82 @@ public class NetworkForDisruptionForAllScenarios {
                     arc2 = Integer.parseInt(arc2Str); //As the original arc number in input file starts at 1
                 }
 
-                for (TopNetworkArc arc : this.arcs) {
-                    if (arc1 == arc.originalArcNumber) {
-                        arc1 = arc.index;
-                    }
-                    if (arc2 == arc.originalArcNumber) {
-                        arc2 = arc.index;
-                    }
-                }
-
-                arc1List.add(arc1);
-                arc2List.add(arc2);
-                Node source = new Node();
-                Node destination = new Node();
-                source.isOnlyForFindingPathStart = true;
-                destination.isOnlyForFindingPathEnd = true;
-                Random random = new Random();
-
-                source.loc = src;
-                source.time = Integer.parseInt(srcT);
-                source.arcNumber = random.nextInt();
-                source.copyNumber = random.nextInt();
-
-                destination.loc = dest;
-                destination.time = Integer.parseInt(destT);
-                destination.arcNumber = random.nextInt();
-                destination.copyNumber = random.nextInt();
-                startNodes.add(source);
-                endNodes.add(destination);
-            }
-            logger.info("Going to create the graph");
-            Map<Node, List<Node>> graph1 = FindPaths.createGraphFromTailMap(tailNWaMap, startNodes, endNodes);
-            //exit(0);
-            logger.info("Done creating the graph");
-            for (int k = 0; k < startNodes.size(); k++) {
-                Node source = startNodes.get(k);
-                Node destination = endNodes.get(k);
-                int pathSizeLimit=Integer.parseInt(configMap.get("pathSizeLimit"));
-                logger.info("Going to find paths for " + source.loc + " dest " + destination.loc);
-                //List<List<int[]>> paths = FindPaths.findPaths(tailNWaMap, source, destination, pathSizeLimit);
-                Set<List<Integer>> pathSet = FindPaths.findPathsReturnsSet(source, destination, pathSizeLimit, graph1);
-                List<List<Integer>> paths = new ArrayList<>(pathSet);
-                //printPaths(paths);
-                logger.info("This is the size of paths for " + source.loc + " dest " + destination.loc + " "+ paths.size());
-                if (paths.size() == 0) {
-                    logger.info("There is no original feasible itinerary.. need atleast one " + source.loc + " " + destination.loc);
+                if (Integer.parseInt(configMap.get("end_time")) < Integer.parseInt(configMap.get("destT"))) {
                     continue;
-                }
-                Integer itiNumReal = Integer.parseInt(pidList.get(k));
-                itineraryNumberMapping.put(itineraryNumberUsed, itiNumReal);
-                itineraryDetailsMap.put(itineraryNumberUsed,
-                        new ItineraryDetails(arc1List.get(k), arc2List.get(k), Integer.parseInt(numPassgrList.get(k)),
-                                new ArrayList<>(paths), this));
-
-                for (int i = 0; i < paths.size(); i++) {
-                    List<Integer> path = paths.get(i);
-                    for (int j = 0; j < path.size(); j++) {
-                        Integer arcnumber = path.get(j);
-                        Map<Integer, List<Integer>> hashMapForItinerary = thetaDetailsMap.get(arcnumber);
-                        if( hashMapForItinerary == null) {
-                            logger.info("Adding map for " + arcnumber);
-                            hashMapForItinerary = new HashMap();
-                            thetaDetailsMap.put(arcnumber, hashMapForItinerary);
+                } else {
+                    for (TopNetworkArc arc : this.arcs) {
+                        if (arc1 == arc.originalArcNumber) {
+                            arc1 = arc.index;
                         }
-                        List<Integer> itiNumIndexList = hashMapForItinerary.get(itineraryNumberUsed);
-                        if (itiNumIndexList == null) {
-                            itiNumIndexList = new ArrayList<>();
-                            hashMapForItinerary.put(itineraryNumberUsed, itiNumIndexList);
+                        if (arc2 == arc.originalArcNumber) {
+                            arc2 = arc.index;
                         }
-                        itiNumIndexList.add(i);
                     }
+
+                    arc1List.add(arc1);
+                    arc2List.add(arc2);
+                    Node source = new Node();
+                    Node destination = new Node();
+                    source.isOnlyForFindingPathStart = true;
+                    destination.isOnlyForFindingPathEnd = true;
+                    Random random = new Random();
+
+                    source.loc = src;
+                    source.time = Integer.parseInt(srcT);
+                    source.arcNumber = random.nextInt();
+                    source.copyNumber = random.nextInt();
+
+                    destination.loc = dest;
+                    destination.time = Integer.parseInt(destT);
+                    destination.arcNumber = random.nextInt();
+                    destination.copyNumber = random.nextInt();
+                    startNodes.add(source);
+                    endNodes.add(destination);
                 }
-                itineraryNumberUsed++; //increment the itineraryNumberUsed by one
+                logger.info("Going to create the graph");
+                Map<Node, List<Node>> graph1 = FindPaths.createGraphFromTailMap(tailNWaMap, startNodes, endNodes);
+                //exit(0);
+                logger.info("Done creating the graph");
+                for (int k = 0; k < startNodes.size(); k++) {
+                    Node source = startNodes.get(k);
+                    Node destination = endNodes.get(k);
+                    int pathSizeLimit = Integer.parseInt(configMap.get("pathSizeLimit"));
+                    logger.info("Going to find paths for " + source.loc + " dest " + destination.loc);
+                    //List<List<int[]>> paths = FindPaths.findPaths(tailNWaMap, source, destination, pathSizeLimit);
+                    Set<List<Integer>> pathSet = FindPaths.findPathsReturnsSet(source, destination, pathSizeLimit, graph1);
+                    List<List<Integer>> paths = new ArrayList<>(pathSet);
+                    //printPaths(paths);
+                    logger.info("This is the size of paths for " + source.loc + " dest " + destination.loc + " " + paths.size());
+                    if (paths.size() == 0) {
+                        logger.info("There is no original feasible itinerary.. need atleast one " + source.loc + " " + destination.loc);
+                        continue;
+                    }
+                    Integer itiNumReal = Integer.parseInt(pidList.get(k));
+                    itineraryNumberMapping.put(itineraryNumberUsed, itiNumReal);
+                    itineraryDetailsMap.put(itineraryNumberUsed,
+                            new ItineraryDetails(arc1List.get(k), arc2List.get(k), Integer.parseInt(numPassgrList.get(k)),
+                                    new ArrayList<>(paths), this));
+
+                    for (int i = 0; i < paths.size(); i++) {
+                        List<Integer> path = paths.get(i);
+                        for (int j = 0; j < path.size(); j++) {
+                            Integer arcnumber = path.get(j);
+                            Map<Integer, List<Integer>> hashMapForItinerary = thetaDetailsMap.get(arcnumber);
+                            if (hashMapForItinerary == null) {
+                                logger.info("Adding map for " + arcnumber);
+                                hashMapForItinerary = new HashMap();
+                                thetaDetailsMap.put(arcnumber, hashMapForItinerary);
+                            }
+                            List<Integer> itiNumIndexList = hashMapForItinerary.get(itineraryNumberUsed);
+                            if (itiNumIndexList == null) {
+                                itiNumIndexList = new ArrayList<>();
+                                hashMapForItinerary.put(itineraryNumberUsed, itiNumIndexList);
+                            }
+                            itiNumIndexList.add(i);
+                        }
+                    }
+                    itineraryNumberUsed++; //increment the itineraryNumberUsed by one
+                }
             }
         } catch (IOException e) {
             logger.info("IO Exception " + e.getMessage());
