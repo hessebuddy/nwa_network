@@ -175,7 +175,7 @@ public class NetworkForDisruptionForAllScenarios {
 
                 if (Integer.parseInt(configMap.get("end_time")) < Integer.parseInt(destT)) {
                     continue;
-                } else {
+                }
                     for (TopNetworkArc arc : this.arcs) {
                         if (arc1 == arc.originalArcNumber) {
                             arc1 = arc.index;
@@ -248,7 +248,6 @@ public class NetworkForDisruptionForAllScenarios {
                         }
                     }
                     itineraryNumberUsed++; //increment the itineraryNumberUsed by one
-                }
             }
         } catch (IOException e) {
             logger.info("IO Exception " + e.getMessage());
