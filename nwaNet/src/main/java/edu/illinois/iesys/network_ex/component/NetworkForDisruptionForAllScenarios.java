@@ -173,7 +173,7 @@ public class NetworkForDisruptionForAllScenarios {
                     arc2 = Integer.parseInt(arc2Str); //As the original arc number in input file starts at 1
                 }
 
-                if (Integer.parseInt(configMap.get("end_time")) < Integer.parseInt(configMap.get("destT"))) {
+                if (Integer.parseInt(configMap.get("end_time")) < Integer.parseInt(destT)) {
                     continue;
                 } else {
                     for (TopNetworkArc arc : this.arcs) {
