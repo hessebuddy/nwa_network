@@ -176,34 +176,34 @@ public class NetworkForDisruptionForAllScenarios {
                 if (Integer.parseInt(configMap.get("end_time")) < Integer.parseInt(destT)) {
                     continue;
                 }
-                    for (TopNetworkArc arc : this.arcs) {
-                        if (arc1 == arc.originalArcNumber) {
-                            arc1 = arc.index;
-                        }
-                        if (arc2 == arc.originalArcNumber) {
-                            arc2 = arc.index;
-                        }
+                for (TopNetworkArc arc : this.arcs) {
+                    if (arc1 == arc.originalArcNumber) {
+                        arc1 = arc.index;
                     }
+                    if (arc2 == arc.originalArcNumber) {
+                        arc2 = arc.index;
+                    }
+                }
 
-                    arc1List.add(arc1);
-                    arc2List.add(arc2);
-                    Node source = new Node();
-                    Node destination = new Node();
-                    source.isOnlyForFindingPathStart = true;
-                    destination.isOnlyForFindingPathEnd = true;
-                    Random random = new Random();
+                arc1List.add(arc1);
+                arc2List.add(arc2);
+                Node source = new Node();
+                Node destination = new Node();
+                source.isOnlyForFindingPathStart = true;
+                destination.isOnlyForFindingPathEnd = true;
+                Random random = new Random();
 
-                    source.loc = src;
-                    source.time = Integer.parseInt(srcT);
-                    source.arcNumber = random.nextInt();
-                    source.copyNumber = random.nextInt();
+                source.loc = src;
+                source.time = Integer.parseInt(srcT);
+                source.arcNumber = random.nextInt();
+                source.copyNumber = random.nextInt();
 
-                    destination.loc = dest;
-                    destination.time = Integer.parseInt(destT);
-                    destination.arcNumber = random.nextInt();
-                    destination.copyNumber = random.nextInt();
-                    startNodes.add(source);
-                    endNodes.add(destination);
+                destination.loc = dest;
+                destination.time = Integer.parseInt(destT);
+                destination.arcNumber = random.nextInt();
+                destination.copyNumber = random.nextInt();
+                startNodes.add(source);
+                endNodes.add(destination);
                 }
                 logger.info("Going to create the graph");
                 Map<Node, List<Node>> graph1 = FindPaths.createGraphFromTailMap(tailNWaMap, startNodes, endNodes);
