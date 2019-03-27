@@ -93,6 +93,11 @@ public class NetworkUtils {
                 ciSet = null;
             }
 
+            if(topNetworkArc.origTimeOfOriginalArc > interTime1)
+            {
+                maxWindow=60;
+            }
+
             //This for loop is added to create arc copy for block intervals from the zero shifting of interval
             //twisting the first arc copy (original)
 
