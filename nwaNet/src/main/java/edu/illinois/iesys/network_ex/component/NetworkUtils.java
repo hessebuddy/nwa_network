@@ -78,7 +78,7 @@ public class NetworkUtils {
      * negative is reducing
      */
     public static int createNewArcs(List<TopNetworkArc> arcList, int maxWindow, int interval, Map<String, SortedSet<Integer>> ciMap,
-                                    Map<String, List<Integer>> fpMap, int interTime1, int equationNumber) {
+                                    Map<String, List<Integer>> fpMap, int interTime1, int equationNumber, int interMaxwin) {
         int numberArcs = arcList.size();
         int longHaul = 0;
 
@@ -95,7 +95,7 @@ public class NetworkUtils {
 
             if(topNetworkArc.origTimeOfOriginalArc > interTime1)
             {
-                maxWindow=60;
+                maxWindow=interMaxwin;
             }
 
             //This for loop is added to create arc copy for block intervals from the zero shifting of interval

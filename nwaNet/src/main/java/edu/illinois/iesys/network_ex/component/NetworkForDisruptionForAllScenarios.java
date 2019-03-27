@@ -101,7 +101,7 @@ public class NetworkForDisruptionForAllScenarios {
     public int readTopSortedNetwork(int equationNumber,
                                     Integer scenarioIndex,
                                     Integer interTime1,
-                                    Integer interTime2) throws IOException {
+                                    Integer interTime2, Integer interMaxwin) throws IOException {
         FileReader fpSn = null;
         try {
             logger.info("reading for creating sn nodes " + configMap.get("input_dir") +
@@ -451,12 +451,13 @@ public class NetworkForDisruptionForAllScenarios {
         }
 
 
-        for(String type:typeTailMap.keySet()) { //for each aircraft type
+
+            for(String type:typeTailMap.keySet()) { //for each aircraft type
             Set<String> tailSet = typeTailMap.get(type); //get the set of tailnumbers for this aircraft type
             List<TopNetworkArc> topNetworkArcList = typeFlightMap.get(type); //get the list of arcs for this aircraft type
 
-            //create new arcs of copies
-            NetworkUtils.createNewArcs(topNetworkArcList, max_window, interv, ciMap, fpMap, interTime1, equationNumber);
+                //create new arcs of copies
+            NetworkUtils.createNewArcs(topNetworkArcList, max_window, interv, ciMap, fpMap, interTime1, equationNumber, interMaxwin);
             for(String tail:tailSet) {
                 NWa newNWa = new NWa(tail, topNetworkArcList , flightLegOriginsMap, ciMap, fpMap,
                         counterMap,fileWriterForConnectionArcs, new ArrayList<TopNetworkArc>(dnInputMap.values()),
