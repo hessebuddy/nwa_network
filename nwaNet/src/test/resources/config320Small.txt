@@ -20,3 +20,5 @@ do_twisting=true
 max_holdingTime=600
 holding_interval=10
 max_iteration=1
+itinerary_file=itinerary.csv
+pathSizeLimit=2

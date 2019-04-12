@@ -73,7 +73,9 @@ public class NWa {
      */
     public NWa(String tailNumber, List<TopNetworkArc> originalArcs, Map<String, Integer> originSetMap, Map<String, SortedSet<Integer>> ciMap,
                Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs,
-               List<TopNetworkArc> dnArcs, List<String> snFileLines, Map configMap, Map nonAvailMap, String fleetType) {
+               List<TopNetworkArc> dnArcs, List<String> snFileLines, Map configMap, Map nonAvailMap, String fleetType,
+               Map<String, Integer> mapOfDepartureTime, Map<String, Integer> mapOfArrivalTime,
+               Map<String, Integer> mapOfDelays) {
 
 
         for(TopNetworkArc networkArc : originalArcs) {
@@ -107,6 +109,9 @@ public class NWa {
         for(TopNetworkArcContainer arcContainer : topNetworkArcContainerList) {
             int copyNumberSofar = counterMap.get(arcContainer.arc1.index);
             arcContainer.copyNum = copyNumberSofar;
+            mapOfArrivalTime.put(arcContainer.arc1.index+"-"+copyNumberSofar, arcContainer.arc1.dest_time);
+            mapOfDepartureTime.put(arcContainer.arc1.index+"-"+copyNumberSofar, arcContainer.arc1.orig_time);
+            mapOfDelays.put(arcContainer.arc1.index+"-"+copyNumberSofar, arcContainer.arc1.orig_time);
             counterMap.put(arcContainer.arc1.index, copyNumberSofar +1);
         }
 
