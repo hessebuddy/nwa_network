@@ -90,12 +90,7 @@ public class NetworkUtils {
             String ciKey = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim();
             Set<Integer> ciSet = ciMap.get(ciKey);
 
-            if((topNetworkArc.origTimeOfOriginalArc > 44100) && (topNetworkArc.origTimeOfOriginalArc < 65700)
-                    && ((topNetworkArc.airType == "A320") || (topNetworkArc.airType == "B738") || (topNetworkArc.airType == "B752") ||
-                    (topNetworkArc.airType == "MD88") || (topNetworkArc.airType == "MD90")))
-            {
-                ciSet = null;
-            }
+
 
             if(ciSet != null) {
                 boolean first = true;
@@ -140,8 +135,15 @@ public class NetworkUtils {
                     logger.debug("arrival delay" + " of " + a1.tailNum + " is " + a1.arrDelay);
                 }
             }
+            int inter1 = interval;
+            if((topNetworkArc.origTimeOfOriginalArc > 44100) && (topNetworkArc.origTimeOfOriginalArc < 65700)
+                    && ((topNetworkArc.airType == "A320") || (topNetworkArc.airType == "B738") || (topNetworkArc.airType == "B752") ||
+                    (topNetworkArc.airType == "MD88") || (topNetworkArc.airType == "MD90")))
+            {
+                inter1 = maxWindow;
+            }
             //shifting and twisting
-            for (int k = interval; k <= maxWindow; k = k + interval) {
+            for (int k = inter1; k <= maxWindow; k = k + interval) {
                 TopNetworkArc a1 = createArcCopy(arcList.get(i), k, 0, arcList.size(), arcList.get(i).CI, arcList.get(i).fuelBurn);
                 a1.delay = a1.delay+k;
                 a1.arrDelay =a1.delay;
