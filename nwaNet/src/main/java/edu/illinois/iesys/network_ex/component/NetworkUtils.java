@@ -90,6 +90,13 @@ public class NetworkUtils {
             String ciKey = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim();
             Set<Integer> ciSet = ciMap.get(ciKey);
 
+            if((topNetworkArc.origTimeOfOriginalArc > 44100) && (topNetworkArc.origTimeOfOriginalArc < 65700)
+                    && ((topNetworkArc.airType == "A320") || (topNetworkArc.airType == "B738") || (topNetworkArc.airType == "B752") ||
+                    (topNetworkArc.airType == "MD88") || (topNetworkArc.airType == "MD90")))
+            {
+                ciSet = null;
+            }
+
             if(ciSet != null) {
                 boolean first = true;
                 for (Integer ci : ciSet) {
