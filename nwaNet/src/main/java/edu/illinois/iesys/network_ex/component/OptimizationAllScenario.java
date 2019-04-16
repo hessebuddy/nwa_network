@@ -598,7 +598,15 @@ public class OptimizationAllScenario {
     }
 
     public int solveModel(Map<String, String> configMap, NetworkForDisruptionForAllScenarios network) throws IloException, IOException{
-
+        for(Map.Entry<String,NWa>entry1:network.tailNWaMap.entrySet()){
+            String tailNum= entry1.getKey();
+            List<TopNetworkArcContainer> arc=entry1.getValue().getTopNetworkArcContainerList();
+            for(int i=0; i<arc.size();i++) {
+                if(tailNum.equals(arc.get(i).arc1.tailNum)) {
+                    cplex.setPriority(x[arc.get(i).arc1.index][arc.get(i).copyNum],2);
+                }
+            }
+        }
         if (network.arcs.size() == 0) {
             //open read sn
             FileReader snfileOpen = null;
