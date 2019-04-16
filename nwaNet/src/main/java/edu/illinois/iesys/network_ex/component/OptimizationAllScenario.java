@@ -548,7 +548,7 @@ public class OptimizationAllScenario {
             List<TopNetworkArcContainer> arc=entry1.getValue().getTopNetworkArcContainerList();
             for(int i=0; i<arc.size();i++) {
                 if(tailNum.equals(arc.get(i).arc1.tailNum)) {
-                    cplex.setPriority(x[arc.get(i).arc1.index][arc.get(i).copyNum],1);
+                    cplex.setPriority(x[arc.get(i).arc1.index][arc.get(i).copyNum],2);
                 }
             }
         }

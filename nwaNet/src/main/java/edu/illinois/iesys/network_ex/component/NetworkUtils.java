@@ -140,7 +140,7 @@ public class NetworkUtils {
                     && ((topNetworkArc.airType == "A320") || (topNetworkArc.airType == "B738") || (topNetworkArc.airType == "B752") ||
                     (topNetworkArc.airType == "MD88") || (topNetworkArc.airType == "MD90")))
             {
-                inter1 = maxWindow;
+                inter1 = maxWindow/2;
             }
             //shifting and twisting
             for (int k = inter1; k <= maxWindow; k = k + interval) {
