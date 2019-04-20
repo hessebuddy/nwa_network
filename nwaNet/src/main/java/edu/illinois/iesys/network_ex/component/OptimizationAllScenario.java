@@ -444,8 +444,8 @@ public class OptimizationAllScenario {
                 }
             }
         }
-        addObjPassenger(); // add objective for passenger
-        addConstraintsPassenger(network); // add constraints for passenger
+        //addObjPassenger(); // add objective for passenger
+        //addConstraintsPassenger(network); // add constraints for passenger
     }
 
     /**
@@ -658,7 +658,8 @@ public class OptimizationAllScenario {
                 int numCopies = network.counterMap.get(forIter);
                 boolean flagSelected = false;
                 boolean flagCurrent = false;
-                if (start_time < network.arcs.get(forIter).origTimeOfOriginalArc) {
+                if (start_time < network.arcs.get(forIter).origTimeOfOriginalArc &&
+                        network.arcs.get(forIter).origTimeOfOriginalArc <= inter_time) {
                     flagCurrent = true;
                 }
                 for (int j = 0; j < numCopies; j++) {

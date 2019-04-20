@@ -189,7 +189,7 @@ public class RobustMainForAllScenarios {
         }
 
 
-        if (solveResult == 0) {//printing results
+        /*if (solveResult == 0) {//printing results
             File fileout = new File("allFleet" +
                     File.separator + orgNetwork.configMap.get("output_dir_name") + File.separator + "itinerary.csv");
             FileOutputStream fos = null;
@@ -208,7 +208,7 @@ public class RobustMainForAllScenarios {
             optimizationAllScenario.cplex.end();
             bw.flush();
             bw.close();
-        }
+        }*/
 
         return solveResult;
     }
