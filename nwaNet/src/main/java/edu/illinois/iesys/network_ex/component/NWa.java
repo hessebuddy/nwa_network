@@ -102,8 +102,8 @@ public class NWa {
             topNetworkArcContainer.fleetType = fleetType;
             //We first calculate the capacity of this flight for this aircraft type..
             // if it is zero we will not consider this aircraft.
-            String depAirport = topNetworkArcContainer.origin.loc;
-            String arrAirport = topNetworkArcContainer.destination.loc;
+            String depAirport = topNetworkArcContainer.arc1.orig_ASQP;
+            String arrAirport = topNetworkArcContainer.arc1.dest_ASQP;
             String lookupKey = depAirport+"_"+arrAirport;
             Integer distance = distanceMap.get(lookupKey);
             logger.debug(lookupKey + " " + distance + " " + fleetType);
@@ -133,7 +133,7 @@ public class NWa {
                     }
                 }
             }
-            if (capacity != 0) {
+            if (capacity > 0) {
                 topNetworkArcContainerList.add(topNetworkArcContainer);
             }
         }
