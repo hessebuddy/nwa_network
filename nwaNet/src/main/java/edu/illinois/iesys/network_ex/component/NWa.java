@@ -114,6 +114,11 @@ public class NWa {
                 if (entry != null) {
                     capacity = entry.getValue();
                 }
+                else {
+                    capacity = 100;
+                }
+            } else {
+                capacity = 100;
             }
             //Now we add the special logic for the PHX airport
             // We will not add any flights to this aircraft's NWA if this aircraft is not available
