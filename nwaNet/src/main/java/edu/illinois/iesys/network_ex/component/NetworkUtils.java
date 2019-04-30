@@ -247,7 +247,7 @@ public class NetworkUtils {
     public static void populateNodesDest(List<Node> nodeList, List<TopNetworkArc> dnArcs, String tailNumber, Set<String> originSet) {
         for (TopNetworkArc arc: dnArcs) {
             Node dn = new Node();
-            dn.arcNumber = arc.originalArcNumber;
+            dn.arcNumber = arc.index;
             dn.nodenum = 0;
             dn.loc = arc.dest_ASQP;
             dn.time = 80000000;
