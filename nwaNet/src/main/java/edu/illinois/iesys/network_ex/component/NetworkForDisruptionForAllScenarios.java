@@ -235,6 +235,8 @@ public class NetworkForDisruptionForAllScenarios {
                 List<List<int[]>> paths = FindPaths.findPaths(tailNWaMap, source, destination, pathSizeLimit);
                 //printPaths(paths);
                 logger.info("This is the size of paths for " + src + " dest " + dest + " "+ paths.size());
+                logger.info("OTHER FLAGS " + arc1Found + " second " + arc1Found + " "+ paths.size());
+
                 if (paths.size() == 0) {
                     logger.info("There is no original feasible itinerary.. need atleast one " + src + " " + dest);
                     continue;
@@ -594,7 +596,7 @@ public class NetworkForDisruptionForAllScenarios {
         FileReader fp = null;
         try {
 
-            fp = new FileReader(configMap.get("input_dir")+"fleetNonAvailabilityShort.csv"); //local
+            fp = new FileReader(configMap.get("input_dir")+"fleetNonAvailability.csv"); //local
         } catch (FileNotFoundException e1) {
             // TODO Auto-generated catch block
             e1.printStackTrace();
@@ -642,7 +644,7 @@ public class NetworkForDisruptionForAllScenarios {
         FileReader fp = null;
         try {
 
-            fp = new FileReader(configMap.get("input_dir")+"fleetCapacityShort.csv"); //local
+            fp = new FileReader(configMap.get("input_dir")+"fleetCapacity.csv"); //local
         } catch (FileNotFoundException e1) {
             // TODO Auto-generated catch block
             e1.printStackTrace();
@@ -712,7 +714,11 @@ public class NetworkForDisruptionForAllScenarios {
                 String distance = temp[15].trim();
                 Integer a = distanceFleetMap.get(originDestinKey);
                 if (a == null) {
-                    distanceFleetMap.put(originDestinKey, Integer.parseInt(distance));
+                    if (distance.equals("") || distance.equals("-1")) {
+                         distanceFleetMap.put(originDestinKey, 100); // jane hypothetical 100
+                    } else {
+                        distanceFleetMap.put(originDestinKey, Integer.parseInt(distance));
+                    }
                 }
             }
         } catch (Exception e ) {
