@@ -192,8 +192,9 @@ public class RobustMainForAllScenarios {
                             String destT = splitValues[4];
                             String numPassgr = splitValues[5];
                             String DELIMITER = ",";
-                            String toBeWritten = pID + DELIMITER + resultArcNew.arc1.dest_ASQP
-                                    + resultArcNew.arc1.dest_time + dest + destT + numPassgr + "na";
+                            String toBeWritten = pID + DELIMITER + resultArc.arc1.dest_ASQP + DELIMITER +
+                                    + resultArc.arc1.dest_time + DELIMITER + dest
+                                    + DELIMITER + destT + DELIMITER + numPassgr + DELIMITER + "na";
                             bwNextRound.write("\n");
                             bwNextRound.write(toBeWritten);
                         }
