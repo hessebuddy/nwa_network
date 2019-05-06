@@ -149,11 +149,12 @@ public class RobustMainForAllScenarios {
                             String dest = splitValues[3];
                             String destT = splitValues[4];
                             String numPassgr = splitValues[5];
+                            String arc2Str = splitValues[7]; // If its missing it is "na"
                             String DELIMITER = ",";
                             String toBeWritten = pID + DELIMITER + resultArc.arc1.dest_ASQP + DELIMITER +
                                     + resultArc.arc1.dest_time + DELIMITER + dest
                                     + DELIMITER + destT + DELIMITER + numPassgr + DELIMITER
-                                    + (resultArc.arc1.originalArcNumber + 1) + DELIMITER + "na";
+                                    + arc2Str + DELIMITER + "na";
                             bwNextRound.write("\n");
                             bwNextRound.write(toBeWritten);
                         }
@@ -192,11 +193,12 @@ public class RobustMainForAllScenarios {
                             String dest = splitValues[3];
                             String destT = splitValues[4];
                             String numPassgr = splitValues[5];
+                            String arc2Str = splitValues[7]; // If its missing it is "na"
                             String DELIMITER = ",";
                             String toBeWritten = pID + DELIMITER + resultArc.arc1.dest_ASQP + DELIMITER +
                                     + resultArc.arc1.dest_time + DELIMITER + dest
                                     + DELIMITER + destT + DELIMITER + numPassgr + DELIMITER
-                                    + (resultArc.arc1.originalArcNumber + 1) + DELIMITER + "na";
+                                    + arc2Str + DELIMITER + "na";
                             bwNextRound.write("\n");
                             bwNextRound.write(toBeWritten);
                         }
