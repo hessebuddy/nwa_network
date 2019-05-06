@@ -152,7 +152,8 @@ public class RobustMainForAllScenarios {
                             String DELIMITER = ",";
                             String toBeWritten = pID + DELIMITER + resultArc.arc1.dest_ASQP + DELIMITER +
                                     + resultArc.arc1.dest_time + DELIMITER + dest
-                                    + DELIMITER + destT + DELIMITER + numPassgr + DELIMITER + "na";
+                                    + DELIMITER + destT + DELIMITER + numPassgr + DELIMITER
+                                    + (resultArc.arc1.originalArcNumber + 1) + DELIMITER + "na";
                             bwNextRound.write("\n");
                             bwNextRound.write(toBeWritten);
                         }
@@ -194,7 +195,8 @@ public class RobustMainForAllScenarios {
                             String DELIMITER = ",";
                             String toBeWritten = pID + DELIMITER + resultArc.arc1.dest_ASQP + DELIMITER +
                                     + resultArc.arc1.dest_time + DELIMITER + dest
-                                    + DELIMITER + destT + DELIMITER + numPassgr + DELIMITER + "na";
+                                    + DELIMITER + destT + DELIMITER + numPassgr + DELIMITER
+                                    + (resultArc.arc1.originalArcNumber + 1) + DELIMITER + "na";
                             bwNextRound.write("\n");
                             bwNextRound.write(toBeWritten);
                         }
