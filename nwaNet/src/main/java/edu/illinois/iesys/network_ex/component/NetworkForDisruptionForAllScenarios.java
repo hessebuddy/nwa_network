@@ -178,11 +178,11 @@ public class NetworkForDisruptionForAllScenarios {
                 String numPassgr = splitValues[5];
                 String arc1Str = splitValues[6];
                 String arc2Str = splitValues[7]; // If its missing it is "na"
-                int arc1 = Integer.parseInt(arc1Str);
+                int arc1 = Integer.parseInt(arc1Str)-1;
                 int arc2 = -1; //arc2 is -1 if there is no arc2
                 Integer itiNumReal = Integer.parseInt(pID);
                 if (!arc2Str.equals("na")) {
-                    arc2 = Integer.parseInt(arc2Str);
+                    arc2 = Integer.parseInt(arc2Str)-1;
                 }
                 boolean arc1Found = false;
                 boolean arc2Found = false;
