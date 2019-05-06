@@ -27,5 +27,5 @@ public class TopNetworkArc   {
     int index; //consectutive numbers from real count of arcs in the list
     int origTimeOfOriginalArc;
     int destTimeofOriginalArc;
-    boolean considerForPathCalculation = false;
+    boolean isOriginal;
 }

@@ -1,6 +1,4 @@
 package edu.illinois.iesys.network_ex.component;
-import org.apache.log4j.Logger;
-
 import java.util.*;
 
 class Path{
@@ -16,7 +14,6 @@ class Path{
 }
 
 public class FindPaths {
-    private static Logger logger = Logger.getLogger(FindPaths.class);
 
     static int count = 0;
 
@@ -37,27 +34,6 @@ public class FindPaths {
                 tempPath[0] = node.arcNumber;
                 tempPath[1] = node.copyNumber;
                 path.add(tempPath);
-            }
-        }
-
-        pathList.add(path);
-    }
-
-
-    public static void addPathOnlyArcs(Set<List<Integer>> pathList, Node dest) {
-
-        Stack<Node> nodeStack = new Stack<>();
-        while (dest != null) {
-            nodeStack.push(dest);
-            dest = dest.parent;
-        }
-        List<Integer> path = new ArrayList<>();
-        while (nodeStack.size() > 1) {
-            Node node = nodeStack.pop();
-            if (node.arcNumber == nodeStack.peek().arcNumber
-                    && node.copyNumber == nodeStack.peek().copyNumber) {
-                //path.add(node.arcNumber +"-" + node.copyNumber);
-                path.add(node.arcNumber);
             }
         }
 
@@ -143,7 +119,7 @@ public class FindPaths {
 
             if (end.loc.equals(node.loc)) {
                 addPath(pathList, node);
-                if(pathList.size() >= pathSizeLimit) {
+                if(pathList.size() > pathSizeLimit) {
                     return;
                 }
                 continue;
@@ -180,76 +156,19 @@ public class FindPaths {
     }
 
 
-    /**
-     * Genius implementation of finding all paths using non recursive FindPaths with stack.
-     */
-    public static void findPathsUsingStackWithOnlyArcs(Map<Node, List<Node>> graphMap, Node start, Node end, Path path,
-                                                       Set<List<Integer>> pathList, int pathSizeLimit) {
-
-        Stack<Node> stack = new Stack<>();
-        start.parent = null;
-        stack.push(start);
-
-        while(!stack.empty()) {
-            // Pop a vertex from stack
-            Node node = stack.pop();
-
-            if (end.loc.equals(node.loc)) {
-                addPathOnlyArcs(pathList, node);
-                if(pathList.size() >= pathSizeLimit) {
-                    return;
-                }
-                continue;
-            }
-
-            if (node.pathLength == 2) {
-                continue;
-            }
-
-
-            // Get all adjacent vertices of the popped vertex s
-            // If a adjacent has not been visited, then push it
-            // to the stack.
-            List<Node> nodeList = graphMap.get(node);
-
-            if (nodeList != null) {
-                for (Node v : nodeList) {
-                    v.parent = node;
-                    stack.push(v);
-                    if (node.arcNumber == v.arcNumber
-                            && node.copyNumber == v.copyNumber) {
-                        v.pathLength = node.pathLength + 1;
-                    } else {
-                        v.pathLength = node.pathLength;
-                    }
-                    //System.out.println("pushgin " + v.loc + " " + v.time + " " + stack.size());
-                }
-            }
-            //System.out.println("coming here  " + System.nanoTime());
-
-        }
-
-    }
-
-    public static Map<Node, List<Node>> createGraphFromTailMap(Map<String,
-            NWa> tailNWaMap, List<Node> startNodes, List<Node> endNodes) {
+    public static Map<Node, List<Node>> createGraphFromTailMap(Map<String, NWa> tailNWaMap, Node source, Node demand){
         Map<Node, List<Node>> graphMap = new HashMap<>();
         //We now need to create the connection arcs
         List<Node> nodeListAll = new ArrayList<>(); //store all the nodes
         List<TopNetworkArcContainer> topNetworkArcContainerList = new ArrayList<>(); // store all the arcs from all nwa's
 
-        nodeListAll.addAll(startNodes);
-        nodeListAll.addAll(endNodes);
+        nodeListAll.add(source);
+        nodeListAll.add(demand);
 
         //First we add all the nodes in the new list and sort it
         for(NWa nWa: tailNWaMap.values()) {
             nodeListAll.addAll(nWa.getNodeList());
-            List<TopNetworkArcContainer> topNetworkArcContainerList1 = nWa.getTopNetworkArcContainerList();
-            for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList1) {
-                if (topNetworkArcContainer.arc1.considerForPathCalculation == true) {
-                    topNetworkArcContainerList.add(topNetworkArcContainer);
-                }
-            }
+            topNetworkArcContainerList.addAll(nWa.getTopNetworkArcContainerList());
             break; // we just take one nwa to find all the paths
         }
         //We remove all the Dn and Sn nodes first
@@ -290,7 +209,7 @@ public class FindPaths {
 
     public static List findPaths(Map<String, NWa> tailNWaMap, Node source, Node demand, int pathSizeLimit) {
 
-        Map<Node, List<Node>> graph1 = createGraphFromTailMap(tailNWaMap, null, null);
+        Map<Node, List<Node>> graph1 = createGraphFromTailMap(tailNWaMap, source, demand);
         //exit(0);
 
         Path itinerary = new Path(); //itinerary
@@ -302,15 +221,52 @@ public class FindPaths {
         return itList;
     }
 
-    public static Set findPathsReturnsSet(Node source, Node demand,
-                                          int pathSizeLimit, Map<Node, List<Node>> graph1) {
-        Path itinerary = new Path(); //itinerary
-        Set<List<Integer>> itList= new HashSet<>(); //list of itineraries
-        findPathsUsingStackWithOnlyArcs(graph1, source, demand, itinerary, itList, pathSizeLimit); //FindPaths DFS
-        //findPathsUsingQueue(graph1, source, demand, itinerary, itList, pathSizeLimit); //BFS
-        //findPaths(graph1, source, demand, itinerary, itList);
-        clearNodeValues(graph1);
-        return itList;
+
+    public static void findPaths(Map<Node, List<Node>> graphMap, Node start, Node end, Path path,
+                                 List<List<int[]>> pathList) {
+
+        if (path.nodeList.isEmpty()) {
+            path.nodeList.add(start);
+
+        }
+
+        if (start.loc.equals(end.loc)) {
+            List<int[]> tempList = new ArrayList<>();
+            tempList.addAll(path.arcList);
+            pathList.add(tempList);
+            return;
+        }
+        // If we already have two arcs we dont go any further
+        if (path.numOfArcs == 2) {
+            return;
+        }
+        if (null != graphMap.get(start)) {
+            for (Node nextNode : graphMap.get(start)) {
+                int arc[] = new int[2];
+                if (path.nodeList.get(path.nodeList.size() - 1).arcNumber == nextNode.arcNumber
+                        && path.nodeList.get(path.nodeList.size() - 1).copyNumber == nextNode.copyNumber) {
+                    path.numOfArcs++;
+                    arc[0] = nextNode.arcNumber;
+                    arc[1] = nextNode.copyNumber;
+                    //arc = nextNode.arcNumber +"-" + nextNode.copyNumber; // Create the arc object to add
+                    path.arcList.add(arc);
+                }
+                path.nodeList.add(nextNode);
+                System.out.println(path.nodeList.size());
+                findPaths(graphMap, nextNode, end, path, pathList);
+
+                path.nodeList.remove(nextNode);
+                if (path.nodeList.get(path.nodeList.size() - 1).arcNumber == nextNode.arcNumber
+                        && path.nodeList.get(path.nodeList.size() - 1).copyNumber == nextNode.copyNumber) {
+                    path.numOfArcs--;
+                    path.arcList.remove(arc); // we remove the same object that was added. SAME OBJECT is important
+                }
+            }
+        } else {
+            System.out.println(start.loc);
+            System.out.println(start.tailNumber + " " + start.arcNumber);
+            System.out.println(start.time);
+        }
     }
 
 }

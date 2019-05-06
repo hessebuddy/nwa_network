@@ -73,7 +73,8 @@ public class NWa {
      */
     public NWa(String tailNumber, List<TopNetworkArc> originalArcs, Map<String, Integer> originSetMap, Map<String, SortedSet<Integer>> ciMap,
                Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs,
-               List<TopNetworkArc> dnArcs, List<String> snFileLines, Map configMap, Map nonAvailMap, String fleetType) {
+               List<TopNetworkArc> dnArcs, List<String> snFileLines, Map configMap, Map<String, Map<String,NavigableMap<Integer,Integer>>> nonAvailMap, String fleetType,
+               Map<String, Integer> distanceMap, Map<String, NavigableMap<Integer,Integer>> fleetCapacityMap) {
 
 
         for(TopNetworkArc networkArc : originalArcs) {
@@ -99,7 +100,48 @@ public class NWa {
             topNetworkArcContainer.arc1 = topNetworkArc;
             topNetworkArcContainer.copyNum =0;
             topNetworkArcContainer.fleetType = fleetType;
-            topNetworkArcContainerList.add(topNetworkArcContainer);
+            //We first calculate the capacity of this flight for this aircraft type..
+            // if it is zero we will not consider this aircraft.
+            String depAirport = topNetworkArcContainer.arc1.orig_ASQP;
+            String arrAirport = topNetworkArcContainer.arc1.dest_ASQP;
+            String lookupKey = depAirport+"_"+arrAirport;
+            Integer distance = distanceMap.get(lookupKey);
+            logger.debug(lookupKey + " " + distance + " " + fleetType);
+            int capacity = 0;
+            NavigableMap<Integer, Integer> capMap = fleetCapacityMap.get(fleetType);
+            if (capMap != null) {
+                Map.Entry<Integer, Integer> entry = capMap.ceilingEntry(distance);
+                if (entry != null) {
+                    capacity = entry.getValue();
+                }
+                else {
+                    capacity = 100;
+                }
+            } else {
+                capacity = 100;
+            }
+            //Now we add the special logic for the PHX airport
+            // We will not add any flights to this aircraft's NWA if this aircraft is not available
+            //Now check if the capacity is zero
+            if (topNetworkArcContainer.arc1.orig_ASQP.equals("JAN")) {
+                Integer departureTime = topNetworkArcContainer.arc1.orig_time;
+                Map<String, NavigableMap<Integer, Integer>> internal1 = nonAvailMap.get(fleetType);
+                if (internal1 != null) {
+                    NavigableMap interal2 = internal1.get(depAirport);
+                    if (interal2 != null) {
+                        Map.Entry<Integer, Integer> entry = interal2.floorEntry(departureTime);
+                        if (entry != null) {
+                            if (departureTime <= entry.getValue()) {
+                                capacity = 0;
+                            }
+                        }
+                    }
+                }
+            }
+            if (capacity >= 0) {
+                topNetworkArcContainer.capacity = capacity;
+                topNetworkArcContainerList.add(topNetworkArcContainer);
+            }
         }
 
 

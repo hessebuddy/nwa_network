@@ -45,19 +45,19 @@ public class OptimizationAllScenario {
      */
     public int getReaccomodationConst(NetworkForDisruptionForAllScenarios inputNetwork, int p, int r ){
         Map<Integer, ItineraryDetails> itineraryDetailsMap = inputNetwork.itineraryDetailsMap;
-        List<List<Integer>> paths = itineraryDetailsMap.get(p).paths; //list of itineraries
-        List<Integer> itinerary = paths.get(r);
+        List<List<int[]>> paths = itineraryDetailsMap.get(p).paths; //list of itineraries
+        List<int[]> itinerary = paths.get(r);
         int re_accomo_parameter;
         // itinerary example: {[10,1], [11,200]}
         if (itineraryDetailsMap.get(p).secondArc != -1) { // if the path contains two arcs
-            if ((itinerary.get(0) == itineraryDetailsMap.get(p).firstArc)
-                    && (itinerary.get(1) == itineraryDetailsMap.get(p).secondArc)) {
+            if ((itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc)
+                    && (itinerary.get(1)[0] == itineraryDetailsMap.get(p).secondArc)) {
                 return 0;
             } else{
                 re_accomo_parameter = 800;
             }
         } else { //if the path has only one arc
-            if (itinerary.get(0) == itineraryDetailsMap.get(p).firstArc ) {
+            if (itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc ) {
                 return 0;
             }else{
                 re_accomo_parameter = 800;
@@ -82,38 +82,9 @@ public class OptimizationAllScenario {
             System.out.println(tailUsed + " is null " + key);
         }
         List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
-        TopNetworkArcContainer topNetworkArcContainer = null;
         for (TopNetworkArcContainer container : containerList) {
             if (container.copyNum == j && container.arc1.index == i) {
-                topNetworkArcContainer = container;
-                break;
-            }
-        }
-        String fleetType = topNetworkArcContainer.fleetType;
-        String depAirport = topNetworkArcContainer.origin.loc;
-        String arrAirport = topNetworkArcContainer.destination.loc;
-        Integer departureTime = topNetworkArcContainer.arc1.orig_time;
-        String lookupKey = depAirport+"_"+arrAirport;
-        Integer distance = inputNetwork.distanceMap.get(lookupKey);
-        logger.debug(lookupKey + " " + distance + " " + fleetType);
-        NavigableMap<Integer, Integer> capMap = inputNetwork.fleetCapacityMap.get(fleetType);
-        if (capMap != null) {
-            Map.Entry<Integer, Integer> entry = capMap.ceilingEntry(distance);
-            if (entry != null) {
-                capacity = entry.getValue();
-            }
-        }
-        //Now check if the capacity is zero
-        Map<String, NavigableMap<Integer, Integer>> internal1 = inputNetwork.fleetNonAvailabilityMap.get(fleetType);
-        if (internal1 != null) {
-            NavigableMap interal2 = internal1.get(depAirport);
-            if (interal2 != null) {
-                Map.Entry<Integer, Integer> entry = interal2.floorEntry(departureTime);
-                if (entry != null) {
-                    if (departureTime <= entry.getValue()) {
-                        capacity = 0;
-                    }
-                }
+                return container.capacity;
             }
         }
         //System.out.println("returning capacity " + capacity + " " + tailUsed + depAirport + departureTime);
@@ -273,11 +244,11 @@ public class OptimizationAllScenario {
             IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
             int numCopies = network.counterMap.get(i);
             for (int j = 0; j < numCopies; j++) {
-                if((start_time < network.arcs.get(i).origTimeOfOriginalArc) &&
-                        (network.arcs.get(i).origTimeOfOriginalArc<=inter_time)) {
+                if((start_time < network.arcs.get(i).origTimeOfOriginalArc)) {
                     sumOfxz.addTerm(1, x[i][j]);
-                } else {
-                    sumOfxz.addTerm(1, x[i][j]);
+                }
+                if (getCapacity(network,i, j) == 0) {
+                    cplex.addEq(x[i][j],0); // make these x_ij zero
                 }
             }
             sumOfxz.addTerm(1, z[i]);
@@ -345,13 +316,19 @@ public class OptimizationAllScenario {
                             logger.trace("y[" + index + "] is connection arc sn");
                             sumOfyx.addTerm(-1, y[index]);
                         }
-                        cplex.addEq(sumOfyx, -1);
+                        //cplex.addEq(sumOfyx, -1); //comment this and added next two
+                        // We add a new bool variable array
+                        sumOfyx.addTerm(1, cplex.boolVar());
+                        cplex.addEq(sumOfyx, 0);
                     } else if (node.flagSn == 2) {
                         for (int index : index2) {
                             logger.trace("y[" + index + "] is connection arc dn");
                             sumOfyx.addTerm(1, y[index]);
                         }
-                        cplex.addEq(sumOfyx, 1);
+                        //cplex.addEq(sumOfyx, 1); //comment this and added next two
+                        // We add a new bool variable array
+                        sumOfyx.addTerm(-1, cplex.boolVar());
+                        cplex.addEq(sumOfyx, 0);
                     } else if (node.flagSn == 3) {
                         logger.trace("Node number is " + node.nodenum);
                         if (node.flight_tail == 1) {
@@ -386,6 +363,7 @@ public class OptimizationAllScenario {
                             logger.trace("y[" + index + "] is incoming connection arc");
                             sumOfyx.addTerm(1, y[index]);
                         }
+                        sumOfyx.addTerm(1, cplex.boolVar()); // we add a new bool variable
                         cplex.addEq(sumOfyx, 0);
                     }
                 }
@@ -592,7 +570,7 @@ public class OptimizationAllScenario {
         logger.info("Wrote the lp output file");
         boolean res = cplex.solve();
         long end = System.currentTimeMillis();
-        logger.info("Total time taken for solve : " + (end - start) / (1000*60) + " min");
+        logger.info("Total time taken for solve : " + (end - start) / (1000) + " secs");
 
         File fdir = new File("allFleet" + File.separator + configMap.get("output_dir_name"));
         if (!fdir.exists()) {
