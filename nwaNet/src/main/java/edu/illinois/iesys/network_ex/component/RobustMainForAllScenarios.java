@@ -194,6 +194,7 @@ public class RobustMainForAllScenarios {
                             String DELIMITER = ",";
                             String toBeWritten = pID + DELIMITER + resultArcNew.arc1.dest_ASQP
                                     + resultArcNew.arc1.dest_time + dest + destT + numPassgr + "na";
+                            bwNextRound.write("\n");
                             bwNextRound.write(toBeWritten);
                         }
                     }
