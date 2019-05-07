@@ -225,10 +225,12 @@ public class NetworkForDisruptionForAllScenarios {
                 if (arc1Found && !arc2Found && !arc2Str.equals("na")) {
                     itineraryToBeRealizedCount.put(itiNumReal, 1); // here we see that it is not complete so we set it to
                     destination.loc = firstArc.dest_ASQP;
-                    destination.time = firstArc.dest_time;
+                    destination.time = firstArc.dest_time+3600;
                     destination.arcNumber = random.nextInt();
                     destination.copyNumber = random.nextInt();
                 }
+                source.isOnlyForFindingPathStart = true;
+                destination.isOnlyForFindingPathEnd = true;
 
 
                 int pathSizeLimit=Integer.parseInt(configMap.get("pathSizeLimit"));

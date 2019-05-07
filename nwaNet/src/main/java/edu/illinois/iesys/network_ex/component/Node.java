@@ -64,6 +64,16 @@ public class Node implements Comparator<Node>, Comparable<Node>{
     public int compareTo(Node o) {
         if (this == o) return 0;
         if (this.time == o.time) {
+            if (this.isOnlyForFindingPathStart) {
+                return -1;
+            } else if (o.isOnlyForFindingPathStart) {
+                return 1;
+            } else if (this.isOnlyForFindingPathEnd) {
+                return 1;
+            } else if (o.isOnlyForFindingPathEnd) {
+                return -1;
+            }
+
             if (this.flagSn ==1 || (this.flight_tail == 0 && o.flight_tail ==1)) {
                 return -1;
             }
@@ -118,6 +128,15 @@ public class Node implements Comparator<Node>, Comparable<Node>{
     public int compare(Node o1, Node o2) {
         if (o1 == o2) return 0;
         if (o1.time == o2.time) {
+            if (o1.isOnlyForFindingPathStart) {
+                return -1;
+            } else if (o2.isOnlyForFindingPathStart) {
+                return 1;
+            } else if (o1.isOnlyForFindingPathEnd) {
+                return 1;
+            } else if (o2.isOnlyForFindingPathEnd) {
+                return -1;
+            }
             if (o1.flagSn ==1 || o1.flight_tail == 0) {
                 return -1;
             }
