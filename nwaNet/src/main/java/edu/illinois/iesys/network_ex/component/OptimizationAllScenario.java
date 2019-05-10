@@ -363,7 +363,7 @@ public class OptimizationAllScenario {
                             logger.trace("y[" + index + "] is incoming connection arc");
                             sumOfyx.addTerm(1, y[index]);
                         }
-                        sumOfyx.addTerm(1, cplex.boolVar()); // we add a new bool variable
+                        sumOfyx.addTerm(-1, cplex.boolVar()); // we add a new bool variable
                         cplex.addEq(sumOfyx, 0);
                     }
                 }
@@ -636,7 +636,7 @@ public class OptimizationAllScenario {
                 int numCopies = network.counterMap.get(forIter);
                 boolean flagSelected = false;
                 boolean flagCurrent = false;
-                if (start_time < network.arcs.get(forIter).origTimeOfOriginalArc) {
+                if (start_time < network.arcs.get(forIter).origTimeOfOriginalArc && network.arcs.get(forIter).origTimeOfOriginalArc <= inter_time) {
                     flagCurrent = true;
                 }
                 for (int j = 0; j < numCopies; j++) {
