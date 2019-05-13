@@ -46,7 +46,7 @@ public class FindPathsTest {
         demand.time = 800000;
         demand.arcNumber = random.nextInt();
         demand.copyNumber = random.nextInt();
-        List<List<int[]>> paths = FindPaths.findPaths(orgNetwork.tailNWaMap, source, demand, 10000);
+        List<List<int[]>> paths = FindPaths.findPaths(orgNetwork.tailNWaMap, "A319", source, demand, 10000);
 
 
         File foutResult = new File("src/test/resources/" +File.separator
