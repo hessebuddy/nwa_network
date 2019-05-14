@@ -156,7 +156,7 @@ public class FindPaths {
     }
 
 
-    public static Map<Node, List<Node>> createGraphFromTailMap(Map<String, NWa> tailNWaMap, Node source, Node demand){
+    public static Map<Node, List<Node>> createGraphFromTailMap(NWa nWa, Node source, Node demand){
         Map<Node, List<Node>> graphMap = new HashMap<>();
         //We now need to create the connection arcs
         List<Node> nodeListAll = new ArrayList<>(); //store all the nodes
@@ -166,11 +166,8 @@ public class FindPaths {
         nodeListAll.add(demand);
 
         //First we add all the nodes in the new list and sort it
-        for(NWa nWa: tailNWaMap.values()) {
-            nodeListAll.addAll(nWa.getNodeList());
-            topNetworkArcContainerList.addAll(nWa.getTopNetworkArcContainerList());
-            break; // we just take one nwa to find all the paths
-        }
+        nodeListAll.addAll(nWa.getNodeList());
+        topNetworkArcContainerList.addAll(nWa.getTopNetworkArcContainerList());
         //We remove all the Dn and Sn nodes first
         for (int i = 0; i < nodeListAll.size(); i++) {
             Node node = nodeListAll.get(i);
@@ -207,9 +204,9 @@ public class FindPaths {
         return graphMap;
     }
 
-    public static List findPaths(Map<String, NWa> tailNWaMap, Node source, Node demand, int pathSizeLimit) {
+    public static List findPaths(Map<String, NWa> tailNWaMap, String tailUsed, Node source, Node demand, int pathSizeLimit) {
 
-        Map<Node, List<Node>> graph1 = createGraphFromTailMap(tailNWaMap, source, demand);
+        Map<Node, List<Node>> graph1 = createGraphFromTailMap(tailNWaMap.get(tailUsed), source, demand);
         //exit(0);
 
         Path itinerary = new Path(); //itinerary

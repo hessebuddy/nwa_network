@@ -112,7 +112,7 @@ public class RobustMainForAllScenarios {
                 System.out.print( s[0]+"-"+s[1] + " ");
                 String key = s[0] + "-" + s[1];
                 String tailUsed = network.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
-                NWa nwa = network.tailNWaMap.get(tailUsed);
+                NWa nwa = network.tailNWaMap.get(network.tailUsedForFindingPaths);
                 if (nwa == null) {
                     System.out.println(tailUsed + " is null " + key);
                 }
@@ -123,10 +123,17 @@ public class RobustMainForAllScenarios {
                         break;
                     }
                 }
+                TopNetworkArc resultArcOrg = null;
+                for (TopNetworkArc arc : network.arcs) {
+                    if (arc.isOriginal && arc.index == s[0]) {
+                        resultArcOrg = arc;
+                        break;
+                    }
+                }
                 if (resultArc != null) {
-                    bwRealized.write(resultArc.fleetType + " , "+ tailUsed + " , " + resultArc.origin.loc + " , " + resultArc.destination.loc + " , "
-                            + resultArc.arc1.orig_time + " , "
-                            + resultArc.arc1.dest_time + " , "
+                    bwRealized.write(resultArcOrg.airType + " , "+ resultArcOrg.tailNum + " , " + resultArcOrg.orig_ASQP + " , " + resultArcOrg.dest_ASQP+ " , "
+                            + resultArcOrg.orig_time + " , "
+                            + resultArcOrg.dest_time + " , "
                             + originalPassengers+ "\n");
                 }
             }

@@ -24,16 +24,13 @@ class ItineraryDetails {
         secondArc = second; //arc2
         int orgCopyNumFirst = 0;
         int orgCopyNumSecond = 0;
-        String tailNum = network.arcs.get(firstArc).tailNum;
-        List<TopNetworkArcContainer> topNetworkArcContainerList = network.tailNWaMap.get(tailNum).getTopNetworkArcContainerList();
+        List<TopNetworkArcContainer> topNetworkArcContainerList = network.tailNWaMap.get(network.tailUsedForFindingPaths).getTopNetworkArcContainerList();
         for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
             if (topNetworkArcContainer.arc1.originalArcNumber == firstArc && topNetworkArcContainer.arc1.isOriginal) {
                 orgCopyNumFirst = topNetworkArcContainer.copyNum;
             }
         }
         if(secondArc != -1) {
-            tailNum = network.arcs.get(secondArc).tailNum;
-            topNetworkArcContainerList = network.tailNWaMap.get(tailNum).getTopNetworkArcContainerList();
             for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
                 if (topNetworkArcContainer.arc1.originalArcNumber == secondArc && topNetworkArcContainer.arc1.isOriginal) {
                     orgCopyNumSecond = topNetworkArcContainer.copyNum;
@@ -69,6 +66,7 @@ public class NetworkForDisruptionForAllScenarios {
     Map<String,List<TopNetworkArc>> typeFlightMap; //map for flight legs : key is aircraft type and value is list of original arcs(flight legs)
     Map<String, SortedSet<String>> typeTailMap; // map for tail number: key is aircraft type and value is set of tail number
     Map<String, NWa> tailNWaMap; // key is tail number and values is NWa
+    String tailUsedForFindingPaths;
     Map<Integer, Integer> counterMap; //store counter for each flight leg
     Map<Integer, TopConnectionArc> reverseLookupForConnectionArc; //store connection arc reverse lookup
     Map<String, Set<String>> tailNumberCiMap; //map for tail Number and set of  different origin + destination + aircraft type
@@ -234,7 +232,7 @@ public class NetworkForDisruptionForAllScenarios {
 
 
                 int pathSizeLimit=Integer.parseInt(configMap.get("pathSizeLimit"));
-                List<List<int[]>> paths = FindPaths.findPaths(tailNWaMap, source, destination, pathSizeLimit);
+                List<List<int[]>> paths = FindPaths.findPaths(tailNWaMap,  tailUsedForFindingPaths, source, destination, pathSizeLimit);
                 //printPaths(paths);
                 logger.info("This is the size of paths for " + src + " dest " + dest + " "+ paths.size());
                 logger.info("OTHER FLAGS " + arc1Found + " second " + arc1Found + " "+ paths.size());
@@ -530,6 +528,7 @@ public class NetworkForDisruptionForAllScenarios {
                         counterMap,fileWriterForConnectionArcs, new ArrayList<TopNetworkArc>(dnInputMap.values()),
                         snFileLines, configMap, fleetNonAvailabilityMap, type, distanceMap, fleetCapacityMap);
                 tailNWaMap.put(tail, newNWa);
+                tailUsedForFindingPaths = tail;
             }
         }
 
@@ -717,7 +716,7 @@ public class NetworkForDisruptionForAllScenarios {
                 Integer a = distanceFleetMap.get(originDestinKey);
                 if (a == null) {
                     if (distance.equals("") || distance.equals("-1")) {
-                         distanceFleetMap.put(originDestinKey, 100); // jane hypothetical 100
+                        distanceFleetMap.put(originDestinKey, 100); // jane hypothetical 100
                     } else {
                         distanceFleetMap.put(originDestinKey, Integer.parseInt(distance));
                     }
