@@ -3,6 +3,7 @@ package edu.illinois.iesys.network_ex.component;
 import ilog.concert.IloException;
 import ilog.concert.IloLinearNumExpr;
 import ilog.concert.IloNumVar;
+import ilog.concert.IloSOS1;
 import ilog.cplex.IloCplex;
 import org.apache.log4j.Logger;
 
@@ -13,6 +14,65 @@ import java.nio.file.Paths;
 import java.util.*;
 
 public class OptimizationAllScenario {
+    static double EPS = 1.0e-4;
+
+    public static class SOSbranch extends IloCplex.BranchCallback {
+        IloSOS1[] _sos;
+
+        public SOSbranch(IloSOS1[] sos) {
+            _sos = sos;
+        }
+
+        public void main() throws IloException {
+            double bestx = EPS;
+            int    besti = -1;
+            int    bestj = -1;
+            int    num   = _sos.length;
+
+            IloNumVar[] var = null;
+            double[]    x   = null;
+
+            for (int i = 0; i < num; ++i) {
+                if ( getSOSFeasibility(_sos[i])
+                        .equals(IloCplex.IntegerFeasibilityStatus.Infeasible) ) {
+                    var = _sos[i].getNumVars();
+                    x = getValues(var);
+
+                    int n = var.length;
+                    for (int j = 0; j < n; ++j) {
+                        double inf = Math.abs(x[j] - Math.round(x[j]));
+                        if ( inf > bestx ) {
+                            bestx = inf;
+                            besti = i;
+                            bestj = j;
+                        }
+                    }
+                }
+            }
+
+            if ( besti >= 0 ) {
+                var = _sos[besti].getNumVars();
+                int n = var.length;
+
+                IloCplex.BranchDirection[] dir = new IloCplex.BranchDirection[n];
+                double[]                   val = new double[n];
+
+                for (int j = 0; j < n; ++j) {
+                    if ( j != bestj ) {
+                        dir[j] = IloCplex.BranchDirection.Down;
+                        val[j] = 0.0;
+                    } else {
+                        dir[j] = IloCplex.BranchDirection.Up;
+                        val[j] = 1.0;
+                    }
+                }
+                makeBranch(var, val, dir, getObjValue());
+                makeBranch(var[bestj], 0.0,
+                        IloCplex.BranchDirection.Down, getObjValue());
+            }
+        }
+    }
+
     private static Logger logger = Logger.getLogger(OptimizationAllScenario.class);
     public IloCplex cplex;
     public IloLinearNumExpr objectiveFunction;
@@ -136,6 +196,7 @@ public class OptimizationAllScenario {
         //cplex.setParam(IloCplex.IntParam.VarSel, 3);
         //cplex.setParam(IloCplex.BooleanParam.MemoryEmphasis, true);
         //cplex.setParam(IloCplex.Param.MIP.Strategy.File, 3);
+        cplex.setParam(IloCplex.IntParam.Threads, 8);
 
 
         //z_f binary variable
@@ -243,6 +304,10 @@ public class OptimizationAllScenario {
         for (int i = 0; i < f; i++) {
             IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
             int numCopies = network.counterMap.get(i);
+            double weights[] = new double[numCopies];
+            for (int j =0; j < numCopies; j++) {
+                weights[j] = j;
+            }
             for (int j = 0; j < numCopies; j++) {
                 if((start_time < network.arcs.get(i).origTimeOfOriginalArc)) {
                     sumOfxz.addTerm(1, x[i][j]);
@@ -253,6 +318,7 @@ public class OptimizationAllScenario {
             }
             sumOfxz.addTerm(1, z[i]);
             cplex.addEq(sumOfxz, 1);
+            cplex.addSOS1(x[i], weights);
         }
 
         ///Read from file and create lists: nodenumber list, connection arc list for each NWa
@@ -567,7 +633,19 @@ public class OptimizationAllScenario {
         cplex.addMinimize(objectiveFunction);
         long start = System.currentTimeMillis();
         //cplex.exportModel("lpex1.lp");
-        logger.info("Wrote the lp output file");
+        logger.info("Wrote the lp output file " + cplex.getNSOS1());
+
+        if ( cplex.getNSOS1() > 0 ) {
+            IloSOS1[] sos1 = new IloSOS1[cplex.getNSOS1()];
+            int i = 0;
+            for (Iterator sosit = cplex.SOS1iterator(); sosit.hasNext(); ++i) {
+                sos1[i] = (IloSOS1)sosit.next();
+            }
+            cplex.use(new SOSbranch(sos1));
+            System.out.println("using SOS branch callback for " +
+                    sos1.length + " SOS1s");
+        }
+
         boolean res = cplex.solve();
         long end = System.currentTimeMillis();
         logger.info("Total time taken for solve : " + (end - start) / (1000) + " secs");
