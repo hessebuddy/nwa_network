@@ -67,14 +67,15 @@ public class NWa {
      * @param tailNumber The tail number of the flight
      * @param originalArcs list of original arcs
      *
-     *  This constructor takes tail number, initial arc list, maximum shifting window and interval, CI map, Flight Plan map, Number of Copies map as arguments
+     *  This constructor takes tail number, initial index list, maximum shifting window and interval, CI map, Flight Plan map, Number of Copies map as arguments
      *  It contains functions to create NWa for each aircraft
      *  It will be called in Network1.java inside the loop over each tail number o tailNWa map
      */
     public NWa(String tailNumber, List<TopNetworkArc> originalArcs, Map<String, Integer> originSetMap, Map<String, SortedSet<Integer>> ciMap,
                Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs,
                List<TopNetworkArc> dnArcs, List<String> snFileLines, Map configMap, Map<String, Map<String,NavigableMap<Integer,Integer>>> nonAvailMap, String fleetType,
-               Map<String, Integer> distanceMap, Map<String, NavigableMap<Integer,Integer>> fleetCapacityMap) {
+               Map<String, Integer> distanceMap, Map<String, NavigableMap<Integer,Integer>> fleetCapacityMap,
+               Map<Integer, List<Integer>> mapOfListOfCopiesAcrossNWAs, Map<Integer, Map<String, Integer>> mapOfOriginalCopyMap) {
 
 
         for(TopNetworkArc networkArc : originalArcs) {
@@ -145,11 +146,24 @@ public class NWa {
         }
 
 
-        //counting the number of copies for each original arc and put it in the counterMap value field
+        //counting the number of copies for each original index and put it in the counterMap value field
         for(TopNetworkArcContainer arcContainer : topNetworkArcContainerList) {
             int copyNumberSofar = counterMap.get(arcContainer.arc1.index);
             arcContainer.copyNum = copyNumberSofar;
+            if (arcContainer.arc1.arrDelay == 0 && arcContainer.arc1.delay == 0) {
+                Map <String, Integer> originalCopyMap = mapOfOriginalCopyMap.get(arcContainer.arc1.index);
+                if (originalCopyMap == null){
+                    originalCopyMap = new HashMap<>();
+                }
+                originalCopyMap.put(tailNumber, copyNumberSofar);
+                mapOfOriginalCopyMap.put(arcContainer.arc1.index, originalCopyMap);
+            }
             counterMap.put(arcContainer.arc1.index, copyNumberSofar +1);
+            List<Integer> listOfCopies =  mapOfListOfCopiesAcrossNWAs.get(arcContainer.arc1.arcnumber);
+            if (listOfCopies == null) {
+                listOfCopies = new ArrayList<>();
+            }
+            listOfCopies.add(copyNumberSofar-1);
         }
 
         //populate nodes

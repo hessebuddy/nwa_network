@@ -245,7 +245,7 @@ public class FindPaths {
                     path.numOfArcs++;
                     arc[0] = nextNode.arcNumber;
                     arc[1] = nextNode.copyNumber;
-                    //arc = nextNode.arcNumber +"-" + nextNode.copyNumber; // Create the arc object to add
+                    //index = nextNode.arcNumber +"-" + nextNode.copyNumber; // Create the index object to add
                     path.arcList.add(arc);
                 }
                 path.nodeList.add(nextNode);

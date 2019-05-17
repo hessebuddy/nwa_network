@@ -14,6 +14,7 @@ import java.nio.file.Paths;
 import java.util.*;
 
 public class OptimizationAllScenario {
+
     static double EPS = 1.0e-4;
 
     public static class SOSbranch extends IloCplex.BranchCallback {
@@ -73,6 +74,7 @@ public class OptimizationAllScenario {
         }
     }
 
+
     private static Logger logger = Logger.getLogger(OptimizationAllScenario.class);
     public IloCplex cplex;
     public IloLinearNumExpr objectiveFunction;
@@ -116,7 +118,7 @@ public class OptimizationAllScenario {
             } else{
                 re_accomo_parameter = 800;
             }
-        } else { //if the path has only one arc
+        } else { //if the path has only one index
             if (itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc ) {
                 return 0;
             }else{
@@ -180,14 +182,15 @@ public class OptimizationAllScenario {
         cplex.setParam(IloCplex.IntParam.DPriInd, 2);
         /* IloCplex.Param.RootAlgorithm : 0 let CPLEX choose; default, 1   Primal simplex, 2  Dual simplex, 3 Network simplex, 4 Barrier, 5 Sifting,
         6 Concurrent (Dual, Barrier, and Primal in opportunistic parallel mode; Dual and Barrier in deterministic parallel mode)*/
-        //cplex.setParam(IloCplex.Param.RootAlgorithm, 0);
+        //cplex.setParam(IloCplex.IntParam.RootAlg, 3);
         //cplex.setParam(IloCplex.Param.MIP.Strategy.NodeSelect, 0);
         //cplex.setParam(IloCplex.Param.MIP.Strategy.Branch, 1);
         //cplex.setParam(IloCplex.Param.MIP.Strategy.File.NodeFileInd,3);
         //cplex.setParam(IloCplex.Param.MIPList.MIPCutList.Cliques, 2);
         //cplex.setParam(IloCplex.Param.MIPList.MIPCutList.Covers,2);
         //cplex.getNcuts(IloCplex.CutType.CliqueCover);
-        //cplex.setParam(IloCplex.BooleanParam.Threads, 1);
+        cplex.setParam(IloCplex.IntParam.Threads, 8);
+        //cplex.setParam(IloCplex.IntParam.RootAlg, 3);
         //cplex.setParam(IloCplex.BooleanParam.Parallel, -1);
         //cplex.setParam(IloCplex.IntParam.VarSel, 4); //Branch based on pseudo reduced costs
         //cplex.setParam(IloCplex.IntParam.MIPEmphasis,1);
@@ -196,8 +199,6 @@ public class OptimizationAllScenario {
         //cplex.setParam(IloCplex.IntParam.VarSel, 3);
         //cplex.setParam(IloCplex.BooleanParam.MemoryEmphasis, true);
         //cplex.setParam(IloCplex.Param.MIP.Strategy.File, 3);
-        cplex.setParam(IloCplex.IntParam.Threads, 8);
-
 
         //z_f binary variable
         z = new IloNumVar[f];
@@ -297,19 +298,27 @@ public class OptimizationAllScenario {
         FileReader fp = null;
         final int f = network.number_of_flightlegs; //# of flight legs
         int start_time = Integer.parseInt(configMap.get("start_time"));
-        int inter_time =Integer.parseInt(configMap.get("inter_time"));
+        int inter_time = Integer.parseInt(configMap.get("inter_time"));
 
         logger.info("Creating the first constraints");
         //1st constraint
+        double[][] starts = new double[f][];
+        int countFC = 0;
         for (int i = 0; i < f; i++) {
-            IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
             int numCopies = network.counterMap.get(i);
-            double weights[] = new double[numCopies];
-            for (int j =0; j < numCopies; j++) {
-                weights[j] = j;
-            }
+            countFC +=  numCopies;
+            double[] weights = new double[numCopies];
+            int[] priors = new int[numCopies];
+            starts[i] = new double[numCopies];
             for (int j = 0; j < numCopies; j++) {
-                if((start_time < network.arcs.get(i).origTimeOfOriginalArc)) {
+                weights[j] = j;
+                starts[i][j] = 0;
+                priors[j] = Integer.parseInt(configMap.get("end_time")) - network.arcs.get(i).orig_time;
+            }
+
+            IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
+            for (int j = 0; j < numCopies; j++) {
+                if ((start_time < network.arcs.get(i).origTimeOfOriginalArc)) {
                     sumOfxz.addTerm(1, x[i][j]);
                 }
                 if (getCapacity(network,i, j) == 0) {
@@ -319,9 +328,95 @@ public class OptimizationAllScenario {
             sumOfxz.addTerm(1, z[i]);
             cplex.addEq(sumOfxz, 1);
             cplex.addSOS1(x[i], weights);
+            cplex.setPriorities(x[i],priors);
+            //cplex.setParam(IloCplex.IntParam.Probe, 3);
+            //cplex.setParam(IloCplex.DoubleParam.ProbeTime, 600);
+            cplex.setParam(IloCplex.IntParam.RepairTries, 10000);
+            cplex.setParam(IloCplex.IntParam.MIPDisplay, 5);
+            //cplex.addMIPStart(x[i],starts, IloCplex.MIPStartEffort.SolveMIP);
         }
 
-        ///Read from file and create lists: nodenumber list, connection arc list for each NWa
+        if (configMap.get("useStart").equals("true")) {
+            try {
+                FileReader fp_it = new FileReader("allFleet" + File.separator + configMap.get("output_dir_name") +
+                        File.separator + "realizedSchedule" + File.separator + "x_ij_allFleet_"+
+                        configMap.get("start_time")+".txt");
+
+                BufferedReader br_it = new BufferedReader(fp_it);
+                String line;
+                line = br_it.readLine();
+                line = br_it.readLine();
+                line = br_it.readLine();
+                while ((line = br_it.readLine()) != null) {
+                    if (line.equals("---")) {
+                        break;
+                    }
+                    String splitValues[] = line.trim().split(" ");
+                    int index = Integer.parseInt(splitValues[0]);
+                    String cancelled = splitValues[4];
+                    if (!cancelled.equals("1.0")) {
+                        String tailUsed = splitValues[5];
+                        System.out.println("Adding here " + tailUsed + " " + index);
+                        int copyNum = network.mapOfOriginalCopies.get(index).get(tailUsed);
+                        starts[index][copyNum] = 1;
+                    }
+                }
+            } catch (IOException e) {
+
+            }
+
+            IloNumVar[] startVar = new IloNumVar[countFC];
+            double[] startVal = new double[countFC];
+            for (int i = 0, idx = 0; i < f; ++i) {
+                System.out.println("Adding starts");
+                int numCopies = network.counterMap.get(i);
+                for (int j = 0; j < numCopies; ++j) {
+                    startVar[idx] = x[i][j];
+                    startVal[idx] = starts[i][j];
+                    ++idx;
+                }
+            }
+            cplex.addMIPStart(startVar, startVal);
+        }
+
+/* Was an experiment not used anymore
+        NWa nWa = network.tailNWaMap.get(network.tailUsedForFindingPaths);
+        IntervalTree<IntervalImpl> tree = new IntervalTree<>();
+        //First we create the interval tree
+        for (TopNetworkArcContainer topNetworkArcContainer: nWa.getTopNetworkArcContainerList()) {
+            tree.insert(new IntervalImpl(topNetworkArcContainer.arc1.orig_time,
+                    topNetworkArcContainer.arc1.dest_time,
+                    topNetworkArcContainer.arc1.index, topNetworkArcContainer.arc1.arcnumber));
+        }
+
+        //Now we will go through the interval tree to create the constraints for overlapping intervals
+        for (TopNetworkArcContainer topNetworkArcContainer: nWa.getTopNetworkArcContainerList()) {
+            Integer listOfCopiesSize= network.mapOfListOfCopiesAcrossNWAs.size();
+            IloLinearNumExpr[] iloLinearNumExprs = new IloLinearNumExpr[listOfCopiesSize];
+            for (int i = 0; i < listOfCopiesSize; i ++) {
+                iloLinearNumExprs[i] = cplex.linearNumExpr();
+                iloLinearNumExprs[i].addTerm(
+                        1, x[topNetworkArcContainer.arc1.index]
+                                [network.mapOfListOfCopiesAcrossNWAs.get(topNetworkArcContainer.arc1.arcnumber).get(i)]);
+            }
+            Iterator<IntervalImpl> intervalIterator = tree.overlappers(new IntervalImpl(topNetworkArcContainer.arc1.orig_time,
+                    topNetworkArcContainer.arc1.dest_time,
+                    topNetworkArcContainer.arc1.index, topNetworkArcContainer.arc1.arcnumber));
+            while (intervalIterator.hasNext()) {
+                IntervalImpl interval = intervalIterator.next();
+                for (int i = 0; i < listOfCopiesSize; i++) {
+                    iloLinearNumExprs[i].addTerm(
+                            1, x[interval.index][network.mapOfListOfCopiesAcrossNWAs.get(interval.arcNum).get(i)]);
+                }
+            }
+            for (int i = 0; i < listOfCopiesSize; i++) {
+                cplex.addLe(iloLinearNumExprs[i],1);
+            }
+            System.out.println("done one");
+        } */
+
+
+        ///Read from file and create lists: nodenumber list, connection index list for each NWa
         try {
             fp = new FileReader("allFleet" + File.separator + configMap.get("output_dir_name")+
                     File.separator + "connectionArcs" +File.separator+"connection_arcs.txt");
@@ -367,10 +462,10 @@ public class OptimizationAllScenario {
                 Map nodeToOutgoingArcMap = nodeToOutgoingArc(connectionArcList);
                 for (Node node : nodesList) { //and going through for each node
                     IloLinearNumExpr sumOfyx = cplex.linearNumExpr();
-                    List<Integer> index1 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToOutgoingArcMap); // ground arc which this node is origin
+                    List<Integer> index1 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToOutgoingArcMap); // ground index which this node is origin
                     List<Integer> index2 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToIncomingArcMap); // node is destination
                     logger.trace(" index1 " + index1.size() + " index2 " + index2.size() + " node flag " + node.flagSn
-                            + " arc num " + node.arcNumber + " flight tail " + node.nodenum + " loc " + node.loc);
+                            + " index num " + node.arcNumber + " flight tail " + node.nodenum + " loc " + node.loc);
                     //if node is tail then add it to the rhs
                     //if node is head then add it to lhs
                     int index3 = node.arcNumber;
@@ -379,7 +474,7 @@ public class OptimizationAllScenario {
                     //if start node, only outgoing arcs - move all rhs into lhs except s^n
                     if (node.flagSn == 1) {
                         for (int index : index1) { //outgoing
-                            logger.trace("y[" + index + "] is connection arc sn");
+                            logger.trace("y[" + index + "] is connection index sn");
                             sumOfyx.addTerm(-1, y[index]);
                         }
                         //cplex.addEq(sumOfyx, -1); //comment this and added next two
@@ -388,7 +483,7 @@ public class OptimizationAllScenario {
                         cplex.addEq(sumOfyx, 0);
                     } else if (node.flagSn == 2) {
                         for (int index : index2) {
-                            logger.trace("y[" + index + "] is connection arc dn");
+                            logger.trace("y[" + index + "] is connection index dn");
                             sumOfyx.addTerm(1, y[index]);
                         }
                         //cplex.addEq(sumOfyx, 1); //comment this and added next two
@@ -422,11 +517,11 @@ public class OptimizationAllScenario {
                             }
                         }
                         for (int index : index1) { //outgoing
-                            logger.trace("y[" + index + "] is outgoing connection arc");
+                            logger.trace("y[" + index + "] is outgoing connection index");
                             sumOfyx.addTerm(-1, y[index]);
                         }
                         for (int index : index2) {
-                            logger.trace("y[" + index + "] is incoming connection arc");
+                            logger.trace("y[" + index + "] is incoming connection index");
                             sumOfyx.addTerm(1, y[index]);
                         }
                         sumOfyx.addTerm(-1, cplex.boolVar()); // we add a new bool variable
@@ -463,7 +558,7 @@ public class OptimizationAllScenario {
 
 
         //if (fileToDelete.delete()) {
-        //    logger.info("deleted connection arc file " + "connection_arcs.txt");
+        //    logger.info("deleted connection index file " + "connection_arcs.txt");
         //}
 
         File fdirToDelete = new File("allFleet"+ File.separator + configMap.get("output_dir_name")+
@@ -645,7 +740,6 @@ public class OptimizationAllScenario {
             System.out.println("using SOS branch callback for " +
                     sos1.length + " SOS1s");
         }
-
         boolean res = cplex.solve();
         long end = System.currentTimeMillis();
         logger.info("Total time taken for solve : " + (end - start) / (1000) + " secs");
@@ -782,7 +876,7 @@ public class OptimizationAllScenario {
                             if (CI != 30) {
                                 sum_ci_changed = sum_ci_changed + 1;
                             }
-                            bw2.write((resultArc.arc1.originalArcNumber + 1) + " "
+                            bw2.write((resultArc.arc1.index + 1) + " " + (resultArc.arc1.originalArcNumber + 1) + " "
                                     + resultArc.arc1.tailNum + " solved using " + tailUsed + "  " + "dep delay:  " + resultDelay + "  " + "arr delay:  " + resultarrDelay + "  " + "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " + swapHappened + " " + "haul type: " + resultArc.arc1.haulType);
                             if ((start_time < resultArc.arc1.origTimeOfOriginalArc) && resultArc.arc1.origTimeOfOriginalArc <= (inter_time)) {
                                 bwResult.write((resultArc.arc1.originalArcNumber + 1) + "," + resultArc.arc1.orig_ASQP + "," + resultArc.arc1.dest_ASQP + "," +
@@ -798,7 +892,7 @@ public class OptimizationAllScenario {
                     bw2.write("\n");
                     sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay* delayParameter +sum_swap* swapParameter;
                 } else if(flagCurrent) {
-                    bw2.write((network.arcs.get(forIter).arcnumber + 1) + " " + network.arcs.get(forIter).tailNum + "  " + "cancelled: " + cplex.getValue(z[forIter]));
+                    bw2.write((network.arcs.get(forIter).index) + " " + (network.arcs.get(forIter).arcnumber + 1) + " " + network.arcs.get(forIter).tailNum + " " + "cancelled: " + cplex.getValue(z[forIter]));
                     bw2.write("\n");
                     total_cancel = total_cancel + 1;
                     total_cost_cancel = costCancel[forIter]*total_cancel;
@@ -866,7 +960,7 @@ public class OptimizationAllScenario {
     }
 
     /**
-     * This function will take in a map and an arc and tailNumber used and check if the arc tail number is already in the map
+     * This function will take in a map and an index and tailNumber used and check if the index tail number is already in the map
      * if it is there then it will update it else it will not do anything
      */
     public static void populateMapForSn(Map<String, List<String>> map, TopNetworkArc arc, String tailNumber) {
@@ -888,7 +982,7 @@ public class OptimizationAllScenario {
 
     /**
      * This function creates a map with key as the node number and value as the list of
-     * connection arc's arc number which are incoming to this node
+     * connection index's index number which are incoming to this node
      *
      * @param connectionArcList
      * @return
@@ -910,7 +1004,7 @@ public class OptimizationAllScenario {
 
     /**
      * This function creates a map with key as the node number and value as the list of
-     * connection arc's arc number which are outgoing from this node
+     * connection index's index number which are outgoing from this node
      *
      * @param connectionArcList
      * @return

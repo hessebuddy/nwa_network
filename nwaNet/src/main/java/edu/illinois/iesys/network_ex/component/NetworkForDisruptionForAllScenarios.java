@@ -16,7 +16,7 @@ class ItineraryDetails {
     int secondArc;
     int numberOfPassengersInOriginalIt;
     int originalIndex;
-    List<List<int[]>> paths; // (1) int[]: original arc number , copy number; (2) List of (1) means a itinerary;
+    List<List<int[]>> paths; // (1) int[]: original index number , copy number; (2) List of (1) means a itinerary;
     // (3) List of (2) means all possible such (2)
 
     public ItineraryDetails(int first, int second, int numP, List<List<int[]>> pathsInput, NetworkForDisruptionForAllScenarios network) {
@@ -68,17 +68,17 @@ public class NetworkForDisruptionForAllScenarios {
     Map<String, NWa> tailNWaMap; // key is tail number and values is NWa
     String tailUsedForFindingPaths;
     Map<Integer, Integer> counterMap; //store counter for each flight leg
-    Map<Integer, TopConnectionArc> reverseLookupForConnectionArc; //store connection arc reverse lookup
+    Map<Integer, TopConnectionArc> reverseLookupForConnectionArc; //store connection index reverse lookup
     Map<String, Set<String>> tailNumberCiMap; //map for tail Number and set of  different origin + destination + aircraft type
-    Map<String, String> reverseLookUpForTailNumber; //map to get tail number from arc number and copy number
+    Map<String, String> reverseLookUpForTailNumber; //map to get tail number from index number and copy number
     Map<String, Integer> turnTimeMap; //map to get turn time for each fleet type
-    Map<Integer, Integer> indexForArcNumMap; //map between index and original arc number
+    Map<Integer, Integer> indexForArcNumMap; //map between index and original index number
     Map<String, String> configMap;
     Map<String, TopNetworkArc> dnInputMap;
     List<String> snFileLines;
     Map<String, Integer> flightLegOriginsMap;
     Map<Integer, ItineraryDetails> itineraryDetailsMap = new HashMap<>(); // stores ItineraryDetails for each original itinerary p
-    //thetaDetailsMap the key is arc number and values is a map . the internal map has key itinerary number and value the position in path
+    //thetaDetailsMap the key is index number and values is a map . the internal map has key itinerary number and value the position in path
     Map<Integer, Map<Integer, List<Integer>>> thetaDetailsMap = new HashMap<>(); //hashmap for storing theta
     Map<String, Map<String,NavigableMap<Integer,Integer>>> fleetNonAvailabilityMap;
     Map<String, NavigableMap<Integer,Integer>> fleetCapacityMap;
@@ -88,8 +88,12 @@ public class NetworkForDisruptionForAllScenarios {
     // going to get realized 1 means incomplete 2 means complete
     Map<Integer, String> itineraryToBeRealized; // stores the itinearies that are going to get realized
     Map<Integer, String> itineraryToBeSkipped;
+    Map<Integer, List<Integer>> mapOfListOfCopiesAcrossNWAs;
+    Map<Integer, Map<String, Integer>> mapOfOriginalCopies;
 
     public NetworkForDisruptionForAllScenarios(Map<String, String> config, int maxHolding, int intervalHolding) {
+        mapOfListOfCopiesAcrossNWAs = new HashMap<>();
+        mapOfOriginalCopies = new HashMap<>();
         itineraryNumberMapping = new HashMap<>();
         itineraryToBeRealizedCount = new HashMap<>();
         itineraryToBeRealized = new HashMap<>();
@@ -242,6 +246,7 @@ public class NetworkForDisruptionForAllScenarios {
                     continue;
                 }
                 itineraryNumberMapping.put(itineraryNumberUsed, itiNumReal);
+                System.out.println("This is the real it number " + itiNumReal);
                 itineraryDetailsMap.put(itineraryNumberUsed,
                         new ItineraryDetails(arc1, arc2,Integer.parseInt(numPassgr), paths, this));
                 itineraryToBeRealized.put(itiNumReal, line);
@@ -312,7 +317,7 @@ public class NetworkForDisruptionForAllScenarios {
             Files.createDirectories(pathC);
         }
 
-        System.out.println("Creating connection arc file " + "allFleet"+ File.separator + configMap.get("output_dir_name") +
+        System.out.println("Creating connection index file " + "allFleet"+ File.separator + configMap.get("output_dir_name") +
                 File.separator + "connectionArcs" +File.separator+"connection_arcs.txt");
         fileWriterForConnectionArcs = new FileWriter( "allFleet"+ File.separator + configMap.get("output_dir_name") +
                 File.separator + "connectionArcs" +File.separator+"connection_arcs.txt");
@@ -455,7 +460,7 @@ public class NetworkForDisruptionForAllScenarios {
                 if ((Integer.parseInt(configMap.get("start_time"))< f_leg.dept_t) && (f_leg.dept_t<= Integer.parseInt(configMap.get("end_time"))) ) {
                     boolean created = NetworkUtils.copyFlightLeg(f_leg, tempArc, fpMap, number_of_flightlegs);
                     indexForArcNumMap.put(tempArc.arcnumber, number_of_flightlegs);
-                    number_of_flightlegs++; // increase the flight leg count that will increment the index of the arc
+                    number_of_flightlegs++; // increase the flight leg count that will increment the index of the index
                     arcs.add(tempArc); //add to the list
                     // get the dn map
                     NetworkUtils.populateMapForDnInput(dnInputMap, tempArc);
@@ -526,9 +531,12 @@ public class NetworkForDisruptionForAllScenarios {
             for(String tail:tailSet) {
                 NWa newNWa = new NWa(tail, orginalArcsAllFleetTypes , flightLegOriginsMap, ciMap, fpMap,
                         counterMap,fileWriterForConnectionArcs, new ArrayList<TopNetworkArc>(dnInputMap.values()),
-                        snFileLines, configMap, fleetNonAvailabilityMap, type, distanceMap, fleetCapacityMap);
+                        snFileLines, configMap, fleetNonAvailabilityMap, type,
+                        distanceMap, fleetCapacityMap, mapOfListOfCopiesAcrossNWAs, mapOfOriginalCopies);
                 tailNWaMap.put(tail, newNWa);
-                tailUsedForFindingPaths = tail;
+                if (tailUsedForFindingPaths == null) {
+                    tailUsedForFindingPaths = tail;
+                }
             }
         }
 
@@ -564,7 +572,7 @@ public class NetworkForDisruptionForAllScenarios {
                 String keyForReverseLookUp =  arcNumber.toString() + "-" + copyNumber.toString();
                 String valueForReverseLookUp = nwa.getTailNumber();
                 reverseLookUpForTailNumber.put(keyForReverseLookUp,valueForReverseLookUp);
-                //this is storing the arc's copy belongs to which tail number's nwa
+                //this is storing the index's copy belongs to which tail number's nwa
             }
 
         }
