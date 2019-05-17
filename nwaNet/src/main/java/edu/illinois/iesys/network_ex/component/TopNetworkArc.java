@@ -11,7 +11,7 @@ public class TopNetworkArc   {
     int day;
     int orig_time;          //original departure time + actual delay
     int dest_time;
-    int flight_arc;          //0/1 variable indicating if it is a flight index
+    int flight_arc;          //0/1 variable indicating if it is a flight arc
     int count;          //number of times arcs crosses the count line
     int distance;   //travel distance in mile
     int numberOfCopies; // keep track of number of copies created
