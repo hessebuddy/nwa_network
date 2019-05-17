@@ -376,7 +376,7 @@ public class OptimizationAllScenario {
                     ++idx;
                 }
             }
-            cplex.addMIPStart(startVar, startVal);
+            cplex.addMIPStart(startVar, startVal, IloCplex.MIPStartEffort.SolveMIP);
         }
 
 /* Was an experiment not used anymore
