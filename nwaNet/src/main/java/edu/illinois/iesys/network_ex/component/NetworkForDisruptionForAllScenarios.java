@@ -72,7 +72,7 @@ public class NetworkForDisruptionForAllScenarios {
     Map<String, Set<String>> tailNumberCiMap; //map for tail Number and set of  different origin + destination + aircraft type
     Map<String, String> reverseLookUpForTailNumber; //map to get tail number from arc number and copy number
     Map<String, Integer> turnTimeMap; //map to get turn time for each fleet type
-    Map<Integer, Integer> indexForArcNumMap; //map between arc and original arc number
+    Map<Integer, Integer> indexForArcNumMap; //map between index and original arc number
     Map<String, String> configMap;
     Map<String, TopNetworkArc> dnInputMap;
     List<String> snFileLines;
@@ -339,7 +339,7 @@ public class NetworkForDisruptionForAllScenarios {
                 String[] parts = temp[0].split("_"); //the first column contains string split by '_'
 
                 String ciKey = parts[0] + parts[1] + parts[2]; //origin + destination + fleet type
-                String fpKey = parts[0] + parts[1] + parts[2] + "CI"+parts[3]; //origin + destination + fleet type + cost arc
+                String fpKey = parts[0] + parts[1] + parts[2] + "CI"+parts[3]; //origin + destination + fleet type + cost index
                 Integer ciVal = Integer.parseInt(temp[1]);
 
                 Integer fuelBurn = Integer.parseInt(temp[13]); //fuel burn
