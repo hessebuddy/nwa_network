@@ -118,7 +118,7 @@ public class OptimizationAllScenario {
             } else{
                 re_accomo_parameter = 800;
             }
-        } else { //if the path has only one index
+        } else { //if the path has only one arc
             if (itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc ) {
                 return 0;
             }else{
@@ -416,7 +416,7 @@ public class OptimizationAllScenario {
         } */
 
 
-        ///Read from file and create lists: nodenumber list, connection index list for each NWa
+        ///Read from file and create lists: nodenumber list, connection arc list for each NWa
         try {
             fp = new FileReader("allFleet" + File.separator + configMap.get("output_dir_name")+
                     File.separator + "connectionArcs" +File.separator+"connection_arcs.txt");
@@ -462,10 +462,10 @@ public class OptimizationAllScenario {
                 Map nodeToOutgoingArcMap = nodeToOutgoingArc(connectionArcList);
                 for (Node node : nodesList) { //and going through for each node
                     IloLinearNumExpr sumOfyx = cplex.linearNumExpr();
-                    List<Integer> index1 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToOutgoingArcMap); // ground index which this node is origin
+                    List<Integer> index1 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToOutgoingArcMap); // ground arc which this node is origin
                     List<Integer> index2 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToIncomingArcMap); // node is destination
-                    logger.trace(" index1 " + index1.size() + " index2 " + index2.size() + " node flag " + node.flagSn
-                            + " index num " + node.arcNumber + " flight tail " + node.nodenum + " loc " + node.loc);
+                    logger.trace(" arc1 " + index1.size() + " arc2 " + index2.size() + " node flag " + node.flagSn
+                            + " arc num " + node.arcNumber + " flight tail " + node.nodenum + " loc " + node.loc);
                     //if node is tail then add it to the rhs
                     //if node is head then add it to lhs
                     int index3 = node.arcNumber;
@@ -474,7 +474,7 @@ public class OptimizationAllScenario {
                     //if start node, only outgoing arcs - move all rhs into lhs except s^n
                     if (node.flagSn == 1) {
                         for (int index : index1) { //outgoing
-                            logger.trace("y[" + index + "] is connection index sn");
+                            logger.trace("y[" + index + "] is connection arc sn");
                             sumOfyx.addTerm(-1, y[index]);
                         }
                         //cplex.addEq(sumOfyx, -1); //comment this and added next two
@@ -483,7 +483,7 @@ public class OptimizationAllScenario {
                         cplex.addEq(sumOfyx, 0);
                     } else if (node.flagSn == 2) {
                         for (int index : index2) {
-                            logger.trace("y[" + index + "] is connection index dn");
+                            logger.trace("y[" + index + "] is connection arc dn");
                             sumOfyx.addTerm(1, y[index]);
                         }
                         //cplex.addEq(sumOfyx, 1); //comment this and added next two
@@ -517,11 +517,11 @@ public class OptimizationAllScenario {
                             }
                         }
                         for (int index : index1) { //outgoing
-                            logger.trace("y[" + index + "] is outgoing connection index");
+                            logger.trace("y[" + index + "] is outgoing connection arc");
                             sumOfyx.addTerm(-1, y[index]);
                         }
                         for (int index : index2) {
-                            logger.trace("y[" + index + "] is incoming connection index");
+                            logger.trace("y[" + index + "] is incoming connection arc");
                             sumOfyx.addTerm(1, y[index]);
                         }
                         sumOfyx.addTerm(-1, cplex.boolVar()); // we add a new bool variable
@@ -558,7 +558,7 @@ public class OptimizationAllScenario {
 
 
         //if (fileToDelete.delete()) {
-        //    logger.info("deleted connection index file " + "connection_arcs.txt");
+        //    logger.info("deleted connection arc file " + "connection_arcs.txt");
         //}
 
         File fdirToDelete = new File("allFleet"+ File.separator + configMap.get("output_dir_name")+
@@ -960,7 +960,7 @@ public class OptimizationAllScenario {
     }
 
     /**
-     * This function will take in a map and an index and tailNumber used and check if the index tail number is already in the map
+     * This function will take in a map and an arc and tailNumber used and check if the arc tail number is already in the map
      * if it is there then it will update it else it will not do anything
      */
     public static void populateMapForSn(Map<String, List<String>> map, TopNetworkArc arc, String tailNumber) {
@@ -982,7 +982,7 @@ public class OptimizationAllScenario {
 
     /**
      * This function creates a map with key as the node number and value as the list of
-     * connection index's index number which are incoming to this node
+     * connection arc's index number which are incoming to this node
      *
      * @param connectionArcList
      * @return
@@ -1004,7 +1004,7 @@ public class OptimizationAllScenario {
 
     /**
      * This function creates a map with key as the node number and value as the list of
-     * connection index's index number which are outgoing from this node
+     * connection arc's index number which are outgoing from this node
      *
      * @param connectionArcList
      * @return
