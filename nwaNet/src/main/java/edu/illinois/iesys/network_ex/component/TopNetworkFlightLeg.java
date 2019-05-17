@@ -17,8 +17,8 @@ public class TopNetworkFlightLeg {
     String aircraft; //type of aircraft - added to incorporate aircraft info
     String tail_num; //tail number of each flight leg
 
-    int isOriginOfTimeNet;//will be one if this index is originating  for that fight tail number, otherwise 0
-    int isDestinationOfTImeNet; // will be one if this index is destinating for the flight tail number, otherwise 0
+    int isOriginOfTimeNet;//will be one if this arc is originating  for that fight tail number, otherwise 0
+    int isDestinationOfTImeNet; // will be one if this arc is destinating for the flight tail number, otherwise 0
     double flightTime; //minutes
     double delay1; //minutes
 

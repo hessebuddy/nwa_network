@@ -67,7 +67,7 @@ public class NWa {
      * @param tailNumber The tail number of the flight
      * @param originalArcs list of original arcs
      *
-     *  This constructor takes tail number, initial index list, maximum shifting window and interval, CI map, Flight Plan map, Number of Copies map as arguments
+     *  This constructor takes tail number, initial arc list, maximum shifting window and interval, CI map, Flight Plan map, Number of Copies map as arguments
      *  It contains functions to create NWa for each aircraft
      *  It will be called in Network1.java inside the loop over each tail number o tailNWa map
      */
@@ -146,7 +146,7 @@ public class NWa {
         }
 
 
-        //counting the number of copies for each original index and put it in the counterMap value field
+        //counting the number of copies for each original arc and put it in the counterMap value field
         for(TopNetworkArcContainer arcContainer : topNetworkArcContainerList) {
             int copyNumberSofar = counterMap.get(arcContainer.arc1.index);
             arcContainer.copyNum = copyNumberSofar;
@@ -163,7 +163,7 @@ public class NWa {
             if (listOfCopies == null) {
                 listOfCopies = new ArrayList<>();
             }
-            listOfCopies.add(copyNumberSofar-1);
+            listOfCopies.add(copyNumberSofar - 1);
         }
 
         //populate nodes

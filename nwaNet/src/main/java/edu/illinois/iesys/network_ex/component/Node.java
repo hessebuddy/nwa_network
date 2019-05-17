@@ -9,7 +9,7 @@ public class Node implements Comparator<Node>, Comparable<Node>{
     String loc;          //The location of the node
     int flight_tail;      //is 1 if it is the tail of a flight node
     int arcNumber; // arcs that this node belongs to - added for cplex coding 5/20, 2015
-    int copyNumber; // copy of index that this node belongs to - added for cplex coding 5/20, 2015
+    int copyNumber; // copy of arc that this node belongs to - added for cplex coding 5/20, 2015
     String aircraftTypeNode; //aircraft type - added to incorporate aircraft info
     String tailNumber; //tail number of each flight leg
     int flagSn; // if supply node 1, demand node 2, intermediate node 3
