@@ -33,6 +33,13 @@ public class RobustMainForAllScenarios {
                 config.put("start_time", args[1]);
                 config.put("inter_time", args[2]);
                 config.put("end_time", args[3]);
+                if (args.length == 6) {
+                    config.put("max_holdingTime", args[4]);
+                    config.put("useStart", args[5]); // add true or false
+                } else {
+                    System.out.println("No value for use start setting to false");
+                    config.put("useStart", "false");
+                }
 
                 int max_holding = Integer.parseInt(config.get("max_holdingTime"));
                 int intv_holding = Integer.parseInt(config.get("holding_interval"));
