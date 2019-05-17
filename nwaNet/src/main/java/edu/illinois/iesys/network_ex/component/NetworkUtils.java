@@ -11,8 +11,8 @@ public class NetworkUtils {
     private static Logger logger = Logger.getLogger(NetworkUtils.class);
 
     /*
-     * This function takes in source Flight leg as first parameter and index as
-     * second parameter and creates the index from the flight leg
+     * This function takes in source Flight leg as first parameter and arc as
+     * second parameter and creates the arc from the flight leg
      */
 
     public static boolean copyFlightLeg(TopNetworkFlightLeg F1, TopNetworkArc arc, Map<String, List<Integer>> fpMap, int index) {
@@ -61,7 +61,7 @@ public class NetworkUtils {
         arc.isOriginOfNWA = F1.isOriginOfTimeNet;
         String fpKey = arc.orig_ASQP.trim() + arc.dest_ASQP.trim() + arc.airType.trim() + "CI"+arc.CI;
         List<Integer> fpVal = fpMap.get(fpKey);
-        arc.delay = (int) F1.delay1;  //if we put index.delay = 0; then only departure holding will be counted as delay cost, not the initial delay
+        arc.delay = (int) F1.delay1;  //if we put arc.delay = 0; then only departure holding will be counted as delay cost, not the initial delay
         if (fpVal == null) {
             arc.fuelBurn = 0;
             return false;
@@ -74,7 +74,7 @@ public class NetworkUtils {
 
 
     /* This part has been modified from last version of code capturing change of block time
-     * For each interval within the max window, it will create copy of index.
+     * For each interval within the max window, it will create copy of arc.
      * bInterval is the interval for expanding or shrinking block times
      * positive values means increasing block time
      * negative is reducing
@@ -89,8 +89,8 @@ public class NetworkUtils {
             String ciKey = topNetworkArc.orig_ASQP.trim() + topNetworkArc.dest_ASQP.trim() + topNetworkArc.airType.trim();
             Set<Integer> ciSet = ciMap.get(ciKey);
 
-            //This for loop is added to create index copy for block intervals from the zero shifting of interval
-            //twisting the first index copy (original)
+            //This for loop is added to create arc copy for block intervals from the zero shifting of interval
+            //twisting the first arc copy (original)
 
             if(ciSet != null) {
                 for (Integer ci : ciSet) {
@@ -169,10 +169,10 @@ public class NetworkUtils {
 
 
     /*
-     * This function create index copy from original index. The changes from
-     * original index would be made in orig_time, dest_time, and day by 5, 10, 15
+     * This function create arc copy from original arc. The changes from
+     * original arc would be made in orig_time, dest_time, and day by 5, 10, 15
      * minutes etc. It returns copyArc.
-     * last position index is the last position of arclist -NEW CHANGE: March/26/2015
+     * last position arc is the last position of arclist -NEW CHANGE: March/26/2015
      */
     //NEW CHANGE: March/26/2015: add parameter - lastPositionArc
     static TopNetworkArc createArcCopy(TopNetworkArc originalArc, int timeInMinutes, int blockChangeMin, int lastPositionArc, int ci, int fuelBurn) {
@@ -207,7 +207,7 @@ public class NetworkUtils {
     }
     //NEW CHANGE: March/26/2015
     /*
-     * Rewritten populateNodes function that add nodes in nodeArray, which are end nodes of each index in arcArrayList
+     * Rewritten populateNodes function that add nodes in nodeArray, which are end nodes of each arc in arcArrayList
      */
     //public static void populateNodes(edu.illinois.iesys.network_ex.component.Node[] nodeArray, List <edu.illinois.iesys.network_ex.component.TopNetworkArc> arcArray){
 
@@ -223,8 +223,8 @@ public class NetworkUtils {
 
             origin.flight_tail = 1; // origin is a tail node
             origin.nodenum = t.orig_top_number;
-            origin.aircraftTypeNode = t.airType; // getting aircraft type of index to node
-            origin.tailNumber = t.tailNum; // getting the tail number of index to node
+            origin.aircraftTypeNode = t.airType; // getting aircraft type of arc to node
+            origin.tailNumber = t.tailNum; // getting the tail number of arc to node
             origin.flagSn = 3; // it's not a supply nor demand node
             nodeList.add(origin);
             arcContainers.get(i).setOrigin(origin);
@@ -236,8 +236,8 @@ public class NetworkUtils {
 
             destination.flight_tail = 0; // destination is a head node
             destination.nodenum = t.dest_top_number;
-            destination.aircraftTypeNode = t.airType; // getting aircraft type of index to node
-            destination.tailNumber = t.tailNum; // getting the tail number of index to node
+            destination.aircraftTypeNode = t.airType; // getting aircraft type of arc to node
+            destination.tailNumber = t.tailNum; // getting the tail number of arc to node
             destination.flagSn = 3; // it's not a supply nor demand node
             nodeList.add(destination);
             arcContainers.get(i).setDestination(destination);
@@ -313,7 +313,7 @@ public class NetworkUtils {
                 {
                     Node nodeDest = nodesList.get(j);
                     if ((nodeDest.flight_tail == 1) && (nodeDest.loc.equals(nodeOrigin.loc))) {
-                        int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList, nodesList); //should return new index number, updated (5/20/2015)
+                        int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList, nodesList); //should return new arc number, updated (5/20/2015)
                         //nodesList.get(i).outdegree++; // Update the outdegree of the node
 //                            nodesList.get(i).outadjlist[nodesList.get(i).outdegree - 1] = arcNumberOfNewArcCreated;// Creating adjacency list
                     }
@@ -333,7 +333,7 @@ public class NetworkUtils {
             {
                 Node nodeDest = nodesList.get(j);
                 if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
-                    int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList, nodeOrigin, nodeDest); //should return new index number, updated (5/20/2015)
+                    int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList, nodeOrigin, nodeDest); //should return new arc number, updated (5/20/2015)
                     break;
                 }
             }
@@ -343,14 +343,14 @@ public class NetworkUtils {
     }
 
     /**
-     * This function reads origin node, destination node, and create index between these two nodes
+     * This function reads origin node, destination node, and create arc between these two nodes
      * @param origin The origin node
      * @param dest The destination node
      * @param arcList the list of groundArcs
      * @return
      */
     public static int createConnectionArcNew(int origin, int dest, List<TopConnectionArc> arcList, Node org, Node dst) {
-        //System.out.println("creating connection index betwtween " + origin + " " + dest + " " + nodesList.get(origin).flagSn + " " + nodesList.get(dest).flagSn);
+        //System.out.println("creating connection arc betwtween " + origin + " " + dest + " " + nodesList.get(origin).flagSn + " " + nodesList.get(dest).flagSn);
         TopConnectionArc tempArc = new TopConnectionArc();
         tempArc.arcnumber = arcList.size() + 1;
         tempArc.dest_top_number = dest; // node position in the top sorted list
@@ -361,7 +361,7 @@ public class NetworkUtils {
         return tempArc.arcnumber;
     }
 
-    //This function returns the ground index number of which this node is org or destination depending on type parameter
+    //This function returns the ground arc number of which this node is org or destination depending on type parameter
     //updated (5/20/2015)
     public static List<Integer> getConnectionArcIndexNew(Node n, List<TopConnectionArc> listArcs, String orgOrDest){
         String loc = n.loc;
@@ -380,7 +380,7 @@ public class NetworkUtils {
     }
 
 
-    //This function returns the ground index number of which this node is org or destination depending on type parameter
+    //This function returns the ground arc number of which this node is org or destination depending on type parameter
     //updated (5/20/2015)
     public static List<Integer> getConnectionArcIndexFromMap(Node n, Map<Integer, List<Integer>> lookupMap){
         List result = lookupMap.get(n.nodenum);
@@ -555,7 +555,7 @@ public class NetworkUtils {
 
 
     /**
-     * This function will take in a map and an index and check if the index tail number is already in the map
+     * This function will take in a map and an arc and check if the arc tail number is already in the map
      * if it is there then it will update it else it will add a new entry.
      */
     public static void populateMapForDnInput(Map<String, TopNetworkArc> arcMap, TopNetworkArc arc) {
