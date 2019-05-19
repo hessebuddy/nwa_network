@@ -16,12 +16,14 @@ class ItineraryDetails {
     int secondArc;
     int numberOfPassengersInOriginalIt;
     int originalIndex;
+    int orgNumInFile;
     List<List<int[]>> paths; // (1) int[]: original arc number , copy number; (2) List of (1) means a itinerary;
     // (3) List of (2) means all possible such (2)
 
-    public ItineraryDetails(int first, int second, int numP, List<List<int[]>> pathsInput, NetworkForDisruptionForAllScenarios network) {
+    public ItineraryDetails(int orgItNumInFile, int first, int second, int numP, List<List<int[]>> pathsInput, NetworkForDisruptionForAllScenarios network) {
         firstArc = first; //arc1
         secondArc = second; //arc2
+        orgNumInFile = orgItNumInFile; // the original it number in input file
         int orgCopyNumFirst = 0;
         int orgCopyNumSecond = 0;
         List<TopNetworkArcContainer> topNetworkArcContainerList = network.tailNWaMap.get(network.tailUsedForFindingPaths).getTopNetworkArcContainerList();
@@ -248,7 +250,7 @@ public class NetworkForDisruptionForAllScenarios {
                 itineraryNumberMapping.put(itineraryNumberUsed, itiNumReal);
                 System.out.println("This is the real it number " + itiNumReal);
                 itineraryDetailsMap.put(itineraryNumberUsed,
-                        new ItineraryDetails(arc1, arc2,Integer.parseInt(numPassgr), paths, this));
+                        new ItineraryDetails(itiNumReal, arc1, arc2,Integer.parseInt(numPassgr), paths, this));
                 itineraryToBeRealized.put(itiNumReal, line);
 
                 for (int i = 0; i < paths.size(); i++) {
