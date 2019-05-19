@@ -179,10 +179,10 @@ public class OptimizationAllScenario {
         //cplex.setParam(IloCplex.Param.MIP.Display, 4); //Decides what CPLEX reports to the screen
         //cplex.setParam(IloCplex.Param.TimeLimit, 600); //  seconds
 //        cplex.setParam(IloCplex.Param.NodeAlgorithm,1);
-        cplex.setParam(IloCplex.IntParam.DPriInd, 2);
+        //cplex.setParam(IloCplex.IntParam.DPriInd, 2);
         /* IloCplex.Param.RootAlgorithm : 0 let CPLEX choose; default, 1   Primal simplex, 2  Dual simplex, 3 Network simplex, 4 Barrier, 5 Sifting,
         6 Concurrent (Dual, Barrier, and Primal in opportunistic parallel mode; Dual and Barrier in deterministic parallel mode)*/
-        //cplex.setParam(IloCplex.IntParam.RootAlg, 3);
+        //cplex.setParam(IloCplex.IntParam.RootAlg, 4);
         //cplex.setParam(IloCplex.Param.MIP.Strategy.NodeSelect, 0);
         //cplex.setParam(IloCplex.Param.MIP.Strategy.Branch, 1);
         //cplex.setParam(IloCplex.Param.MIP.Strategy.File.NodeFileInd,3);
@@ -328,7 +328,7 @@ public class OptimizationAllScenario {
             sumOfxz.addTerm(1, z[i]);
             cplex.addEq(sumOfxz, 1);
             cplex.addSOS1(x[i], weights);
-            cplex.setPriorities(x[i],priors);
+            //cplex.setPriorities(x[i],priors);
             //cplex.setParam(IloCplex.IntParam.Probe, 3);
             //cplex.setParam(IloCplex.DoubleParam.ProbeTime, 600);
             cplex.setParam(IloCplex.IntParam.RepairTries, 10000);
@@ -336,51 +336,7 @@ public class OptimizationAllScenario {
             //cplex.addMIPStart(x[i],starts, IloCplex.MIPStartEffort.SolveMIP);
         }
 
-        if (configMap.get("useStart").equals("true")) {
-            try {
-                FileReader fp_it = new FileReader("allFleet" + File.separator + configMap.get("output_dir_name") +
-                        File.separator + "realizedSchedule" + File.separator + "x_ij_allFleet_"+
-                        configMap.get("start_time")+".txt");
-
-                BufferedReader br_it = new BufferedReader(fp_it);
-                String line;
-                line = br_it.readLine();
-                line = br_it.readLine();
-                line = br_it.readLine();
-                while ((line = br_it.readLine()) != null) {
-                    if (line.equals("---")) {
-                        break;
-                    }
-                    String splitValues[] = line.trim().split(" ");
-                    int index = Integer.parseInt(splitValues[0]);
-                    String cancelled = splitValues[4];
-                    if (!cancelled.equals("1.0")) {
-                        String tailUsed = splitValues[5];
-                        System.out.println("Adding here " + tailUsed + " " + index);
-                        int copyNum = network.mapOfOriginalCopies.get(index).get(tailUsed);
-                        starts[index][copyNum] = 1;
-                    }
-                }
-            } catch (IOException e) {
-
-            }
-
-            IloNumVar[] startVar = new IloNumVar[countFC];
-            double[] startVal = new double[countFC];
-            for (int i = 0, idx = 0; i < f; ++i) {
-                System.out.println("Adding starts");
-                int numCopies = network.counterMap.get(i);
-                for (int j = 0; j < numCopies; ++j) {
-                    startVar[idx] = x[i][j];
-                    startVal[idx] = starts[i][j];
-                    ++idx;
-                }
-            }
-            cplex.addMIPStart(startVar, startVal, IloCplex.MIPStartEffort.SolveMIP);
-        }
-
-/* Was an experiment not used anymore
-        NWa nWa = network.tailNWaMap.get(network.tailUsedForFindingPaths);
+/*        NWa nWa = network.tailNWaMap.get(network.tailUsedForFindingPaths);
         IntervalTree<IntervalImpl> tree = new IntervalTree<>();
         //First we create the interval tree
         for (TopNetworkArcContainer topNetworkArcContainer: nWa.getTopNetworkArcContainerList()) {
@@ -683,6 +639,98 @@ public class OptimizationAllScenario {
 
     public int solveModel(Map<String, String> configMap, NetworkForDisruptionForAllScenarios network) throws IloException, IOException{
 
+        double[][] starts = new double[network.number_of_flightlegs][];
+        int countFC = 0;
+        for (int i = 0; i < network.number_of_flightlegs; i++) {
+            int numCopies = network.counterMap.get(i);
+            countFC += numCopies;
+            double[] weights = new double[numCopies];
+            starts[i] = new double[numCopies];
+            for (int j = 0; j < numCopies; j++) {
+                weights[j] = j;
+                starts[i][j] = 0;
+            }
+        }
+        if (configMap.get("useStart").equals("true")) {
+            try {
+                FileReader fp_it = new FileReader("allFleet" + File.separator + configMap.get("output_dir_name") +
+                        File.separator + "realizedSchedule" + File.separator + "x_ij_allFleet_"+
+                        configMap.get("start_time")+".txt");
+
+                BufferedReader br_it = new BufferedReader(fp_it);
+                String line;
+                line = br_it.readLine();
+                line = br_it.readLine();
+                line = br_it.readLine();
+                while ((line = br_it.readLine()) != null) {
+                    if (line.equals("---")) {
+                        break;
+                    }
+                    String splitValues[] = line.trim().split(" ");
+                    int index = Integer.parseInt(splitValues[0]);
+                    String cancelled = splitValues[4];
+                    if (!cancelled.equals("1.0")) {
+                        String tailUsed = splitValues[5];
+                        System.out.println("Adding here " + tailUsed + " " + index);
+                        int copyNum = network.mapOfOriginalCopies.get(index).get(tailUsed);
+                        starts[index][copyNum] = 1;
+                    }
+                }
+            } catch (IOException e) {
+
+            }
+
+            FileReader fileIn = new FileReader(network.configMap.get("input_dir")
+                    + "vij_"
+                    + Integer.parseInt(network.configMap.get("start_time")) + ".csv");
+            BufferedReader br_it = null;
+
+            HashMap<Integer, Double> mapOfVpr = new HashMap<>();
+            try {
+                br_it = new BufferedReader(fileIn);
+
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            String line;
+            while ((line = br_it.readLine()) != null) {
+                String splitValues[] = line.trim().split(",");
+                Integer origItNum = Integer.parseInt(splitValues[0]);
+                double passenger = Double.parseDouble(splitValues[1]);
+                mapOfVpr.put(origItNum, passenger);
+            }
+
+            List<IloNumVar> startVarList = new ArrayList<>();
+            List<Double> startValList = new ArrayList<>();
+            int idx = 0;
+            for (int i = 0; i < network.number_of_flightlegs; ++i) {
+                System.out.println("Adding starts");
+                int numCopies = network.counterMap.get(i);
+                for (int j = 0; j < numCopies; ++j) {
+                    startVarList.add(x[i][j]);
+                    startValList.add(starts[i][j]);
+                    ++idx;
+                }
+            }
+            for (int i = idx, k = 0; i< countFC+itineraryDetailsMap.size(); i++) {
+                int val = itineraryDetailsMap.get(k).orgNumInFile;
+                if (mapOfVpr.get(val) != null) {
+                    startVarList.add(v[k][itineraryDetailsMap.get(k).originalIndex]);
+                    startValList.add(mapOfVpr.get(val));
+                }
+                ++k;
+            }
+            double startVal[] = new double[startValList.size()];
+            IloNumVar[] startVar = new IloNumVar[startVarList.size()];
+            for (int i = 0; i < startValList.size(); i++) {
+                startVal[i] = startValList.get(i);
+                startVar[i] = startVarList.get(i);
+            }
+            cplex.addMIPStart(startVar, startVal, IloCplex.MIPStartEffort.SolveMIP);
+        }
+
+
+
         if (network.arcs.size() == 0) {
             //open read sn
             FileReader snfileOpen = null;
@@ -876,7 +924,7 @@ public class OptimizationAllScenario {
                             if (CI != 30) {
                                 sum_ci_changed = sum_ci_changed + 1;
                             }
-                            bw2.write((resultArc.arc1.index + 1) + " " + (resultArc.arc1.originalArcNumber + 1) + " "
+                            bw2.write((resultArc.arc1.index) + " " + (resultArc.arc1.originalArcNumber + 1) + " "
                                     + resultArc.arc1.tailNum + " solved using " + tailUsed + "  " + "dep delay:  " + resultDelay + "  " + "arr delay:  " + resultarrDelay + "  " + "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " + swapHappened + " " + "haul type: " + resultArc.arc1.haulType);
                             if ((start_time < resultArc.arc1.origTimeOfOriginalArc) && resultArc.arc1.origTimeOfOriginalArc <= (inter_time)) {
                                 bwResult.write((resultArc.arc1.originalArcNumber + 1) + "," + resultArc.arc1.orig_ASQP + "," + resultArc.arc1.dest_ASQP + "," +
