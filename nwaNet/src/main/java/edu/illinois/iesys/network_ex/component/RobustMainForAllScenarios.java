@@ -105,10 +105,24 @@ public class RobustMainForAllScenarios {
             bwNextRound.write(value);
         }
 
+        File fileOut = new File(network.configMap.get("input_dir")
+                + "vij_"
+                + Integer.parseInt(network.configMap.get("start_time")) + ".csv");
+        FileOutputStream fos = null;
+        BufferedWriter bfos = null;
+        try {
+            fos = new FileOutputStream(fileOut);
+            bfos = new BufferedWriter(new OutputStreamWriter(fos));
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        }
         for(int i = 0; i < network.itineraryDetailsMap.size(); i++) {
             int originalIndex = network.itineraryDetailsMap.get(i).originalIndex;
             int originalPassengers = network.itineraryDetailsMap.get(i).numberOfPassengersInOriginalIt;
-
+            System.out.println(network.itineraryDetailsMap.get(i).orgNumInFile);
+            bfos.write(network.itineraryDetailsMap.get(i).orgNumInFile + ","+optimizationAllScenario.cplex.getValue(
+                    optimizationAllScenario.v[i][network.itineraryDetailsMap.get(i).originalIndex]));
+            bfos.write("\n");
             System.out.println("itinerary " + network.itineraryNumberMapping.get(i) + " " + originalPassengers);
             bwRealized.write("itinerary " + network.itineraryNumberMapping.get(i));
             bwRealized.write("\n Old Path "+ originalPassengers +" \n");
@@ -221,7 +235,8 @@ public class RobustMainForAllScenarios {
                 }
             }
         }
-
+        bfos.flush();
+        bfos.close();
     }
 
 
