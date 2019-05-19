@@ -726,6 +726,8 @@ public class OptimizationAllScenario {
                 startVal[i] = startValList.get(i);
                 startVar[i] = startVarList.get(i);
             }
+            startValList = null;
+            startVarList = null;
             cplex.addMIPStart(startVar, startVal, IloCplex.MIPStartEffort.SolveMIP);
         }
 
