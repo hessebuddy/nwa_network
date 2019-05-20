@@ -302,18 +302,19 @@ public class OptimizationAllScenario {
 
         logger.info("Creating the first constraints");
         //1st constraint
-        double[][] starts = new double[f][];
-        int countFC = 0;
         for (int i = 0; i < f; i++) {
             int numCopies = network.counterMap.get(i);
-            countFC +=  numCopies;
             double[] weights = new double[numCopies];
             int[] priors = new int[numCopies];
-            starts[i] = new double[numCopies];
             for (int j = 0; j < numCopies; j++) {
                 weights[j] = j;
-                starts[i][j] = 0;
-                priors[j] = Integer.parseInt(configMap.get("end_time")) - network.arcs.get(i).orig_time;
+                priors[j] = 0;
+            }
+
+            for (TopNetworkArcContainer topNetworkArcContainer: network.tailNWaMap.get(network.arcs.get(i).tailNum).getTopNetworkArcContainerList()){
+                if (topNetworkArcContainer.arc1.index == i) {
+                    priors[topNetworkArcContainer.copyNum] = 1;
+                }
             }
 
             IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
@@ -335,8 +336,8 @@ public class OptimizationAllScenario {
             cplex.setParam(IloCplex.IntParam.MIPDisplay, 5);
             //cplex.addMIPStart(x[i],starts, IloCplex.MIPStartEffort.SolveMIP);
         }
-
-/*        NWa nWa = network.tailNWaMap.get(network.tailUsedForFindingPaths);
+/*
+        NWa nWa = network.tailNWaMap.get(network.tailUsedForFindingPaths);
         IntervalTree<IntervalImpl> tree = new IntervalTree<>();
         //First we create the interval tree
         for (TopNetworkArcContainer topNetworkArcContainer: nWa.getTopNetworkArcContainerList()) {
@@ -369,7 +370,7 @@ public class OptimizationAllScenario {
                 cplex.addLe(iloLinearNumExprs[i],1);
             }
             System.out.println("done one");
-        } */
+        }*/
 
 
         ///Read from file and create lists: nodenumber list, connection arc list for each NWa
@@ -726,8 +727,6 @@ public class OptimizationAllScenario {
                 startVal[i] = startValList.get(i);
                 startVar[i] = startVarList.get(i);
             }
-            //startValList = null;
-            //startVarList = null;
             cplex.addMIPStart(startVar, startVal, IloCplex.MIPStartEffort.Repair);
         }
 
@@ -886,10 +885,17 @@ public class OptimizationAllScenario {
                         if (flagCurrent) {
                             populateMapForSn(snMap, resultArc.arc1, tailUsed);
                         }
+                        int resultDelay = resultArc.arc1.delay;
+                        int resultarrDelay = resultArc.arc1.arrDelay;
+                        int CI = resultArc.arc1.CI;
+                        int fuel = resultArc.arc1.fuelBurn;
+                        int swapHappened = 0;
+                        if (!network.arcs.get(forIter).tailNum.equals(tailUsed)) {
+                            swapHappened = 1;
+                            sum_swap = sum_swap + swapHappened;
+                        }
+                        if (flagCurrent) {
 
-                        if(flagCurrent){
-                            int resultDelay = resultArc.arc1.delay;
-                            int resultarrDelay = resultArc.arc1.arrDelay;
 
                             sum_delay = sum_delay + resultDelay;
                             if (resultArc.arc1.haulType == 3) {
@@ -915,37 +921,34 @@ public class OptimizationAllScenario {
                                 sum_arrDelay_sht = sum_arrDelay_sht + resultarrDelay3;
                                 sum_shortHaul = sum_shortHaul + 1;
                             }
-                            int CI = resultArc.arc1.CI;
-                            int fuel = resultArc.arc1.fuelBurn;
                             sum_fuel = sum_fuel + fuel;
-                            int swapHappened = 0;
-                            if (!network.arcs.get(forIter).tailNum.equals(tailUsed)) {
-                                swapHappened = 1;
-                                sum_swap = sum_swap + swapHappened;
-                            }
                             if (CI != 30) {
                                 sum_ci_changed = sum_ci_changed + 1;
                             }
-                            bw2.write((resultArc.arc1.index) + " " + (resultArc.arc1.originalArcNumber + 1) + " "
-                                    + resultArc.arc1.tailNum + " solved using " + tailUsed + "  " + "dep delay:  " + resultDelay + "  " + "arr delay:  " + resultarrDelay + "  " + "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " + swapHappened + " " + "haul type: " + resultArc.arc1.haulType);
-                            if ((start_time < resultArc.arc1.origTimeOfOriginalArc) && resultArc.arc1.origTimeOfOriginalArc <= (inter_time)) {
-                                bwResult.write((resultArc.arc1.originalArcNumber + 1) + "," + resultArc.arc1.orig_ASQP + "," + resultArc.arc1.dest_ASQP + "," +
-                                        resultArc.arc1.orig_time + "," + resultArc.arc1.dest_time + "," + resultArc.arc1.airType + "," + tailUsed);
-                                bwResult.write("\n");
-                            }
+                        }
+                        bw2.write((resultArc.arc1.index) + " " + (resultArc.arc1.originalArcNumber + 1) + " "
+                                + resultArc.arc1.tailNum + " solved using " + tailUsed + "  " + "dep delay:  " + resultDelay + "  " + "arr delay:  " + resultarrDelay + "  " + "CI: " + CI + "  " + "fuel: " + fuel + " " + "swap: " + swapHappened + " " + "haul type: " + resultArc.arc1.haulType);
+                        if ((start_time < resultArc.arc1.origTimeOfOriginalArc) && resultArc.arc1.origTimeOfOriginalArc <= (inter_time)) {
+                            bwResult.write((resultArc.arc1.originalArcNumber + 1) + "," + resultArc.arc1.orig_ASQP + "," + resultArc.arc1.dest_ASQP + "," +
+                                    resultArc.arc1.orig_time + "," + resultArc.arc1.dest_time + "," + resultArc.arc1.airType + "," + tailUsed);
+                            bwResult.write("\n");
                         }
                     }
 
                 }
-                if (flagSelected && flagCurrent) {
+                if (flagSelected) {
                     bw2.write("  " + "not cancelled: " + cplex.getValue(z[forIter]));
                     bw2.write("\n");
-                    sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay* delayParameter +sum_swap* swapParameter;
-                } else if(flagCurrent) {
+                    if (flagCurrent) {
+                        sumCurrentTotalCost = sum_fuel * Double.parseDouble(configMap.get("fuel_weight")) + sum_delay * delayParameter + sum_swap * swapParameter;
+                    }
+                } else {
                     bw2.write((network.arcs.get(forIter).index) + " " + (network.arcs.get(forIter).arcnumber + 1) + " " + network.arcs.get(forIter).tailNum + " " + "cancelled: " + cplex.getValue(z[forIter]));
                     bw2.write("\n");
-                    total_cancel = total_cancel + 1;
-                    total_cost_cancel = costCancel[forIter]*total_cancel;
+                    if(flagCurrent) {
+                        total_cancel = total_cancel + 1;
+                        total_cost_cancel = costCancel[forIter] * total_cancel;
+                    }
                     //sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*10+sum_swap*500 + total_cost_cancel;
                 }
                 FinalTotal = sumCurrentTotalCost +total_cost_cancel;
