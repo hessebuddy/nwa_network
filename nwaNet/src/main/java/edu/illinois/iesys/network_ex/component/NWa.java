@@ -74,7 +74,7 @@ public class NWa {
     public NWa(String tailNumber, List<TopNetworkArc> originalArcs, Map<String, Integer> originSetMap, Map<String, SortedSet<Integer>> ciMap,
                Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs,
                List<TopNetworkArc> dnArcs, List<String> snFileLines, Map configMap, Map<String, Map<String,NavigableMap<Integer,Integer>>> nonAvailMap, String fleetType,
-               Map<String, Integer> distanceMap, Map<String, NavigableMap<Integer,Integer>> fleetCapacityMap) {
+               Map<String, Integer> distanceMap, Map<String, NavigableMap<Integer,String>> fleetCapacityMap) {
 
 
         for(TopNetworkArc networkArc : originalArcs) {
@@ -108,11 +108,14 @@ public class NWa {
             Integer distance = distanceMap.get(lookupKey);
             logger.debug(lookupKey + " " + distance + " " + fleetType);
             int capacity = 0;
-            NavigableMap<Integer, Integer> capMap = fleetCapacityMap.get(fleetType);
+            NavigableMap<Integer, String> capMap = fleetCapacityMap.get(fleetType);
             if (capMap != null) {
-                Map.Entry<Integer, Integer> entry = capMap.ceilingEntry(distance);
+                Map.Entry<Integer, String> entry = capMap.ceilingEntry(distance);
                 if (entry != null) {
-                    capacity = entry.getValue();
+                    String value = entry.getValue();
+                    float slope = Float.parseFloat(value.split("-")[0]);
+                    float intercept = Float.parseFloat(value.split("-")[1]);
+                    capacity = (int) (intercept + distance*slope)/220;
                 }
                 else {
                     capacity = 100;

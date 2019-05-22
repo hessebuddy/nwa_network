@@ -81,7 +81,7 @@ public class NetworkForDisruptionForAllScenarios {
     //thetaDetailsMap the key is arc number and values is a map . the internal map has key itinerary number and value the position in path
     Map<Integer, Map<Integer, List<Integer>>> thetaDetailsMap = new HashMap<>(); //hashmap for storing theta
     Map<String, Map<String,NavigableMap<Integer,Integer>>> fleetNonAvailabilityMap;
-    Map<String, NavigableMap<Integer,Integer>> fleetCapacityMap;
+    Map<String, NavigableMap<Integer,String>> fleetCapacityMap;
     Map<String, Integer> distanceMap;
     Map<Integer, Integer> itineraryNumberMapping; // maps original itinerary number to the real used one starting at 0
     Map<Integer, Integer> itineraryToBeRealizedCount; // stores the itinearies that are
@@ -640,12 +640,12 @@ public class NetworkForDisruptionForAllScenarios {
     }
 
 
-    public Map<String, NavigableMap<Integer,Integer>> readFleetCapacity(Map<String,String> configMap){
-        Map<String, NavigableMap<Integer,Integer>> readFleetCapacityMap = new HashMap<>();
+    public Map<String, NavigableMap<Integer,String>> readFleetCapacity(Map<String,String> configMap){
+        Map<String, NavigableMap<Integer,String>> readFleetCapacityMap = new HashMap<>();
         FileReader fp = null;
         try {
 
-            fp = new FileReader(configMap.get("input_dir")+"fleetCapacity.csv"); //local
+            fp = new FileReader(configMap.get("input_dir")+"fleetCapacity_newFormat.csv"); //local
         } catch (FileNotFoundException e1) {
             // TODO Auto-generated catch block
             e1.printStackTrace();
@@ -659,14 +659,16 @@ public class NetworkForDisruptionForAllScenarios {
                 String fleetType = temp[0].trim();
                 checkFleetType(fleetType);
                 String distanceOne = temp[1].trim();
-                String capacity = temp[2].trim();
-                logger.info("putting in capacity map " + fleetType + " " + Integer.parseInt(distanceOne) + " " + capacity);
-                NavigableMap<Integer, Integer> capacityMap = readFleetCapacityMap.get(fleetType);
+                String slope = temp[2].trim();
+                String intercept = temp[3].trim();
+                String value = slope+"-"+intercept;
+                logger.info("putting in capacity map " + fleetType + " " + Integer.parseInt(distanceOne) + " " + value);
+                NavigableMap<Integer, String> capacityMap = readFleetCapacityMap.get(fleetType);
                 if (capacityMap == null) {
                     capacityMap = new TreeMap<>();
                     readFleetCapacityMap.put(fleetType,capacityMap);
                 }
-                capacityMap.put(Integer.parseInt(distanceOne), Integer.parseInt(capacity));
+                capacityMap.put(Integer.parseInt(distanceOne), value);
             }
 
         } catch (IOException e) {
