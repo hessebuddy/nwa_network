@@ -346,14 +346,18 @@ public class OptimizationAllScenario {
                     topNetworkArcContainer.arc1.index, topNetworkArcContainer.arc1.arcnumber));
         }
 
+        System.out.println("Adding Mutual Exclusivity Constraints");
         //Now we will go through the interval tree to create the constraints for overlapping intervals
         for (TopNetworkArcContainer topNetworkArcContainer: nWa.getTopNetworkArcContainerList()) {
-            Integer listOfCopiesSize= network.mapOfListOfCopiesAcrossNWAs.size();
-            IloLinearNumExpr[] iloLinearNumExprs = new IloLinearNumExpr[listOfCopiesSize];
-            for (int i = 0; i < listOfCopiesSize; i ++) {
-                iloLinearNumExprs[i] = cplex.linearNumExpr();
-                iloLinearNumExprs[i].addTerm(
-                        1, x[topNetworkArcContainer.arc1.index]
+            int rand = new Random().nextInt() % 100;
+            if (rand >= 2) {
+                continue;
+            }
+            Integer listOfCopiesSize= network.tailNWaMap.size();
+            List<IloNumVar>[] iloLinearNumExprs = new List[listOfCopiesSize];
+            for (int i = 0; i < listOfCopiesSize; i+=20) {
+                iloLinearNumExprs[i] = new ArrayList<>();
+                iloLinearNumExprs[i].add(x[topNetworkArcContainer.arc1.index]
                                 [network.mapOfListOfCopiesAcrossNWAs.get(topNetworkArcContainer.arc1.arcnumber).get(i)]);
             }
             Iterator<IntervalImpl> intervalIterator = tree.overlappers(new IntervalImpl(topNetworkArcContainer.arc1.orig_time,
@@ -361,17 +365,23 @@ public class OptimizationAllScenario {
                     topNetworkArcContainer.arc1.index, topNetworkArcContainer.arc1.arcnumber));
             while (intervalIterator.hasNext()) {
                 IntervalImpl interval = intervalIterator.next();
-                for (int i = 0; i < listOfCopiesSize; i++) {
-                    iloLinearNumExprs[i].addTerm(
-                            1, x[interval.index][network.mapOfListOfCopiesAcrossNWAs.get(interval.arcNum).get(i)]);
+                for (int i = 0; i < listOfCopiesSize; i+=20) {
+                    iloLinearNumExprs[i].add(x[interval.index][network.mapOfListOfCopiesAcrossNWAs.get(interval.arcNum).get(i)]);
                 }
             }
-            for (int i = 0; i < listOfCopiesSize; i++) {
-                cplex.addLe(iloLinearNumExprs[i],1);
+            for (int i = 0; i < listOfCopiesSize; i+=20) {
+                IloNumVar[] startVar = new IloNumVar[iloLinearNumExprs[i].size()];
+                double weights[] = new double[iloLinearNumExprs[i].size()];
+                for (int j = 0; j < iloLinearNumExprs[i].size(); j++) {
+                    weights[j] = j;
+                    startVar[j] = iloLinearNumExprs[i].get(j);
+                }
+                cplex.addSOS1(startVar,weights);
             }
-            System.out.println("done one");
-        }*/
+        }
+        tree = null;
 
+        System.out.println("Done Adding Mutual Exclusivity Constraints");*/
 
         ///Read from file and create lists: nodenumber list, connection arc list for each NWa
         try {
@@ -540,8 +550,10 @@ public class OptimizationAllScenario {
                 }
             }
         }
-        addObjPassenger(); // add objective for passenger
-        addConstraintsPassenger(network); // add constraints for passenger
+        if (network.passengerFlag) {
+            addObjPassenger(); // add objective for passenger
+            addConstraintsPassenger(network); // add constraints for passenger
+        }
     }
 
     /**
@@ -672,7 +684,6 @@ public class OptimizationAllScenario {
                     String cancelled = splitValues[4];
                     if (!cancelled.equals("1.0")) {
                         String tailUsed = splitValues[5];
-                        System.out.println("Adding here " + tailUsed + " " + index);
                         int copyNum = network.mapOfOriginalCopies.get(index).get(tailUsed);
                         starts[index][copyNum] = 1;
                     }
@@ -713,13 +724,15 @@ public class OptimizationAllScenario {
                     ++idx;
                 }
             }
-            for (int i = idx, k = 0; i< countFC+itineraryDetailsMap.size(); i++) {
-                int val = itineraryDetailsMap.get(k).orgNumInFile;
-                if (mapOfVpr.get(val) != null) {
-                    startVarList.add(v[k][itineraryDetailsMap.get(k).originalIndex]);
-                    startValList.add(mapOfVpr.get(val));
+            if (network.passengerFlag) {
+                for (int i = idx, k = 0; i < countFC + itineraryDetailsMap.size(); i++) {
+                    int val = itineraryDetailsMap.get(k).orgNumInFile;
+                    if (mapOfVpr.get(val) != null) {
+                        startVarList.add(v[k][itineraryDetailsMap.get(k).originalIndex]);
+                        startValList.add(mapOfVpr.get(val));
+                    }
+                    ++k;
                 }
-                ++k;
             }
             double startVal[] = new double[startValList.size()];
             IloNumVar[] startVar = new IloNumVar[startVarList.size()];
@@ -943,7 +956,7 @@ public class OptimizationAllScenario {
                         sumCurrentTotalCost = sum_fuel * Double.parseDouble(configMap.get("fuel_weight")) + sum_delay * delayParameter + sum_swap * swapParameter;
                     }
                 } else {
-                    bw2.write((network.arcs.get(forIter).index) + " " + (network.arcs.get(forIter).arcnumber + 1) + " " + network.arcs.get(forIter).tailNum + " " + "cancelled: " + cplex.getValue(z[forIter]));
+                    bw2.write((network.arcs.get(forIter).index) + " " + (network.arcs.get(forIter).originalArcNumber + 1) + " " + network.arcs.get(forIter).tailNum + " " + "cancelled: " + cplex.getValue(z[forIter]));
                     bw2.write("\n");
                     if(flagCurrent) {
                         total_cancel = total_cancel + 1;

@@ -178,7 +178,7 @@ public class NetworkUtils {
     static TopNetworkArc createArcCopy(TopNetworkArc originalArc, int timeInMinutes, int blockChangeMin, int lastPositionArc, int ci, int fuelBurn) {
         TopNetworkArc copyArc = new TopNetworkArc();
         //NEW CHANGE: March/26/2015
-        copyArc.arcnumber = lastPositionArc+1;
+        copyArc.arcnumber = originalArc.arcnumber + (timeInMinutes*100000000 + blockChangeMin)*1000000;
         copyArc.originalArcNumber = originalArc.originalArcNumber;
         copyArc.index = originalArc.index;
         copyArc.flight_num = originalArc.flight_num;

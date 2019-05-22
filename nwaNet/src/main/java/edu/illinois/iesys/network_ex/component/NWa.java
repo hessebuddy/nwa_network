@@ -163,7 +163,8 @@ public class NWa {
             if (listOfCopies == null) {
                 listOfCopies = new ArrayList<>();
             }
-            listOfCopies.add(copyNumberSofar - 1);
+            listOfCopies.add(copyNumberSofar);
+            mapOfListOfCopiesAcrossNWAs.put(arcContainer.arc1.arcnumber, listOfCopies);
         }
 
         //populate nodes

@@ -244,8 +244,10 @@ public class RobustMainForAllScenarios {
         NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, max_holding, intv_holding);
         orgNetwork.readTopSortedNetwork();
         System.out.println("loading now");
-        orgNetwork.loadItinerary(Integer.parseInt(orgNetwork.configMap.get("start_time")),
-                Integer.parseInt(orgNetwork.configMap.get("end_time"))); //calculate the itinerary
+        if (orgNetwork.passengerFlag) {
+            orgNetwork.loadItinerary(Integer.parseInt(orgNetwork.configMap.get("start_time")),
+                    Integer.parseInt(orgNetwork.configMap.get("end_time"))); //calculate the itinerary
+        }
 
         int numOfConnectionArcs0 = orgNetwork.getTotalNumConnArcs();
         logger.info("numConnArcsRobust0=" + numOfConnectionArcs0);
@@ -279,19 +281,21 @@ public class RobustMainForAllScenarios {
                 e.printStackTrace();
             }
             //write itinenary
-            BufferedWriter bwRealized = new BufferedWriter(new OutputStreamWriter(fos));
-            BufferedWriter bwForNextRound = new BufferedWriter(new OutputStreamWriter(fosNextRound));
-            bwForNextRound.write(orgNetwork.passengerHeader);
-            try {
-                printItinerary(orgNetwork, optimizationAllScenario, bwRealized, bwForNextRound);
-            } catch (IloException e) {
-                e.printStackTrace();
+            if (orgNetwork.passengerFlag) {
+                BufferedWriter bwRealized = new BufferedWriter(new OutputStreamWriter(fos));
+                BufferedWriter bwForNextRound = new BufferedWriter(new OutputStreamWriter(fosNextRound));
+                bwForNextRound.write(orgNetwork.passengerHeader);
+                try {
+                    printItinerary(orgNetwork, optimizationAllScenario, bwRealized, bwForNextRound);
+                } catch (IloException e) {
+                    e.printStackTrace();
+                }
+                optimizationAllScenario.cplex.end();
+                bwRealized.flush();
+                bwRealized.close();
+                bwForNextRound.flush();
+                bwForNextRound.close();
             }
-            optimizationAllScenario.cplex.end();
-            bwRealized.flush();
-            bwRealized.close();
-            bwForNextRound.flush();
-            bwForNextRound.close();
         }
 
         return solveResult;
