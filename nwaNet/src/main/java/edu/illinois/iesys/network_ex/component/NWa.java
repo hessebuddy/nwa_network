@@ -113,8 +113,8 @@ public class NWa {
                 Map.Entry<Integer, String> entry = capMap.ceilingEntry(distance);
                 if (entry != null) {
                     String value = entry.getValue();
-                    float slope = Float.parseFloat(value.split("-")[0]);
-                    float intercept = Float.parseFloat(value.split("-")[1]);
+                    float slope = Float.parseFloat(value.split(";")[0]);
+                    float intercept = Float.parseFloat(value.split(";")[1]);
                     capacity = (int) (intercept + distance*slope)/220;
                 }
                 else {

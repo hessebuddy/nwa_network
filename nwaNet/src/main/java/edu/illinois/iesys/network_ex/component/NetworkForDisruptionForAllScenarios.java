@@ -661,7 +661,7 @@ public class NetworkForDisruptionForAllScenarios {
                 String distanceOne = temp[1].trim();
                 String slope = temp[2].trim();
                 String intercept = temp[3].trim();
-                String value = slope+"-"+intercept;
+                String value = slope+";"+intercept;
                 logger.info("putting in capacity map " + fleetType + " " + Integer.parseInt(distanceOne) + " " + value);
                 NavigableMap<Integer, String> capacityMap = readFleetCapacityMap.get(fleetType);
                 if (capacityMap == null) {
