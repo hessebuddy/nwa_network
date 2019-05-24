@@ -176,7 +176,7 @@ public class OptimizationAllScenario {
 
         cplex = new IloCplex();
         objectiveFunction = cplex.linearNumExpr();
-        cplex.setParam(IloCplex.IntParam.RepairTries, 100);
+        cplex.setParam(IloCplex.IntParam.RepairTries, 1000);
         cplex.setParam(IloCplex.IntParam.MIPDisplay, 5);
         //cplex.setParam(IloCplex.Param.MIP.Display, 4); //Decides what CPLEX reports to the screen
         //cplex.setParam(IloCplex.Param.TimeLimit, 600); //  seconds
