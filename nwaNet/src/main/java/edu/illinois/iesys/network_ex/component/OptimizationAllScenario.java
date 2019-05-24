@@ -176,10 +176,13 @@ public class OptimizationAllScenario {
 
         cplex = new IloCplex();
         objectiveFunction = cplex.linearNumExpr();
+        cplex.setParam(IloCplex.IntParam.RepairTries, 100);
+        cplex.setParam(IloCplex.IntParam.MIPDisplay, 5);
         //cplex.setParam(IloCplex.Param.MIP.Display, 4); //Decides what CPLEX reports to the screen
         //cplex.setParam(IloCplex.Param.TimeLimit, 600); //  seconds
 //        cplex.setParam(IloCplex.Param.NodeAlgorithm,1);
         //cplex.setParam(IloCplex.IntParam.DPriInd, 2);
+        cplex.setParam(IloCplex.BooleanParam.PerInd, true);
         /* IloCplex.Param.RootAlgorithm : 0 let CPLEX choose; default, 1   Primal simplex, 2  Dual simplex, 3 Network simplex, 4 Barrier, 5 Sifting,
         6 Concurrent (Dual, Barrier, and Primal in opportunistic parallel mode; Dual and Barrier in deterministic parallel mode)*/
         //cplex.setParam(IloCplex.IntParam.RootAlg, 4);
@@ -305,20 +308,18 @@ public class OptimizationAllScenario {
         for (int i = 0; i < f; i++) {
             int numCopies = network.counterMap.get(i);
             double[] weights = new double[numCopies];
-            int[] priors = new int[numCopies];
-            for (int j = 0; j < numCopies; j++) {
-                weights[j] = j;
-                priors[j] = 0;
-            }
+            //int[] priors = new int[numCopies];
 
-            for (TopNetworkArcContainer topNetworkArcContainer: network.tailNWaMap.get(network.arcs.get(i).tailNum).getTopNetworkArcContainerList()){
+            /*for (TopNetworkArcContainer topNetworkArcContainer: network.tailNWaMap.get(network.arcs.get(i).tailNum).getTopNetworkArcContainerList()){
                 if (topNetworkArcContainer.arc1.index == i) {
                     priors[topNetworkArcContainer.copyNum] = 1;
                 }
-            }
+            }*/
 
             IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
             for (int j = 0; j < numCopies; j++) {
+                weights[j] = j;
+                //  priors[j] = 0;
                 if ((start_time < network.arcs.get(i).origTimeOfOriginalArc)) {
                     sumOfxz.addTerm(1, x[i][j]);
                 }
@@ -332,8 +333,6 @@ public class OptimizationAllScenario {
             //cplex.setPriorities(x[i],priors);
             //cplex.setParam(IloCplex.IntParam.Probe, 3);
             //cplex.setParam(IloCplex.DoubleParam.ProbeTime, 600);
-            cplex.setParam(IloCplex.IntParam.RepairTries, 10000);
-            cplex.setParam(IloCplex.IntParam.MIPDisplay, 5);
             //cplex.addMIPStart(x[i],starts, IloCplex.MIPStartEffort.SolveMIP);
         }
 /*
@@ -718,10 +717,20 @@ public class OptimizationAllScenario {
             for (int i = 0; i < network.number_of_flightlegs; ++i) {
                 System.out.println("Adding starts");
                 int numCopies = network.counterMap.get(i);
+                boolean flagCancelled = true;
                 for (int j = 0; j < numCopies; ++j) {
                     startVarList.add(x[i][j]);
                     startValList.add(starts[i][j]);
                     ++idx;
+                    if (starts[i][j] == 1.0) {
+                        flagCancelled = false;
+                    }
+                }
+                startVarList.add(z[i]);
+                if (flagCancelled) {
+                    startValList.add(1.0);
+                } else {
+                    startValList.add(0.0);
                 }
             }
             if (network.passengerFlag) {

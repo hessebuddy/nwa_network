@@ -92,7 +92,7 @@ public class NetworkForDisruptionForAllScenarios {
     Map<Integer, String> itineraryToBeSkipped;
     Map<Integer, List<Integer>> mapOfListOfCopiesAcrossNWAs;
     Map<Integer, Map<String, Integer>> mapOfOriginalCopies;
-    boolean passengerFlag = false;
+    boolean passengerFlag = true;
 
     public NetworkForDisruptionForAllScenarios(Map<String, String> config, int maxHolding, int intervalHolding) {
         mapOfListOfCopiesAcrossNWAs = new HashMap<>();
