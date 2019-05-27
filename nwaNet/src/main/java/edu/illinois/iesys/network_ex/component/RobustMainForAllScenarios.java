@@ -44,6 +44,11 @@ public class RobustMainForAllScenarios {
                 int max_holding = Integer.parseInt(config.get("max_holdingTime"));
                 int intv_holding = Integer.parseInt(config.get("holding_interval"));
 
+                if (!config.get("useStart").equals("true")) {
+                    config.put("do_twisting", "false");
+                    intv_holding = 40;
+                }
+
                 int solveResult = runModel(config, max_holding, intv_holding);
 
                 if (solveResult == 0) {
