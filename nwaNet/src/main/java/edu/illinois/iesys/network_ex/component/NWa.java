@@ -75,7 +75,8 @@ public class NWa {
                Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs,
                List<TopNetworkArc> dnArcs, List<String> snFileLines, Map configMap, Map<String, Map<String,NavigableMap<Integer,Integer>>> nonAvailMap, String fleetType,
                Map<String, Integer> distanceMap, Map<String, NavigableMap<Integer,Integer>> fleetCapacityMap,
-               Map<Integer, List<Integer>> mapOfListOfCopiesAcrossNWAs, Map<Integer, Map<String, Integer>> mapOfOriginalCopyMap) {
+               Map<Integer, List<Integer>> mapOfListOfCopiesAcrossNWAs,
+               Map<Integer, Map<Integer, Map<String, TopNetworkArcContainer>>> mapOfDifferentDelayCopyMap) {
 
 
         for(TopNetworkArc networkArc : originalArcs) {
@@ -150,14 +151,22 @@ public class NWa {
         for(TopNetworkArcContainer arcContainer : topNetworkArcContainerList) {
             int copyNumberSofar = counterMap.get(arcContainer.arc1.index);
             arcContainer.copyNum = copyNumberSofar;
-            if (arcContainer.arc1.arrDelay == 0 && arcContainer.arc1.delay == 0) {
-                Map <String, Integer> originalCopyMap = mapOfOriginalCopyMap.get(arcContainer.arc1.index);
+
+            if (arcContainer.arc1.arrDelay == arcContainer.arc1.delay) {
+                Map<Integer, Map <String, TopNetworkArcContainer>> mapOfOriginalCopyMap =
+                        mapOfDifferentDelayCopyMap.get(arcContainer.arc1.delay);
+                if (mapOfOriginalCopyMap == null) {
+                    mapOfOriginalCopyMap = new HashMap<>();
+                    mapOfDifferentDelayCopyMap.put(arcContainer.arc1.delay, mapOfOriginalCopyMap);
+                }
+                Map <String, TopNetworkArcContainer> originalCopyMap = mapOfOriginalCopyMap.get(arcContainer.arc1.index);
                 if (originalCopyMap == null){
                     originalCopyMap = new HashMap<>();
                 }
-                originalCopyMap.put(tailNumber, copyNumberSofar);
+                originalCopyMap.put(tailNumber, arcContainer);
                 mapOfOriginalCopyMap.put(arcContainer.arc1.index, originalCopyMap);
             }
+
             counterMap.put(arcContainer.arc1.index, copyNumberSofar +1);
             List<Integer> listOfCopies =  mapOfListOfCopiesAcrossNWAs.get(arcContainer.arc1.arcnumber);
             if (listOfCopies == null) {
