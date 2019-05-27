@@ -91,12 +91,12 @@ public class NetworkForDisruptionForAllScenarios {
     Map<Integer, String> itineraryToBeRealized; // stores the itinearies that are going to get realized
     Map<Integer, String> itineraryToBeSkipped;
     Map<Integer, List<Integer>> mapOfListOfCopiesAcrossNWAs;
-    Map<Integer, Map<String, Integer>> mapOfOriginalCopies;
-    boolean passengerFlag = true;
+    Map<Integer, Map<Integer, Map<String, TopNetworkArcContainer>>> mapOfAllDelayCopies;
+    boolean passengerFlag = false;
 
     public NetworkForDisruptionForAllScenarios(Map<String, String> config, int maxHolding, int intervalHolding) {
         mapOfListOfCopiesAcrossNWAs = new HashMap<>();
-        mapOfOriginalCopies = new HashMap<>();
+        mapOfAllDelayCopies = new HashMap<>();
         itineraryNumberMapping = new HashMap<>();
         itineraryToBeRealizedCount = new HashMap<>();
         itineraryToBeRealized = new HashMap<>();
@@ -535,7 +535,7 @@ public class NetworkForDisruptionForAllScenarios {
                 NWa newNWa = new NWa(tail, orginalArcsAllFleetTypes , flightLegOriginsMap, ciMap, fpMap,
                         counterMap,fileWriterForConnectionArcs, new ArrayList<TopNetworkArc>(dnInputMap.values()),
                         snFileLines, configMap, fleetNonAvailabilityMap, type,
-                        distanceMap, fleetCapacityMap, mapOfListOfCopiesAcrossNWAs, mapOfOriginalCopies);
+                        distanceMap, fleetCapacityMap, mapOfListOfCopiesAcrossNWAs, mapOfAllDelayCopies);
                 tailNWaMap.put(tail, newNWa);
                 if (tailUsedForFindingPaths == null) {
                     tailUsedForFindingPaths = tail;
