@@ -181,7 +181,7 @@ public class OptimizationAllScenario {
         //cplex.setParam(IloCplex.Param.MIP.Display, 4); //Decides what CPLEX reports to the screen
         //cplex.setParam(IloCplex.Param.TimeLimit, 600); //  seconds
 //        cplex.setParam(IloCplex.Param.NodeAlgorithm,1);
-        //cplex.setParam(IloCplex.IntParam.DPriInd, 2);
+        cplex.setParam(IloCplex.IntParam.DPriInd, 2);
         cplex.setParam(IloCplex.BooleanParam.PerInd, true);
         /* IloCplex.Param.RootAlgorithm : 0 let CPLEX choose; default, 1   Primal simplex, 2  Dual simplex, 3 Network simplex, 4 Barrier, 5 Sifting,
         6 Concurrent (Dual, Barrier, and Primal in opportunistic parallel mode; Dual and Barrier in deterministic parallel mode)*/
@@ -683,8 +683,9 @@ public class OptimizationAllScenario {
                     String cancelled = splitValues[4];
                     if (!cancelled.equals("1.0")) {
                         String tailUsed = splitValues[5];
-                        int copyNum = network.mapOfOriginalCopies.get(index).get(tailUsed);
-                        starts[index][copyNum] = 1;
+                        Integer delay = Integer.parseInt(splitValues[10]);
+                        int usedCopyNum = network.mapOfAllDelayCopies.get(delay).get(index).get(tailUsed).copyNum;
+                        starts[index][usedCopyNum] = 1;
                     }
                 }
             } catch (IOException e) {
