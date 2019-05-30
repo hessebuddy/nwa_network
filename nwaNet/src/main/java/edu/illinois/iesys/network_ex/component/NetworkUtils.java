@@ -80,7 +80,7 @@ public class NetworkUtils {
      * negative is reducing
      */
     public static int createNewArcs(List<TopNetworkArc> arcList, int maxWindow, int interval, Map<String, SortedSet<Integer>> ciMap,
-                                    Map<String, List<Integer>> fpMap) {
+                                    Map<String, List<Integer>> fpMap, Map<String, String> configMap) {
         int numberArcs = arcList.size();
         int longHaul = 0;
 
@@ -566,5 +566,30 @@ public class NetworkUtils {
         } else if (result.dest_time < arc.dest_time) {
             arcMap.put(tailNumber, arc);
         }
+    }
+
+    /**
+     * Get the capacity for this flight
+     * @param inputNetwork
+     * @param i
+     * @param j
+     * @return
+     */
+    public static int getCapacity(NetworkForDisruptionForAllScenarios inputNetwork, int i, int j ) {
+        int capacity = 800;
+        String key = i + "-" + j;
+        String tailUsed = inputNetwork.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
+        NWa nwa = inputNetwork.tailNWaMap.get(tailUsed);
+        if (nwa == null) {
+            System.out.println(tailUsed + " is null " + key);
+        }
+        List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
+        for (TopNetworkArcContainer container : containerList) {
+            if (container.copyNum == j && container.arc1.index == i) {
+                return container.capacity;
+            }
+        }
+        //System.out.println("returning capacity " + capacity + " " + tailUsed + depAirport + departureTime);
+        return capacity;
     }
 }
