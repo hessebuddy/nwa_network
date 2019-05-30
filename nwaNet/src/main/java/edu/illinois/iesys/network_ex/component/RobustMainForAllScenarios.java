@@ -5,6 +5,7 @@ import org.apache.log4j.Logger;
 
 import java.io.*;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class RobustMainForAllScenarios {
     private static Logger logger = Logger.getLogger(RobustMainForAllScenarios.class);
@@ -43,6 +44,11 @@ public class RobustMainForAllScenarios {
 
                 int max_holding = Integer.parseInt(config.get("max_holdingTime"));
                 int intv_holding = Integer.parseInt(config.get("holding_interval"));
+
+                if (!config.get("useStart").equals("true")) {
+                    config.put("do_twisting", "false");
+                    intv_holding = 40;
+                }
 
                 int solveResult = runModel(config, max_holding, intv_holding);
 
@@ -302,7 +308,7 @@ public class RobustMainForAllScenarios {
     }
 
     public static Map<String, String> parseFile(String fileLocation) {
-        Map < String, String > mapOfConfig = new HashMap<String, String>();
+        Map < String, String > mapOfConfig = new ConcurrentHashMap<>();
         FileReader fp = null; //local
         try {
             fp = new FileReader(fileLocation);
