@@ -27,7 +27,7 @@ public class OptimizationAllScenario {
     IloNumVar[][][] x;
     IloNumVar[][] z;
 
-    int delay_parameter = 10;
+    double delay_parameter = 0.177989853;
     int swap_parameter = 500;
 
     public OptimizationAllScenario(Map<String, String> configMap,
@@ -162,7 +162,9 @@ public class OptimizationAllScenario {
                 int i = arcContainer.arc1.index;
                 int j = arcContainer.copyNum;
                 for (int scn = 0; scn < numScenario; scn++) {
-                    cost_delay[i][j][scn] = arcContainer.arc1.delay * delay_parameter;
+                    if (arcContainer.arc1.delay >0) {
+                        cost_delay[i][j][scn] = (int) (arcContainer.arc1.delay * Math.log(arcContainer.arc1.delay) * delay_parameter);
+                    }
                 }
             }
         }
@@ -466,9 +468,9 @@ public class OptimizationAllScenario {
             bw2.write("\ntotal cost of current and look ahead =" + cplex.getObjValue()/numScenario);
             bw2.write("\n---\n");
             int sum_fuel = 0;
+            int sum_delay = 0;
             int sum_swap = 0;
             int sum_ci_changed = 0;
-            int sum_delay = 0;
             int sum_depDelay_sht = 0;
             int sum_depDelay_long = 0;
             int sum_depDelay_med = 0;
@@ -482,9 +484,11 @@ public class OptimizationAllScenario {
             double sumCurrentTotalCost =0;
             double FinalTotal=0;
             int total_cancel=0;
+            int sumDelayCostOfChosen = 0;
 
             int scenarioIndex = 0;
             for (int forIter = 0; forIter < f; forIter++) {
+                int resultDelay = 0;
                 int numCopies = network.counterMap.get(forIter);
                 boolean flagSelected = false;
                 boolean flagCurrent = false;
@@ -519,10 +523,12 @@ public class OptimizationAllScenario {
                         }
 
                         if(flagCurrent){
-                            int resultDelay = resultArc.arc1.delay;
+                            resultDelay = resultArc.arc1.delay;
                             int resultarrDelay = resultArc.arc1.arrDelay;
-
-                            sum_delay = sum_delay + resultDelay;
+                            sum_delay+=resultDelay;
+                            if (resultDelay>0) {
+                                sumDelayCostOfChosen += (resultDelay * Math.log(resultDelay)) * delay_parameter;
+                            }
                             if (resultArc.arc1.haulType == 3) {
                                 int resultdepDelay1 = resultArc.arc1.delay;
                                 int resultarrDelay1 = resultArc.arc1.arrDelay;
@@ -571,7 +577,7 @@ public class OptimizationAllScenario {
                 if (flagSelected && flagCurrent) {
                     bw2.write("  " + "not cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
                     bw2.write("\n");
-                    sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sum_delay*delay_parameter+sum_swap*swap_parameter;
+                    sumCurrentTotalCost = sum_fuel*Double.parseDouble(configMap.get("fuel_weight"))+sumDelayCostOfChosen+sum_swap*swap_parameter;
                 } else if(flagCurrent) {
                     bw2.write((network.arcs.get(forIter).arcnumber + 1) + " " + network.arcs.get(forIter).tailNum + "  " + "cancelled: " + cplex.getValue(z[forIter][scenarioIndex]));
                     bw2.write("\n");
