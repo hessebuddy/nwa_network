@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -91,12 +92,12 @@ public class NetworkForDisruptionForAllScenarios {
     Map<Integer, String> itineraryToBeRealized; // stores the itinearies that are going to get realized
     Map<Integer, String> itineraryToBeSkipped;
     Map<Integer, List<Integer>> mapOfListOfCopiesAcrossNWAs;
-    Map<Integer, Map<String, Integer>> mapOfOriginalCopies;
+    Map<Integer, Map<Integer, Map<String, TopNetworkArcContainer>>> mapOfAllDelayCopies;
     boolean passengerFlag = false;
 
     public NetworkForDisruptionForAllScenarios(Map<String, String> config, int maxHolding, int intervalHolding) {
         mapOfListOfCopiesAcrossNWAs = new HashMap<>();
-        mapOfOriginalCopies = new HashMap<>();
+        mapOfAllDelayCopies = new HashMap<>();
         itineraryNumberMapping = new HashMap<>();
         itineraryToBeRealizedCount = new HashMap<>();
         itineraryToBeRealized = new HashMap<>();
@@ -105,14 +106,14 @@ public class NetworkForDisruptionForAllScenarios {
         dnInputMap = new HashMap<>();
         flightLegOriginsMap = new HashMap<>();
         indexForArcNumMap = new HashMap<Integer, Integer>();
-        counterMap = new HashMap<Integer, Integer>();
-        tailNWaMap = new HashMap<String, NWa>();
+        counterMap = new ConcurrentHashMap<>();
+        tailNWaMap = new ConcurrentHashMap<>();
         ciMap = new HashMap<String, SortedSet<Integer>>();
         tailNumberCiMap = new HashMap<String, Set<String>>();
         fpMap = new HashMap<String, List<Integer>>();
         typeFlightMap = new HashMap<String, List<TopNetworkArc>>();
         typeTailMap = new HashMap<String, SortedSet<String>>();
-        reverseLookUpForTailNumber = new HashMap<String, String>();
+        reverseLookUpForTailNumber = new ConcurrentHashMap<>();
         turnTimeMap = new HashMap<String, Integer>();
         snFileLines = new ArrayList<>();
         fleetNonAvailabilityMap = readAirportNonAvailability(configMap);
@@ -526,7 +527,7 @@ public class NetworkForDisruptionForAllScenarios {
 
         List<TopNetworkArc> orginalArcsAllFleetTypes = new ArrayList<>();
         orginalArcsAllFleetTypes.addAll(arcs);
-        NetworkUtils.createNewArcs(orginalArcsAllFleetTypes, max_window, interv, ciMap, fpMap);
+        NetworkUtils.createNewArcs(orginalArcsAllFleetTypes, max_window, interv, ciMap, fpMap, configMap);
 
         for(String type:typeTailMap.keySet()) { //for each aircraft type
             Set<String> tailSet = typeTailMap.get(type); //get the set of tailnumbers for this aircraft type
@@ -535,7 +536,7 @@ public class NetworkForDisruptionForAllScenarios {
                 NWa newNWa = new NWa(tail, orginalArcsAllFleetTypes , flightLegOriginsMap, ciMap, fpMap,
                         counterMap,fileWriterForConnectionArcs, new ArrayList<TopNetworkArc>(dnInputMap.values()),
                         snFileLines, configMap, fleetNonAvailabilityMap, type,
-                        distanceMap, fleetCapacityMap, mapOfListOfCopiesAcrossNWAs, mapOfOriginalCopies);
+                        distanceMap, fleetCapacityMap, mapOfListOfCopiesAcrossNWAs, mapOfAllDelayCopies);
                 tailNWaMap.put(tail, newNWa);
                 if (tailUsedForFindingPaths == null) {
                     tailUsedForFindingPaths = tail;
