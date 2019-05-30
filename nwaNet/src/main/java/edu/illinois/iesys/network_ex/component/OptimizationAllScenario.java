@@ -12,9 +12,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.concurrent.*;
+
+import static edu.illinois.iesys.network_ex.component.NetworkUtils.getCapacity;
 
 public class OptimizationAllScenario {
-
+    // Maximum number of threads in thread pool
+    static final int MAX_T = 8;
     static double EPS = 1.0e-4;
 
     public static class SOSbranch extends IloCplex.BranchCallback {
@@ -128,31 +132,6 @@ public class OptimizationAllScenario {
         return re_accomo_parameter;
     }
 
-    /**
-     * Get the capacity for this flight
-     * @param inputNetwork
-     * @param i
-     * @param j
-     * @return
-     */
-    public int getCapacity(NetworkForDisruptionForAllScenarios inputNetwork, int i, int j ) {
-        int capacity = 800;
-        String key = i + "-" + j;
-        String tailUsed = inputNetwork.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
-        NWa nwa = inputNetwork.tailNWaMap.get(tailUsed);
-        if (nwa == null) {
-            System.out.println(tailUsed + " is null " + key);
-        }
-        List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
-        for (TopNetworkArcContainer container : containerList) {
-            if (container.copyNum == j && container.arc1.index == i) {
-                return container.capacity;
-            }
-        }
-        //System.out.println("returning capacity " + capacity + " " + tailUsed + depAirport + departureTime);
-        return capacity;
-    }
-
 
     public OptimizationAllScenario(Map<String, String> configMap,
                                    NetworkForDisruptionForAllScenarios currentNetwork) throws IloException, IOException{
@@ -176,10 +155,13 @@ public class OptimizationAllScenario {
 
         cplex = new IloCplex();
         objectiveFunction = cplex.linearNumExpr();
+        cplex.setParam(IloCplex.IntParam.RepairTries, 1000);
+        cplex.setParam(IloCplex.IntParam.MIPDisplay, 5);
         //cplex.setParam(IloCplex.Param.MIP.Display, 4); //Decides what CPLEX reports to the screen
         //cplex.setParam(IloCplex.Param.TimeLimit, 600); //  seconds
 //        cplex.setParam(IloCplex.Param.NodeAlgorithm,1);
-        //cplex.setParam(IloCplex.IntParam.DPriInd, 2);
+        cplex.setParam(IloCplex.IntParam.DPriInd, 2);
+        //cplex.setParam(IloCplex.BooleanParam.PerInd, true);
         /* IloCplex.Param.RootAlgorithm : 0 let CPLEX choose; default, 1   Primal simplex, 2  Dual simplex, 3 Network simplex, 4 Barrier, 5 Sifting,
         6 Concurrent (Dual, Barrier, and Primal in opportunistic parallel mode; Dual and Barrier in deterministic parallel mode)*/
         //cplex.setParam(IloCplex.IntParam.RootAlg, 4);
@@ -190,7 +172,7 @@ public class OptimizationAllScenario {
         //cplex.setParam(IloCplex.Param.MIPList.MIPCutList.Covers,2);
         //cplex.getNcuts(IloCplex.CutType.CliqueCover);
         cplex.setParam(IloCplex.IntParam.Threads, 8);
-        //cplex.setParam(IloCplex.IntParam.RootAlg, 3);
+        //cplex.setParam(IloCplex.IntParam.RootAlg, IloCplex.Algorithm.Primal);
         //cplex.setParam(IloCplex.BooleanParam.Parallel, -1);
         //cplex.setParam(IloCplex.IntParam.VarSel, 4); //Branch based on pseudo reduced costs
         //cplex.setParam(IloCplex.IntParam.MIPEmphasis,1);
@@ -292,7 +274,6 @@ public class OptimizationAllScenario {
 
     }
 
-
     public void addObjCon(Map<String, String> configMap, NetworkForDisruptionForAllScenarios network)
             throws IloException, IOException {
         FileReader fp = null;
@@ -301,87 +282,19 @@ public class OptimizationAllScenario {
         int inter_time = Integer.parseInt(configMap.get("inter_time"));
 
         logger.info("Creating the first constraints");
+        ExecutorService executorService =  Executors.newFixedThreadPool(MAX_T);
+        List<Callable<String>> tasks = new ArrayList<>(); // your tasks
         //1st constraint
         for (int i = 0; i < f; i++) {
-            int numCopies = network.counterMap.get(i);
-            double[] weights = new double[numCopies];
-            int[] priors = new int[numCopies];
-            for (int j = 0; j < numCopies; j++) {
-                weights[j] = j;
-                priors[j] = 0;
-            }
-
-            for (TopNetworkArcContainer topNetworkArcContainer: network.tailNWaMap.get(network.arcs.get(i).tailNum).getTopNetworkArcContainerList()){
-                if (topNetworkArcContainer.arc1.index == i) {
-                    priors[topNetworkArcContainer.copyNum] = 1;
-                }
-            }
-
-            IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
-            for (int j = 0; j < numCopies; j++) {
-                if ((start_time < network.arcs.get(i).origTimeOfOriginalArc)) {
-                    sumOfxz.addTerm(1, x[i][j]);
-                }
-                if (getCapacity(network,i, j) == 0) {
-                    cplex.addEq(x[i][j],0); // make these x_ij zero
-                }
-            }
-            sumOfxz.addTerm(1, z[i]);
-            cplex.addEq(sumOfxz, 1);
-            cplex.addSOS1(x[i], weights);
-            //cplex.setPriorities(x[i],priors);
-            //cplex.setParam(IloCplex.IntParam.Probe, 3);
-            //cplex.setParam(IloCplex.DoubleParam.ProbeTime, 600);
-            cplex.setParam(IloCplex.IntParam.RepairTries, 10000);
-            cplex.setParam(IloCplex.IntParam.MIPDisplay, 5);
-            //cplex.addMIPStart(x[i],starts, IloCplex.MIPStartEffort.SolveMIP);
+            Callable<String> r1 = new FirstConstraintTask(i, network, cplex, logger, x, z);
+            tasks.add(r1);
         }
-/*
-        NWa nWa = network.tailNWaMap.get(network.tailUsedForFindingPaths);
-        IntervalTree<IntervalImpl> tree = new IntervalTree<>();
-        //First we create the interval tree
-        for (TopNetworkArcContainer topNetworkArcContainer: nWa.getTopNetworkArcContainerList()) {
-            tree.insert(new IntervalImpl(topNetworkArcContainer.arc1.orig_time,
-                    topNetworkArcContainer.arc1.dest_time,
-                    topNetworkArcContainer.arc1.index, topNetworkArcContainer.arc1.arcnumber));
+        try {
+            executorService.invokeAll(tasks);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
         }
-
-        System.out.println("Adding Mutual Exclusivity Constraints");
-        //Now we will go through the interval tree to create the constraints for overlapping intervals
-        for (TopNetworkArcContainer topNetworkArcContainer: nWa.getTopNetworkArcContainerList()) {
-            int rand = new Random().nextInt() % 100;
-            if (rand >= 2) {
-                continue;
-            }
-            Integer listOfCopiesSize= network.tailNWaMap.size();
-            List<IloNumVar>[] iloLinearNumExprs = new List[listOfCopiesSize];
-            for (int i = 0; i < listOfCopiesSize; i+=20) {
-                iloLinearNumExprs[i] = new ArrayList<>();
-                iloLinearNumExprs[i].add(x[topNetworkArcContainer.arc1.index]
-                                [network.mapOfListOfCopiesAcrossNWAs.get(topNetworkArcContainer.arc1.arcnumber).get(i)]);
-            }
-            Iterator<IntervalImpl> intervalIterator = tree.overlappers(new IntervalImpl(topNetworkArcContainer.arc1.orig_time,
-                    topNetworkArcContainer.arc1.dest_time,
-                    topNetworkArcContainer.arc1.index, topNetworkArcContainer.arc1.arcnumber));
-            while (intervalIterator.hasNext()) {
-                IntervalImpl interval = intervalIterator.next();
-                for (int i = 0; i < listOfCopiesSize; i+=20) {
-                    iloLinearNumExprs[i].add(x[interval.index][network.mapOfListOfCopiesAcrossNWAs.get(interval.arcNum).get(i)]);
-                }
-            }
-            for (int i = 0; i < listOfCopiesSize; i+=20) {
-                IloNumVar[] startVar = new IloNumVar[iloLinearNumExprs[i].size()];
-                double weights[] = new double[iloLinearNumExprs[i].size()];
-                for (int j = 0; j < iloLinearNumExprs[i].size(); j++) {
-                    weights[j] = j;
-                    startVar[j] = iloLinearNumExprs[i].get(j);
-                }
-                cplex.addSOS1(startVar,weights);
-            }
-        }
-        tree = null;
-
-        System.out.println("Done Adding Mutual Exclusivity Constraints");*/
+        executorService.shutdown();
 
         ///Read from file and create lists: nodenumber list, connection arc list for each NWa
         try {
@@ -409,6 +322,8 @@ public class OptimizationAllScenario {
 
         //2nd constraint : updated (5/20/2015)
         logger.info("Creating second constraints");
+        executorService =  Executors.newFixedThreadPool(MAX_T);
+        tasks = new ArrayList<>(); // your tasks
         while (true && !connection_file_empty) {
             String[] temp = null;
             if (line != null) {
@@ -422,87 +337,15 @@ public class OptimizationAllScenario {
                 connectionArcList.add(connectionArc);
                 tailNum = temp[1];
             } else if ((line == null) || (Integer.parseInt(temp[0]) != counter)) {
+                List <TopConnectionArc> cList = connectionArcList;
+                Callable<String> r1 = new SecondConstraintTask(tailNum, cList, network, cplex, logger, x, y);
+                tasks.add(r1);
                 NWa nwa = network.tailNWaMap.get(tailNum);
-                List<Node> nodesList = new ArrayList<>();
-                nodesList    = nwa.getNodeList();
-                Map nodeToIncomingArcMap = nodeToIncomingArc(connectionArcList);
-                Map nodeToOutgoingArcMap = nodeToOutgoingArc(connectionArcList);
-                for (Node node : nodesList) { //and going through for each node
-                    IloLinearNumExpr sumOfyx = cplex.linearNumExpr();
-                    List<Integer> index1 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToOutgoingArcMap); // ground arc which this node is origin
-                    List<Integer> index2 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToIncomingArcMap); // node is destination
-                    logger.trace(" index1 " + index1.size() + " index2 " + index2.size() + " node flag " + node.flagSn
-                            + " arc num " + node.arcNumber + " flight tail " + node.nodenum + " loc " + node.loc);
-                    //if node is tail then add it to the rhs
-                    //if node is head then add it to lhs
-                    int index3 = node.arcNumber;
-                    int index4 = node.copyNumber;
-
-                    //if start node, only outgoing arcs - move all rhs into lhs except s^n
-                    if (node.flagSn == 1) {
-                        for (int index : index1) { //outgoing
-                            logger.trace("y[" + index + "] is connection arc sn");
-                            sumOfyx.addTerm(-1, y[index]);
-                        }
-                        //cplex.addEq(sumOfyx, -1); //comment this and added next two
-                        // We add a new bool variable array
-                        sumOfyx.addTerm(1, cplex.boolVar());
-                        cplex.addEq(sumOfyx, 0);
-                    } else if (node.flagSn == 2) {
-                        for (int index : index2) {
-                            logger.trace("y[" + index + "] is connection arc dn");
-                            sumOfyx.addTerm(1, y[index]);
-                        }
-                        //cplex.addEq(sumOfyx, 1); //comment this and added next two
-                        // We add a new bool variable array
-                        sumOfyx.addTerm(-1, cplex.boolVar());
-                        cplex.addEq(sumOfyx, 0);
-                    } else if (node.flagSn == 3) {
-                        logger.trace("Node number is " + node.nodenum);
-                        if (node.flight_tail == 1) {
-
-                            if((start_time< network.arcs.get(index3).origTimeOfOriginalArc) &&
-                                    (network.arcs.get(index3).origTimeOfOriginalArc<=inter_time)){
-                                logger.trace("1.if: x[" + index3 + "][" + index4 + "]["+0+"]added to the outgoing org time " +
-                                        network.arcs.get(index3).origTimeOfOriginalArc);
-                                sumOfyx.addTerm(-1, x[index3][index4]);
-
-                            }else if(inter_time <network.arcs.get(index3).origTimeOfOriginalArc ) {
-                                logger.trace("2.elseif: x[" + index3 + "][" + index4 + "]"+"added to the outgoing time "
-                                        + network.arcs.get(index3).origTimeOfOriginalArc);
-                                sumOfyx.addTerm(-1, x[index3][index4]);
-                            }
-                        } else {
-                            if((start_time < network.arcs.get(index3).origTimeOfOriginalArc) &&
-                                    (network.arcs.get(index3).origTimeOfOriginalArc<=inter_time)){
-                                logger.trace("3.if: x[" + index3 + "][" + index4 + "]"+"added to the incoming");
-                                sumOfyx.addTerm(1, x[index3][index4]);
-
-                            }else if(inter_time<network.arcs.get(index3).origTimeOfOriginalArc) {
-                                logger.trace("4.elseif: x[" + index3 + "][" + index4 + "]"+"added to the incoming");
-                                sumOfyx.addTerm(1, x[index3][index4]);
-                            }
-                        }
-                        for (int index : index1) { //outgoing
-                            logger.trace("y[" + index + "] is outgoing connection arc");
-                            sumOfyx.addTerm(-1, y[index]);
-                        }
-                        for (int index : index2) {
-                            logger.trace("y[" + index + "] is incoming connection arc");
-                            sumOfyx.addTerm(1, y[index]);
-                        }
-                        sumOfyx.addTerm(-1, cplex.boolVar()); // we add a new bool variable
-                        cplex.addEq(sumOfyx, 0);
-                    }
-                }
-
                 if (line == null) {
                     br.close();
                     break;
                 }
                 logger.debug("tailNum: " + tailNum);
-                nwa.setNodeList(null); //making node list null
-                nwa.setSetOfFlightLegs(null); // make flight legs null
                 connectionArcList = new ArrayList<>();
                 TopConnectionArc connectionArc = new TopConnectionArc();
                 connectionArc.arcnumber = Integer.parseInt(temp[2]);
@@ -518,6 +361,17 @@ public class OptimizationAllScenario {
                 e.printStackTrace();
             }
         }
+        try {
+            List<Future<String>> listOfFuture = executorService.invokeAll(tasks);
+            int count = 0;
+            for (Future<String> future: listOfFuture) {
+                count += Integer.parseInt(future.get());
+            }
+            System.out.println("Total second" + count);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        executorService.shutdown();
 
         File fileToDelete = new File(("allFleet" + File.separator + configMap.get("output_dir_name")+
                 File.separator + "connectionArcs" +File.separator+"connection_arcs.txt"));
@@ -684,8 +538,9 @@ public class OptimizationAllScenario {
                     String cancelled = splitValues[4];
                     if (!cancelled.equals("1.0")) {
                         String tailUsed = splitValues[5];
-                        int copyNum = network.mapOfOriginalCopies.get(index).get(tailUsed);
-                        starts[index][copyNum] = 1;
+                        Integer delay = Integer.parseInt(splitValues[15]);
+                        int usedCopyNum = network.mapOfAllDelayCopies.get(delay).get(index).get(tailUsed).copyNum;
+                        starts[index][usedCopyNum] = 1;
                     }
                 }
             } catch (IOException e) {
@@ -718,10 +573,20 @@ public class OptimizationAllScenario {
             for (int i = 0; i < network.number_of_flightlegs; ++i) {
                 System.out.println("Adding starts");
                 int numCopies = network.counterMap.get(i);
+                boolean flagCancelled = true;
                 for (int j = 0; j < numCopies; ++j) {
                     startVarList.add(x[i][j]);
                     startValList.add(starts[i][j]);
                     ++idx;
+                    if (starts[i][j] == 1.0) {
+                        flagCancelled = false;
+                    }
+                }
+                startVarList.add(z[i]);
+                if (flagCancelled) {
+                    startValList.add(1.0);
+                } else {
+                    startValList.add(0.0);
                 }
             }
             if (network.passengerFlag) {
@@ -741,6 +606,12 @@ public class OptimizationAllScenario {
                 startVar[i] = startVarList.get(i);
             }
             cplex.addMIPStart(startVar, startVal, IloCplex.MIPStartEffort.Repair);
+            //cplex.setParam(IloCplex.IntParam.MIPEmphasis, 3);
+            //cplex.setParam(IloCplex.IntParam.RINSHeur, 100);
+            //cplex.setParam(IloCplex.IntParam.PolishAfterIntSol, 1);
+            //cplex.setParam(IloCplex.DoubleParam.PolishAfterTime, 0);
+            //cplex.setParam(IloCplex.DoubleParam.TiLim, 200);
+            cplex.setParam(IloCplex.IntParam.AdvInd, 1);
         }
 
 
@@ -1090,3 +961,5 @@ public class OptimizationAllScenario {
         return nodeToOutgoingArcMap;
     }
 }
+
+
