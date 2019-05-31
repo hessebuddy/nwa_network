@@ -174,24 +174,6 @@ public class RobustMainForAllScenarios {
                                 + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]));
                         bwRealized.write("hypothetical,other_airline,N/A,N/A,N/A,N/A,"
                                 + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])+ "\n");
-                        if (network.itineraryToBeRealizedCount.get(network.itineraryNumberMapping.get(i)) == 1) {
-                            // we break the itinerary and write the leg that is left here
-                            String line = network.itineraryToBeRealized.get(network.itineraryNumberMapping.get(i));
-                            String splitValues[] = line.trim().split("\\s*,\\s*");
-                            String pID = splitValues[0];
-                            String dest = splitValues[3];
-                            String destT = splitValues[4];
-                            String numPassgr = splitValues[5];
-                            String arc2Str = splitValues[7]; // If its missing it is "na"
-                            String DELIMITER = ",";
-                            String toBeWritten = pID + DELIMITER + resultArc.arc1.dest_ASQP + DELIMITER +
-                                    + resultArc.arc1.dest_time + DELIMITER + dest
-                                    + DELIMITER + destT + DELIMITER + numPassgr + DELIMITER
-                                    + arc2Str + DELIMITER + "na";
-                            bwNextRound.write("\n");
-                            bwNextRound.write(toBeWritten);
-                        }
-
                     } else {
                         TopNetworkArcContainer resultArcNew = null;
                         for (int[] s : (network.itineraryDetailsMap.get(i).paths.get(j))) {
@@ -210,6 +192,9 @@ public class RobustMainForAllScenarios {
                                     break;
                                 }
                             }
+                            if (resultArcNew.arc1.orig_time > Integer.parseInt(network.configMap.get("inter_time"))) {
+                                break;
+                            }
                             if (resultArcNew != null) {
                                 bwRealized.write(resultArc.fleetType + " , " + tailUsed + " , " + resultArc.origin.loc + " , " + resultArc.destination.loc + " , "
                                         + resultArc.arc1.orig_time
@@ -218,23 +203,21 @@ public class RobustMainForAllScenarios {
                                         + "\n");
                             }
                         }
-                        if (network.itineraryToBeRealizedCount.get(network.itineraryNumberMapping.get(i)) == 1) {
-                            // we break the itinerary and write the leg that is left here
-                            String line = network.itineraryToBeRealized.get(network.itineraryNumberMapping.get(i));
-                            String splitValues[] = line.trim().split("\\s*,\\s*");
-                            String pID = splitValues[0];
-                            String dest = splitValues[3];
-                            String destT = splitValues[4];
-                            String numPassgr = splitValues[5];
-                            String arc2Str = splitValues[7]; // If its missing it is "na"
-                            String DELIMITER = ",";
-                            String toBeWritten = pID + DELIMITER + resultArc.arc1.dest_ASQP + DELIMITER +
-                                    + resultArc.arc1.dest_time + DELIMITER + dest
-                                    + DELIMITER + destT + DELIMITER + numPassgr + DELIMITER
-                                    + arc2Str + DELIMITER + "na";
-                            bwNextRound.write("\n");
-                            bwNextRound.write(toBeWritten);
-                        }
+                        // we break the itinerary and write the leg that is left here
+                        String line = network.itineraryToBeSolved.get(network.itineraryNumberMapping.get(i));
+                        String splitValues[] = line.trim().split("\\s*,\\s*");
+                        String pID = splitValues[0];
+                        String dest = splitValues[3];
+                        String destT = splitValues[4];
+                        String numPassgr = splitValues[5];
+                        String arc2Str = splitValues[7]; // If its missing it is "na"
+                        String DELIMITER = ",";
+                        String toBeWritten = pID + DELIMITER + resultArc.arc1.dest_ASQP + DELIMITER +
+                                +resultArc.arc1.dest_time + DELIMITER + dest
+                                + DELIMITER + destT + DELIMITER + numPassgr + DELIMITER
+                                + arc2Str + DELIMITER + "na";
+                        bwNextRound.write("\n");
+                        bwNextRound.write(toBeWritten);
                     }
                     System.out.print("\n");
                 }
@@ -251,7 +234,7 @@ public class RobustMainForAllScenarios {
         System.out.println("loading now");
         if (orgNetwork.passengerFlag) {
             orgNetwork.loadItinerary(Integer.parseInt(orgNetwork.configMap.get("start_time")),
-                    Integer.parseInt(orgNetwork.configMap.get("end_time"))); //calculate the itinerary
+                    Integer.parseInt(orgNetwork.configMap.get("inter_time"))); //calculate the itinerary
         }
 
         int numOfConnectionArcs0 = orgNetwork.getTotalNumConnArcs();
