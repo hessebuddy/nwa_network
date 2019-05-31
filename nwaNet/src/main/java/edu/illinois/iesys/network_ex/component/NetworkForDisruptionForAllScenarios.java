@@ -87,7 +87,7 @@ public class NetworkForDisruptionForAllScenarios {
     Map<String, Integer> distanceMap;
     Map<Integer, Integer> itineraryNumberMapping; // maps original itinerary number to the real used one starting at 0
     Map<Integer, Integer> itineraryToBeRealizedCount; // stores the itinearies that are
-    // going to get solved (start to end time) 1 means incomplete 2 means complete
+    // going to get solved (start to inter time) 1 means incomplete 2 means complete
     Map<Integer, Integer> itineraryToBeSolvedCount; // stores the itinearies that are
     // going to get solved (start to end time) 1 means incomplete 2 means complete
     Map<Integer, String> itineraryToBeSolved; // stores the itinearies that are going to be solved
