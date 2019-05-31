@@ -490,7 +490,10 @@ public class OptimizationAllScenario {
                             logger.trace("y[" + index + "] is incoming connection arc");
                             sumOfyx.addTerm(1, y[index]);
                         }
-                        sumOfyx.addTerm(-1, cplex.boolVar()); // we add a new bool variable
+                        IloNumVar tempBoolVar = cplex.boolVar();
+                        sumOfyx.addTerm(-1, tempBoolVar); // we add a new bool variable
+                        //Adding to the cost if intermediate node becomes the dn
+                        objectiveFunction.addTerm(tempBoolVar,Integer.parseInt(configMap.get("cancel_cost"))*1.5);
                         cplex.addEq(sumOfyx, 0);
                     }
                 }
