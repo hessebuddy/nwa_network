@@ -87,8 +87,8 @@ public class NetworkForDisruptionForAllScenarios {
     Map<String, Integer> distanceMap;
     Map<Integer, Integer> itineraryNumberMapping; // maps original itinerary number to the real used one starting at 0
     Map<Integer, Integer> itineraryToBeRealizedCount; // stores the itinearies that are
-    // going to get realized 1 means incomplete 2 means complete
-    Map<Integer, String> itineraryToBeRealized; // stores the itinearies that are going to get realized
+    // going to get solved (start to end time) 1 means incomplete 2 means complete
+    Map<Integer, String> itineraryToBeSolved; // stores the itinearies that are going to be solved
     Map<Integer, String> itineraryToBeSkipped;
     Map<Integer, List<Integer>> mapOfListOfCopiesAcrossNWAs;
     Map<Integer, Map<Integer, Map<String, TopNetworkArcContainer>>> mapOfAllDelayCopies;
@@ -99,7 +99,7 @@ public class NetworkForDisruptionForAllScenarios {
         mapOfAllDelayCopies = new HashMap<>();
         itineraryNumberMapping = new HashMap<>();
         itineraryToBeRealizedCount = new HashMap<>();
-        itineraryToBeRealized = new HashMap<>();
+        itineraryToBeSolved = new HashMap<>();
         itineraryToBeSkipped = new HashMap<>();
         configMap = config;
         dnInputMap = new HashMap<>();
@@ -157,7 +157,7 @@ public class NetworkForDisruptionForAllScenarios {
      * Run the FindPaths and get all the alternate paths for all itinerary
      */
 
-    public void loadItinerary(int start_time, int end_time) {
+    public void loadItinerary(int start_time, int inter_time) {
         //We read in the itinerary here
         //for each line we create the source and demand nodes
         //we generate the itineary by following command
@@ -197,7 +197,9 @@ public class NetworkForDisruptionForAllScenarios {
                         firstArc = arc;
                         arc1 = arc.index;
                         arc1Found = true;
-                        itineraryToBeRealizedCount.put(itiNumReal, 2); // 2 means complete .. we assume that it is complete
+                        if (start_time < arc.orig_time && arc.orig_time <= inter_time) {
+                            itineraryToBeRealizedCount.put(itiNumReal, 2); // 2 means complete .. we assume that it is complete
+                        }
                     }
                     if (arc2 == arc.originalArcNumber) {
                         arc2 = arc.index;
@@ -228,7 +230,9 @@ public class NetworkForDisruptionForAllScenarios {
                 destination.copyNumber = random.nextInt();
 
                 if (arc1Found && !arc2Found && !arc2Str.equals("na")) {
-                    itineraryToBeRealizedCount.put(itiNumReal, 1); // here we see that it is not complete so we set it to
+                    if (itineraryToBeRealizedCount.get(itiNumReal) != null) {
+                        itineraryToBeRealizedCount.put(itiNumReal, 1); // here we see that it is not complete so we set it to
+                    }
                     destination.loc = firstArc.dest_ASQP;
                     destination.time = firstArc.dest_time+3600;
                     destination.arcNumber = random.nextInt();
@@ -252,7 +256,7 @@ public class NetworkForDisruptionForAllScenarios {
                 System.out.println("This is the real it number " + itiNumReal);
                 itineraryDetailsMap.put(itineraryNumberUsed,
                         new ItineraryDetails(itiNumReal, arc1, arc2,Integer.parseInt(numPassgr), paths, this));
-                itineraryToBeRealized.put(itiNumReal, line);
+                itineraryToBeSolved.put(itiNumReal, line);
 
                 for (int i = 0; i < paths.size(); i++) {
                     List<int[]> path = paths.get(i);
