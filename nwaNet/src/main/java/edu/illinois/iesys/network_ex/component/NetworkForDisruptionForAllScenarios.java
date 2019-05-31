@@ -88,6 +88,8 @@ public class NetworkForDisruptionForAllScenarios {
     Map<Integer, Integer> itineraryNumberMapping; // maps original itinerary number to the real used one starting at 0
     Map<Integer, Integer> itineraryToBeRealizedCount; // stores the itinearies that are
     // going to get solved (start to end time) 1 means incomplete 2 means complete
+    Map<Integer, Integer> itineraryToBeSolvedCount; // stores the itinearies that are
+    // going to get solved (start to end time) 1 means incomplete 2 means complete
     Map<Integer, String> itineraryToBeSolved; // stores the itinearies that are going to be solved
     Map<Integer, String> itineraryToBeSkipped;
     Map<Integer, List<Integer>> mapOfListOfCopiesAcrossNWAs;
@@ -98,6 +100,7 @@ public class NetworkForDisruptionForAllScenarios {
         mapOfListOfCopiesAcrossNWAs = new HashMap<>();
         mapOfAllDelayCopies = new HashMap<>();
         itineraryNumberMapping = new HashMap<>();
+        itineraryToBeSolvedCount = new HashMap<>();
         itineraryToBeRealizedCount = new HashMap<>();
         itineraryToBeSolved = new HashMap<>();
         itineraryToBeSkipped = new HashMap<>();
@@ -190,9 +193,10 @@ public class NetworkForDisruptionForAllScenarios {
                     arc2 = Integer.parseInt(arc2Str)-1;
                 }
                 boolean arc1Found = false;
-                boolean itiRealized = true;
+                boolean itiRealized = false;
                 boolean arc2Found = false;
                 TopNetworkArc firstArc = null;
+                TopNetworkArc secondArc = null;
                 for (TopNetworkArc arc : this.arcs) {
                     if (arc1 == arc.originalArcNumber) {
                         firstArc = arc;
@@ -202,9 +206,11 @@ public class NetworkForDisruptionForAllScenarios {
                             itineraryToBeRealizedCount.put(itiNumReal, 2); // 2 means complete .. we assume that it is complete
                             itiRealized = true;
                         }
+                        itineraryToBeSolvedCount.put(itiNumReal, 2);
                     }
                     if (arc2 == arc.originalArcNumber) {
                         arc2 = arc.index;
+                        secondArc = arc;
                         arc2Found = true;
                     }
                 }
@@ -231,10 +237,13 @@ public class NetworkForDisruptionForAllScenarios {
                 destination.arcNumber = random.nextInt();
                 destination.copyNumber = random.nextInt();
 
+                if (itineraryToBeRealizedCount.get(itiNumReal) != null
+                        && secondArc != null && inter_time < secondArc.orig_time) {
+                    itineraryToBeRealizedCount.put(itiNumReal, 1); // here we see that it is not complete so we set it to
+                }
+
                 if (arc1Found && !arc2Found && !arc2Str.equals("na")) {
-                    if (itineraryToBeRealizedCount.get(itiNumReal) != null) {
-                        itineraryToBeRealizedCount.put(itiNumReal, 1); // here we see that it is not complete so we set it to
-                    }
+                    itineraryToBeSolvedCount.put(itiNumReal, 1);
                     destination.loc = firstArc.dest_ASQP;
                     destination.time = firstArc.dest_time+3600;
                     destination.arcNumber = random.nextInt();
