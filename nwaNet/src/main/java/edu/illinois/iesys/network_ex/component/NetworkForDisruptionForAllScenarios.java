@@ -190,6 +190,7 @@ public class NetworkForDisruptionForAllScenarios {
                     arc2 = Integer.parseInt(arc2Str)-1;
                 }
                 boolean arc1Found = false;
+                boolean itiRealized = true;
                 boolean arc2Found = false;
                 TopNetworkArc firstArc = null;
                 for (TopNetworkArc arc : this.arcs) {
@@ -199,6 +200,7 @@ public class NetworkForDisruptionForAllScenarios {
                         arc1Found = true;
                         if (start_time < arc.orig_time && arc.orig_time <= inter_time) {
                             itineraryToBeRealizedCount.put(itiNumReal, 2); // 2 means complete .. we assume that it is complete
+                            itiRealized = true;
                         }
                     }
                     if (arc2 == arc.originalArcNumber) {
@@ -206,7 +208,7 @@ public class NetworkForDisruptionForAllScenarios {
                         arc2Found = true;
                     }
                 }
-                if (!arc1Found) {
+                if (!itiRealized) {
                     itineraryToBeSkipped.put(itiNumReal,line);
                     continue;
                 }
