@@ -493,7 +493,7 @@ public class OptimizationAllScenario {
                         IloNumVar tempBoolVar = cplex.boolVar();
                         sumOfyx.addTerm(-1, tempBoolVar); // we add a new bool variable
                         //Adding to the cost if intermediate node becomes the dn
-                        objectiveFunction.addTerm(tempBoolVar,Integer.parseInt(configMap.get("cancel_cost"))*1.5);
+                        objectiveFunction.addTerm(Integer.parseInt(configMap.get("cancel_cost"))*1.5,tempBoolVar);
                         cplex.addEq(sumOfyx, 0);
                     }
                 }
