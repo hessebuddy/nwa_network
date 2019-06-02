@@ -92,7 +92,7 @@ public class NetworkForDisruptionForAllScenarios {
     // going to get solved (start to end time) 1 means incomplete 2 means complete
     Map<Integer, String> itineraryToBeSolved; // stores the itinearies that are going to be solved
     Map<Integer, String> itineraryToBeSkipped;
-    Map<Integer, List<Integer>> mapOfListOfCopiesAcrossNWAs;
+    Map<Integer, Map<Integer, String>> mapOfListOfCopiesAcrossNWAs;
     Map<Integer, Map<Integer, Map<String, TopNetworkArcContainer>>> mapOfAllDelayCopies;
     boolean passengerFlag = true;
 
