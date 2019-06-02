@@ -80,6 +80,10 @@ public class RobustMainForAllScenarios {
         final int f = network.number_of_flightlegs;
 
         double costTotal = 0.0;
+        int reaccomodatedIt = 0;
+        int reaccomodatedItPassengers = 0;
+        int otherAirlinesIt = 0;
+        int otherAirlinesItPass = 0;
         for (int ii = 0; ii < f; ii++) {
             if (network.counterMap.get(ii) == null) {
                 continue;
@@ -135,23 +139,10 @@ public class RobustMainForAllScenarios {
             bwRealized.write("itinerary " + network.itineraryNumberMapping.get(i));
             bwRealized.write("\n Old Path "+ originalPassengers +" \n");
             System.out.println("Old Path");
-            TopNetworkArcContainer resultArc = null;
+            String oldPathStringRealized = "";
             for (int[] s : (network.itineraryDetailsMap.get(i).paths.get(originalIndex))) {
                 //String[] parts = s.split("-");
                 System.out.print( s[0]+"-"+s[1] + " ");
-                String key = s[0] + "-" + s[1];
-                String tailUsed = network.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
-                NWa nwa = network.tailNWaMap.get(network.tailUsedForFindingPaths);
-                if (nwa == null) {
-                    System.out.println(tailUsed + " is null " + key);
-                }
-                List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
-                for (TopNetworkArcContainer container : containerList) {
-                    if (container.copyNum == s[1] && container.arc1.index == s[0]) {
-                        resultArc = container;
-                        break;
-                    }
-                }
                 TopNetworkArc resultArcOrg = null;
                 for (TopNetworkArc arc : network.arcs) {
                     if (arc.isOriginal && arc.index == s[0]) {
@@ -159,13 +150,15 @@ public class RobustMainForAllScenarios {
                         break;
                     }
                 }
-                if (resultArc != null) {
-                    bwRealized.write(resultArcOrg.airType + " , "+ resultArcOrg.tailNum + " , " + resultArcOrg.orig_ASQP + " , " + resultArcOrg.dest_ASQP+ " , "
-                            + resultArcOrg.orig_time + " , "
-                            + resultArcOrg.dest_time + " , "
-                            + originalPassengers+ "\n");
+                if (resultArcOrg.orig_time <= Integer.parseInt(network.configMap.get("inter_time"))) {
+                    oldPathStringRealized += s[0]+resultArcOrg.airType+ resultArcOrg.orig_time + resultArcOrg.dest_time;
                 }
+                bwRealized.write(resultArcOrg.airType + " , "+ resultArcOrg.tailNum + " , " + resultArcOrg.orig_ASQP + " , " + resultArcOrg.dest_ASQP+ " , "
+                        + resultArcOrg.orig_time + " , "
+                        + resultArcOrg.dest_time + " , "
+                        + originalPassengers+ "\n");
             }
+            String newPathStringRealized = "";
             for(int j = 0; j < network.itineraryDetailsMap.get(i).paths.size()+1; j++) {
                 logger.debug("w[i][j] " + i + " " + j + " "
                         + optimizationAllScenario.cplex.getValue(optimizationAllScenario.w[i][j]));
@@ -173,6 +166,8 @@ public class RobustMainForAllScenarios {
                     bwRealized.write("New Path \n");
                     System.out.print("\n New Path \n");
                     if (j == network.itineraryDetailsMap.get(i).paths.size()) {
+                        otherAirlinesIt++;
+                        otherAirlinesItPass += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
                         System.out.println("hypothetical "
                                 + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]));
                         bwRealized.write("hypothetical,other_airline,N/A,N/A,N/A,N/A,"
@@ -182,8 +177,17 @@ public class RobustMainForAllScenarios {
                         TopNetworkArcContainer resultArcNewExtra = null;
                         for (int[] s : (network.itineraryDetailsMap.get(i).paths.get(j))) {
                             //String[] parts = s.split("-");
+                            int arcUsed = s[0];
+                            int numCopies = network.counterMap.get(arcUsed);
+                            int copyUsed = 0;
                             System.out.print(s[0] + "-" + s[1] + "-" + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])+ " ");
-                            String key = s[0] + "-" + s[1];
+                            for (int cp = 0; cp < numCopies; cp++) {
+                                if (optimizationAllScenario.cplex.getValue(optimizationAllScenario.x[arcUsed][cp]) == 1) {
+                                    copyUsed = cp;
+                                }
+
+                            }
+                            String key = arcUsed + "-" + copyUsed;
                             String tailUsed = network.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
                             NWa nwa = network.tailNWaMap.get(tailUsed);
                             if (nwa == null) {
@@ -192,10 +196,12 @@ public class RobustMainForAllScenarios {
                             List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
                             boolean considered = false;
                             for (TopNetworkArcContainer container : containerList) {
-                                if (container.copyNum == s[1] && container.arc1.index == s[0]) {
+                                if (container.copyNum == copyUsed && container.arc1.index == arcUsed) {
                                     if (container.arc1.orig_time <= Integer.parseInt(network.configMap.get("inter_time"))) {
                                         considered = true;
                                         resultArcNew = container;
+                                        newPathStringRealized += arcUsed+resultArcNew.fleetType
+                                                + resultArcNew.arc1.orig_time + resultArcNew.arc1.dest_time;
                                     } else {
                                         resultArcNewExtra = container;
                                     }
@@ -247,9 +253,17 @@ public class RobustMainForAllScenarios {
                         }
                     }
                     System.out.print("\n");
+                    if (!newPathStringRealized.equals(oldPathStringRealized)) {
+                        reaccomodatedIt++;
+                        reaccomodatedItPassengers+=optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
+                    }
                 }
             }
         }
+        bwRealized.write("itinerary_reaccomodated,"+ reaccomodatedIt
+                + ",itinerary_passengers_reaccomodated," + reaccomodatedItPassengers
+                + ",itinerary_that_took_another_airline," + otherAirlinesIt
+                + ",passengers_that_took_another_airline," + otherAirlinesItPass + "\n");
         bfos.flush();
         bfos.close();
     }
