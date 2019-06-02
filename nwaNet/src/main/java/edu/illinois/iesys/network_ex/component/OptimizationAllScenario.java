@@ -741,7 +741,11 @@ public class OptimizationAllScenario {
                 for (int i = idx, k = 0; i < countFC + itineraryDetailsMap.size(); i++) {
                     int val = itineraryDetailsMap.get(k).orgNumInFile;
                     if (mapOfVpr.get(val) != null) {
-                        startVarList.add(v[k][itineraryDetailsMap.get(k).originalIndex]);
+                        if (mapOfVpr.get(val) > 0) {
+                            startVarList.add(v[k][itineraryDetailsMap.get(k).originalIndex]);
+                        } else {
+                            startVarList.add(v[k][itineraryDetailsMap.get(k).paths.size()]);
+                        }
                         startValList.add(mapOfVpr.get(val));
                     }
                     ++k;
