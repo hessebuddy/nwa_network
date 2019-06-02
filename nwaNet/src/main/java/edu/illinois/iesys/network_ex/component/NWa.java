@@ -75,7 +75,7 @@ public class NWa {
                Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs,
                List<TopNetworkArc> dnArcs, List<String> snFileLines, Map configMap, Map<String, Map<String,NavigableMap<Integer,Integer>>> nonAvailMap, String fleetType,
                Map<String, Integer> distanceMap, Map<String, NavigableMap<Integer,Integer>> fleetCapacityMap,
-               Map<Integer, List<Integer>> mapOfListOfCopiesAcrossNWAs,
+               Map<Integer, Map<Integer, String>> mapOfListOfCopiesAcrossNWAs,
                Map<Integer, Map<Integer, Map<String, TopNetworkArcContainer>>> mapOfDifferentDelayCopyMap) {
 
 
@@ -168,12 +168,12 @@ public class NWa {
             }
 
             counterMap.put(arcContainer.arc1.index, copyNumberSofar +1);
-            List<Integer> listOfCopies =  mapOfListOfCopiesAcrossNWAs.get(arcContainer.arc1.arcnumber);
-            if (listOfCopies == null) {
-                listOfCopies = new ArrayList<>();
+            Map<Integer, String> mapOfTails =  mapOfListOfCopiesAcrossNWAs.get(arcContainer.arc1.arcnumber);
+            if (mapOfTails == null) {
+                mapOfTails = new HashMap<>();
             }
-            listOfCopies.add(copyNumberSofar);
-            mapOfListOfCopiesAcrossNWAs.put(arcContainer.arc1.arcnumber, listOfCopies);
+            mapOfTails.put(copyNumberSofar, tailNumber);
+            mapOfListOfCopiesAcrossNWAs.put(arcContainer.arc1.arcnumber, mapOfTails);
         }
 
         //populate nodes
