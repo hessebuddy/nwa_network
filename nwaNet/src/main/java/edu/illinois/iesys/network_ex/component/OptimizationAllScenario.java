@@ -717,7 +717,6 @@ public class OptimizationAllScenario {
 
             List<IloNumVar> startVarList = new ArrayList<>();
             List<Double> startValList = new ArrayList<>();
-            int idx = 0;
             for (int i = 0; i < network.number_of_flightlegs; ++i) {
                 System.out.println("Adding starts");
                 int numCopies = network.counterMap.get(i);
@@ -725,7 +724,6 @@ public class OptimizationAllScenario {
                 for (int j = 0; j < numCopies; ++j) {
                     startVarList.add(x[i][j]);
                     startValList.add(starts[i][j]);
-                    ++idx;
                     if (starts[i][j] == 1.0) {
                         flagCancelled = false;
                     }
@@ -738,7 +736,7 @@ public class OptimizationAllScenario {
                 }
             }
             if (network.passengerFlag) {
-                for (int i = idx, k = 0; i < countFC + itineraryDetailsMap.size(); i++) {
+                for (int k = 0; k < itineraryDetailsMap.size(); k++) {
                     int val = itineraryDetailsMap.get(k).orgNumInFile;
                     if (mapOfVpr.get(val) != null) {
                         if (mapOfVpr.get(val) > 0) {
@@ -748,7 +746,6 @@ public class OptimizationAllScenario {
                         }
                         startValList.add(mapOfVpr.get(val));
                     }
-                    ++k;
                 }
             }
             double startVal[] = new double[startValList.size()];
