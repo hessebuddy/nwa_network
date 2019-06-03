@@ -452,6 +452,11 @@ public class NetworkForDisruptionForAllScenarios {
 
                 logger.debug(" line:"+line);
                 int delay_idx = timeList.get(0);
+                
+                if(Integer.parseInt((configMap.get("start_time"))) < f_leg.dept_t &&
+                        f_leg.dept_t <= Integer.parseInt((configMap.get("inter_time"))) ) {
+                    f_leg.delay1 = Double.parseDouble(splitValues[15+Integer.parseInt(configMap.get("current_scenario"))]);
+                }
 
                 logger.debug("delay:" +f_leg.delay1);
 
