@@ -46,7 +46,7 @@ public class RobustMainForAllScenarios {
 
                 if (!config.get("useStart").equals("true")) {
                     config.put("do_twisting", "false");
-                    intv_holding = 40;
+                    //intv_holding = 40;
                 }
 
                 int solveResult = runModel(config, max_holding, intv_holding);
