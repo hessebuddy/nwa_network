@@ -232,7 +232,7 @@ public class OptimizationAllScenario {
         for (int i = 0; i < maxOriginalItinerary; i++) {
             // add one for the hypothetical itinerary. the last is hypothetical indicating other airlines
             int maxItineraries = currentNetwork.itineraryDetailsMap.get(i).paths.size() + 1;
-            v[i] = cplex.intVarArray(maxItineraries, 0, 1000);//Creates and returns a new array of n integer variables with the specified bounds.
+            v[i] = cplex.intVarArray(maxItineraries, 0, 500);//Creates and returns a new array of n integer variables with the specified bounds.
             w[i] = cplex.boolVarArray(maxItineraries);
             costReaccommodation[i] = new int[maxItineraries];
             for (int col = 0; col < maxItineraries-1; col++) {
