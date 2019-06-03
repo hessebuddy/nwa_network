@@ -17,10 +17,13 @@ class ItineraryDetails {
     int numberOfPassengersInOriginalIt;
     int originalIndex;
     int orgNumInFile;
+    int arrivalTime = 0;
     List<List<int[]>> paths; // (1) int[]: original arc number , copy number; (2) List of (1) means a itinerary;
+    List <Integer> pathDelays;
     // (3) List of (2) means all possible such (2)
 
     public ItineraryDetails(int orgItNumInFile, int first, int second, int numP, List<List<int[]>> pathsInput, NetworkForDisruptionForAllScenarios network) {
+        pathDelays = new ArrayList<>();
         firstArc = first; //arc1
         secondArc = second; //arc2
         orgNumInFile = orgItNumInFile; // the original it number in input file
@@ -30,18 +33,20 @@ class ItineraryDetails {
         for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
             if (topNetworkArcContainer.arc1.originalArcNumber == firstArc && topNetworkArcContainer.arc1.isOriginal) {
                 orgCopyNumFirst = topNetworkArcContainer.copyNum;
+                arrivalTime = topNetworkArcContainer.arc1.dest_time;
             }
         }
         if(secondArc != -1) {
             for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
                 if (topNetworkArcContainer.arc1.originalArcNumber == secondArc && topNetworkArcContainer.arc1.isOriginal) {
                     orgCopyNumSecond = topNetworkArcContainer.copyNum;
+                    arrivalTime = topNetworkArcContainer.arc1.dest_time;
                 }
             }
         }
         numberOfPassengersInOriginalIt = numP;
         this.paths = pathsInput; //list of r including p
-        logger.info("creating itinerary for " + firstArc + " " + secondArc);
+        logger.info("creating itinerary for " + firstArc + " " + secondArc + " " + paths.size());
         for (int i = 0; i < paths.size(); i++) {
             if (secondArc == -1 && paths.get(i).get(0)[0] == firstArc && paths.get(i).get(0)[1] == orgCopyNumFirst) {
                 originalIndex = i;
@@ -50,6 +55,24 @@ class ItineraryDetails {
                 originalIndex = i;
             }
         }
+
+        logger.info("Populating path delays");
+        for (int i = 0; i < paths.size(); i++) {
+            for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
+                if (secondArc == -1) {
+                    if (topNetworkArcContainer.arc1.originalArcNumber == paths.get(i).get(0)[0]
+                            && topNetworkArcContainer.copyNum == paths.get(i).get(0)[1]) {
+                        pathDelays.add(topNetworkArcContainer.arc1.dest_time - arrivalTime);
+                    }
+                } else { // second arc is present
+                    if (topNetworkArcContainer.arc1.originalArcNumber == paths.get(i).get(1)[0]
+                            && topNetworkArcContainer.copyNum == paths.get(i).get(1)[1] ) {
+                        pathDelays.add(topNetworkArcContainer.arc1.dest_time - arrivalTime);
+                    }
+                }
+            }
+        }
+        logger.info("Populating path delays " + pathDelays.size());
     }
 }
 
@@ -83,21 +106,26 @@ public class NetworkForDisruptionForAllScenarios {
     //thetaDetailsMap the key is arc number and values is a map . the internal map has key itinerary number and value the position in path
     Map<Integer, Map<Integer, List<Integer>>> thetaDetailsMap = new HashMap<>(); //hashmap for storing theta
     Map<String, Map<String,NavigableMap<Integer,Integer>>> fleetNonAvailabilityMap;
-    Map<String, NavigableMap<Integer,Integer>> fleetCapacityMap;
+    Map<String, NavigableMap<Integer,String>> fleetCapacityMap;
     Map<String, Integer> distanceMap;
     Map<Integer, Integer> itineraryNumberMapping; // maps original itinerary number to the real used one starting at 0
     Map<Integer, Integer> itineraryToBeRealizedCount; // stores the itinearies that are
     // going to get solved (start to inter time) 1 means incomplete 2 means complete
     Map<Integer, Integer> itineraryToBeSolvedCount; // stores the itinearies that are
     // going to get solved (start to end time) 1 means incomplete 2 means complete
-    Map<Integer, String> itineraryToBeSolved; // stores the itinearies that are going to be solved
-    Map<Integer, String> itineraryToBeSkipped;
-    Map<Integer, Map<Integer, String>> mapOfListOfCopiesAcrossNWAs;
-    Map<Integer, Map<Integer, Map<String, TopNetworkArcContainer>>> mapOfAllDelayCopies;
+    Map<Integer, String> itineraryToBeSolved; // stores the itinearies that are going to be solved in the current run
+    Map<Integer, String> itineraryToBeSkipped; // stores itineraries that are not at all considered in the current run
+    Map<Integer, Map<Integer, String>> mapOfListOfCopiesAcrossNWAs;//This is a map that maps the arc copies
+    // to the tailNWA it belongs to. This is populated in NWA. key is arc number and value is a map of copies of that arc and the
+    // tail of the NWA that copy belongs to (copyNum is key and tailNum is value)
+    Map<Integer, Map<Integer, Map<String, TopNetworkArcContainer>>> mapOfAllDelayCopies; // This map is used to get the value of
+    //copy num for populating the initial solution.
     boolean passengerFlag = true;
+    Map<String, String> tailToFleetType;
 
     public NetworkForDisruptionForAllScenarios(Map<String, String> config, int maxHolding, int intervalHolding) {
         mapOfListOfCopiesAcrossNWAs = new HashMap<>();
+        tailToFleetType = new HashMap<>();
         mapOfAllDelayCopies = new HashMap<>();
         itineraryNumberMapping = new HashMap<>();
         itineraryToBeSolvedCount = new HashMap<>();
@@ -460,6 +488,10 @@ public class NetworkForDisruptionForAllScenarios {
 
                 logger.debug("delay:" +f_leg.delay1);
 
+                // add to tail fleet map
+
+                tailToFleetType.put(f_leg.tail_num, f_leg.aircraft);
+
                 if (tailNumberCiMap.get(tailNum) == null) {
                     Set<String> setOfCIOrgDest = new HashSet<String>();
                     setOfCIOrgDest.add(f_leg.org + f_leg.des + f_leg.aircraft);
@@ -671,12 +703,12 @@ public class NetworkForDisruptionForAllScenarios {
     }
 
 
-    public Map<String, NavigableMap<Integer,Integer>> readFleetCapacity(Map<String,String> configMap){
-        Map<String, NavigableMap<Integer,Integer>> readFleetCapacityMap = new HashMap<>();
+    public Map<String, NavigableMap<Integer,String>> readFleetCapacity(Map<String,String> configMap){
+        Map<String, NavigableMap<Integer,String>> readFleetCapacityMap = new HashMap<>();
         FileReader fp = null;
         try {
 
-            fp = new FileReader(configMap.get("input_dir")+"fleetCapacity.csv"); //local
+            fp = new FileReader(configMap.get("input_dir")+"fleetCapacity_newFormat.csv"); //local
         } catch (FileNotFoundException e1) {
             // TODO Auto-generated catch block
             e1.printStackTrace();
@@ -690,14 +722,16 @@ public class NetworkForDisruptionForAllScenarios {
                 String fleetType = temp[0].trim();
                 checkFleetType(fleetType);
                 String distanceOne = temp[1].trim();
-                String capacity = temp[2].trim();
-                logger.info("putting in capacity map " + fleetType + " " + Integer.parseInt(distanceOne) + " " + capacity);
-                NavigableMap<Integer, Integer> capacityMap = readFleetCapacityMap.get(fleetType);
+                String slope = temp[2].trim();
+                String intercept = temp[3].trim();
+                String value = slope+";"+intercept;
+                logger.info("putting in capacity map " + fleetType + " " + Integer.parseInt(distanceOne) + " " + value);
+                NavigableMap<Integer, String> capacityMap = readFleetCapacityMap.get(fleetType);
                 if (capacityMap == null) {
                     capacityMap = new TreeMap<>();
                     readFleetCapacityMap.put(fleetType,capacityMap);
                 }
-                capacityMap.put(Integer.parseInt(distanceOne), Integer.parseInt(capacity));
+                capacityMap.put(Integer.parseInt(distanceOne), value);
             }
 
         } catch (IOException e) {

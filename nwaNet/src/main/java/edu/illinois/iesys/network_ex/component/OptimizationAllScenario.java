@@ -95,6 +95,7 @@ public class OptimizationAllScenario {
 
     int delayParameter = 10;
     int swapParameter = 500;
+    int SWAP_COST_INTER_FLEET = 1000;
     int recommodationParameterOtherAirline = 100000;
 
 
@@ -116,13 +117,13 @@ public class OptimizationAllScenario {
                     && (itinerary.get(1)[0] == itineraryDetailsMap.get(p).secondArc)) {
                 return 0;
             } else{
-                re_accomo_parameter = 800;
+                re_accomo_parameter = 800 + itineraryDetailsMap.get(p).pathDelays.get(r);
             }
         } else { //if the path has only one arc
             if (itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc ) {
                 return 0;
             }else{
-                re_accomo_parameter = 800;
+                re_accomo_parameter = 800+ itineraryDetailsMap.get(p).pathDelays.get(r);
             }
         }
         return re_accomo_parameter;
@@ -267,6 +268,9 @@ public class OptimizationAllScenario {
             for(int i=0; i<arc.size();i++) {
                 if(tailNum.equals(arc.get(i).arc1.tailNum)) {
                     costSwap[arc.get(i).arc1.index][arc.get(i).copyNum] =0;
+                }
+                if (!currentNetwork.tailToFleetType.get(tailNum).equals(arc.get(i).arc1.airType)) {
+                    costSwap[arc.get(i).arc1.index][arc.get(i).copyNum] = SWAP_COST_INTER_FLEET; //make it larger
                 }
             }
         }

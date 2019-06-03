@@ -151,7 +151,7 @@ public class RobustMainForAllScenarios {
                     }
                 }
                 if (resultArcOrg.orig_time <= Integer.parseInt(network.configMap.get("inter_time"))) {
-                    oldPathStringRealized += s[0]+resultArcOrg.airType+ resultArcOrg.orig_time + resultArcOrg.dest_time;
+                    oldPathStringRealized += s[0]+resultArcOrg.tailNum;
                 }
                 bwRealized.write(resultArcOrg.airType + " , "+ resultArcOrg.tailNum + " , " + resultArcOrg.orig_ASQP + " , " + resultArcOrg.dest_ASQP+ " , "
                         + resultArcOrg.orig_time + " , "
@@ -200,8 +200,7 @@ public class RobustMainForAllScenarios {
                                     if (container.arc1.orig_time <= Integer.parseInt(network.configMap.get("inter_time"))) {
                                         considered = true;
                                         resultArcNew = container;
-                                        newPathStringRealized += arcUsed+resultArcNew.fleetType
-                                                + resultArcNew.arc1.orig_time + resultArcNew.arc1.dest_time;
+                                        newPathStringRealized += arcUsed+tailUsed;
                                     } else {
                                         resultArcNewExtra = container;
                                     }
