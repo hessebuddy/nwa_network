@@ -79,6 +79,7 @@ public class RobustMainForAllScenarios {
                                       BufferedWriter bwNextRound) throws IloException, IOException {
         final int f = network.number_of_flightlegs;
 
+        double reaccomodationCost = 0.0;
         double costTotal = 0.0;
         int reaccomodatedIt = 0;
         int reaccomodatedItPassengers = 0;
@@ -163,6 +164,8 @@ public class RobustMainForAllScenarios {
                 logger.debug("w[i][j] " + i + " " + j + " "
                         + optimizationAllScenario.cplex.getValue(optimizationAllScenario.w[i][j]));
                 if (optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]) > 0) {
+                    reaccomodationCost+= optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
+                            * optimizationAllScenario.costReaccommodation[i][j];
                     bwRealized.write("New Path \n");
                     System.out.print("\n New Path \n");
                     if (j == network.itineraryDetailsMap.get(i).paths.size()) {
@@ -262,7 +265,8 @@ public class RobustMainForAllScenarios {
         bwRealized.write("itinerary_reaccomodated,"+ reaccomodatedIt
                 + ",itinerary_passengers_reaccomodated," + reaccomodatedItPassengers
                 + ",itinerary_that_took_another_airline," + otherAirlinesIt
-                + ",passengers_that_took_another_airline," + otherAirlinesItPass + "\n");
+                + ",passengers_that_took_another_airline," + otherAirlinesItPass
+                + ",total_reacco_cost," + reaccomodationCost + "\n");
         bfos.flush();
         bfos.close();
     }
