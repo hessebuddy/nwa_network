@@ -31,14 +31,14 @@ class ItineraryDetails {
         int orgCopyNumSecond = 0;
         List<TopNetworkArcContainer> topNetworkArcContainerList = network.tailNWaMap.get(network.tailUsedForFindingPaths).getTopNetworkArcContainerList();
         for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
-            if (topNetworkArcContainer.arc1.originalArcNumber == firstArc && topNetworkArcContainer.arc1.isOriginal) {
+            if (topNetworkArcContainer.arc1.index == firstArc && topNetworkArcContainer.arc1.isOriginal) {
                 orgCopyNumFirst = topNetworkArcContainer.copyNum;
                 arrivalTime = topNetworkArcContainer.arc1.dest_time;
             }
         }
         if(secondArc != -1) {
             for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
-                if (topNetworkArcContainer.arc1.originalArcNumber == secondArc && topNetworkArcContainer.arc1.isOriginal) {
+                if (topNetworkArcContainer.arc1.index == secondArc && topNetworkArcContainer.arc1.isOriginal) {
                     orgCopyNumSecond = topNetworkArcContainer.copyNum;
                     arrivalTime = topNetworkArcContainer.arc1.dest_time;
                 }
@@ -60,14 +60,24 @@ class ItineraryDetails {
         for (int i = 0; i < paths.size(); i++) {
             for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
                 if (secondArc == -1) {
-                    if (topNetworkArcContainer.arc1.originalArcNumber == paths.get(i).get(0)[0]
+                    if (topNetworkArcContainer.arc1.index == paths.get(i).get(0)[0]
                             && topNetworkArcContainer.copyNum == paths.get(i).get(0)[1]) {
-                        pathDelays.add(topNetworkArcContainer.arc1.dest_time - arrivalTime);
+                        int delay = topNetworkArcContainer.arc1.dest_time - arrivalTime;
+                        if (delay < 0) {
+                            delay = 0;
+                        }
+                        pathDelays.add(delay);
+                        break;
                     }
                 } else { // second arc is present
-                    if (topNetworkArcContainer.arc1.originalArcNumber == paths.get(i).get(1)[0]
+                    if (topNetworkArcContainer.arc1.index == paths.get(i).get(1)[0]
                             && topNetworkArcContainer.copyNum == paths.get(i).get(1)[1] ) {
-                        pathDelays.add(topNetworkArcContainer.arc1.dest_time - arrivalTime);
+                        int delay = topNetworkArcContainer.arc1.dest_time - arrivalTime;
+                        if (delay < 0) {
+                            delay = 0;
+                        }
+                        pathDelays.add(delay);
+                        break;
                     }
                 }
             }
