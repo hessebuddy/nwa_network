@@ -112,20 +112,15 @@ public class OptimizationAllScenario {
         List<int[]> itinerary = paths.get(r);
         int re_accomo_parameter;
         // itinerary example: {[10,1], [11,200]}
-        if (itineraryDetailsMap.get(p).secondArc != -1) { // if the path contains two arcs
-            if ((itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc)
-                    && (itinerary.get(1)[0] == itineraryDetailsMap.get(p).secondArc)) {
-                return 0;
-            } else{
-                re_accomo_parameter = 800 + itineraryDetailsMap.get(p).pathDelays.get(r);
-            }
-        } else { //if the path has only one arc
-            if (itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc ) {
-                return 0;
-            }else{
-                re_accomo_parameter = 800+ itineraryDetailsMap.get(p).pathDelays.get(r);
-            }
+        if (itinerary.size() == 2 && (itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc)
+                && (itinerary.get(1)[0] == itineraryDetailsMap.get(p).secondArc)) {
+            return 0;
+        } else if (itinerary.size() == 1 && itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc ) {
+            return 0;
+        }else{
+            re_accomo_parameter = 800 + itineraryDetailsMap.get(p).pathDelays.get(r);
         }
+        System.out.println("returning " + re_accomo_parameter + " " + p + " " + r);
         return re_accomo_parameter;
     }
 
