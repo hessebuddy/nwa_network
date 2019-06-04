@@ -143,7 +143,6 @@ public class RobustMainForAllScenarios {
             String oldPathStringRealized = "";
             for (int[] s : (network.itineraryDetailsMap.get(i).paths.get(originalIndex))) {
                 //String[] parts = s.split("-");
-                System.out.print( s[0]+"-"+s[1] + " ");
                 TopNetworkArc resultArcOrg = null;
                 for (TopNetworkArc arc : network.arcs) {
                     if (arc.isOriginal && arc.index == s[0]) {
@@ -151,6 +150,7 @@ public class RobustMainForAllScenarios {
                         break;
                     }
                 }
+                System.out.print( s[0]+"-"+s[1] + " orgArc " + resultArcOrg.originalArcNumber + ", ");
                 if (resultArcOrg.origTimeOfOriginalArc <= Integer.parseInt(network.configMap.get("inter_time"))) {
                     oldPathStringRealized += s[0]+resultArcOrg.tailNum;
                 }
@@ -186,6 +186,7 @@ public class RobustMainForAllScenarios {
                             for (int cp = 0; cp < numCopies; cp++) {
                                 if (optimizationAllScenario.cplex.getValue(optimizationAllScenario.x[arcUsed][cp]) == 1) {
                                     copyUsed = cp;
+                                    break;
                                 }
 
                             }
@@ -214,7 +215,7 @@ public class RobustMainForAllScenarios {
                             if (considered) {
                                 bwRealized.write(resultArcNew.fleetType + " , " + tailUsed + " , " + resultArcNew.origin.loc + " , " + resultArcNew.destination.loc + " , "
                                         + resultArcNew.arc1.orig_time
-                                        + " , " + resultArcNew.arc1.dest_time +","
+                                        + " , " + resultArcNew.arc1.dest_time +" , "
                                         + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
                                         + "\n");
                             }
@@ -257,7 +258,6 @@ public class RobustMainForAllScenarios {
                     }
                     System.out.print("\n");
                     if (!newPathStringRealized.equals(oldPathStringRealized)) {
-                        System.out.println(oldPathStringRealized + "   " + newPathStringRealized);
                         reaccomodatedIt++;
                         reaccomodatedItPassengers+=optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
                     }
