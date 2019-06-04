@@ -120,7 +120,6 @@ public class OptimizationAllScenario {
         }else{
             re_accomo_parameter = 800 + itineraryDetailsMap.get(p).pathDelays.get(r);
         }
-        System.out.println("returning " + re_accomo_parameter + " " + p + " " + r);
         return re_accomo_parameter;
     }
 
