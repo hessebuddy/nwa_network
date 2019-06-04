@@ -79,7 +79,7 @@ public class RobustMainForAllScenarios {
                                       BufferedWriter bwNextRound) throws IloException, IOException {
         final int f = network.number_of_flightlegs;
 
-        double reaccomodationCost = 0.0;
+        int reaccomodationCost = 0;
         double costTotal = 0.0;
         int reaccomodatedIt = 0;
         int reaccomodatedItPassengers = 0;
@@ -151,7 +151,7 @@ public class RobustMainForAllScenarios {
                         break;
                     }
                 }
-                if (resultArcOrg.orig_time <= Integer.parseInt(network.configMap.get("inter_time"))) {
+                if (resultArcOrg.origTimeOfOriginalArc <= Integer.parseInt(network.configMap.get("inter_time"))) {
                     oldPathStringRealized += s[0]+resultArcOrg.tailNum;
                 }
                 bwRealized.write(resultArcOrg.airType + " , "+ resultArcOrg.tailNum + " , " + resultArcOrg.orig_ASQP + " , " + resultArcOrg.dest_ASQP+ " , "
@@ -164,8 +164,7 @@ public class RobustMainForAllScenarios {
                 logger.debug("w[i][j] " + i + " " + j + " "
                         + optimizationAllScenario.cplex.getValue(optimizationAllScenario.w[i][j]));
                 if (optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]) > 0) {
-                    reaccomodationCost+= optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
-                            * optimizationAllScenario.costReaccommodation[i][j];
+
                     bwRealized.write("New Path \n");
                     System.out.print("\n New Path \n");
                     if (j == network.itineraryDetailsMap.get(i).paths.size()) {
@@ -200,10 +199,12 @@ public class RobustMainForAllScenarios {
                             boolean considered = false;
                             for (TopNetworkArcContainer container : containerList) {
                                 if (container.copyNum == copyUsed && container.arc1.index == arcUsed) {
-                                    if (container.arc1.orig_time <= Integer.parseInt(network.configMap.get("inter_time"))) {
+                                    if (container.arc1.origTimeOfOriginalArc <= Integer.parseInt(network.configMap.get("inter_time"))) {
                                         considered = true;
                                         resultArcNew = container;
                                         newPathStringRealized += arcUsed+tailUsed;
+                                        reaccomodationCost+= optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
+                                                * optimizationAllScenario.costReaccommodation[i][j];
                                     } else {
                                         resultArcNewExtra = container;
                                     }
@@ -256,6 +257,7 @@ public class RobustMainForAllScenarios {
                     }
                     System.out.print("\n");
                     if (!newPathStringRealized.equals(oldPathStringRealized)) {
+                        System.out.println(oldPathStringRealized + "   " + newPathStringRealized);
                         reaccomodatedIt++;
                         reaccomodatedItPassengers+=optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
                     }
