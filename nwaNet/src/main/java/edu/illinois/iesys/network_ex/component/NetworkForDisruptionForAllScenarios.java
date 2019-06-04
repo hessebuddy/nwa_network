@@ -17,7 +17,7 @@ class ItineraryDetails {
     int numberOfPassengersInOriginalIt;
     int originalIndex;
     int orgNumInFile;
-    int arrivalTime = 0;
+    int originalArrivalTime = 0;
     List<List<int[]>> paths; // (1) int[]: original arc number , copy number; (2) List of (1) means a itinerary;
     List <Integer> pathDelays;
     // (3) List of (2) means all possible such (2)
@@ -33,14 +33,14 @@ class ItineraryDetails {
         for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
             if (topNetworkArcContainer.arc1.index == firstArc && topNetworkArcContainer.arc1.isOriginal) {
                 orgCopyNumFirst = topNetworkArcContainer.copyNum;
-                arrivalTime = topNetworkArcContainer.arc1.dest_time;
+                originalArrivalTime = topNetworkArcContainer.arc1.dest_time;
             }
         }
         if(secondArc != -1) {
             for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
                 if (topNetworkArcContainer.arc1.index == secondArc && topNetworkArcContainer.arc1.isOriginal) {
                     orgCopyNumSecond = topNetworkArcContainer.copyNum;
-                    arrivalTime = topNetworkArcContainer.arc1.dest_time;
+                    originalArrivalTime = topNetworkArcContainer.arc1.dest_time;
                 }
             }
         }
@@ -48,9 +48,9 @@ class ItineraryDetails {
         this.paths = pathsInput; //list of r including p
         logger.info("creating itinerary for " + firstArc + " " + secondArc + " " + paths.size());
         for (int i = 0; i < paths.size(); i++) {
-            if (secondArc == -1 && paths.get(i).get(0)[0] == firstArc && paths.get(i).get(0)[1] == orgCopyNumFirst) {
+            if (paths.get(i).size() == 1 && secondArc == -1 && paths.get(i).get(0)[0] == firstArc && paths.get(i).get(0)[1] == orgCopyNumFirst) {
                 originalIndex = i;
-            } else if ( paths.get(i).get(0)[0] == firstArc && paths.get(i).get(0)[1] == orgCopyNumFirst
+            } else if ( paths.get(i).size() == 2 && paths.get(i).get(0)[0] == firstArc && paths.get(i).get(0)[1] == orgCopyNumFirst
                     &&  paths.get(i).get(1)[0] == secondArc && paths.get(i).get(1)[1] == orgCopyNumSecond) {
                 originalIndex = i;
             }
@@ -59,20 +59,20 @@ class ItineraryDetails {
         logger.info("Populating path delays");
         for (int i = 0; i < paths.size(); i++) {
             for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
-                if (secondArc == -1) {
+                if (paths.get(i).size() == 1) {
                     if (topNetworkArcContainer.arc1.index == paths.get(i).get(0)[0]
                             && topNetworkArcContainer.copyNum == paths.get(i).get(0)[1]) {
-                        int delay = topNetworkArcContainer.arc1.dest_time - arrivalTime;
+                        int delay = topNetworkArcContainer.arc1.dest_time - originalArrivalTime;
                         if (delay < 0) {
                             delay = 0;
                         }
                         pathDelays.add(delay);
                         break;
                     }
-                } else { // second arc is present
+                } else { // this itinerary has two legs
                     if (topNetworkArcContainer.arc1.index == paths.get(i).get(1)[0]
                             && topNetworkArcContainer.copyNum == paths.get(i).get(1)[1] ) {
-                        int delay = topNetworkArcContainer.arc1.dest_time - arrivalTime;
+                        int delay = topNetworkArcContainer.arc1.dest_time - originalArrivalTime;
                         if (delay < 0) {
                             delay = 0;
                         }
