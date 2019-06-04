@@ -4,7 +4,9 @@ import ilog.concert.IloException;
 import org.apache.log4j.Logger;
 
 import java.io.*;
-import java.util.*;
+import java.math.BigInteger;
+import java.util.HashMap;
+import java.util.Map;
 
 public class RobustMainForAllScenarios {
     private static Logger logger = Logger.getLogger(RobustMainForAllScenarios.class);
@@ -12,10 +14,8 @@ public class RobustMainForAllScenarios {
     public static void main(String[] args) throws IOException, IloException {
         boolean flagSolve = true;
         boolean keepRunning = true;
-        int maxIteration = 4;
+        int maxIteration = 5;
         Map<String, String> config = null;
-
-        int globalcount = 0;
         int count = 0;
         if (args.length > 0) {
             config = parseFile(args[0]);
@@ -26,40 +26,73 @@ public class RobustMainForAllScenarios {
         config.put("max_of_max_holdingTime", new Integer((maxIteration-1)*initialMaxHolding).toString());
 
         System.out.println("max of max:" + Integer.parseInt(config.get("max_of_max_holdingTime")));
-        while(keepRunning && globalcount < 1) {
+        while(keepRunning) {
             while (flagSolve && count < maxIteration) {
                 long startall = System.currentTimeMillis();
 
                 config.put("start_time", args[1]);
                 config.put("inter_time", args[2]);
-                config.put("end_time", args[3]);
-                if (args.length == 6) {
-                    config.put("max_holdingTime", args[4]);
-                    config.put("useStart", args[5]); // add true or false
-                } else {
-                    System.out.println("No value for use start setting to false");
-                    config.put("useStart", "false");
-                }
+                config.put("inter_time_2nd", args[3]);
+                config.put("end_time", args[4]);
 
                 int max_holding = Integer.parseInt(config.get("max_holdingTime"));
                 int intv_holding = Integer.parseInt(config.get("holding_interval"));
+                //the maximum we are willing to hold
+                NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, 0, max_holding, intv_holding);
+                orgNetwork.readTopSortedNetwork();
 
-                if (!config.get("useStart").equals("true")) {
-                    config.put("do_twisting", "false");
-                    //intv_holding = 40;
+                //to check num of connection arcs for each scenario
+                int numOfConnectionArcs0 = orgNetwork.getTotalNumConnArcs();
+                logger.info("numConnArcsRobust0=" + numOfConnectionArcs0);
+
+                OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
+                        orgNetwork, Integer.parseInt(config.get("num_scenario")));
+                optimizationAllScenario.addObjCon(config, orgNetwork, 0);
+                //sceanrio as a key and corresponding network as a value
+                Map<Integer, NetworkForDisruptionForAllScenarios> networkMap =
+                        new HashMap<Integer, NetworkForDisruptionForAllScenarios>();
+
+                NetworkForDisruptionForAllScenarios network1;
+                for (int i = 1; i < Integer.parseInt(config.get("num_scenario")); i++) {
+                    int scenario = i;
+
+                    network1 = new NetworkForDisruptionForAllScenarios(config, scenario, max_holding, intv_holding);
+                    network1.readTopSortedNetwork();
+                    //to check num of connection arcs for each scenario
+                    int numOfConnectionArcs = network1.getTotalNumConnArcs();
+                    logger.info("numConnArcsRobust=" + numOfConnectionArcs);
+
+                    long start = System.currentTimeMillis();
+                    optimizationAllScenario.addObjCon(config, network1, scenario);
+                    long end = System.currentTimeMillis();
+                    logger.info("Total time to add scenario " + scenario + " : " + (end - start) / (1000) + " secs");
+
+
+                    // TODO Auto-generated method stub
+
                 }
 
-                int solveResult = runModel(config, max_holding, intv_holding);
-
-                if (solveResult == 0) {
-                    flagSolve = false;
-                    keepRunning = false;
-                } else {
+                try {
+                    int solveResult = optimizationAllScenario.solveModel(config, orgNetwork);
+                    if (solveResult == 0) {
+                        flagSolve = false;
+                        keepRunning = false;
+                    } else {
+                        count = count + 1;
+                        Integer newMax = initialMaxHolding * count;
+                        config.put("max_holdingTime", newMax.toString());
+                        Integer newIntv = initialHoldingTime * count;
+                        continue;
+                        //config.put("holding_interval", newIntv.toString());
+                    }
+                } catch (IloException e) {
                     count = count + 1;
                     Integer newMax = initialMaxHolding * count;
                     config.put("max_holdingTime", newMax.toString());
-                    Integer newIntv = initialHoldingTime * count;
-                    //config.put("holding_interval", newIntv.toString());
+                    e.printStackTrace();
+                    continue;
+                } catch (IOException e) {
+                    e.printStackTrace();
                 }
 
                 long endall = System.currentTimeMillis();
@@ -69,271 +102,9 @@ public class RobustMainForAllScenarios {
             count = 0;
             config.put("max_holdingTime", initialHoldingTime.toString());
             config.put("removeTail", "true");
-            globalcount++;
         }
     }
 
-    public static void printItinerary(NetworkForDisruptionForAllScenarios network,
-                                      OptimizationAllScenario optimizationAllScenario,
-                                      BufferedWriter bwRealized,
-                                      BufferedWriter bwNextRound) throws IloException, IOException {
-        final int f = network.number_of_flightlegs;
-
-        int reaccomodationCost = 0;
-        double costTotal = 0.0;
-        int reaccomodatedIt = 0;
-        int reaccomodatedItPassengers = 0;
-        int otherAirlinesIt = 0;
-        int otherAirlinesItPass = 0;
-        for (int ii = 0; ii < f; ii++) {
-            if (network.counterMap.get(ii) == null) {
-                continue;
-            }
-            if (Integer.parseInt(network.configMap.get("start_time")) < network.arcs.get(ii).origTimeOfOriginalArc) {
-                costTotal += optimizationAllScenario.costCancel[ii] *
-                        optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii]);
-            }
-
-
-            int numCopies = network.counterMap.get(ii);
-            for (int j = 0; j < numCopies; j++) {
-                if (Integer.parseInt(network.configMap.get("start_time")) < network.arcs.get(ii).origTimeOfOriginalArc) {
-                    costTotal += (optimizationAllScenario.costFuel[ii][j]
-                            + optimizationAllScenario.costDelay[ii][j]
-                            + optimizationAllScenario.costSwap[ii][j])
-                            * optimizationAllScenario.cplex.getValue(optimizationAllScenario.x[ii][j]);
-                }
-            }
-        }
-        bwRealized.write("["+ network.configMap.get("start_time") +"-"+ network.configMap.get("end_time")
-                + "]," + costTotal);
-        bwRealized.write("\n");
-
-        for (String value: network.itineraryToBeSkipped.values()) {
-            //write the line as it is for all itinerary not considered
-            bwNextRound.write("\n");
-            bwNextRound.write(value);
-        }
-
-        File fileOut = new File(network.configMap.get("input_dir")
-                + "vij_"
-                + Integer.parseInt(network.configMap.get("start_time")) + ".csv");
-        FileOutputStream fos = null;
-        BufferedWriter bfos = null;
-        try {
-            fos = new FileOutputStream(fileOut);
-            bfos = new BufferedWriter(new OutputStreamWriter(fos));
-        } catch (FileNotFoundException e) {
-            e.printStackTrace();
-        }
-        for(int i = 0; i < network.itineraryDetailsMap.size(); i++) {
-            if (network.itineraryToBeRealizedCount.get(network.itineraryNumberMapping.get(i)) == null) {
-                continue;
-            }
-            int originalIndex = network.itineraryDetailsMap.get(i).originalIndex;
-            int originalPassengers = network.itineraryDetailsMap.get(i).numberOfPassengersInOriginalIt;
-            System.out.println(network.itineraryDetailsMap.get(i).orgNumInFile);
-            bfos.write(network.itineraryDetailsMap.get(i).orgNumInFile + ","+optimizationAllScenario.cplex.getValue(
-                    optimizationAllScenario.v[i][network.itineraryDetailsMap.get(i).originalIndex]));
-            bfos.write("\n");
-            System.out.println("itinerary " + network.itineraryNumberMapping.get(i) + " " + originalPassengers);
-            bwRealized.write("itinerary " + network.itineraryNumberMapping.get(i));
-            bwRealized.write("\n Old Path "+ originalPassengers +" \n");
-            System.out.println("Old Path");
-            String oldPathStringRealized = "";
-            for (int[] s : (network.itineraryDetailsMap.get(i).paths.get(originalIndex))) {
-                //String[] parts = s.split("-");
-                TopNetworkArc resultArcOrg = null;
-                for (TopNetworkArc arc : network.arcs) {
-                    if (arc.isOriginal && arc.index == s[0]) {
-                        resultArcOrg = arc;
-                        break;
-                    }
-                }
-                System.out.print( s[0]+"-"+s[1] + " orgArc " + resultArcOrg.originalArcNumber + ", ");
-                if (resultArcOrg.origTimeOfOriginalArc <= Integer.parseInt(network.configMap.get("inter_time"))) {
-                    oldPathStringRealized += s[0]+resultArcOrg.tailNum;
-                }
-                bwRealized.write(resultArcOrg.airType + " , "+ resultArcOrg.tailNum + " , " + resultArcOrg.orig_ASQP + " , " + resultArcOrg.dest_ASQP+ " , "
-                        + resultArcOrg.orig_time + " , "
-                        + resultArcOrg.dest_time + " , "
-                        + originalPassengers+ "\n");
-            }
-            String newPathStringRealized = "";
-            for(int j = 0; j < network.itineraryDetailsMap.get(i).paths.size()+1; j++) {
-                logger.debug("w[i][j] " + i + " " + j + " "
-                        + optimizationAllScenario.cplex.getValue(optimizationAllScenario.w[i][j]));
-                if (optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]) > 0) {
-
-                    bwRealized.write("New Path \n");
-                    System.out.print("\n New Path \n");
-                    if (j == network.itineraryDetailsMap.get(i).paths.size()) {
-                        otherAirlinesIt++;
-                        otherAirlinesItPass += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
-                        System.out.println("hypothetical "
-                                + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]));
-                        bwRealized.write("hypothetical,other_airline,N/A,N/A,N/A,N/A,"
-                                + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])+ "\n");
-                    } else {
-                        TopNetworkArcContainer resultArcNew = null;
-                        TopNetworkArcContainer resultArcNewExtra = null;
-                        for (int[] s : (network.itineraryDetailsMap.get(i).paths.get(j))) {
-                            //String[] parts = s.split("-");
-                            int arcUsed = s[0];
-                            int numCopies = network.counterMap.get(arcUsed);
-                            int copyUsed = 0;
-                            System.out.print(s[0] + "-" + s[1] + "-" + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])+ " ");
-                            for (int cp = 0; cp < numCopies; cp++) {
-                                if (optimizationAllScenario.cplex.getValue(optimizationAllScenario.x[arcUsed][cp]) == 1) {
-                                    copyUsed = cp;
-                                    break;
-                                }
-
-                            }
-                            String key = arcUsed + "-" + copyUsed;
-                            String tailUsed = network.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
-                            NWa nwa = network.tailNWaMap.get(tailUsed);
-                            if (nwa == null) {
-                                System.out.println(tailUsed + " is null " + key);
-                            }
-                            List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
-                            boolean considered = false;
-                            for (TopNetworkArcContainer container : containerList) {
-                                if (container.copyNum == copyUsed && container.arc1.index == arcUsed) {
-                                    if (container.arc1.origTimeOfOriginalArc <= Integer.parseInt(network.configMap.get("inter_time"))) {
-                                        considered = true;
-                                        resultArcNew = container;
-                                        newPathStringRealized += arcUsed+tailUsed;
-                                        reaccomodationCost+= optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
-                                                * optimizationAllScenario.costReaccommodation[i][j];
-                                    } else {
-                                        resultArcNewExtra = container;
-                                    }
-                                    break;
-                                }
-                            }
-                            if (considered) {
-                                bwRealized.write(resultArcNew.fleetType + " , " + tailUsed + " , " + resultArcNew.origin.loc + " , " + resultArcNew.destination.loc + " , "
-                                        + resultArcNew.arc1.orig_time
-                                        + " , " + resultArcNew.arc1.dest_time +" , "
-                                        + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
-                                        + "\n");
-                            }
-                        }
-                        // we break the itinerary and write the leg that is left here if only one is realized
-
-                        if (network.itineraryToBeRealizedCount.get(network.itineraryNumberMapping.get(i)) == 1
-                                && network.itineraryToBeSolvedCount.get(network.itineraryNumberMapping.get(i)) == 1) {
-                            String line = network.itineraryToBeSolved.get(network.itineraryNumberMapping.get(i));
-                            String splitValues[] = line.trim().split("\\s*,\\s*");
-                            String pID = splitValues[0];
-                            String dest = splitValues[8];
-                            String destT = splitValues[4];
-                            String numPassgr = splitValues[5];
-                            String arc2Str = splitValues[7]; // If its missing it is "na"
-                            String DELIMITER = ",";
-                            //set the value to the second arc
-                            String toBeWritten = pID + DELIMITER + resultArcNew.arc1.dest_ASQP + DELIMITER +
-                                    + resultArcNew.arc1.dest_time + DELIMITER + dest
-                                    + DELIMITER + destT + DELIMITER + numPassgr + DELIMITER
-                                    + arc2Str + DELIMITER + "na";
-                            bwNextRound.write("\n");
-                            bwNextRound.write(toBeWritten);
-                        } else if (network.itineraryToBeRealizedCount.get(network.itineraryNumberMapping.get(i)) == 1
-                                && network.itineraryToBeSolvedCount.get(network.itineraryNumberMapping.get(i)) == 2) {
-                            //The case when we solve both but only one is realized
-                            String line = network.itineraryToBeSolved.get(network.itineraryNumberMapping.get(i));
-                            String splitValues[] = line.trim().split("\\s*,\\s*");
-                            String pID = splitValues[0];
-                            String numPassgr = splitValues[5];
-                            String DELIMITER = ",";
-                            //set the value to the second arc
-                            String toBeWritten = pID + DELIMITER + resultArcNewExtra.arc1.orig_ASQP + DELIMITER +
-                                    + resultArcNewExtra.arc1.orig_time + DELIMITER + resultArcNewExtra.arc1.dest_ASQP
-                                    + DELIMITER + resultArcNewExtra.arc1.dest_time + DELIMITER + numPassgr + DELIMITER
-                                    + (resultArcNewExtra.arc1.originalArcNumber+1) + DELIMITER + "na";
-                            bwNextRound.write("\n");
-                            bwNextRound.write(toBeWritten);
-                        }
-                    }
-                    System.out.print("\n");
-                    if (!newPathStringRealized.equals(oldPathStringRealized)) {
-                        reaccomodatedIt++;
-                        reaccomodatedItPassengers+=optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
-                    }
-                }
-            }
-        }
-        bwRealized.write("itinerary_reaccomodated,"+ reaccomodatedIt
-                + ",itinerary_passengers_reaccomodated," + reaccomodatedItPassengers
-                + ",itinerary_that_took_another_airline," + otherAirlinesIt
-                + ",passengers_that_took_another_airline," + otherAirlinesItPass
-                + ",total_reacco_cost," + reaccomodationCost + "\n");
-        bfos.flush();
-        bfos.close();
-    }
-
-
-    public static int runModel(Map config, int max_holding, int intv_holding) throws IOException, IloException{
-        NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config, max_holding, intv_holding);
-        orgNetwork.readTopSortedNetwork();
-        System.out.println("loading now");
-        if (orgNetwork.passengerFlag) {
-            orgNetwork.loadItinerary(Integer.parseInt(orgNetwork.configMap.get("start_time")),
-                    Integer.parseInt(orgNetwork.configMap.get("inter_time"))); //calculate the itinerary
-        }
-
-        int numOfConnectionArcs0 = orgNetwork.getTotalNumConnArcs();
-        logger.info("numConnArcsRobust0=" + numOfConnectionArcs0);
-
-        OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
-                orgNetwork);
-        optimizationAllScenario.addObjCon(config, orgNetwork);
-        int solveResult = 0;
-        try {
-            solveResult = optimizationAllScenario.solveModel(config, orgNetwork);
-        } catch (IloException e) {
-            e.printStackTrace();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-
-
-        if (solveResult == 0) {//printing results
-            File fileout = new File("allFleet" +
-                    File.separator + orgNetwork.configMap.get("output_dir_name") +
-                    File.separator + "itinerary_realized_" + orgNetwork.configMap.get("inter_time") + ".csv");
-            FileOutputStream fos = null;
-            FileOutputStream fosNextRound = null;
-            File fileOutForNextRound = new File(orgNetwork.configMap.get("input_dir")
-                    + orgNetwork.configMap.get("itinerary_file") + "_"
-                    + Integer.parseInt(orgNetwork.configMap.get("inter_time")) + ".csv");
-            try {
-                fos = new FileOutputStream(fileout);
-                fosNextRound = new FileOutputStream(fileOutForNextRound);
-            } catch (FileNotFoundException e) {
-                e.printStackTrace();
-            }
-            //write itinenary
-            if (orgNetwork.passengerFlag) {
-                BufferedWriter bwRealized = new BufferedWriter(new OutputStreamWriter(fos));
-                BufferedWriter bwForNextRound = new BufferedWriter(new OutputStreamWriter(fosNextRound));
-                bwForNextRound.write(orgNetwork.passengerHeader);
-                try {
-                    printItinerary(orgNetwork, optimizationAllScenario, bwRealized, bwForNextRound);
-                } catch (IloException e) {
-                    e.printStackTrace();
-                }
-                optimizationAllScenario.cplex.end();
-                bwRealized.flush();
-                bwRealized.close();
-                bwForNextRound.flush();
-                bwForNextRound.close();
-            }
-        }
-
-        return solveResult;
-    }
 
     public static Map<String, String> parseFile(String fileLocation) {
         Map < String, String > mapOfConfig = new HashMap<String, String>();
@@ -361,11 +132,11 @@ public class RobustMainForAllScenarios {
                 mapOfConfig.put(mcKey, mcValue);
             }
 
-        } catch (IOException e) {
-            System.out.println("File opening error " + e);
-        }
+    } catch (IOException e) {
+        System.out.println("File opening error " + e);
+    }
 
-        return mapOfConfig;
+    return mapOfConfig;
     }
 
 }
