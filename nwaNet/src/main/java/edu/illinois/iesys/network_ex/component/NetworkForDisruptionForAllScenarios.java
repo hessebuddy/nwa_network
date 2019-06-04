@@ -47,13 +47,32 @@ class ItineraryDetails {
         numberOfPassengersInOriginalIt = numP;
         this.paths = pathsInput; //list of r including p
         logger.info("creating itinerary for " + firstArc + " " + secondArc + " " + paths.size());
+        boolean orgSet = false;
         for (int i = 0; i < paths.size(); i++) {
             if (paths.get(i).size() == 1 && secondArc == -1 && paths.get(i).get(0)[0] == firstArc && paths.get(i).get(0)[1] == orgCopyNumFirst) {
                 originalIndex = i;
+                orgSet = true;
             } else if ( paths.get(i).size() == 2 && paths.get(i).get(0)[0] == firstArc && paths.get(i).get(0)[1] == orgCopyNumFirst
                     &&  paths.get(i).get(1)[0] == secondArc && paths.get(i).get(1)[1] == orgCopyNumSecond) {
                 originalIndex = i;
+                orgSet = true;
             }
+        }
+
+        if (!orgSet) {
+            originalIndex = paths.size();
+            List<int[]> pathOrg = new ArrayList<>();
+            int[] firstLeg = new int[2];
+            firstLeg[0] = firstArc;
+            firstLeg[1] = orgCopyNumFirst;
+            pathOrg.add(firstLeg);
+            if (secondArc != -1) {
+                int[] secLeg = new int[2];
+                secLeg[0] = secondArc;
+                secLeg[1] = orgCopyNumSecond;
+                pathOrg.add(secLeg);
+            }
+            paths.add(pathOrg);
         }
 
         logger.info("Populating path delays");
