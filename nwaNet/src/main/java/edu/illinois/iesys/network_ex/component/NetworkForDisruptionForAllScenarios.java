@@ -259,7 +259,7 @@ public class NetworkForDisruptionForAllScenarios {
                         firstArc = arc;
                         arc1 = arc.index;
                         arc1Found = true;
-                        if (start_time < arc.orig_time && arc.orig_time <= inter_time) {
+                        if (start_time < arc.origTimeOfOriginalArc && arc.origTimeOfOriginalArc <= inter_time) {
                             itineraryToBeRealizedCount.put(itiNumReal, 2); // 2 means complete .. we assume that it is complete
                             itiRealized = true;
                         }
