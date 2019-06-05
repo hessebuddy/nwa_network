@@ -96,7 +96,7 @@ public class OptimizationAllScenario {
     int delayParameter = 10;
     int swapParameter = 500;
     int SWAP_COST_INTER_FLEET = 1000;
-    int recommodationParameterOtherAirline = 1000;
+    int recommodationParameterOtherAirline = 21318; //cancellation+swap
 
 
     /**
