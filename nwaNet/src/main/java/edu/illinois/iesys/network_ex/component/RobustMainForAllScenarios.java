@@ -152,7 +152,7 @@ public class RobustMainForAllScenarios {
                 }
                 System.out.print( s[0]+"-"+s[1] + " orgArc " + resultArcOrg.originalArcNumber + ", ");
                 if (resultArcOrg.origTimeOfOriginalArc <= Integer.parseInt(network.configMap.get("inter_time"))) {
-                    oldPathStringRealized += s[0]+resultArcOrg.tailNum;
+                    oldPathStringRealized += s[0];
                 }
                 bwRealized.write(resultArcOrg.airType + " , "+ resultArcOrg.tailNum + " , " + resultArcOrg.orig_ASQP + " , " + resultArcOrg.dest_ASQP+ " , "
                         + resultArcOrg.orig_time + " , "
@@ -184,6 +184,8 @@ public class RobustMainForAllScenarios {
                                 + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]));
                         bwRealized.write("hypothetical,other_airline,N/A,N/A,N/A,N/A,"
                                 + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])+ "\n");
+                        reaccomodationCost+= optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
+                                * optimizationAllScenario.costReaccommodation[i][j];
                     } else {
                         TopNetworkArcContainer resultArcNew = null;
                         for (int[] s : (network.itineraryDetailsMap.get(i).paths.get(j))) {
@@ -213,7 +215,7 @@ public class RobustMainForAllScenarios {
                                         considered = true;
                                         resultArcNew = container;
                                         realizedArcs.add(container);
-                                        newPathStringRealized += arcUsed+tailUsed;
+                                        newPathStringRealized += arcUsed;
                                         reaccomodationCost+= optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
                                                 * optimizationAllScenario.costReaccommodation[i][j];
                                     } else {
@@ -246,7 +248,7 @@ public class RobustMainForAllScenarios {
                                 //set the value to the second arc if there is a second arc
                                 if (!arc2Str.equals("na")) {
                                     String dest = splitValues[8];
-                                    String toBeWritten = pID + DELIMITER + resultArcNew.arc1.dest_ASQP + DELIMITER +
+                                    String toBeWritten = pID + DELIMITER + resultArcNew.arc1.dest_ASQP + DELIMITER
                                             +resultArcNew.arc1.dest_time + DELIMITER + dest
                                             + DELIMITER + destT + DELIMITER + numPassengers + DELIMITER
                                             + arc2Str + DELIMITER + "na";
@@ -254,20 +256,23 @@ public class RobustMainForAllScenarios {
                                     bwNextRound.write(toBeWritten);
                                 }
                             } else if (unrealizedArcs.size() == 1 && realizedArcs.size() == 0) {
-                                // Write the itinerary as a new one with the arc1 changed to this new one of
-                                // unrealized one
+                                // Write the itinerary as it is
                                 // The case when we solve but the itinenary which should have been realized is not realized
                                 // as the chosen itinenary arcs original time fall outside the current inter_time
                                 TopNetworkArcContainer unrealizedArc = unrealizedArcs.get(0);
                                 String DELIMITER = ",";
                                 String line = network.itineraryToBeSolved.get(network.itineraryNumberMapping.get(i));
                                 String splitValues[] = line.trim().split("\\s*,\\s*");
+                                String src = splitValues[1];
+                                String srcT = splitValues[2];
+                                String dst = splitValues[3];
                                 String destT = splitValues[4];
+                                String arc1Str = splitValues[6];
                                 String arc2Str = splitValues[7]; // If its missing it is "na"
-                                String toBeWritten = pID + DELIMITER + unrealizedArc.arc1.orig_ASQP + DELIMITER +
-                                        + unrealizedArc.arc1.orig_time + DELIMITER + unrealizedArc.arc1.dest_ASQP
+                                String toBeWritten = pID + DELIMITER + src + DELIMITER
+                                        + srcT + DELIMITER + dst
                                         + DELIMITER + destT + DELIMITER + numPassengers + DELIMITER
-                                        + (unrealizedArc.arc1.originalArcNumber+1) + DELIMITER + arc2Str;
+                                        + arc1Str + DELIMITER + arc2Str;
                                 bwNextRound.write("\n");
                                 bwNextRound.write(toBeWritten);
                             } else if (unrealizedArcs.size() == 1 && realizedArcs.size() == 1) {
@@ -283,7 +288,7 @@ public class RobustMainForAllScenarios {
                                 TopNetworkArcContainer unrealizedArc = unrealizedArcs.get(0);
                                 if (!arc2Str.equals("na")) {
                                     String dest = splitValues[8];
-                                    String toBeWritten = pID + DELIMITER + unrealizedArc.arc1.orig_ASQP + DELIMITER +
+                                    String toBeWritten = pID + DELIMITER + unrealizedArc.arc1.orig_ASQP + DELIMITER
                                             + unrealizedArc.arc1.orig_time + DELIMITER + dest
                                             + DELIMITER + destT + DELIMITER + numPassengers + DELIMITER
                                             + (unrealizedArc.arc1.originalArcNumber+1) + DELIMITER + arc2Str + DELIMITER
@@ -291,7 +296,7 @@ public class RobustMainForAllScenarios {
                                     bwNextRound.write("\n");
                                     bwNextRound.write(toBeWritten);
                                 } else { // The second arc is not present
-                                    String toBeWritten = pID + DELIMITER + unrealizedArc.arc1.orig_ASQP + DELIMITER +
+                                    String toBeWritten = pID + DELIMITER + unrealizedArc.arc1.orig_ASQP + DELIMITER
                                             + unrealizedArc.arc1.orig_time + DELIMITER + unrealizedArc.arc1.dest_ASQP
                                             + DELIMITER + destT + DELIMITER + numPassengers + DELIMITER
                                             + (unrealizedArc.arc1.originalArcNumber+1) + DELIMITER + arc2Str;
@@ -328,7 +333,7 @@ public class RobustMainForAllScenarios {
                                 String DELIMITER = ",";
                                 //set the value to the second arc if there is a second arc
                                 TopNetworkArcContainer unrealizedArc = unrealizedArcs.get(0);
-                                String toBeWritten = pID + DELIMITER + unrealizedArc.arc1.orig_ASQP + DELIMITER +
+                                String toBeWritten = pID + DELIMITER + unrealizedArc.arc1.orig_ASQP + DELIMITER
                                         + unrealizedArc.arc1.orig_time + DELIMITER + unrealizedArc.arc1.dest_ASQP
                                         + DELIMITER + unrealizedArc.arc1.dest_time + DELIMITER + numPassengers + DELIMITER
                                         + (unrealizedArc.arc1.originalArcNumber+1) + DELIMITER + "na";
@@ -339,7 +344,7 @@ public class RobustMainForAllScenarios {
                     }
                     System.out.print("\n");
                     if (!newPathStringRealized.equals(oldPathStringRealized)) {
-                        System.out.println("Doesnt match " + oldPathStringRealized + " " + newPathStringRealized);
+                        System.out.println("Doesn't match " + oldPathStringRealized + " " + newPathStringRealized);
                         reaccomodatedIt++;
                         reaccomodatedItPassengers+=optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
                     }
