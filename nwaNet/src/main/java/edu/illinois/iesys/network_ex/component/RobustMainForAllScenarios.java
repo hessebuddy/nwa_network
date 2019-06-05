@@ -160,11 +160,21 @@ public class RobustMainForAllScenarios {
                         + originalPassengers+ "\n");
             }
             String newPathStringRealized = "";
+            List<TopNetworkArcContainer> realizedArcs = new ArrayList<>();
+            List<TopNetworkArcContainer> unrealizedArcs = new ArrayList<>();
             for(int j = 0; j < network.itineraryDetailsMap.get(i).paths.size()+1; j++) {
                 logger.debug("w[i][j] " + i + " " + j + " "
                         + optimizationAllScenario.cplex.getValue(optimizationAllScenario.w[i][j]));
                 if (optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]) > 0) {
-
+                    // Generate unique pID
+                    String pID;
+                    if (network.itineraryNumberMapping.get(i) < 1000000) {
+                        pID = new Integer(1000000 * j + network.itineraryNumberMapping.get(i)).toString(); //create new itinerary
+                    } else {
+                        pID = new Integer(new Random().nextInt() & Integer.MAX_VALUE).toString(); // if it is an already created one then create
+                        // one which is random
+                    }
+                    Integer numPassengers = (int)optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
                     bwRealized.write("New Path \n");
                     System.out.print("\n New Path \n");
                     if (j == network.itineraryDetailsMap.get(i).paths.size()) {
@@ -176,7 +186,6 @@ public class RobustMainForAllScenarios {
                                 + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])+ "\n");
                     } else {
                         TopNetworkArcContainer resultArcNew = null;
-                        TopNetworkArcContainer resultArcNewExtra = null;
                         for (int[] s : (network.itineraryDetailsMap.get(i).paths.get(j))) {
                             //String[] parts = s.split("-");
                             int arcUsed = s[0];
@@ -203,11 +212,12 @@ public class RobustMainForAllScenarios {
                                     if (container.arc1.origTimeOfOriginalArc <= Integer.parseInt(network.configMap.get("inter_time"))) {
                                         considered = true;
                                         resultArcNew = container;
+                                        realizedArcs.add(container);
                                         newPathStringRealized += arcUsed+tailUsed;
                                         reaccomodationCost+= optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
                                                 * optimizationAllScenario.costReaccommodation[i][j];
                                     } else {
-                                        resultArcNewExtra = container;
+                                        unrealizedArcs.add(container);
                                     }
                                     break;
                                 }
@@ -223,41 +233,113 @@ public class RobustMainForAllScenarios {
                         // we break the itinerary and write the leg that is left here if only one is realized
 
                         if (network.itineraryToBeRealizedCount.get(network.itineraryNumberMapping.get(i)) == 1
-                                && network.itineraryToBeSolvedCount.get(network.itineraryNumberMapping.get(i)) == 1) {
-                            String line = network.itineraryToBeSolved.get(network.itineraryNumberMapping.get(i));
-                            String splitValues[] = line.trim().split("\\s*,\\s*");
-                            String pID = splitValues[0];
-                            String dest = splitValues[8];
-                            String destT = splitValues[4];
-                            String numPassgr = splitValues[5];
-                            String arc2Str = splitValues[7]; // If its missing it is "na"
-                            String DELIMITER = ",";
-                            //set the value to the second arc
-                            String toBeWritten = pID + DELIMITER + resultArcNew.arc1.dest_ASQP + DELIMITER +
-                                    + resultArcNew.arc1.dest_time + DELIMITER + dest
-                                    + DELIMITER + destT + DELIMITER + numPassgr + DELIMITER
-                                    + arc2Str + DELIMITER + "na";
-                            bwNextRound.write("\n");
-                            bwNextRound.write(toBeWritten);
-                        } else if (network.itineraryToBeRealizedCount.get(network.itineraryNumberMapping.get(i)) == 1
+                                && network.itineraryToBeSolvedCount.get(network.itineraryNumberMapping.get(i)) == 1 ) {
+                            if (unrealizedArcs.size() == 0) {
+                                //The itineary is realized and it is within the roll window so we write the remaining one
+                                //if there is one
+                                String line = network.itineraryToBeSolved.get(network.itineraryNumberMapping.get(i));
+                                String splitValues[] = line.trim().split("\\s*,\\s*");
+                                pID = splitValues[0];
+                                String destT = splitValues[4];
+                                String arc2Str = splitValues[7]; // If its missing it is "na"
+                                String DELIMITER = ",";
+                                //set the value to the second arc if there is a second arc
+                                if (!arc2Str.equals("na")) {
+                                    String dest = splitValues[8];
+                                    String toBeWritten = pID + DELIMITER + resultArcNew.arc1.dest_ASQP + DELIMITER +
+                                            +resultArcNew.arc1.dest_time + DELIMITER + dest
+                                            + DELIMITER + destT + DELIMITER + numPassengers + DELIMITER
+                                            + arc2Str + DELIMITER + "na";
+                                    bwNextRound.write("\n");
+                                    bwNextRound.write(toBeWritten);
+                                }
+                            } else if (unrealizedArcs.size() == 1 && realizedArcs.size() == 0) {
+                                // Write the itinerary as a new one with the arc1 changed to this new one of
+                                // unrealized one
+                                // The case when we solve but the itinenary which should have been realized is not realized
+                                // as the chosen itinenary arcs original time fall outside the current inter_time
+                                TopNetworkArcContainer unrealizedArc = unrealizedArcs.get(0);
+                                String DELIMITER = ",";
+                                String line = network.itineraryToBeSolved.get(network.itineraryNumberMapping.get(i));
+                                String splitValues[] = line.trim().split("\\s*,\\s*");
+                                String destT = splitValues[4];
+                                String arc2Str = splitValues[7]; // If its missing it is "na"
+                                String toBeWritten = pID + DELIMITER + unrealizedArc.arc1.orig_ASQP + DELIMITER +
+                                        + unrealizedArc.arc1.orig_time + DELIMITER + unrealizedArc.arc1.dest_ASQP
+                                        + DELIMITER + destT + DELIMITER + numPassengers + DELIMITER
+                                        + (unrealizedArc.arc1.originalArcNumber+1) + DELIMITER + arc2Str;
+                                bwNextRound.write("\n");
+                                bwNextRound.write(toBeWritten);
+                            } else if (unrealizedArcs.size() == 1 && realizedArcs.size() == 1) {
+                                // case where one itinerary is split into two and one of them
+                                //can be realized but the other one cannot be realized
+                                // we should write the unrealized and the second arc if present
+                                String line = network.itineraryToBeSolved.get(network.itineraryNumberMapping.get(i));
+                                String splitValues[] = line.trim().split("\\s*,\\s*");
+                                String destT = splitValues[4];
+                                String arc2Str = splitValues[7]; // If its missing it is "na"
+                                String DELIMITER = ",";
+                                //set the value to the second arc if there is a second arc
+                                TopNetworkArcContainer unrealizedArc = unrealizedArcs.get(0);
+                                if (!arc2Str.equals("na")) {
+                                    String dest = splitValues[8];
+                                    String toBeWritten = pID + DELIMITER + unrealizedArc.arc1.orig_ASQP + DELIMITER +
+                                            + unrealizedArc.arc1.orig_time + DELIMITER + dest
+                                            + DELIMITER + destT + DELIMITER + numPassengers + DELIMITER
+                                            + (unrealizedArc.arc1.originalArcNumber+1) + DELIMITER + arc2Str + DELIMITER
+                                            + unrealizedArc.arc1.dest_ASQP;
+                                    bwNextRound.write("\n");
+                                    bwNextRound.write(toBeWritten);
+                                } else { // The second arc is not present
+                                    String toBeWritten = pID + DELIMITER + unrealizedArc.arc1.orig_ASQP + DELIMITER +
+                                            + unrealizedArc.arc1.orig_time + DELIMITER + unrealizedArc.arc1.dest_ASQP
+                                            + DELIMITER + destT + DELIMITER + numPassengers + DELIMITER
+                                            + (unrealizedArc.arc1.originalArcNumber+1) + DELIMITER + arc2Str;
+                                    bwNextRound.write("\n");
+                                    bwNextRound.write(toBeWritten);
+                                }
+
+                            }
+                        } else if (network.itineraryToBeRealizedCount.get(network.itineraryNumberMapping.get(i)) >= 1
                                 && network.itineraryToBeSolvedCount.get(network.itineraryNumberMapping.get(i)) == 2) {
-                            //The case when we solve both but only one is realized
-                            String line = network.itineraryToBeSolved.get(network.itineraryNumberMapping.get(i));
-                            String splitValues[] = line.trim().split("\\s*,\\s*");
-                            String pID = splitValues[0];
-                            String numPassgr = splitValues[5];
-                            String DELIMITER = ",";
-                            //set the value to the second arc
-                            String toBeWritten = pID + DELIMITER + resultArcNewExtra.arc1.orig_ASQP + DELIMITER +
-                                    + resultArcNewExtra.arc1.orig_time + DELIMITER + resultArcNewExtra.arc1.dest_ASQP
-                                    + DELIMITER + resultArcNewExtra.arc1.dest_time + DELIMITER + numPassgr + DELIMITER
-                                    + (resultArcNewExtra.arc1.originalArcNumber+1) + DELIMITER + "na";
-                            bwNextRound.write("\n");
-                            bwNextRound.write(toBeWritten);
+                            if (realizedArcs.size() == 0) {
+                                //The case when we solve both but none is realized
+                                String line = network.itineraryToBeSolved.get(network.itineraryNumberMapping.get(i));
+                                String splitValues[] = line.trim().split("\\s*,\\s*");
+                                String src = splitValues[1];
+                                String srcT = splitValues[2];
+                                String dst = splitValues[3];
+                                String destT = splitValues[4];
+                                String arc1Str = splitValues[6];
+                                String arc2Str = splitValues[7]; // If its missing it is "na"
+                                String DELIMITER = ",";
+                                String toBeWritten = pID + DELIMITER + src + DELIMITER + srcT
+                                        + dst + DELIMITER + destT
+                                        + DELIMITER + destT + DELIMITER + numPassengers + DELIMITER
+                                        + arc1Str + DELIMITER + arc2Str;
+
+                                bwNextRound.write("\n");
+                                bwNextRound.write(toBeWritten);
+                                bwNextRound.write("\n");
+                                bwNextRound.write(line);
+                            } else if (realizedArcs.size() == 1 && unrealizedArcs.size() == 0) {
+                                //nothing to do as two arc itinerary is replaced by one and solved
+                            } else if (realizedArcs.size() == 1 && unrealizedArcs.size() == 1) { //one is realized and one not
+                                String DELIMITER = ",";
+                                //set the value to the second arc if there is a second arc
+                                TopNetworkArcContainer unrealizedArc = unrealizedArcs.get(0);
+                                String toBeWritten = pID + DELIMITER + unrealizedArc.arc1.orig_ASQP + DELIMITER +
+                                        + unrealizedArc.arc1.orig_time + DELIMITER + unrealizedArc.arc1.dest_ASQP
+                                        + DELIMITER + unrealizedArc.arc1.dest_time + DELIMITER + numPassengers + DELIMITER
+                                        + (unrealizedArc.arc1.originalArcNumber+1) + DELIMITER + "na";
+                                bwNextRound.write("\n");
+                                bwNextRound.write(toBeWritten);
+                            }
                         }
                     }
                     System.out.print("\n");
                     if (!newPathStringRealized.equals(oldPathStringRealized)) {
+                        System.out.println("Doesnt match " + oldPathStringRealized + " " + newPathStringRealized);
                         reaccomodatedIt++;
                         reaccomodatedItPassengers+=optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
                     }
