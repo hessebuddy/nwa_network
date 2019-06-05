@@ -96,7 +96,7 @@ public class OptimizationAllScenario {
     int delayParameter = 10;
     int swapParameter = 500;
     int SWAP_COST_INTER_FLEET = 1000;
-    int recommodationParameterOtherAirline = 100000;
+    int recommodationParameterOtherAirline = 1000;
 
 
     /**
@@ -118,7 +118,7 @@ public class OptimizationAllScenario {
         } else if (itinerary.size() == 1 && itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc ) {
             return 0;
         }else{
-            re_accomo_parameter = 800 + itineraryDetailsMap.get(p).pathDelays.get(r);
+            re_accomo_parameter = 400 + itineraryDetailsMap.get(p).pathDelays.get(r);
         }
         return re_accomo_parameter;
     }
