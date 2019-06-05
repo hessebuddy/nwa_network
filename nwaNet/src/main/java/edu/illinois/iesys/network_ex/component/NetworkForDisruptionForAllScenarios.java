@@ -279,6 +279,12 @@ public class NetworkForDisruptionForAllScenarios {
                     arc2 = -1;
                 }
 
+                if (!arc1Found && Integer.parseInt(srcT) < Integer.parseInt(configMap.get("start_time"))) {
+                    // if the itinerary arc is in the past then we consider it again
+                    arc1Found = true; //make it found
+                    itineraryToBeRealizedCount.put(itiNumReal, 2); // 2 means complete .. we assume that it is complete
+                }
+
 
                 Node source = new Node();
                 Node destination = new Node();
