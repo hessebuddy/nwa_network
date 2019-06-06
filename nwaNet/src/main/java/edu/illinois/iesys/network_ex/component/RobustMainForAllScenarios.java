@@ -179,6 +179,7 @@ public class RobustMainForAllScenarios {
                     bwRealized.write("New Path \n");
                     System.out.print("\n New Path \n");
                     if (j == network.itineraryDetailsMap.get(i).paths.size()) {
+                        newPathStringRealized += "other";
                         otherAirlinesIt++;
                         otherAirlinesItPass += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
                         System.out.println("hypothetical "
@@ -344,7 +345,7 @@ public class RobustMainForAllScenarios {
                         }
                     }
                     System.out.print("\n");
-                    if (!newPathStringRealized.equals(oldPathStringRealized)) {
+                    if (!(newPathStringRealized.equals("") || newPathStringRealized.equals(oldPathStringRealized))) {
                         System.out.println("Doesn't match " + oldPathStringRealized + " " + newPathStringRealized);
                         reaccomodatedIt++;
                         reaccomodatedItPassengers+=optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
