@@ -682,7 +682,13 @@ public class OptimizationAllScenario {
                     String splitValues[] = line.trim().split(" ");
                     int index = Integer.parseInt(splitValues[0]);
                     String cancelled = splitValues[4];
-                    if (!cancelled.equals("1.0")) {
+                    double cancelledVal = 0.0;
+                    try {
+                        cancelledVal = Double.parseDouble(cancelled);
+                    } catch (NumberFormatException e) {
+                        // do nothing here
+                    }
+                    if (cancelledVal < 0.9) { // not cancelled then get tail used
                         String tailUsed = splitValues[5];
                         Integer delay = Integer.parseInt(splitValues[10]);
                         int usedCopyNum = network.mapOfAllDelayCopies.get(delay).get(index).get(tailUsed).copyNum;
