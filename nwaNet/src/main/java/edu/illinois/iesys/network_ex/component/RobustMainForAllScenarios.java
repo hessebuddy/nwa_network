@@ -83,6 +83,7 @@ public class RobustMainForAllScenarios {
         double costTotal = 0.0;
         int reaccomodatedIt = 0;
         int reaccomodatedItPassengers = 0;
+        int reaccomodationCostOther = 0;
         int otherAirlinesIt = 0;
         int otherAirlinesItPass = 0;
         for (int ii = 0; ii < f; ii++) {
@@ -184,7 +185,7 @@ public class RobustMainForAllScenarios {
                                 + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]));
                         bwRealized.write("hypothetical,other_airline,N/A,N/A,N/A,N/A,"
                                 + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])+ "\n");
-                        reaccomodationCost+= optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
+                        reaccomodationCostOther+= optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
                                 * optimizationAllScenario.costReaccommodation[i][j];
                     } else {
                         TopNetworkArcContainer resultArcNew = null;
@@ -351,11 +352,12 @@ public class RobustMainForAllScenarios {
                 }
             }
         }
-        bwRealized.write("itinerary_reaccomodated,"+ reaccomodatedIt
-                + ",itinerary_passengers_reaccomodated," + reaccomodatedItPassengers
+        bwRealized.write("itinerary_reaccomodated,"+ (reaccomodatedIt - otherAirlinesIt)
+                + ",itinerary_passengers_reaccomodated," + (reaccomodatedItPassengers - otherAirlinesItPass)
+                + ",total_reacco_cost," + reaccomodationCost
                 + ",itinerary_that_took_another_airline," + otherAirlinesIt
                 + ",passengers_that_took_another_airline," + otherAirlinesItPass
-                + ",total_reacco_cost," + reaccomodationCost + "\n");
+                + ",total_reacco_cost_other_airlines," + reaccomodationCostOther+ "\n");
         bfos.flush();
         bfos.close();
     }
