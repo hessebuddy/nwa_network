@@ -61,7 +61,7 @@ class ItineraryDetails {
             }
         }
 
-        if (!orgSet) {
+        if (!orgSet && firstArc != -1) {
             originalIndex = paths.size();
             List<int[]> pathOrg = new ArrayList<>();
             int[] firstLeg = new int[2];
@@ -284,6 +284,7 @@ public class NetworkForDisruptionForAllScenarios {
                 if (!arc1Found && Integer.parseInt(srcT) < Integer.parseInt(configMap.get("start_time"))) {
                     // if the itinerary arc is in the past then we consider it again
                     arc1Found = true; //make it found
+                    arc1 = -1;
                     itineraryToBeRealizedCount.put(itiNumReal, 2); // 2 means complete .. we assume that it is complete
                 }
 
