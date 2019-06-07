@@ -151,10 +151,8 @@ public class RobustMainForAllScenarios {
                         break;
                     }
                 }
-                System.out.print( s[0]+"-"+s[1] + " orgArc " + resultArcOrg.originalArcNumber + ", ");
-                if (resultArcOrg.origTimeOfOriginalArc <= Integer.parseInt(network.configMap.get("inter_time"))) {
-                    oldPathStringRealized += s[0];
-                }
+                System.out.print( s[0]+"-"+s[1] + " orgArc " + (resultArcOrg.originalArcNumber+1) + ", ");
+                oldPathStringRealized += s[0];
                 bwRealized.write(resultArcOrg.airType + " , "+ resultArcOrg.tailNum + " , " + resultArcOrg.orig_ASQP + " , " + resultArcOrg.dest_ASQP+ " , "
                         + resultArcOrg.orig_time + " , "
                         + resultArcOrg.dest_time + " , "
@@ -213,11 +211,11 @@ public class RobustMainForAllScenarios {
                             boolean considered = false;
                             for (TopNetworkArcContainer container : containerList) {
                                 if (container.copyNum == copyUsed && container.arc1.index == arcUsed) {
+                                    newPathStringRealized += arcUsed;
                                     if (container.arc1.origTimeOfOriginalArc <= Integer.parseInt(network.configMap.get("inter_time"))) {
                                         considered = true;
                                         resultArcNew = container;
                                         realizedArcs.add(container);
-                                        newPathStringRealized += arcUsed;
                                         reaccomodationCost+= optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
                                                 * optimizationAllScenario.costReaccommodation[i][j];
                                     } else {
@@ -345,7 +343,7 @@ public class RobustMainForAllScenarios {
                         }
                     }
                     System.out.print("\n");
-                    if (!(newPathStringRealized.equals("") || newPathStringRealized.equals(oldPathStringRealized))) {
+                    if (realizedArcs.size() != 0 && !(newPathStringRealized.equals("") || newPathStringRealized.equals(oldPathStringRealized))) {
                         System.out.println("Doesn't match " + oldPathStringRealized + " " + newPathStringRealized);
                         reaccomodatedIt++;
                         reaccomodatedItPassengers+=optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
