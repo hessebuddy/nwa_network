@@ -118,7 +118,7 @@ public class OptimizationAllScenario {
         } else if (itinerary.size() == 1 && itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc ) {
             return 0;
         }else{
-            re_accomo_parameter = 400 + itineraryDetailsMap.get(p).pathDelays.get(r);
+            re_accomo_parameter = 400 + (int) itineraryDetailsMap.get(p).pathDelays.get(r)/60;
         }
         return re_accomo_parameter;
     }
