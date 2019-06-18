@@ -344,16 +344,18 @@ public class RobustMainForAllScenarios {
                     }
                     System.out.print("\n");
                     if (realizedArcs.size() != 0 && !(newPathStringRealized.equals("") || newPathStringRealized.equals(oldPathStringRealized))) {
-                        System.out.println("Doesn't match " + oldPathStringRealized + " " + newPathStringRealized);
-                        reaccomodatedIt++;
                         reaccomodatedItPassengers+=optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
                     }
                 }
             }
+            if (realizedArcs.size() != 0 && !(newPathStringRealized.equals("") || newPathStringRealized.equals(oldPathStringRealized))) {
+                System.out.println("Doesn't match " + oldPathStringRealized + " " + newPathStringRealized);
+                reaccomodatedIt++;
+            }
         }
-        bwRealized.write("itinerary_reaccomodated,"+ (reaccomodatedIt - otherAirlinesIt)
+        bwRealized.write("itinerary_reaccomodated,"+ (reaccomodatedIt)
                 + ",itinerary_passengers_reaccomodated," + (reaccomodatedItPassengers - otherAirlinesItPass)
-                + ",total_reacco_cost," + reaccomodationCost
+                + ",total_reacco_cost," + (reaccomodationCost+reaccomodationCostOther)
                 + ",itinerary_that_took_another_airline," + otherAirlinesIt
                 + ",passengers_that_took_another_airline," + otherAirlinesItPass
                 + ",total_reacco_cost_other_airlines," + reaccomodationCostOther+ "\n");
