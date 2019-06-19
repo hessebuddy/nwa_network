@@ -97,6 +97,7 @@ public class OptimizationAllScenario {
     int swapParameter = 500;
     int SWAP_COST_INTER_FLEET = 1000;
     int recommodationParameterOtherAirline = 20318; //cancellation
+    public static int FIXED_REACCO_COST = 400;
 
 
     /**
@@ -118,7 +119,7 @@ public class OptimizationAllScenario {
         } else if (itinerary.size() == 1 && itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc ) {
             return 0;
         }else{
-            re_accomo_parameter = 400 + (int) itineraryDetailsMap.get(p).pathDelays.get(r)/60;
+            re_accomo_parameter = FIXED_REACCO_COST + (int) itineraryDetailsMap.get(p).pathDelays.get(r)/60;
         }
         return re_accomo_parameter;
     }

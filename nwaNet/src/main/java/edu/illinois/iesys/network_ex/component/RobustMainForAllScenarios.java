@@ -80,6 +80,7 @@ public class RobustMainForAllScenarios {
         final int f = network.number_of_flightlegs;
 
         int reaccomodationCost = 0;
+        int reaccomodationDelay = 0;
         double costTotal = 0.0;
         int reaccomodatedIt = 0;
         int reaccomodatedItPassengers = 0;
@@ -158,10 +159,11 @@ public class RobustMainForAllScenarios {
                         + resultArcOrg.dest_time + " , "
                         + originalPassengers+ "\n");
             }
-            String newPathStringRealized = "";
+            String newPathStringRealizedAllPaths = "";
             List<TopNetworkArcContainer> realizedArcs = new ArrayList<>();
             List<TopNetworkArcContainer> unrealizedArcs = new ArrayList<>();
             for(int j = 0; j < network.itineraryDetailsMap.get(i).paths.size()+1; j++) {
+                String newPathStringRealized = "";
                 logger.debug("w[i][j] " + i + " " + j + " "
                         + optimizationAllScenario.cplex.getValue(optimizationAllScenario.w[i][j]));
                 if (optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]) > 0) {
@@ -218,6 +220,9 @@ public class RobustMainForAllScenarios {
                                         realizedArcs.add(container);
                                         reaccomodationCost+= optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
                                                 * optimizationAllScenario.costReaccommodation[i][j];
+                                        reaccomodationDelay += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
+                                                * (optimizationAllScenario.costReaccommodation[i][j]
+                                                -OptimizationAllScenario.FIXED_REACCO_COST);
                                     } else {
                                         unrealizedArcs.add(container);
                                     }
@@ -343,19 +348,22 @@ public class RobustMainForAllScenarios {
                         }
                     }
                     System.out.print("\n");
+                    newPathStringRealizedAllPaths+=newPathStringRealized;
                     if (realizedArcs.size() != 0 && !(newPathStringRealized.equals("") || newPathStringRealized.equals(oldPathStringRealized))) {
                         reaccomodatedItPassengers+=optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
                     }
                 }
             }
-            if (realizedArcs.size() != 0 && !(newPathStringRealized.equals("") || newPathStringRealized.equals(oldPathStringRealized))) {
-                System.out.println("Doesn't match " + oldPathStringRealized + " " + newPathStringRealized);
+            if (realizedArcs.size() != 0 && !(newPathStringRealizedAllPaths.equals("")
+                    || newPathStringRealizedAllPaths.equals(oldPathStringRealized))) {
+                System.out.println("Doesn't match " + oldPathStringRealized + " " + newPathStringRealizedAllPaths);
                 reaccomodatedIt++;
             }
         }
         bwRealized.write("itinerary_reaccomodated,"+ (reaccomodatedIt)
-                + ",itinerary_passengers_reaccomodated," + (reaccomodatedItPassengers - otherAirlinesItPass)
+                + ",itinerary_passengers_reaccomodated," + (reaccomodatedItPassengers-otherAirlinesIt)
                 + ",total_reacco_cost," + (reaccomodationCost+reaccomodationCostOther)
+                + ",total_passenger_delay," + reaccomodationDelay
                 + ",itinerary_that_took_another_airline," + otherAirlinesIt
                 + ",passengers_that_took_another_airline," + otherAirlinesItPass
                 + ",total_reacco_cost_other_airlines," + reaccomodationCostOther+ "\n");
