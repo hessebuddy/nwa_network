@@ -221,8 +221,7 @@ public class RobustMainForAllScenarios {
                                         reaccomodationCost+= optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
                                                 * optimizationAllScenario.costReaccommodation[i][j];
                                         reaccomodationDelay += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
-                                                * (optimizationAllScenario.costReaccommodation[i][j]
-                                                -OptimizationAllScenario.FIXED_REACCO_COST);
+                                                * optimizationAllScenario.passengerDelays[i][j];
                                     } else {
                                         unrealizedArcs.add(container);
                                     }
