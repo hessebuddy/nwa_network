@@ -177,12 +177,12 @@ public class OptimizationAllScenario {
         cplex.setParam(IloCplex.IntParam.MIPDisplay, 5);
         //cplex.setParam(IloCplex.Param.MIP.Display, 4); //Decides what CPLEX reports to the screen
         //cplex.setParam(IloCplex.Param.TimeLimit, 600); //  seconds
-//        cplex.setParam(IloCplex.Param.NodeAlgorithm,1);
+        //cplex.setParam(IloCplex.IntParam.NodeAlg,IloCplex.Algorithm.Dual);
         cplex.setParam(IloCplex.IntParam.DPriInd, 2);
         cplex.setParam(IloCplex.BooleanParam.PerInd, true);
         /* IloCplex.Param.RootAlgorithm : 0 let CPLEX choose; default, 1   Primal simplex, 2  Dual simplex, 3 Network simplex, 4 Barrier, 5 Sifting,
         6 Concurrent (Dual, Barrier, and Primal in opportunistic parallel mode; Dual and Barrier in deterministic parallel mode)*/
-        cplex.setParam(IloCplex.IntParam.RootAlg,IloCplex.Algorithm.Dual);
+        cplex.setParam(IloCplex.IntParam.RootAlg,IloCplex.Algorithm.Concurrent);
         //cplex.setParam(IloCplex.Param.MIP.Strategy.NodeSelect, 0);
         //cplex.setParam(IloCplex.Param.MIP.Strategy.Branch, 1);
         //cplex.setParam(IloCplex.Param.MIP.Strategy.File.NodeFileInd,3);
