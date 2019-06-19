@@ -85,6 +85,7 @@ public class OptimizationAllScenario {
     int[][] costSwap;
     int[] costCancel;
     int[][] costReaccommodation;
+    int[][] passengerDelays;
     final int maxOriginalItinerary;
     Map<Integer, ItineraryDetails> itineraryDetailsMap; //itineraryDetailsMap that contains passeger Num
     IloNumVar[] y;
@@ -115,9 +116,9 @@ public class OptimizationAllScenario {
         // itinerary example: {[10,1], [11,200]}
         if (itinerary.size() == 2 && (itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc)
                 && (itinerary.get(1)[0] == itineraryDetailsMap.get(p).secondArc)) {
-            return 0;
+            return itineraryDetailsMap.get(p).pathDelays.get(r)/60;
         } else if (itinerary.size() == 1 && itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc ) {
-            return 0;
+            return itineraryDetailsMap.get(p).pathDelays.get(r)/60;
         }else{
             re_accomo_parameter = FIXED_REACCO_COST + (int) itineraryDetailsMap.get(p).pathDelays.get(r)/60;
         }
@@ -169,7 +170,7 @@ public class OptimizationAllScenario {
         costSwap = new int[f][];
         costCancel = new int[f];
         costReaccommodation = new int[maxOriginalItinerary][];
-
+        passengerDelays = new int[maxOriginalItinerary][];
         cplex = new IloCplex();
         objectiveFunction = cplex.linearNumExpr();
         cplex.setParam(IloCplex.IntParam.RepairTries, 1000);
@@ -230,8 +231,10 @@ public class OptimizationAllScenario {
             v[i] = cplex.intVarArray(maxItineraries, 0, 500);//Creates and returns a new array of n integer variables with the specified bounds.
             w[i] = cplex.boolVarArray(maxItineraries);
             costReaccommodation[i] = new int[maxItineraries];
+            passengerDelays[i] = new int[maxItineraries];
             for (int col = 0; col < maxItineraries-1; col++) {
                 costReaccommodation[i][col] = getReaccomodationConst(currentNetwork, i, col); //re-accommodation cost
+                passengerDelays[i][col] = itineraryDetailsMap.get(i).pathDelays.get(col)/60;
             }
             costReaccommodation[i][maxItineraries-1] = recommodationParameterOtherAirline; // cost of switching to other airline
         }
