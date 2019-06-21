@@ -82,8 +82,16 @@ public class RobustMainForAllScenarios {
         int reaccomodationCost = 0;
         int reaccomodationDelay = 0;
         double costTotal = 0.0;
-        int reaccomodatedIt = 0;
-        int reaccomodatedItPassengers = 0;
+        int reacIt = 0;
+        int reacItOnOrignalShiftedFlights = 0;
+        int reacItPassengersOnOrignalShiftedFlights = 0;
+        int reacItPassengerDelayOnOrignalShiftedFlights = 0;
+        int reacItDelayOnOrignalShiftedFlights = 0;
+
+        int reacItOnOtherFlights = 0;
+        int reacItPassengersOnOtherFlights = 0;
+        int reacItPassengersDelayOnOtherFlights = 0;
+        int reacItDelayOnOtherFlights = 0;
         int reaccomodationCostOther = 0;
         int otherAirlinesIt = 0;
         int otherAirlinesItPass = 0;
@@ -349,18 +357,38 @@ public class RobustMainForAllScenarios {
                     System.out.print("\n");
                     newPathStringRealizedAllPaths+=newPathStringRealized;
                     if (realizedArcs.size() != 0 && !(newPathStringRealized.equals("") || newPathStringRealized.equals(oldPathStringRealized))) {
-                        reaccomodatedItPassengers+=optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
+                        //not the same arc as original
+                        reacItOnOtherFlights++;
+                        reacItPassengersOnOtherFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
+                        reacItPassengersDelayOnOtherFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
+                                * optimizationAllScenario.passengerDelays[i][j];
+                    } else if (realizedArcs.size() != 0) { // must be same arcs as original
+                        if (network.itineraryDetailsMap.get(i).originalIndex != j) {
+                            //if this is not the original itnearary
+                            reacItOnOrignalShiftedFlights++;
+                            reacItPassengersOnOrignalShiftedFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
+                            reacItPassengerDelayOnOrignalShiftedFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
+                                    * optimizationAllScenario.passengerDelays[i][j];
+                            reacItDelayOnOrignalShiftedFlights += optimizationAllScenario.passengerDelays[i][j];
+                        }
                     }
                 }
             }
             if (realizedArcs.size() != 0 && !(newPathStringRealizedAllPaths.equals("")
                     || newPathStringRealizedAllPaths.equals(oldPathStringRealized))) {
                 System.out.println("Doesn't match " + oldPathStringRealized + " " + newPathStringRealizedAllPaths);
-                reaccomodatedIt++;
+                reacIt++;
             }
         }
-        bwRealized.write("itinerary_reaccomodated,"+ (reaccomodatedIt)
-                + ",itinerary_passengers_reaccomodated," + (reaccomodatedItPassengers-otherAirlinesIt)
+        bwRealized.write("total_itinerary_reac,"+ (reacIt)
+                + ",num_it_delayed_on_same," + reacItOnOrignalShiftedFlights
+                + ",it_delay_for_delayed_on_same," + reacItDelayOnOrignalShiftedFlights
+                + ",num_passengers_delayed_on_same," + reacItPassengersOnOrignalShiftedFlights
+                + ",total_pass_delay_on_same," + reacItPassengerDelayOnOrignalShiftedFlights
+                + ",num_it_delayed_on_other," + reacItOnOtherFlights
+                + ",it_delay_for_delayed_on_other," + reacItDelayOnOtherFlights
+                + ",num_passengers_delayed_on_other," + reacItPassengersOnOtherFlights
+                + ",total_pass_delay_on_other," + reacItPassengersDelayOnOtherFlights
                 + ",total_reacco_cost," + (reaccomodationCost+reaccomodationCostOther)
                 + ",total_passenger_delay," + reaccomodationDelay
                 + ",itinerary_that_took_another_airline," + otherAirlinesIt
