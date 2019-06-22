@@ -391,9 +391,9 @@ public class RobustMainForAllScenarios {
                 + ",total_pass_delay_on_other," + reacItPassengersDelayOnOtherFlights
                 + ",total_reacco_cost," + (reaccomodationCost+reaccomodationCostOther)
                 + ",total_passenger_delay," + reaccomodationDelay
-                + ",itinerary_that_took_another_airline," + otherAirlinesIt
-                + ",passengers_that_took_another_airline," + otherAirlinesItPass
-                + ",total_reacco_cost_other_airlines," + reaccomodationCostOther+ "\n");
+                + ",itinerary_that_took_outside_airline," + otherAirlinesIt
+                + ",passengers_that_took_outside_airline," + otherAirlinesItPass
+                + ",total_reacco_cost_outside_airline," + reaccomodationCostOther+ "\n");
         bfos.flush();
         bfos.close();
     }
