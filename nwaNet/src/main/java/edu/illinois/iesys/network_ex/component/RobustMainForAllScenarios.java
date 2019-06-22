@@ -362,6 +362,7 @@ public class RobustMainForAllScenarios {
                         reacItPassengersOnOtherFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
                         reacItPassengersDelayOnOtherFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
                                 * optimizationAllScenario.passengerDelays[i][j];
+                        reacItDelayOnOtherFlights += optimizationAllScenario.passengerDelays[i][j];
                     } else if (realizedArcs.size() != 0) { // must be same arcs as original
                         if (network.itineraryDetailsMap.get(i).originalIndex != j) {
                             //if this is not the original itnearary
