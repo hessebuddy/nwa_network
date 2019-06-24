@@ -356,14 +356,15 @@ public class RobustMainForAllScenarios {
                     }
                     System.out.print("\n");
                     newPathStringRealizedAllPaths+=newPathStringRealized;
-                    if (realizedArcs.size() != 0 && !(newPathStringRealized.equals("") || newPathStringRealized.equals(oldPathStringRealized))) {
+                    if (realizedArcs.size() != 0 && !(newPathStringRealized.equals("") 
+                            || newPathStringRealized.equals(oldPathStringRealized)) && !newPathStringRealized.contains("other")) {
                         //not the same arc as original
                         reacItOnOtherFlights++;
                         reacItPassengersOnOtherFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
                         reacItPassengersDelayOnOtherFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
                                 * optimizationAllScenario.passengerDelays[i][j];
                         reacItDelayOnOtherFlights += optimizationAllScenario.passengerDelays[i][j];
-                    } else if (realizedArcs.size() != 0) { // must be same arcs as original
+                    } else if (realizedArcs.size() != 0 && !newPathStringRealized.contains("other")) { // must be same arcs as original
                         if (network.itineraryDetailsMap.get(i).originalIndex != j) {
                             //if this is not the original itnearary
                             reacItOnOrignalShiftedFlights++;
