@@ -383,13 +383,13 @@ public class RobustMainForAllScenarios {
             }
         }
         bwRealized.write("total_itinerary_reac,"+ (reacIt)
-                + ",num_it_delayed_on_same," + reacItOnOrignalShiftedFlights
-                + ",it_delay_for_delayed_on_same," + reacItDelayOnOrignalShiftedFlights
-                + ",num_passengers_delayed_on_same," + reacItPassengersOnOrignalShiftedFlights
+                + ",num_it_on_same," + reacItOnOrignalShiftedFlights
+                + ",it_delay_on_same," + reacItDelayOnOrignalShiftedFlights
+                + ",num_passengers_on_same," + reacItPassengersOnOrignalShiftedFlights
                 + ",total_pass_delay_on_same," + reacItPassengerDelayOnOrignalShiftedFlights
-                + ",num_it_delayed_on_other," + reacItOnOtherFlights
-                + ",it_delay_for_delayed_on_other," + reacItDelayOnOtherFlights
-                + ",num_passengers_delayed_on_other," + reacItPassengersOnOtherFlights
+                + ",num_it_on_other," + reacItOnOtherFlights
+                + ",it_delay_on_other," + reacItDelayOnOtherFlights
+                + ",num_passengers_on_other," + reacItPassengersOnOtherFlights
                 + ",total_pass_delay_on_other," + reacItPassengersDelayOnOtherFlights
                 + ",total_reacco_cost," + (reaccomodationCost+reaccomodationCostOther)
                 + ",total_passenger_delay," + reaccomodationDelay
