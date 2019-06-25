@@ -198,6 +198,7 @@ public class RobustMainForAllScenarios {
                                 * optimizationAllScenario.costReaccommodation[i][j];
                     } else {
                         TopNetworkArcContainer resultArcNew = null;
+                        boolean alreadyCounted = false;
                         for (int[] s : (network.itineraryDetailsMap.get(i).paths.get(j))) {
                             //String[] parts = s.split("-");
                             int arcUsed = s[0];
@@ -226,10 +227,13 @@ public class RobustMainForAllScenarios {
                                         considered = true;
                                         resultArcNew = container;
                                         realizedArcs.add(container);
-                                        reaccomodationCost+= optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
-                                                * optimizationAllScenario.costReaccommodation[i][j];
-                                        reaccomodationDelay += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
-                                                * optimizationAllScenario.passengerDelays[i][j];
+                                        if (!alreadyCounted) {
+                                            reaccomodationCost += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
+                                                    * optimizationAllScenario.costReaccommodation[i][j];
+                                            reaccomodationDelay += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
+                                                    * optimizationAllScenario.passengerDelays[i][j];
+                                            alreadyCounted = true;
+                                        }
                                     } else {
                                         unrealizedArcs.add(container);
                                     }
