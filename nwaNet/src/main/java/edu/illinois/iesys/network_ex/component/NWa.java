@@ -136,7 +136,7 @@ public class NWa {
                     Map.Entry<Integer, Integer> entry = interal2.floorEntry(departureTime);
                     if (entry != null) {
                         if (departureTime <= entry.getValue()) {
-                            capacity = 0;
+                            capacity = capacity/2;
                         }
                     }
                 }
