@@ -79,8 +79,9 @@ public class RobustMainForAllScenarios {
                                       BufferedWriter bwNextRound) throws IloException, IOException {
         final int f = network.number_of_flightlegs;
 
-        int reaccomodationCost = 0;
-        int reaccomodationDelay = 0;
+        int totalReaccomodationCost = 0;
+        int totalReaccomodatedPassengers = 0;
+        int totalReaccomodationDelay = 0;
         double costTotal = 0.0;
         int reacIt = 0;
         int reacItOnOrignalShiftedFlights = 0;
@@ -227,10 +228,11 @@ public class RobustMainForAllScenarios {
                                         considered = true;
                                         resultArcNew = container;
                                         realizedArcs.add(container);
-                                        if (!alreadyCounted) {
-                                            reaccomodationCost += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
+                                        if (!alreadyCounted && (network.itineraryDetailsMap.get(i).originalIndex != j)) {
+                                            totalReaccomodationCost += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
                                                     * optimizationAllScenario.costReaccommodation[i][j];
-                                            reaccomodationDelay += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
+                                            totalReaccomodatedPassengers += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
+                                            totalReaccomodationDelay += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
                                                     * optimizationAllScenario.passengerDelays[i][j];
                                             alreadyCounted = true;
                                         }
@@ -362,13 +364,14 @@ public class RobustMainForAllScenarios {
                     newPathStringRealizedAllPaths+=newPathStringRealized;
                     if (realizedArcs.size() != 0 && !(newPathStringRealized.equals("") 
                             || newPathStringRealized.equals(oldPathStringRealized)) && !newPathStringRealized.contains("other")) {
-                        //not the same arc as original
+                        //not the shifted arc as original
                         reacItOnOtherFlights++;
                         reacItPassengersOnOtherFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
                         reacItPassengersDelayOnOtherFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
                                 * optimizationAllScenario.passengerDelays[i][j];
                         reacItDelayOnOtherFlights += optimizationAllScenario.passengerDelays[i][j];
-                    } else if (realizedArcs.size() != 0 && !newPathStringRealized.contains("other")) { // must be same arcs as original
+                    } else if (realizedArcs.size() != 0 &&
+                            !newPathStringRealized.equals("") && !newPathStringRealized.contains("other")) { // must be shifted arcs as original
                         if (network.itineraryDetailsMap.get(i).originalIndex != j) {
                             //if this is not the original itnearary
                             reacItOnOrignalShiftedFlights++;
@@ -386,17 +389,18 @@ public class RobustMainForAllScenarios {
                 reacIt++;
             }
         }
-        bwRealized.write("total_itinerary_reac,"+ (reacIt)
-                + ",num_it_on_same," + reacItOnOrignalShiftedFlights
-                + ",it_delay_on_same," + reacItDelayOnOrignalShiftedFlights
-                + ",num_passengers_on_same," + reacItPassengersOnOrignalShiftedFlights
-                + ",total_pass_delay_on_same," + reacItPassengerDelayOnOrignalShiftedFlights
-                + ",num_it_on_other," + reacItOnOtherFlights
-                + ",it_delay_on_other," + reacItDelayOnOtherFlights
-                + ",num_passengers_on_other," + reacItPassengersOnOtherFlights
-                + ",total_pass_delay_on_other," + reacItPassengersDelayOnOtherFlights
-                + ",total_reacco_cost," + (reaccomodationCost+reaccomodationCostOther)
-                + ",total_passenger_delay," + reaccomodationDelay
+        bwRealized.write("total_itinerary_reac_in_network,"+ reacIt
+                + ",total_reacco_cost_in_network," + totalReaccomodationCost
+                + ",total_passenger_delay_in_network," + totalReaccomodationDelay
+                + ",total_passengers_moved_in_network (either shifed or other flight)," + totalReaccomodatedPassengers
+                + ",num_it_on_shifted," + reacItOnOrignalShiftedFlights
+                + ",it_delay_on_shifted," + reacItDelayOnOrignalShiftedFlights
+                + ",num_passengers_on_shifted," + reacItPassengersOnOrignalShiftedFlights
+                + ",total_pass_delay_on_shifted," + reacItPassengerDelayOnOrignalShiftedFlights
+                + ",num_it_on_other_flight," + reacItOnOtherFlights
+                + ",it_delay_on_other_flight," + reacItDelayOnOtherFlights
+                + ",num_passengers_on_other_flight," + reacItPassengersOnOtherFlights
+                + ",total_pass_delay_on_other_flight," + reacItPassengersDelayOnOtherFlights
                 + ",itinerary_that_took_outside_airline," + otherAirlinesIt
                 + ",passengers_that_took_outside_airline," + otherAirlinesItPass
                 + ",total_reacco_cost_outside_airline," + reaccomodationCostOther+ "\n");
