@@ -202,6 +202,7 @@ public class NetworkForDisruptionForAllScenarios {
         turnTimeMap.put("MD88", 35);
         turnTimeMap.put("MD90", 35);
         turnTimeMap.put("B712", 35);
+        turnTimeMap.put("B111", 35); //just for testing
 
     }
 

@@ -117,12 +117,14 @@ public class NWa {
                     String value = entry.getValue();
                     float slope = Float.parseFloat(value.split(";")[0]);
                     float intercept = Float.parseFloat(value.split(";")[1]);
-                    capacity = (int) (intercept + distance*slope)/220;                }
-                else {
+                    capacity = (int) (intercept + distance*slope)/220;
+                } else {
                     capacity = 100;
+                    System.out.println("***1:CAPACITY100 - PRINTING FOR FLEETS NOT GIVEN"+" "+capacity);
                 }
             } else {
                 capacity = 100;
+                System.out.println("***2:CAPACITY100 - PRINTING FOR FLEETS NOT GIVEN"+" "+capacity);
             }
             //Now we add the special logic for the PHX airport
             // We will not add any flights to this aircraft's NWA if this aircraft is not available
