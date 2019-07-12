@@ -627,7 +627,7 @@ public class NetworkForDisruptionForAllScenarios {
                 NWa newNWa = new NWa(tail, orginalArcsAllFleetTypes , flightLegOriginsMap, ciMap, fpMap,
                         counterMap,fileWriterForConnectionArcs, new ArrayList<TopNetworkArc>(dnInputMap.values()),
                         snFileLines, configMap, fleetNonAvailabilityMap, type,
-                        distanceMap, fleetCapacityMap, mapOfListOfCopiesAcrossNWAs, mapOfAllDelayCopies);
+                        distanceMap, fleetCapacityMap, mapOfListOfCopiesAcrossNWAs, mapOfAllDelayCopies, tailUsedForFindingPaths);
                 tailNWaMap.put(tail, newNWa);
                 if (tailUsedForFindingPaths == null) {
                     tailUsedForFindingPaths = tail;

@@ -279,6 +279,7 @@ public class NetworkUtils {
             if (sn.tailNumber.equals(tailNumber)) {
                 //    && originListMap.get(tailNumber + ":" + sn.loc) + Integer.parseInt(configMap.get("max_of_max_holdingTime"))*60 >= sn.time) {
                 boolean addSn = true;
+
 /*                Map<String, NavigableMap<Integer, Integer>> internal1 = fleetNonAvailabilityMap.get(sn.aircraftTypeNode);
                 if (internal1 != null) {
                     NavigableMap interal2 = internal1.get(sn.loc);
@@ -302,6 +303,49 @@ public class NetworkUtils {
         }
         return snTails;
     }
+
+    public static int getStartTimeSn(String tailNumber, List<String> snFileLines) {
+        Set<String> snTails = new HashSet<>();
+        int time = 0;
+        for(String line1: snFileLines) {
+            Node sn = new Node();
+            String[] temp = line1.trim().split("\\s*,\\s*");
+            sn.arcNumber = Integer.parseInt(temp[0]);
+            sn.nodenum = Integer.parseInt(temp[2]);
+            sn.loc = temp[3];
+            sn.time =Integer.parseInt(temp[4]);
+            sn.aircraftTypeNode = temp[5];
+            sn.tailNumber = temp[6];
+            sn.flagSn = 1;
+            if (sn.tailNumber.equals(tailNumber)) {
+                time = sn.time;
+            }
+
+        }
+        return time;
+    }
+
+    public static String getStartLocSn(String tailNumber, List<String> snFileLines) {
+        Set<String> snTails = new HashSet<>();
+        String loc = null;
+        for(String line1: snFileLines) {
+            Node sn = new Node();
+            String[] temp = line1.trim().split("\\s*,\\s*");
+            sn.arcNumber = Integer.parseInt(temp[0]);
+            sn.nodenum = Integer.parseInt(temp[2]);
+            sn.loc = temp[3];
+            sn.time =Integer.parseInt(temp[4]);
+            sn.aircraftTypeNode = temp[5];
+            sn.tailNumber = temp[6];
+            sn.flagSn = 1;
+            if (sn.tailNumber.equals(tailNumber)) {
+                loc = sn.loc;
+            }
+
+        }
+        return loc;
+    }
+
 
     /*
     //connection arcs

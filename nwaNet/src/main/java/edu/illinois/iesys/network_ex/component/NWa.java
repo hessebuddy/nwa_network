@@ -76,7 +76,8 @@ public class NWa {
                List<TopNetworkArc> dnArcs, List<String> snFileLines, Map configMap, Map<String, Map<String,NavigableMap<Integer,Integer>>> nonAvailMap, String fleetType,
                Map<String, Integer> distanceMap, Map<String, NavigableMap<Integer,String>> fleetCapacityMap,
                Map<Integer, Map<Integer, String>> mapOfListOfCopiesAcrossNWAs,
-               Map<Integer, Map<Integer, Map<String, TopNetworkArcContainer>>> mapOfDifferentDelayCopyMap) {
+               Map<Integer, Map<Integer, Map<String, TopNetworkArcContainer>>> mapOfDifferentDelayCopyMap,
+               String tailUsedForFindingPath) {
 
 
         for(TopNetworkArc networkArc : originalArcs) {
@@ -96,8 +97,53 @@ public class NWa {
 
         topNetworkArcContainerList = new ArrayList<TopNetworkArcContainer>(); //list of objects of topNetworkArcWrapper class
 
+        // Here we add logic to get the earliest time the aircraft is available at each airport
+        // if the aircraft is not available at any airport at time 't' we will not add the flight
+        // legs that start at time less than 't' at that airport to this NWA
+        
+        // We will do this for all NWAs except the first one (i.e. tailUsedForFindingPath is null) as that NWA is used
+        // for calculating all alternative paths (it is what we have in place of passenger time space network)
+        
+        int time = NetworkUtils.getStartTimeSn(tailNumber,
+                snFileLines);
+
+        String loc = NetworkUtils.getStartLocSn(tailNumber,
+                snFileLines);
+
+        Map<String, Integer> mapOfLocationTime = new HashMap<>();
+
+        if (loc != null) {
+            mapOfLocationTime.put(loc, time);
+        }
+        boolean added = true;
+        while (tailUsedForFindingPath != null && added) {
+            added = false;
+            for (TopNetworkArc topNetworkArc : originalArcs) {
+                if (mapOfLocationTime.containsKey(topNetworkArc.orig_ASQP)) {
+                    if (topNetworkArc.orig_time >= mapOfLocationTime.get(topNetworkArc.orig_ASQP)) {
+                        Integer destTime = mapOfLocationTime.get(topNetworkArc.dest_ASQP);
+                        if (destTime == null) {
+                            mapOfLocationTime.put(topNetworkArc.dest_ASQP, topNetworkArc.dest_time);
+                            added = true;
+                        } else if (topNetworkArc.dest_time < destTime) {
+                            // we want the earliest time
+                            mapOfLocationTime.put(topNetworkArc.dest_ASQP, topNetworkArc.dest_time);
+                            added = true;
+                        }
+                    }
+                }
+            }
+        }
 
         for(TopNetworkArc topNetworkArc : originalArcs) {
+            
+            // if the aircraft is not available do not add the flight leg
+            if (tailUsedForFindingPath != null &&
+                    (mapOfLocationTime.get(topNetworkArc.orig_ASQP) == null
+                            || topNetworkArc.orig_time < mapOfLocationTime.get(topNetworkArc.orig_ASQP))) {
+                continue;
+            }
+            
             TopNetworkArcContainer topNetworkArcContainer = new TopNetworkArcContainer();
             topNetworkArcContainer.arc1 = topNetworkArc;
             topNetworkArcContainer.copyNum =0;
@@ -126,6 +172,8 @@ public class NWa {
                 capacity = 100;
                 System.out.println("***2:CAPACITY100 - PRINTING FOR FLEETS NOT GIVEN"+" "+capacity);
             }
+
+
             //Now we add the special logic for the PHX airport
             // We will not add any flights to this aircraft's NWA if this aircraft is not available
             //Now check if the capacity is zero
@@ -149,7 +197,6 @@ public class NWa {
                 topNetworkArcContainerList.add(topNetworkArcContainer);
             }
         }
-
 
         //counting the number of copies for each original arc and put it in the counterMap value field
         for(TopNetworkArcContainer arcContainer : topNetworkArcContainerList) {
