@@ -84,6 +84,8 @@ public class NetworkForDisruptionForAllScenarios {
     Map<Integer, Map<Integer, List<Integer>>> thetaDetailsMap = new HashMap<>(); //hashmap for storing theta
     Map<String, Map<String,NavigableMap<Integer,Integer>>> fleetNonAvailabilityMap;
     Map<String, NavigableMap<Integer,Integer>> fleetCapacityMap;
+    Map<String, NavigableMap<Integer,Double>> fleetReducedCapacity; //stores the reduced capacities
+
     Map<String, Integer> distanceMap;
     Map<Integer, Integer> itineraryNumberMapping; // maps original itinerary number to the real used one starting at 0
     Map<Integer, Integer> itineraryToBeRealizedCount; // stores the itinearies that are
@@ -120,6 +122,7 @@ public class NetworkForDisruptionForAllScenarios {
         snFileLines = new ArrayList<>();
         fleetNonAvailabilityMap = readAirportNonAvailability(configMap);
         fleetCapacityMap = readFleetCapacity(configMap);
+        fleetReducedCapacity = readReducedFleetCapacity(configMap);
         distanceMap = getDistanceFleetMap(configMap);
         max_window = maxHolding;
         interv = intervalHolding;
@@ -554,7 +557,7 @@ public class NetworkForDisruptionForAllScenarios {
                 NWa newNWa = new NWa(tail, orginalArcsAllFleetTypes , flightLegOriginsMap, ciMap, fpMap,
                         counterMap,fileWriterForConnectionArcs, new ArrayList<TopNetworkArc>(dnInputMap.values()),
                         snFileLines, configMap, fleetNonAvailabilityMap, type,
-                        distanceMap, fleetCapacityMap, mapOfListOfCopiesAcrossNWAs, mapOfAllDelayCopies);
+                        distanceMap, fleetCapacityMap, fleetReducedCapacity, mapOfListOfCopiesAcrossNWAs, mapOfAllDelayCopies);
                 tailNWaMap.put(tail, newNWa);
                 if (tailUsedForFindingPaths == null) {
                     tailUsedForFindingPaths = tail;
@@ -667,6 +670,46 @@ public class NetworkForDisruptionForAllScenarios {
         }
 
         return fleetAvailableMap;
+    }
+
+
+    public Map<String, NavigableMap<Integer,Double>> readReducedFleetCapacity(Map<String,String> configMap){
+        Map<String, NavigableMap<Integer,Double>> readFleetCapacityMap = new HashMap<>();
+        FileReader fp = null;
+        try {
+
+            fp = new FileReader(configMap.get("input_dir")+"fleetNonAvailability.csv"); //local
+        } catch (FileNotFoundException e1) {
+            // TODO Auto-generated catch block
+            e1.printStackTrace();
+        }
+        BufferedReader br = new BufferedReader(fp);
+        try
+        {
+            String line1 = br.readLine();
+            while ((line1  = br.readLine() )   != null) {
+                String[] temp = line1.trim().split("\\s*,\\s*");
+                String fleetType = temp[0].trim();
+                checkFleetType(fleetType);
+                String airport = temp[1].trim();
+                checkAirport(airport);
+                String startTime = temp[2].trim();
+                String distanceOne = temp[4].trim();
+                String capacityRate = temp[5].trim();
+                String key = fleetType+"-"+airport+"-"+startTime;
+                logger.info("putting in reduced cap map " + key);
+                NavigableMap<Integer, Double> capacityMap = readFleetCapacityMap.get(key);
+                if (capacityMap == null) {
+                    capacityMap = new TreeMap<>();
+                    readFleetCapacityMap.put(fleetType,capacityMap);
+                }
+                capacityMap.put(Integer.parseInt(distanceOne), Double.parseDouble(capacityRate));
+            }
+
+        } catch (IOException e) {
+            System.out.println("File opening error " + e);
+        }
+        return readFleetCapacityMap;
     }
 
 
