@@ -276,8 +276,10 @@ public class NWa {
             e.printStackTrace();
         }
         logger.debug("The number of connection arcs created for NWA " + tailNumber + " is " + connectionArcList1.size() + " for nodes " + nodeList.size());
+        if (connectionArcList1.size() > 0){
+            counterForNWa=counterForNWa+1;
+        }
         connectionArcList1 = null;
-        counterForNWa=counterForNWa+1;
     }
 
 
