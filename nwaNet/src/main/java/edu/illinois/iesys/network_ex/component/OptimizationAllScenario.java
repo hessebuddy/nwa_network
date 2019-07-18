@@ -326,11 +326,11 @@ public class OptimizationAllScenario {
                     sumOfxz.addTerm(1, x[i][j]);
                 }
                 if (getCapacity(network,i, j) == 0) {
-                    cplex.addEq(x[i][j],0); // make these x_ij zero
+                    cplex.addEq(x[i][j],0).setName("makeZero"); // make these x_ij zero
                 }
             }
             sumOfxz.addTerm(1, z[i]);
-            cplex.addEq(sumOfxz, 1);
+            cplex.addEq(sumOfxz, 1).setName("x_ijSum" + i);
             cplex.addSOS1(x[i], weights);
             //cplex.setPriorities(x[i],priors);
             //cplex.setParam(IloCplex.IntParam.Probe, 3);
@@ -448,7 +448,7 @@ public class OptimizationAllScenario {
                         //cplex.addEq(sumOfyx, -1); //comment this and added next two
                         // We add a new bool variable array
                         sumOfyx.addTerm(1, cplex.boolVar());
-                        cplex.addEq(sumOfyx, 0);
+                        cplex.addEq(sumOfyx, 0).setName("node1");
                     } else if (node.flagSn == 2) {
                         for (int index : index2) {
                             logger.trace("y[" + index + "] is connection arc dn");
@@ -457,7 +457,7 @@ public class OptimizationAllScenario {
                         //cplex.addEq(sumOfyx, 1); //comment this and added next two
                         // We add a new bool variable array
                         sumOfyx.addTerm(-1, cplex.boolVar());
-                        cplex.addEq(sumOfyx, 0);
+                        cplex.addEq(sumOfyx, 0).setName("node2");
                     } else if (node.flagSn == 3) {
                         logger.trace("Node number is " + node.nodenum);
                         if (node.flight_tail == 1) {
@@ -496,7 +496,7 @@ public class OptimizationAllScenario {
                         sumOfyx.addTerm(-1, tempBoolVar); // we add a new bool variable
                         //Adding to the cost if intermediate node becomes the dn
                         objectiveFunction.addTerm(Integer.parseInt(configMap.get("cancel_cost"))*1.5,tempBoolVar);
-                        cplex.addEq(sumOfyx, 0);
+                        cplex.addEq(sumOfyx, 0).setName("balance"+index3);
                     }
                 }
 
@@ -580,7 +580,7 @@ public class OptimizationAllScenario {
                 IloLinearNumExpr ws = cplex.linearNumExpr();
                 ws.addTerm(v[i][j],1);
                 ws.addTerm(w[i][j],n_p);
-                cplex.addLe(ws, n_p);
+                cplex.addLe(ws, n_p).setName("vpr <= np"+i+" "+j);
             }
 
         }
@@ -592,7 +592,7 @@ public class OptimizationAllScenario {
             IloLinearNumExpr ws = cplex.linearNumExpr();
             ws.addTerm(w[i][itineraryDetailsMap.get(i).originalIndex], n_p);
             ws.addTerm(v[i][itineraryDetailsMap.get(i).originalIndex], 1);
-            cplex.addEq(ws, n_p);
+            cplex.addEq(ws, n_p).setName("np(1-wp)"+i);
         }
 
         logger.info("Adding constraints for capacity - eq(7) and eq (9) and another amazing constraint");
@@ -613,16 +613,16 @@ public class OptimizationAllScenario {
                     //        + " " + Arrays.toString(itineraryDetailsMap.get(itiNum).paths.get(itiVal).get(1)));
                     ws8.addTerm(z[i], 1);
                     ws8.addTerm(w[itiNum][itiVal], -1);
-                    cplex.addLe(ws8, 0);
+                    cplex.addLe(ws8, 0).setName("WpGreaterZf"+i);
                 }
             }
             int numCopies = network.counterMap.get(i);
             for (int j = 0; j < numCopies;j++) {
                 ws.addTerm(x[i][j], -1*getCapacity(network, i, j));
                 //This constraint ensures that x[i][j] is zero if capacity is zero so that cannot be picked
-                cplex.addLe(x[i][j], getCapacity(network,i,j));
+                cplex.addLe(x[i][j], getCapacity(network,i,j)).setName("XijLessThanCap"+i+" "+j);
             }
-            cplex.addLe(ws, 0); //capacity constraint
+            cplex.addLe(ws, 0).setName("CapacityVij"+i); //capacity constraint
         }
         logger.info("Creating vpr=np - eq(8) constraints");
 
@@ -634,7 +634,7 @@ public class OptimizationAllScenario {
                 ws.addTerm(v[i][j],1);
             }
             ws.addTerm(v[i][itineraryDetailsMap.get(i).paths.size()],1); // Adding the hypothetical itinerary term
-            cplex.addEq(ws,n_p);
+            cplex.addEq(ws,n_p).setName("vpr=np" + i);
         }
 
 
