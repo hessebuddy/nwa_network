@@ -75,6 +75,7 @@ public class NWa {
                Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs,
                List<TopNetworkArc> dnArcs, List<String> snFileLines, Map configMap, Map<String, Map<String,NavigableMap<Integer,Integer>>> nonAvailMap, String fleetType,
                Map<String, Integer> distanceMap, Map<String, NavigableMap<Integer,String>> fleetCapacityMap,
+               Map<String, NavigableMap<Integer,Double>> fleetReducedCapacityMap,
                Map<Integer, Map<Integer, String>> mapOfListOfCopiesAcrossNWAs,
                Map<Integer, Map<Integer, Map<String, TopNetworkArcContainer>>> mapOfDifferentDelayCopyMap,
                String tailUsedForFindingPath) {
@@ -186,7 +187,11 @@ public class NWa {
                     Map.Entry<Integer, Integer> entry = interal2.floorEntry(departureTime);
                     if (entry != null) {
                         if (departureTime <= entry.getValue()) {
-                            capacity = capacity/2;
+                            //capacity = capacity/2;
+                            String key = fleetType + "-" + depAirport + "-" + entry.getKey();
+                            Map.Entry<Integer, Double> capEntry
+                                    = fleetReducedCapacityMap.get(key).ceilingEntry(topNetworkArcContainer.arc1.distance);
+                            capacity = (int)(capacity * capEntry.getValue());
                         }
                     }
                 }
