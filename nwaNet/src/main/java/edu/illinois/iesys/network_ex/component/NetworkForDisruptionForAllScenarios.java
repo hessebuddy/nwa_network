@@ -773,7 +773,7 @@ public class NetworkForDisruptionForAllScenarios {
                 NavigableMap<Integer, Double> capacityMap = readFleetCapacityMap.get(key);
                 if (capacityMap == null) {
                     capacityMap = new TreeMap<>();
-                    readFleetCapacityMap.put(fleetType,capacityMap);
+                    readFleetCapacityMap.put(key,capacityMap);
                 }
                 capacityMap.put(Integer.parseInt(distanceOne), Double.parseDouble(capacityRate));
             }
