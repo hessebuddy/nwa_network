@@ -196,6 +196,7 @@ public class NWa {
                             Map.Entry<Integer, Double> capEntry
                                     = map.ceilingEntry(topNetworkArcContainer.arc1.distance);
                             if (capEntry == null) {
+                                capEntry = map.floorEntry(topNetworkArcContainer.arc1.distance);
                                 System.out.println("Getting null " + key + " " + topNetworkArcContainer.arc1.distance);
                             }
                             capacity = (int)(capacity * capEntry.getValue());
