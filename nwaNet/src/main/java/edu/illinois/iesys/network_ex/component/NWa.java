@@ -189,8 +189,15 @@ public class NWa {
                         if (departureTime <= entry.getValue()) {
                             //capacity = capacity/2;
                             String key = fleetType + "-" + depAirport + "-" + entry.getKey();
+                            NavigableMap map = fleetReducedCapacityMap.get(key);
+                            if (map == null) {
+                                System.out.println(key );
+                            }
                             Map.Entry<Integer, Double> capEntry
-                                    = fleetReducedCapacityMap.get(key).ceilingEntry(topNetworkArcContainer.arc1.distance);
+                                    = map.ceilingEntry(topNetworkArcContainer.arc1.distance);
+                            if (capEntry == null) {
+                                System.out.println("Getting null " + key + " " + topNetworkArcContainer.arc1.distance);
+                            }
                             capacity = (int)(capacity * capEntry.getValue());
                         }
                     }
