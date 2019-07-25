@@ -253,14 +253,26 @@ public class NetworkUtils {
             destination.tailNumber = t.tailNum; // getting the tail number of arc to node
             destination.flagSn = 3; // it's not a supply nor demand node
 
-            if (lastArcBeforeT1.get(arcContainers.get(i).arc1.tailNum) != null
-                    && destination.copyNumber == lastArcBeforeT1.get(arcContainers.get(i).arc1.tailNum)) {
-                destination.isLastBeforeT1 = true;
+            String key = arcContainers.get(i).arc1.tailNum + "," + origin.loc + "org";
+            //System.out.println(key + " " + (1000000*origin.arcNumber+origin.copyNumber));
+            if (lastArcBeforeT1.get(key) != null
+                    && 1000000*origin.arcNumber+origin.copyNumber == lastArcBeforeT1.get(key)) {
+                origin.isLastBeforeT1 = true;
             }
-            if (firstArcAfterT1.get(arcContainers.get(i).arc1.tailNum) != null &&
-                    origin.copyNumber == firstArcAfterT1.get(arcContainers.get(i).arc1.tailNum)) {
+
+            if (firstArcAfterT1.get(key) != null
+                    && 1000000*origin.arcNumber+origin.copyNumber == firstArcAfterT1.get(key)) {
                 origin.isFirstAfterT1 = true;
             }
+
+            /*if (lastArcBeforeT1.get(arcContainers.get(i).arc1.tailNum) != null
+                    && destination.copyNumber == lastArcBeforeT1.get(arcContainers.get(i).arc1.tailNum)) {
+                destination.isLastBeforeT1 = true;
+            }*/
+            /*if (firstArcAfterT1.get(arcContainers.get(i).arc1.tailNum) != null &&
+                    origin.copyNumber == firstArcAfterT1.get(arcContainers.get(i).arc1.tailNum)) {
+                origin.isFirstAfterT1 = true;
+            }*/
             nodeList.add(destination);
         }
 
@@ -333,6 +345,9 @@ public class NetworkUtils {
     public static int populateConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
         for (int i = 0; i < nodesList.size()-1; i++) {
             Node nodeOrigin = nodesList.get(i);
+            if (nodeOrigin.isLastBeforeT1) {
+                continue; //no outgoing ground arcs from this node
+            }
             for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
             {
                 Node nodeDest = nodesList.get(j);

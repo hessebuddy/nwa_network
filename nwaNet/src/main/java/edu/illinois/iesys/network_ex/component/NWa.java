@@ -122,17 +122,39 @@ public class NWa {
 
         Map<String, Integer> lastArcBeforeT1 = new HashMap<>();
         Map<String, Integer> firstArcAfterT1 = new HashMap<>();
+        Map<String, Integer> firstArcAfterT1Time = new HashMap<>();
+        Map<String, Integer> lastArcBeforeT1Time = new HashMap<>();
 
         //counting the number of copies for each original arc and put it in the counterMap value field
         for(TopNetworkArcContainer arcContainer : topNetworkArcContainerList) {
             int copyNumberSofar = counterMap.get(arcContainer.arc1.originalArcNumber);
             arcContainer.copyNum = copyNumberSofar;
-            if (arcContainer.arc1.origTimeOfOriginalArc <= interTime1) {
-                lastArcBeforeT1.put(arcContainer.arc1.tailNum, arcContainer.copyNum);
+
+            if (arcContainer.arc1.origTimeOfOriginalArc <= interTime1 && equationNumber > 6) {
+                String key = arcContainer.arc1.tailNum + "," + arcContainer.arc1.orig_ASQP + "org";
+                if (lastArcBeforeT1.get(key) == null) {
+                    lastArcBeforeT1.put(key,
+                            1000000 * arcContainer.arc1.originalArcNumber + arcContainer.copyNum);
+                    lastArcBeforeT1Time.put(key, arcContainer.arc1.orig_time);
+                } else if (lastArcBeforeT1Time.get(key) <= arcContainer.arc1.orig_time) {
+                    lastArcBeforeT1.put(key,
+                            1000000 * arcContainer.arc1.originalArcNumber + arcContainer.copyNum);
+                    lastArcBeforeT1Time.put(key, arcContainer.arc1.orig_time);
+                    //System.out.println("Adding " + key + " " + (1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum));
+                }
             }
+
             if (arcContainer.arc1.origTimeOfOriginalArc > interTime1 && equationNumber > 6) {
-                if (firstArcAfterT1.get(arcContainer.arc1.tailNum) == null) {
-                    firstArcAfterT1.put(arcContainer.arc1.tailNum, arcContainer.copyNum);
+                String key = arcContainer.arc1.tailNum + "," + arcContainer.arc1.orig_ASQP + "org";
+                if (firstArcAfterT1.get(key) == null) {
+                    firstArcAfterT1.put(key,
+                            1000000 * arcContainer.arc1.originalArcNumber + arcContainer.copyNum);
+                    firstArcAfterT1Time.put(key, arcContainer.arc1.orig_time);
+                } else if (arcContainer.arc1.orig_time < firstArcAfterT1Time.get(key)) {
+                    firstArcAfterT1.put(key,
+                            1000000 * arcContainer.arc1.originalArcNumber + arcContainer.copyNum);
+                    firstArcAfterT1Time.put(key, arcContainer.arc1.orig_time);
+                    //System.out.println("Adding " + key + " " + (1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum));
                 }
             }
             counterMap.put(arcContainer.arc1.originalArcNumber, copyNumberSofar +1);
@@ -177,7 +199,7 @@ public class NWa {
         //NetworkUtils.populateConnectionArcs(nodeList, connectionArcList);
         NetworkUtils.populateConnectionArcsNew(nodeList, connectionArcList1);
         if (equationNumber > 6) {
-            //NetworkUtils.populateSpecialConnectionArcsNew(nodeList, connectionArcList1);
+            NetworkUtils.populateSpecialConnectionArcsNew(nodeList, connectionArcList1);
         }
         for(TopConnectionArc carc : connectionArcList1) {
             carc.arcnumber = connectionArcNumber;
