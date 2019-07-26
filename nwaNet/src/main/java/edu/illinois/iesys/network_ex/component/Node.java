@@ -17,6 +17,7 @@ public class Node implements Comparator<Node>, Comparable<Node>{
     boolean isDnNeighbor = false;
     boolean isLastBeforeT1 = false; // is last node before t1
     boolean isFirstAfterT1 = false; // is first node after t1
+    boolean isFirstAfterT1Unique = false; // is first node after t1
 
     public Node(){
     }
