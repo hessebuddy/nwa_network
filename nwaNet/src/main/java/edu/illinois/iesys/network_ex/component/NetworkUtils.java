@@ -223,8 +223,8 @@ public class NetworkUtils {
 
     public static void populateNodes(List<Node> nodeList,
                                      List<TopNetworkArcContainer> arcContainers,
-                                     Map<String, Integer> lastArcBeforeT1,
-                                     Map<String, Integer> firstArcAfterT1){
+                                     Map<String, Integer> lastArcsBeforeT1,
+                                     Map<String, Integer> firstArcsAfterT1, Integer firstArcAfterT1){
         for (int i = 0; i < arcContainers.size(); ++i){
             TopNetworkArc t = arcContainers.get(i).arc1;
             Node origin = new Node();
@@ -255,14 +255,18 @@ public class NetworkUtils {
 
             String key = arcContainers.get(i).arc1.tailNum + "," + origin.loc + "org";
             //System.out.println(key + " " + (1000000*origin.arcNumber+origin.copyNumber));
-            if (lastArcBeforeT1.get(key) != null
-                    && 1000000*origin.arcNumber+origin.copyNumber == lastArcBeforeT1.get(key)) {
+            if (lastArcsBeforeT1.get(key) != null
+                    && 1000000*origin.arcNumber+origin.copyNumber == lastArcsBeforeT1.get(key)) {
                 origin.isLastBeforeT1 = true;
             }
 
-            if (firstArcAfterT1.get(key) != null
-                    && 1000000*origin.arcNumber+origin.copyNumber == firstArcAfterT1.get(key)) {
+            if (firstArcsAfterT1.get(key) != null
+                    && 1000000*origin.arcNumber+origin.copyNumber == firstArcsAfterT1.get(key)) {
                 origin.isFirstAfterT1 = true;
+            }
+
+            if (1000000*origin.arcNumber+origin.copyNumber == firstArcAfterT1) {
+                origin.isFirstAfterT1Unique = true;
             }
 
             /*if (lastArcBeforeT1.get(arcContainers.get(i).arc1.tailNum) != null
@@ -370,7 +374,7 @@ public class NetworkUtils {
                 for (int j = 0; j < nodesList.size(); j++)// check only these because topologically sorted
                 {
                     Node secondNode = nodesList.get(j);
-                    if (secondNode.isFirstAfterT1 == true && secondNode.time >= firstNode.time) {
+                    if (secondNode.isFirstAfterT1Unique == true && secondNode.time >= firstNode.time) {
                         int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
                     }
                 }
