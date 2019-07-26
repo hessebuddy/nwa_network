@@ -166,8 +166,8 @@ public class NWa {
                     float intercept = Float.parseFloat(value.split(";")[1]);
                     capacity = (int) (intercept + distance*slope)/220;
                 } else {
-                    capacity = 100;
-                    System.out.println("***1:CAPACITY100 - PRINTING FOR FLEETS NOT GIVEN"+" "+capacity);
+                    capacity = 0;
+                    System.out.println("***1:CAPACITY10 - PRINTING FOR FLEETS NOT GIVEN"+" "+capacity);
                 }
             } else {
                 capacity = 100;
@@ -196,6 +196,7 @@ public class NWa {
                             Map.Entry<Integer, Double> capEntry
                                     = map.ceilingEntry(topNetworkArcContainer.arc1.distance);
                             if (capEntry == null) {
+                                capEntry = map.floorEntry(topNetworkArcContainer.arc1.distance);
                                 System.out.println("Getting null " + key + " " + topNetworkArcContainer.arc1.distance);
                             }
                             capacity = (int)(capacity * capEntry.getValue());
