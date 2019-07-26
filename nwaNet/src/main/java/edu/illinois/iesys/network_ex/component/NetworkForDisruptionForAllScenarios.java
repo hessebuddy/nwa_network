@@ -95,8 +95,8 @@ class ItineraryDetails {
                         if (delay < 0) {
                             delay = 0;
                         }
-                        System.out.println(topNetworkArcContainer.arc1.dest_time + " "
-                        + originalArrivalTime + " des tee");
+                        //System.out.println(topNetworkArcContainer.arc1.dest_time + " "
+                        //+ originalArrivalTime + " des tee");
                         pathDelays.add(delay);
                         break;
                     }
