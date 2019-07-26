@@ -89,6 +89,11 @@ public class RobustMainForAllScenarios {
         int reacItPassengerDelayOnOrignalShiftedFlights = 0;
         int reacItDelayOnOrignalShiftedFlights = 0;
 
+        int reacItOnOrignalFlights = 0;
+        int reacItPassengersOnOrignalFlights = 0;
+        int reacItPassengerDelayOnOrignalFlights = 0;
+        int reacItDelayOnOrignalFlights = 0;
+
         int reacItOnOtherFlights = 0;
         int reacItPassengersOnOtherFlights = 0;
         int reacItPassengersDelayOnOtherFlights = 0;
@@ -379,6 +384,13 @@ public class RobustMainForAllScenarios {
                             reacItPassengerDelayOnOrignalShiftedFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
                                     * optimizationAllScenario.passengerDelays[i][j];
                             reacItDelayOnOrignalShiftedFlights += optimizationAllScenario.passengerDelays[i][j];
+                        } else {
+                            // original delays
+                            reacItOnOrignalFlights++;
+                            reacItPassengersOnOrignalFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
+                            reacItPassengerDelayOnOrignalFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
+                                    * optimizationAllScenario.passengerDelays[i][j];
+                            reacItDelayOnOrignalFlights += optimizationAllScenario.passengerDelays[i][j];
                         }
                     }
                 }
@@ -397,6 +409,10 @@ public class RobustMainForAllScenarios {
                 + ",it_delay_on_shifted," + reacItDelayOnOrignalShiftedFlights
                 + ",num_passengers_on_shifted," + reacItPassengersOnOrignalShiftedFlights
                 + ",total_pass_delay_on_shifted," + reacItPassengerDelayOnOrignalShiftedFlights
+                + ",num_it_on_org," + reacItOnOrignalFlights
+                + ",it_delay_on_org," + reacItDelayOnOrignalFlights
+                + ",num_passengers_on_org," + reacItPassengersOnOrignalFlights
+                + ",total_pass_delay_on_org," + reacItPassengerDelayOnOrignalFlights
                 + ",num_it_on_other_flight," + reacItOnOtherFlights
                 + ",it_delay_on_other_flight," + reacItDelayOnOtherFlights
                 + ",num_passengers_on_other_flight," + reacItPassengersOnOtherFlights

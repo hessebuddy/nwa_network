@@ -35,14 +35,12 @@ class ItineraryDetails {
         for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
             if (topNetworkArcContainer.arc1.index == firstArc && topNetworkArcContainer.arc1.isOriginal) {
                 orgCopyNumFirst = topNetworkArcContainer.copyNum;
-                originalArrivalTime = topNetworkArcContainer.arc1.dest_time;
             }
         }
         if(secondArc != -1) {
             for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
                 if (topNetworkArcContainer.arc1.index == secondArc && topNetworkArcContainer.arc1.isOriginal) {
                     orgCopyNumSecond = topNetworkArcContainer.copyNum;
-                    originalArrivalTime = topNetworkArcContainer.arc1.dest_time;
                 }
             }
         }
@@ -97,6 +95,8 @@ class ItineraryDetails {
                         if (delay < 0) {
                             delay = 0;
                         }
+                        System.out.println(topNetworkArcContainer.arc1.dest_time + " "
+                        + originalArrivalTime + " des tee");
                         pathDelays.add(delay);
                         break;
                     }
