@@ -24,6 +24,7 @@ public class NetworkForDisruptionForAllScenarios {
     int interv;
     int averagingScenario = 0; // which scenario to run
     int currentScenario = 0;
+    Map<Integer, Integer> mappingOrgArcIndex;
     Map<String, SortedSet<Integer>> ciMap; //map for Cost Index with different origin + destination + aircraft type
     Map<String, List<Integer>> fpMap; // map for flight plan including fuel burn and flight time
     Map<String,List<TopNetworkArc>> typeFlightMap; //map for flight legs : key is aircraft type and value is list of original arcs(flight legs)
@@ -50,6 +51,7 @@ public class NetworkForDisruptionForAllScenarios {
                                                int maxHolding, int intervalHolding) {
         configMap = config;
         dnInputMap = new HashMap<>();
+        mappingOrgArcIndex = new HashMap<>();
         flightLegOriginsMap = new HashMap<>();
         indexForArcNumMap = new HashMap<Integer, Integer>();
         counterMap = new HashMap<Integer, Integer>();
@@ -385,6 +387,7 @@ public class NetworkForDisruptionForAllScenarios {
 
                 if (((Integer.parseInt(configMap.get("start_time"))< f_leg.dept_t) && (f_leg.dept_t<= Integer.parseInt(configMap.get("end_time"))) )) {
                     boolean created = NetworkUtils.copyFlightLeg(f_leg, tempArc, fpMap, number_of_flightlegs);
+                    mappingOrgArcIndex.put(tempArc.index, tempArc.originalArcNumber);
                     indexForArcNumMap.put(tempArc.index, number_of_flightlegs);
                     number_of_flightlegs++; // increase the flight leg count that will increment the index of the arc
                     arcs.put(tempArc.index, tempArc); //add to the list
