@@ -164,7 +164,7 @@ public class OptimizationAllScenario {
         for (Map.Entry<String, NWa> entry1 : currentNetwork.tailNWaMap.entrySet()) {
             List<TopNetworkArcContainer> arcList = entry1.getValue().getTopNetworkArcContainerList();
             for (TopNetworkArcContainer arcContainer : arcList) {
-                int i = arcContainer.arc1.originalArcNumber;
+                int i = arcContainer.arc1.index;
                 int j = arcContainer.copyNum;
                 for (int scn = 0; scn < numScenario; scn++) {
                     cost_fuel[i][j][scn] = arcContainer.arc1.fuelBurn * Double.parseDouble(configMap.get("fuel_weight"));
@@ -182,7 +182,7 @@ public class OptimizationAllScenario {
             for (int i = 0; i < arc.size(); i++) {
                 if (tailNum.equals(arc.get(i).arc1.tailNum)) {
                     for (int scn = 0; scn < numScenario; scn++) {
-                        cost_swap[arc.get(i).arc1.originalArcNumber][arc.get(i).copyNum][scn] = 0;
+                        cost_swap[arc.get(i).arc1.index][arc.get(i).copyNum][scn] = 0;
                     }
                 }
             }
@@ -193,7 +193,7 @@ public class OptimizationAllScenario {
         for (Map.Entry<String, NWa> entry1 : currentNetwork.tailNWaMap.entrySet()) {
             List<TopNetworkArcContainer> arcList = entry1.getValue().getTopNetworkArcContainerList();
             for (TopNetworkArcContainer arcContainer : arcList) {
-                int i = arcContainer.arc1.originalArcNumber;
+                int i = arcContainer.arc1.index;
                 int j = arcContainer.copyNum;
                 for (int scn = 0; scn < numScenario; scn++) {
                     cost_delay[i][j][scn] = arcContainer.arc1.delay * delay_parameter;
@@ -232,7 +232,7 @@ public class OptimizationAllScenario {
         for (Map.Entry<String, NWa> entry1 : network.tailNWaMap.entrySet()) {
             List<TopNetworkArcContainer> arcList = entry1.getValue().getTopNetworkArcContainerList();
             for (TopNetworkArcContainer arcContainer : arcList) {
-                int i = arcContainer.arc1.originalArcNumber;
+                int i = arcContainer.arc1.index;
                 int j = arcContainer.copyNum;
                 cost_fuel[i][j][scenarioIndex] = arcContainer.arc1.fuelBurn * Double.parseDouble(configMap.get("fuel_weight"));
                     /*System.out.println("fuel " + arcContainer.arc1.fuelBurn + " "
@@ -247,7 +247,7 @@ public class OptimizationAllScenario {
             List<TopNetworkArcContainer> arc = entry1.getValue().getTopNetworkArcContainerList();
             for (int i = 0; i < arc.size(); i++) {
                 if (tailNum.equals(arc.get(i).arc1.tailNum)) {
-                    cost_swap[arc.get(i).arc1.originalArcNumber][arc.get(i).copyNum][scenarioIndex] = 0;
+                    cost_swap[arc.get(i).arc1.index][arc.get(i).copyNum][scenarioIndex] = 0;
                 }
             }
         }
@@ -257,7 +257,7 @@ public class OptimizationAllScenario {
         for (Map.Entry<String, NWa> entry1 : network.tailNWaMap.entrySet()) {
             List<TopNetworkArcContainer> arcList = entry1.getValue().getTopNetworkArcContainerList();
             for (TopNetworkArcContainer arcContainer : arcList) {
-                int i = arcContainer.arc1.originalArcNumber;
+                int i = arcContainer.arc1.index;
                 int j = arcContainer.copyNum;
                 cost_delay[i][j][scenarioIndex] = arcContainer.arc1.delay * delay_parameter;
             }
@@ -308,7 +308,7 @@ public class OptimizationAllScenario {
                         sumOfxw.addTerm(-1, w[i][j][scenarioIndex]);
                         cplex.addLe(sumOfxw, 0).setName("sumxw2_8"+i);
                     }
-                    int origTime = network.topNetworkArcContainerMap.get(network.arcs.get(i).originalArcNumber).get(j).arc1.orig_time;
+                    int origTime = network.topNetworkArcContainerMap.get(network.arcs.get(i).index).get(j).arc1.orig_time;
 
                     //sumOfxz.addTerm(orig_time, w[i][j][scenarioIndex]);
                     if (network.arcs.get(i - 1) != null && network.arcs.get(i - 1).tailNum.equals(network.arcs.get(i).tailNum)) {
@@ -318,7 +318,7 @@ public class OptimizationAllScenario {
 
                         int numCopiesEarlier = network.counterMap.get(i - 1);
                         for (int jj = 0; jj < numCopiesEarlier; jj++) {
-                            int destTime = network.topNetworkArcContainerMap.get(network.arcs.get(i - 1).originalArcNumber).get(jj).arc1.dest_time;
+                            int destTime = network.topNetworkArcContainerMap.get(network.arcs.get(i - 1).index).get(jj).arc1.dest_time;
                             if (network.arcs.get(i - 1).origTimeOfOriginalArc <= interTime1) {
                                 sumOfxz.addTerm(-1 * destTime, x[i - 1][jj][0]);
                                 sumOfxz1.addTerm(1 * destTime, x[i - 1][jj][0]);
@@ -342,13 +342,8 @@ public class OptimizationAllScenario {
                         for (String line1 : network.snFileLines) {
                             Node sn = new Node();
                             String[] temp = line1.trim().split("\\s*,\\s*");
-                            sn.arcNumber = Integer.parseInt(temp[0]);
-                            sn.nodenum = Integer.parseInt(temp[2]);
-                            sn.loc = temp[3];
                             sn.time = Integer.parseInt(temp[4]);
-                            sn.aircraftTypeNode = temp[5];
                             sn.tailNumber = temp[6];
-                            sn.flagSn = 1;
                             if (sn.tailNumber.equals(network.arcs.get(i).tailNum)) {
                                 snTime = sn.time;
                                 break;
@@ -409,7 +404,7 @@ public class OptimizationAllScenario {
                         cplex.addLe(sumOfxw, 0);
 
                     }
-                    int origTime = network.topNetworkArcContainerMap.get(network.arcs.get(i).originalArcNumber).get(j).arc1.orig_time_planned;
+                    int origTime = network.topNetworkArcContainerMap.get(network.arcs.get(i).index).get(j).arc1.orig_time_planned;
 
                     //sumOfxz.addTerm(orig_time, w[i][j][scenarioIndex]);
                     if (network.arcs.get(i - 1) != null && network.arcs.get(i - 1).tailNum.equals(network.arcs.get(i).tailNum)) {
@@ -419,7 +414,7 @@ public class OptimizationAllScenario {
 
                         int numCopiesEarlier = network.counterMap.get(i - 1);
                         for (int jj = 0; jj < numCopiesEarlier; jj++) {
-                            int destTime = network.topNetworkArcContainerMap.get(network.arcs.get(i - 1).originalArcNumber).get(jj).arc1.dest_time;
+                            int destTime = network.topNetworkArcContainerMap.get(network.arcs.get(i - 1).index).get(jj).arc1.dest_time;
                             if (network.arcs.get(i - 1).origTimeOfOriginalArc <= interTime1) {
                                 sumOfxz.addTerm(-1 * destTime, x[i - 1][jj][0]);
                                 sumOfxz1.addTerm(1 * destTime, x[i - 1][jj][0]);
@@ -449,13 +444,8 @@ public class OptimizationAllScenario {
                         for (String line1 : network.snFileLines) {
                             Node sn = new Node();
                             String[] temp = line1.trim().split("\\s*,\\s*");
-                            sn.arcNumber = Integer.parseInt(temp[0]);
-                            sn.nodenum = Integer.parseInt(temp[2]);
-                            sn.loc = temp[3];
                             sn.time = Integer.parseInt(temp[4]);
-                            sn.aircraftTypeNode = temp[5];
                             sn.tailNumber = temp[6];
-                            sn.flagSn = 1;
                             if (sn.tailNumber.equals(network.arcs.get(i).tailNum)) {
                                 snTime = sn.time;
                                 break;
@@ -925,7 +915,7 @@ public class OptimizationAllScenario {
                     List<TopNetworkArcContainer> containerList = nwa.getTopNetworkArcContainerList();
                     TopNetworkArcContainer resultArc = null;
                     for (TopNetworkArcContainer container : containerList) {
-                        if (container.copyNum == j && container.arc1.originalArcNumber == forIter) {
+                        if (container.copyNum == j && container.arc1.index == forIter) {
                             resultArc = container;
                             break;
                         }
