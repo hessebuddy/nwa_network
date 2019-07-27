@@ -213,9 +213,11 @@ public class NWa {
 
         //populate connection arcs between nodes at a location
         //NetworkUtils.populateConnectionArcs(nodeList, connectionArcList);
-        NetworkUtils.populateConnectionArcsNew(nodeList, connectionArcList1);
         if (equationNumber > 6) {
+            NetworkUtils.populateConnectionArcsNewFor78(nodeList, connectionArcList1);
             NetworkUtils.populateSpecialConnectionArcsNew(nodeList, connectionArcList1);
+        } else {
+            NetworkUtils.populateConnectionArcsNewFor6(nodeList, connectionArcList1);
         }
         for(TopConnectionArc carc : connectionArcList1) {
             carc.arcnumber = connectionArcNumber;
