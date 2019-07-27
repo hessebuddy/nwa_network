@@ -346,7 +346,26 @@ public class NetworkUtils {
 */
 
     //ground arcs
-    public static int populateConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
+    public static int populateConnectionArcsNewFor78(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
+        for (int i = 0; i < nodesList.size()-1; i++) {
+            Node nodeOrigin = nodesList.get(i);
+            if (nodeOrigin.isLastBeforeT1) {
+                continue; //no outgoing ground arcs from this node
+            }
+            for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
+            {
+                Node nodeDest = nodesList.get(j);
+                if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
+                    int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
+                    break;
+                }
+            }
+        }
+
+        return 1;
+    }
+
+    public static int populateConnectionArcsNewFor6(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
         for (int i = 0; i < nodesList.size()-1; i++) {
             Node nodeOrigin = nodesList.get(i);
             if (nodeOrigin.isLastBeforeT1) {
