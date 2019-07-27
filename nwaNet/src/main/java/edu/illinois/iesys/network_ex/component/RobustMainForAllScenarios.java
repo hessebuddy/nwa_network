@@ -1,364 +1,512 @@
 package edu.illinois.iesys.network_ex.component;
 
-import com.sun.xml.internal.ws.policy.privateutil.PolicyUtils;
-import ilog.concert.IloException;
-import ilog.cplex.IloCplex;
 import org.apache.log4j.Logger;
 
 import java.io.*;
-import java.math.BigInteger;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-public class RobustMainForAllScenarios {
-    private static Logger logger = Logger.getLogger(RobustMainForAllScenarios.class);
+public class NetworkForDisruptionForAllScenarios {
+    private static Logger logger = Logger.getLogger(NetworkForDisruptionForAllScenarios.class);
+    private int totalNumConnArcs;
+    int number_of_flightlegs;
+    int leg_count;
+    int maxCopyNum;
+    int maxOriginalArcNumber = 0; //Get the maximum flight link id
+    int totalNumberOfArcsIncludingCopies=0;
+    boolean readNewCiFile = false;
+    Map<Integer,TopNetworkArc> arcs;
+    int max_window;
+    int interv;
+    int averagingScenario = 0; // which scenario to run
+    int currentScenario = 0;
+    Map<String, SortedSet<Integer>> ciMap; //map for Cost Index with different origin + destination + aircraft type
+    Map<String, List<Integer>> fpMap; // map for flight plan including fuel burn and flight time
+    Map<String,List<TopNetworkArc>> typeFlightMap; //map for flight legs : key is aircraft type and value is list of original arcs(flight legs)
+    Map<String, SortedSet<String>> typeTailMap; // map for tail number: key is aircraft type and value is set of tail number
+    Map<String, NWa> tailNWaMap; // key is tail number and values is NWa
+    Map<Integer, Integer> counterMap; //store counter for each flight leg
+    Map<Integer, List<TopNetworkArcContainer>> topNetworkArcContainerMap;
+    Map<Integer, TopConnectionArc> reverseLookupForConnectionArc; //store connection arc reverse lookup
+    Map<String, Set<String>> tailNumberCiMap; //map for tail Number and set of  different origin + destination + aircraft type
+    Map<String, String> reverseLookUpForTailNumber; //map to get tail number from arc number and copy number
+    Map<String, Integer> turnTimeMap; //map to get turn time for each fleet type
+    Map<Integer, Integer> indexForArcNumMap; //map between index and original arc number
+    Map<String, String> configMap;
+    Map<String, TopNetworkArc> dnInputMap;
+    Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMapLGA; // map for scenario number as key and DeptTimeDelayMap as value
+    Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMapATL; // map for scenario number as key and DeptTimeDelayMap as value
+    Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMapDTW; // map for scenario number as key and DeptTimeDelayMap as value
+    Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMapJFK; // map for scenario number as key and DeptTimeDelayMap as value
+    Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMapMSP; // map for scenario number as key and DeptTimeDelayMap as value
+    Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMapSLC; // map for scenario number as key and DeptTimeDelayMap as value
+    List<String> snFileLines;
+    Map<String, Integer> flightLegOriginsMap;
+    public NetworkForDisruptionForAllScenarios(Map<String, String> config, int delayScenario, int currentSc,
+                                               int maxHolding, int intervalHolding) {
+        configMap = config;
+        dnInputMap = new HashMap<>();
+        flightLegOriginsMap = new HashMap<>();
+        indexForArcNumMap = new HashMap<Integer, Integer>();
+        counterMap = new HashMap<Integer, Integer>();
+        topNetworkArcContainerMap = new HashMap<>();
+        tailNWaMap = new HashMap<String, NWa>();
+        ciMap = new HashMap<String, SortedSet<Integer>>();
+        tailNumberCiMap = new HashMap<String, Set<String>>();
+        fpMap = new HashMap<String, List<Integer>>();
+        typeFlightMap = new HashMap<String, List<TopNetworkArc>>();
+        typeTailMap = new HashMap<String, SortedSet<String>>();
+        reverseLookUpForTailNumber = new HashMap<String, String>();
+        turnTimeMap = new HashMap<String, Integer>();
+        scenrioDeptTimeDelayMapLGA = new HashMap<Integer, Map<Integer, Double>> ();
+        snFileLines = new ArrayList<>();
+        currentScenario = currentSc;
+        averagingScenario = delayScenario;
+        max_window = maxHolding;
+        interv = intervalHolding;
 
-    public static void main(String[] args) throws IOException, IloException {
-        boolean flagSolve = true;
-        boolean keepRunning = true;
-        int maxIteration = 1;
-        Map<String, String> config = null;
-        int count = 0;
-        int globalcount = 0;
-        Map<Integer, NetworkForDisruptionForAllScenarios> networkForDisruptionForAllScenariosMap = new HashMap<>();
-        Integer globalArcCount = 0; //stores the total arcs across scenarios
-        if (args.length > 0) {
-            config = parseFile(args[0]);
-        }
-        Integer initialMaxHolding = Integer.parseInt(config.get("max_holdingTime"));
-        Integer initialHoldingTime = Integer.parseInt(config.get("holding_interval"));
-        // the count variable goes upto maxIteration -1
-        String listOfInterOne = config.get("inter_times");
-        String[] listOfInter1 = listOfInterOne.split(",");
-        List<Integer> interList = new ArrayList();
-        interList.add(Integer.parseInt(listOfInter1[0])); //adding original inter1
-
-        String averagingScenariosString = config.get("averaging_scenarios");
-        String[] listOfAveragingScenarios = averagingScenariosString.split(",");
-        //listOfAveragingScenarios = new String[0];
-        List<Integer> listOfAllScenarios = new ArrayList();
-        listOfAllScenarios.add(Integer.parseInt(config.get("current_scenario"))); //first add the current
-        Integer interMaxwin = Integer.parseInt(config.get("inter_maxWindow"));
-
-        List<Integer> listOfAllEq = new ArrayList();
-        listOfAllEq.add(6);
-
-        for (int i = 0; i < listOfAveragingScenarios.length; i++) {
-            int equation = 7;
-            for (int k = 0; k < 2; k++) {
-                for (int j = 0; j < listOfInter1.length; j++) {
-                    listOfAllScenarios.add(Integer.parseInt(listOfAveragingScenarios[i]));
-                    interList.add(Integer.parseInt(listOfInter1[j]));
-                    listOfAllEq.add(equation);
-                    System.out.println("Adding " + equation + " " + Integer.parseInt(listOfInter1[j]));
-                }
-                equation = 8;
-            }
-        }
-
-        String listOfInterTwo = config.get("inter_times2");
-        String[] listOfInter2 = listOfInterTwo.split(",");
-        List<Integer> interList2 = new ArrayList();
-        interList2.add(Integer.parseInt(listOfInter2[0])); // adding original inter2
-        for (int i = 0; i < listOfAveragingScenarios.length; i++) {
-            for (int k = 0; k < 2; k++) {
-                for (int j = 0; j < listOfInter1.length; j++) {
-                    interList2.add(Integer.parseInt(listOfInter2[j]));
-                }
-            }
-        }
-        config.put("max_of_max_holdingTime", new Integer((maxIteration) * initialMaxHolding).toString());
-
-        while (keepRunning && globalcount < 1) {
-            while (flagSolve && count < maxIteration) {
-                long startall = System.currentTimeMillis();
-
-                config.put("start_time", args[1]);
-                config.put("inter_time", args[2]);
-                config.put("inter_time_2nd", args[3]);
-                config.put("end_time", args[4]);
-
-                int max_holding = Integer.parseInt(config.get("max_holdingTime"));
-                int intv_holding = Integer.parseInt(config.get("holding_interval"));
-                //the maximum we are willing to hold
-                NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config,
-                        listOfAllScenarios.get(0), listOfAllScenarios.get(0), max_holding, intv_holding);
-                orgNetwork.readTopSortedNetwork(listOfAllEq.get(0), 0, interList.get(0), interList2.get(0),interMaxwin);
-                globalArcCount += orgNetwork.totalNumberOfArcsIncludingCopies;
-
-                //to check num of connection arcs for each scenario
-                int numOfConnectionArcs0 = orgNetwork.getTotalNumConnArcs();
-                logger.info("numConnArcsRobust0=" + numOfConnectionArcs0);
-                int newNumScenario = listOfAllScenarios.size();
-
-                OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
-                        orgNetwork, newNumScenario, networkForDisruptionForAllScenariosMap);
-                optimizationAllScenario.addObjCon(6, config,
-                        orgNetwork, 0, interList.get(0), interList2.get(0), listOfAveragingScenarios.length);
-                //sceanrio as a key and corresponding network as a value
-                Map<Integer, NetworkForDisruptionForAllScenarios> networkMap =
-                        new HashMap<Integer, NetworkForDisruptionForAllScenarios>();
-
-                NetworkForDisruptionForAllScenarios network1;
-                System.out.println("new network size " + newNumScenario);
-                for (int i = 1; i < newNumScenario; i++) {
-                    int scenarioIndex = i;
-                    network1 = new NetworkForDisruptionForAllScenarios(config,
-                            listOfAllScenarios.get(i), listOfAllScenarios.get(0), max_holding, intv_holding);
-                    network1.readTopSortedNetwork(listOfAllEq.get(i), i, interList.get(i), interList2.get(i),interMaxwin);
-                    globalArcCount += orgNetwork.totalNumberOfArcsIncludingCopies;
-                    //to check num of connection arcs for each scenario
-                    int numOfConnectionArcs = network1.getTotalNumConnArcs();
-                    logger.info("numConnArcsRobust=" + numOfConnectionArcs);
-                    networkForDisruptionForAllScenariosMap.put(i, network1);
-                    long start = System.currentTimeMillis();
-                    try {
-                        optimizationAllScenario.addObjCon(listOfAllEq.get(i),
-                                config, network1, scenarioIndex,
-                                interList.get(i), interList2.get(i), listOfAveragingScenarios.length);
-                    } catch (IloException e) {
-                        e.printStackTrace();
-                    }
-                    long end = System.currentTimeMillis();
-                    logger.info("Total time to add scenario " + scenarioIndex + " : " + (end - start) / (1000) + " secs");
-
-                    // TODO Auto-generated method stub
-
-                }
-
-                try {
-                    int solveResult = optimizationAllScenario.solveModel(config, orgNetwork, interList, listOfAllScenarios.size());
-                    if (solveResult == 0) {
-                        flagSolve = false;
-                        keepRunning = false;
-                    } else {
-                        count = count + 1;
-                        Integer newMax = initialMaxHolding * count;
-                        config.put("max_holdingTime", newMax.toString());
-                        continue;
-                        //Integer newIntv = initialHoldingTime * count;
-                        //config.put("holding_interval", newIntv.toString());
-                    }
-                } catch (IloException e) {
-                    count = count + 1;
-                    Integer newMax = initialMaxHolding * count;
-                    config.put("max_holdingTime", newMax.toString());
-                    optimizationAllScenario.cplex.end();
-                    e.printStackTrace();
-                    continue;
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-                long endall = System.currentTimeMillis();
-
-
-                //printing results
-                File fileout = new File(orgNetwork.configMap.get("fleet_type") +
-                        File.separator + orgNetwork.configMap.get("output_dir_name") + File.separator + "newCosts.csv");
-                FileOutputStream fos = null;
-                try {
-                    fos = new FileOutputStream(fileout);
-                } catch (FileNotFoundException e) {
-                    e.printStackTrace();
-                }
-                //write sn
-                BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(fos));
-                Double totalCost = 0.0;
-                try {
-                    double cost = print_costs_orgNew(orgNetwork, optimizationAllScenario, bw, interList.get(0), interList2.get(0));
-                    totalCost += cost;
-                    for (int sc = 1; sc < newNumScenario; sc++) {
-                        cost = print_costsNew(networkForDisruptionForAllScenariosMap.get(sc), optimizationAllScenario,
-                                sc, listOfAllEq.get(sc), interList, interList2, bw);
-
-                        totalCost+=(1.0/listOfAveragingScenarios.length )*cost;
-
-                    }
-                } catch (IloException e) {
-                    e.printStackTrace();
-                }
-                optimizationAllScenario.cplex.end();
-                bw.write("Total Cost," + totalCost) ;
-                bw.write("\n");
-                bw.flush();
-                bw.close();
-
-                logger.info("Total time for running the program : " + (endall - startall) / (1000) + " secs");
-                logger.info("Total arcs including copies" + globalArcCount);
-
-            }
-            count = 0;
-            globalcount++;
-            config.put("max_holdingTime", initialHoldingTime.toString());
-            config.put("removeTail", "true");
-        }
-    }
-
-    public static double print_costs_orgNew(NetworkForDisruptionForAllScenarios network,
-                                            OptimizationAllScenario optimizationAllScenario,
-                                            BufferedWriter bw, int interTime1, int interTime2) throws IloException, IOException {
-        final int f = network.maxOriginalArcNumber + 1;
-
-        double cost1 = 0.0;
-        double cost2 = 0.0;
-        double costTotal = 0.0;
-        for (int ii = 0; ii < f; ii++) {
-            if (network.counterMap.get(ii) == null) {
-                continue;
-            }
-            if ((Integer.parseInt(network.configMap.get("start_time")) < network.arcs.get(ii).origTimeOfOriginalArc) &&
-                    (network.arcs.get(ii).origTimeOfOriginalArc) <= 76500) {
-                costTotal += optimizationAllScenario.cost_cancel[ii][0] *
-                        optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][0]);
-            }
-
-            if (interTime1 < network.arcs.get(ii).origTimeOfOriginalArc) {
-                cost1 += optimizationAllScenario.cost_cancel[ii][0] *
-                        optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][0]);
-            }
-
-            if (interTime1 < network.arcs.get(ii).origTimeOfOriginalArc) {
-                cost2 += optimizationAllScenario.cost_cancel[ii][0] *
-                        optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][0]);
-            }
-
-            int numCopies = network.counterMap.get(ii);
-            for (int j = 0; j < numCopies; j++) {
-                if ((Integer.parseInt(network.configMap.get("start_time")) < network.arcs.get(ii).origTimeOfOriginalArc) &&
-                        (network.arcs.get(ii).origTimeOfOriginalArc) <= 76500) {
-                    costTotal += (optimizationAllScenario.cost_fuel[ii][j][0]
-                            + optimizationAllScenario.cost_delay[ii][j][0]
-                            + optimizationAllScenario.cost_swap[ii][j][0])
-                            * optimizationAllScenario.getXValue(ii, j, 0);
-                    if (false && optimizationAllScenario.getXValue(ii, j, 0) == 1) {
-                        System.out.println("is one " + ii + " " + j + " "
-                                + optimizationAllScenario.cost_delay[ii][j][0]
-                                + " " + optimizationAllScenario.cost_fuel[ii][j][0] + " " + costTotal);
-                    }
-                }
-                if (interTime1 < network.arcs.get(ii).origTimeOfOriginalArc
-                        && network.arcs.get(ii).origTimeOfOriginalArc <= interTime1 + 3600) {
-                    cost1 += (optimizationAllScenario.cost_fuel[ii][j][0]
-                            + optimizationAllScenario.cost_delay[ii][j][0]
-                            + optimizationAllScenario.cost_swap[ii][j][0])
-                            * optimizationAllScenario.getXValue(ii, j, 0);
-                }
-                if (interTime1 < network.arcs.get(ii).origTimeOfOriginalArc) {
-                    cost2 += (optimizationAllScenario.cost_fuel[ii][j][0]
-                            + optimizationAllScenario.cost_delay[ii][j][0]
-                            + optimizationAllScenario.cost_swap[ii][j][0])
-                            * optimizationAllScenario.getXValue(ii, j, 0);
-                }
-            }
-        }
-        bw.write("For equation 6 "
-                + ",[" + Integer.parseInt(network.configMap.get("start_time")) + "-" + "76500"
-                + "]," + costTotal + ",[" + interTime1 + "-" + (interTime1 + 3600)
-                + "]," + cost1 + ",[" + interTime1 + "-" + network.configMap.get("end_time")
-                + "]," + cost2);
-        bw.write("\n");
-        return costTotal;
+        NWa.connectionArcNumber = 0; //setting to zero every time a new network is created
+        NWa.counterForNWa = 0; //setting to zero every time a new network is created
+        NWa.nodeNum = 0; //setting to zero every time a new network is created
+        turnTimeMap.put("A319", 30);
+        turnTimeMap.put("A320", 35);
+        turnTimeMap.put("A333", 55);
+        turnTimeMap.put("B77L", 55);
+        turnTimeMap.put("B737", 30);
+        turnTimeMap.put("B738", 35);
+        turnTimeMap.put("B739", 35);
+        turnTimeMap.put("B744", 70);
+        turnTimeMap.put("B752", 40);
+        turnTimeMap.put("B753", 40);
+        turnTimeMap.put("B763", 45);
+        turnTimeMap.put("B764", 45);
+        turnTimeMap.put("B772", 55);
+        turnTimeMap.put("MD88", 35);
+        turnTimeMap.put("MD90", 35);
 
     }
 
-
-    public static double print_costsNew(NetworkForDisruptionForAllScenarios network,
-                                        OptimizationAllScenario optimizationAllScenario,
-                                        int scenarioIndex,
-                                        int eqNum, List<Integer> inter1, List<Integer> inter2, BufferedWriter bw)
-            throws IloException, IOException {
-        final int f = network.maxOriginalArcNumber + 1;
-
-        double cost = 0.0;
-        double costTotal = 0.0;
-        for (int ii = 0; ii < f; ii++) {
-            if (network.counterMap.get(ii) == null) {
-                continue;
-            }
-            if (inter1.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc) {
-                costTotal += optimizationAllScenario.cost_cancel[ii][scenarioIndex] *
-                        optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][scenarioIndex]);
-                if (optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][scenarioIndex]) == 1) {
-                    System.out.println("cancelled " + ii);
-                }
-            }
-
-            if ((inter1.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc) &&
-                    (network.arcs.get(ii).origTimeOfOriginalArc <= inter1.get(scenarioIndex) + 3600)) {
-                cost += optimizationAllScenario.cost_cancel[ii][scenarioIndex] *
-                        optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][scenarioIndex]);
-            }
-
-            int numCopies = network.counterMap.get(ii);
-            for (int j = 0; j < numCopies; j++) {
-                if (inter1.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc) {
-                    costTotal += (optimizationAllScenario.cost_fuel[ii][j][scenarioIndex]
-                            + optimizationAllScenario.cost_delay[ii][j][scenarioIndex]
-                            + optimizationAllScenario.cost_swap[ii][j][scenarioIndex])
-                            * optimizationAllScenario.getXValue(ii, j, scenarioIndex);
-                    if (false && optimizationAllScenario.getXValue(ii, j, scenarioIndex) == 1) {
-                        System.out.println("is one " + ii + " " + j + " "
-                                + optimizationAllScenario.cost_delay[ii][j][scenarioIndex]
-                                + " " + optimizationAllScenario.cost_fuel[ii][j][0] + " " + costTotal);
-                    }
-                }
-                if ((inter1.get(scenarioIndex) < network.arcs.get(ii).origTimeOfOriginalArc) &&
-                        (network.arcs.get(ii).origTimeOfOriginalArc <= inter1.get(scenarioIndex) + 3600)) {
-                    cost += (optimizationAllScenario.cost_fuel[ii][j][scenarioIndex]
-                            + optimizationAllScenario.cost_delay[ii][j][scenarioIndex]
-                            + optimizationAllScenario.cost_swap[ii][j][scenarioIndex])
-                            * optimizationAllScenario.getXValue(ii, j, scenarioIndex);
-                }
-            }
-        }
-
-        bw.write("For equation "
-                + eqNum + ",[" + inter1.get(scenarioIndex) + "-" + network.configMap.get("end_time")
-                + "]," + costTotal + ",[" + inter1.get(scenarioIndex) + "-" + (inter1.get(scenarioIndex) + 3600)
-                + "]," + cost);
-        bw.write("\n");
-
-        if (eqNum == 7) {
-            return costTotal;
-        } else if (eqNum == 8) {
-            return -1*costTotal;
-        }
-        throw new RuntimeException();
+    public int getTotalNumConnArcs() {
+        return totalNumConnArcs;
     }
 
+    public void setTotalNumConnArcs(int totalNumConnArcs) {
+        this.totalNumConnArcs = totalNumConnArcs;
+    }
 
-    public static Map<String, String> parseFile(String fileLocation) {
-        Map<String, String> mapOfConfig = new HashMap<String, String>();
-        FileReader fp = null; //local
+    public int readTopSortedNetwork(int equationNumber,
+                                    Integer scenarioIndex,
+                                    Integer interTime1,
+                                    Integer interTime2, Integer interMaxwin) throws IOException {
+        FileReader fpSn = null;
         try {
-            fp = new FileReader(fileLocation);
+            logger.info("reading for creating sn nodes " + configMap.get("input_dir") +
+                    configMap.get("input_file_sn")+"_"+configMap.get("start_time")+configMap.get("input_file_sn_format") );
+            fpSn = new FileReader(configMap.get("input_dir") + configMap.get("input_file_sn")+"_"+configMap.get("start_time")
+                    +configMap.get("input_file_sn_format") );
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }
-
-        //read line by line
-        //split by =
-        //put key value and return
-
-        BufferedReader br = new BufferedReader(fp);
-
+        BufferedReader brSn = new BufferedReader(fpSn);
         try {
-            String line1;// = br1.readLine();
-            while ((line1 = br.readLine()) != null) {
-                String[] temp = line1.trim().split("\\s*=\\s*");
-                String mcKey = temp[0];
-                String mcValue = temp[1];
-
-                mapOfConfig.put(mcKey, mcValue);
+            String line1;
+            while ((line1  = brSn.readLine() )   != null) {
+                snFileLines.add(line1);
             }
-
         } catch (IOException e) {
             System.out.println("File opening error " + e);
         }
 
-        return mapOfConfig;
+        FileReader fp = null;
+        FileReader fp1 = null;
+        FileReader fpScenario = null;
+
+        FileWriter fileWriterForConnectionArcs = null;
+        try {
+            fp = new FileReader(configMap.get("input_dir")+ configMap.get("input_file_sch"));
+            fp1 = new FileReader(configMap.get("input_dir")+configMap.get("input_file_fp"));
+        } catch (FileNotFoundException e1) {
+            // TODO Auto-generated catch block
+            e1.printStackTrace();
+        }
+
+        File fdirC = new File(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
+                File.separator + "connectionArcs");
+        if (!fdirC.exists()) {
+            Path pathC = Paths.get(configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name")+
+                    File.separator + "connectionArcs");
+            Files.createDirectories(pathC);
+        }
+
+        try {
+            fileWriterForConnectionArcs = new FileWriter( configMap.get("fleet_type")+ File.separator + configMap.get("output_dir_name") +
+                    File.separator + "connectionArcs" +File.separator+"connection_arcs_"+scenarioIndex+".txt");
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        BufferedReader br = new BufferedReader(fp);
+        BufferedReader br1 = new BufferedReader(fp1);
+
+        String fileNameStocasticLGA = configMap.get("input_dir")+configMap.get("input_file_scheduleDepLGA");
+        scenrioDeptTimeDelayMapLGA = NetworkUtils.getStocasticDelay(fileNameStocasticLGA);
+
+        String fileNameStocasticATL = configMap.get("input_dir")+configMap.get("input_file_scheduleDepATL");
+        scenrioDeptTimeDelayMapATL = NetworkUtils.getStocasticDelay(fileNameStocasticATL);
+
+        String fileNameStocasticDTW = configMap.get("input_dir")+configMap.get("input_file_scheduleDepDTW");
+        scenrioDeptTimeDelayMapDTW = NetworkUtils.getStocasticDelay(fileNameStocasticDTW);
+
+        String fileNameStocasticJFK = configMap.get("input_dir")+configMap.get("input_file_scheduleDepJFK");
+        scenrioDeptTimeDelayMapJFK = NetworkUtils.getStocasticDelay(fileNameStocasticJFK);
+
+        String fileNameStocasticMSP = configMap.get("input_dir")+configMap.get("input_file_scheduleDepMSP");
+        scenrioDeptTimeDelayMapMSP = NetworkUtils.getStocasticDelay(fileNameStocasticMSP);
+
+        String fileNameStocasticSLC = configMap.get("input_dir")+configMap.get("input_file_scheduleDepSLC");
+        scenrioDeptTimeDelayMapSLC = NetworkUtils.getStocasticDelay(fileNameStocasticSLC);
+
+        //read flight plan data
+        Pattern p = Pattern.compile("(number_of_flightlegs = )(\\d+)");
+
+        try {
+            String line = br.readLine();
+            Matcher m = p.matcher(line);
+            m.find();
+
+            String line1;// = br1.readLine();
+            while ((line1  = br1.readLine() )   != null) {
+                String[] temp = line1.trim().split("\\s*,\\s*");
+                String[] parts = temp[0].split("_"); //the first column contains string split by '_'
+
+                String ciKey = parts[0] + parts[1] + parts[2]; //origin + destination + fleet type
+                String fpKey = parts[0] + parts[1] + parts[2] + "CI"+parts[3]; //origin + destination + fleet type + cost index
+                Integer ciVal = Integer.parseInt(temp[1]);
+
+                Integer fuelBurn = Integer.parseInt(temp[13]); //fuel burn
+                Integer flightTime = Integer.parseInt(temp[14]); // flight time
+
+                // created set of ciValues for each flight leg
+                SortedSet<Integer> a = ciMap.get(ciKey);
+                if (a == null) {
+                    SortedSet<Integer> b = new TreeSet<Integer>();
+                    b.add(ciVal);
+                    ciMap.put(ciKey, b);
+                } else {
+                    a.add(ciVal);
+                }
+
+                List<Integer> fuelBurnFlightTime=fpMap.get(fpKey);
+                if(fuelBurnFlightTime == null){
+                    List<Integer> fuelBurnFlightTimeNew = new ArrayList<Integer>();
+                    fuelBurnFlightTimeNew.add(fuelBurn);
+                    fuelBurnFlightTimeNew.add(flightTime);
+                    fpMap.put(fpKey, fuelBurnFlightTimeNew);
+                }
+            }
+
+            readNewCiFile = false;
+            if(configMap.get("fleet_type").equals("TypeA320")) {
+                readNewCiFile = true;
+                ciMap = NetworkUtils.getCiMap(configMap);
+                fpMap = NetworkUtils.getFPMap(configMap);
+
+            }
+            /**
+             * if we do not want to do twisting
+             * turn the flag to false it will clear the hashmap and therefore no twisting
+             * will happen
+             */
+            if (configMap.get("do_twisting") == null) {
+                throw new RuntimeException();
+            }
+            if (Boolean.parseBoolean(configMap.get("do_twisting")) == false ) {
+                ciMap.clear();
+            }
+
+            // default CI value is set to 30 and we remove 30 in the list of CI
+            for(Map.Entry <String, SortedSet<Integer>> entry:ciMap.entrySet()) {
+                boolean jane = entry.getValue().remove(30);
+                if(jane==false){
+                    throw new RuntimeException("ciKey 30 is missing:" + entry.getKey());
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("File opening error " + e);
+        }
+
+        arcs = new HashMap<>();
+        reverseLookupForConnectionArc = new HashMap<Integer, TopConnectionArc>();
+
+        ArrayList<Integer> timeList = new ArrayList();
+        for(int t=6; t<24; t++ ) {
+            for( int m=1;m<5 ; m++){
+                timeList.add(t*3600 + m*15*60);
+            }
+
+        }
+
+        // read flight schedule input
+        /*
+         * This loop is used to populate the variables of the arcs nodes and
+         * flight legs 1 4 203 MSY 253 IAH 985 1095 1
+         */
+        try {
+            String line;
+            while ((line = br.readLine()) != null){
+                String splitValues[] = line.trim().split("\\s*,\\s*");
+                TopNetworkFlightLeg f_leg = new TopNetworkFlightLeg();
+                f_leg.FlightLinkID = Integer.parseInt(splitValues[0]) - 1; //we want to start from 0 instead of one
+                f_leg.f_num = Integer.parseInt(splitValues[1]);
+                f_leg.org_num = Integer.parseInt(splitValues[2]);
+                f_leg.org = splitValues[3];
+                f_leg.des_num = Integer.parseInt(splitValues[4]);
+                f_leg.des = splitValues[5];
+                f_leg.dept_t = Integer.parseInt(splitValues[6]); //relative time in seconds
+                f_leg.arrv_t = Integer.parseInt(splitValues[7]); //relative time in seconds
+                f_leg.day = Integer.parseInt(splitValues[8]);
+                f_leg.aircraft = splitValues[9]; //aircraft type
+                String tailNum = splitValues[10]; //tail number
+                f_leg.tail_num = tailNum; //tail number
+                f_leg.isOriginOfTimeNet = Integer.parseInt(splitValues[11]); // does it belong to the origin of time space network
+                f_leg.isDestinationOfTImeNet = Integer.parseInt(splitValues[12]); // does it belong to the destination of time space network
+                f_leg.flightTime = Double.parseDouble(splitValues[13]); // flight time in minutes
+                f_leg.delay1=0;
+
+                logger.debug(" line:"+line);
+                int delay_idx = timeList.get(0);
+                if(equationNumber == 6) {
+                    f_leg.delay1 = Double.parseDouble(splitValues[14 + currentScenario]);
+                    logger.info(f_leg.tail_num +" f_leg's delay:" + f_leg.delay1 + " " + equationNumber);
+                } else if(equationNumber > 6 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
+                        (f_leg.dept_t <= interTime1)) {
+                    f_leg.delay1 = Double.parseDouble(splitValues[14 + currentScenario]);
+                    logger.info(f_leg.tail_num +" f_leg's delay:" + f_leg.delay1 + " " + equationNumber);
+                } else if ( equationNumber > 6 && (interTime1 < f_leg.dept_t)) {
+                    f_leg.delay1 = Double.parseDouble(splitValues[14 + averagingScenario]);
+                    logger.info(f_leg.tail_num +" f_leg's delay:" + f_leg.delay1 + " " + equationNumber);
+                    /*if (f_leg.dept_t <= interList.get(scenario)+3600) {
+                        f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
+                    }
+                    if(f_leg.org.equals("LGA") ) {
+                        for(int i=0; i<timeList.size()-1; i++) {
+                            if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
+                                delay_idx = timeList.get(i+1);
+                            }
+                        }
+                        f_leg.delay1 = scenrioDeptTimeDelayMapLGA.get(scenarioRead).get(delay_idx);
+                        //System.out.println("stochastic delay at LGA:" + f_leg.delay1);
+
+                    }
+
+                    if(f_leg.org.equals("ATL") ) {
+                        for(int i=0; i<timeList.size()-1; i++) {
+                            if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
+                                delay_idx = timeList.get(i+1);
+                            }
+                        }
+                        f_leg.delay1 = scenrioDeptTimeDelayMapATL.get(scenarioRead).get(delay_idx);
+                        //System.out.println("stochastic delay at ATL:" + f_leg.delay1);
+
+                    }
+
+                    if(f_leg.org.equals("DTW") ) {
+                        for(int i=0; i<timeList.size()-1; i++) {
+                            if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
+                                delay_idx = timeList.get(i+1);
+                            }
+                        }
+                        f_leg.delay1 = scenrioDeptTimeDelayMapDTW.get(scenarioRead).get(delay_idx);
+                        //System.out.println("stochastic delay at DTW:" + f_leg.delay1);
+
+                    }
+
+                    if(f_leg.org.equals("JFK") ) {
+                        for(int i=0; i<timeList.size()-1; i++) {
+                            if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
+                                delay_idx = timeList.get(i+1);
+                            }
+                        }
+                        f_leg.delay1 = scenrioDeptTimeDelayMapJFK.get(scenarioRead).get(delay_idx);
+                        //System.out.println("stochastic delay at JFK:" + f_leg.delay1);
+
+                    }
+
+                    if(f_leg.org.equals("MSP") ) {
+                        for(int i=0; i<timeList.size()-1; i++) {
+                            if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
+                                delay_idx = timeList.get(i+1);
+                            }
+                        }
+                        f_leg.delay1 = scenrioDeptTimeDelayMapMSP.get(scenarioRead).get(delay_idx);
+                        //System.out.println("stochastic delay at MSP:" + f_leg.delay1);
+
+                    }
+
+                    if(f_leg.org.equals("SLC") ) {
+                        for(int i=0; i<timeList.size()-1; i++) {
+                            if((timeList.get(i)< f_leg.dept_t) && (f_leg.dept_t <= timeList.get(i+1))) {
+                                delay_idx = timeList.get(i+1);
+                            }
+                        }
+                        f_leg.delay1 = scenrioDeptTimeDelayMapSLC.get(scenarioRead).get(delay_idx);
+                        //System.out.println("stochastic delay at SLC:" + f_leg.delay1);
+
+                    }
+*/
+
+                }
+
+                logger.debug("delay:" +f_leg.delay1);
+
+                if (tailNumberCiMap.get(tailNum) == null) {
+                    Set<String> setOfCIOrgDest = new HashSet<String>();
+                    setOfCIOrgDest.add(f_leg.org + f_leg.des + f_leg.aircraft);
+                    tailNumberCiMap.put(tailNum, setOfCIOrgDest);
+                } else {
+                    tailNumberCiMap.get(tailNum).add(f_leg.org + f_leg.des + f_leg.aircraft);
+                }
+
+                //turn time calculation
+                Integer turnTime = turnTimeMap.get(splitValues[9]); //in minutes
+                Integer turnTimeFromInput = Integer.parseInt(splitValues[76]);//reading extra col for BTS delay
+                if (turnTimeFromInput < turnTime * 60) {
+                    f_leg.arrv_t = f_leg.arrv_t + turnTimeFromInput; //in seconds
+                } else {
+                    f_leg.arrv_t = f_leg.arrv_t + turnTime * 60; //in seconds
+                }
+
+                logger.info("turn time:" +turnTime);
+                TopNetworkArc tempArc = new TopNetworkArc();
+
+                if (((Integer.parseInt(configMap.get("start_time"))< f_leg.dept_t) && (f_leg.dept_t<= Integer.parseInt(configMap.get("end_time"))) )) {
+                    boolean created = NetworkUtils.copyFlightLeg(f_leg, tempArc, fpMap, number_of_flightlegs);
+                    indexForArcNumMap.put(tempArc.index, number_of_flightlegs);
+                    number_of_flightlegs++; // increase the flight leg count that will increment the index of the arc
+                    arcs.put(tempArc.index, tempArc); //add to the list
+                    if ( maxOriginalArcNumber < f_leg.FlightLinkID) {
+                        maxOriginalArcNumber = f_leg.FlightLinkID;
+                    }
+                    // get the dn map
+                    NetworkUtils.populateMapForDnInput(dnInputMap, tempArc);
+                    // add the origin node to the hashset
+                    flightLegOriginsMap.put(tempArc.tailNum + ":" + tempArc.orig_ASQP, tempArc.orig_time);
+                    logger.debug(tempArc.tailNum + " " + tempArc.orig_ASQP);
+                    logger.debug(dnInputMap.get(tempArc.tailNum).dest_time+" "+dnInputMap.get(tempArc.tailNum).dest_ASQP);
+
+                    leg_count = leg_count + 1;
+                }
+
+            }
+        } catch (IOException e) {
+            logger.info("IO Exception " + e.getMessage());
+        }
+
+        for(Map.Entry <String, SortedSet<Integer>> entry:ciMap.entrySet()) {
+            String entryKey = entry.getKey();
+            logger.debug("CI Here " + entryKey + " " + entry.getValue());
+        }
+
+        for(Map.Entry <String, List<Integer>> entry:fpMap.entrySet()) {
+            String entryKey = entry.getKey();
+            logger.debug("FP Here " + entryKey + " "  + entry.getValue());
+        }
+
+        // typeFlightMap get values from list of original arcs
+        for(TopNetworkArc f:arcs.values()) {
+            List<TopNetworkArc> arcs0=typeFlightMap.get(f.airType);
+            if(arcs0 == null){
+                List<TopNetworkArc> arcs1=new ArrayList<TopNetworkArc>();
+                arcs1.add(f);
+                typeFlightMap.put(f.airType,arcs1);
+            } else {
+                arcs0.add(f);
+            }
+        }
+
+        for(TopNetworkArc f:arcs.values()) {
+            logger.debug("arcs Here: " + f.originalArcNumber);
+        }
+
+        // typeTailMap get values from list of original arcs
+        for(TopNetworkArc f:arcs.values()) {
+            SortedSet<String> t0=typeTailMap.get(f.airType);
+            if(t0 == null){
+                SortedSet<String> t1=new TreeSet<String>();
+                t1.add(f.tailNum);
+                typeTailMap.put(f.airType,t1);
+            } else {
+                t0.add(f.tailNum);
+            }
+        }
+
+
+        //initialize of copy number in counterMap
+        for(TopNetworkArc f:arcs.values()) {
+            counterMap.put(f.index, 0);
+        }
+
+
+
+            for(String type:typeTailMap.keySet()) { //for each aircraft type
+            Set<String> tailSet = typeTailMap.get(type); //get the set of tailnumbers for this aircraft type
+            List<TopNetworkArc> topNetworkArcList = typeFlightMap.get(type); //get the list of arcs for this aircraft type
+
+                //create new arcs of copies
+            NetworkUtils.createNewArcs(topNetworkArcList, max_window, interv, ciMap, fpMap, interTime1, equationNumber, interMaxwin);
+            for(String tail:tailSet) {
+                NWa newNWa = new NWa(tail, topNetworkArcList , flightLegOriginsMap, ciMap, fpMap,
+                        counterMap,fileWriterForConnectionArcs, new ArrayList<TopNetworkArc>(dnInputMap.values()),
+                        snFileLines, configMap, equationNumber, interTime1, topNetworkArcContainerMap); // pass the real scenario (1 for eq8 2 for eq7)
+                tailNWaMap.put(tail, newNWa);
+            }
+        }
+        try {
+            fileWriterForConnectionArcs.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        this.setTotalNumConnArcs(NWa.connectionArcNumber);
+
+        //populating reverseLookUpForTailNumber Map
+        for(Map.Entry <String, NWa> entry:tailNWaMap.entrySet()) {
+            NWa nwa = entry.getValue();
+            List<TopNetworkArcContainer> topNetworkArcContainerList = nwa.getTopNetworkArcContainerList();
+            for(TopNetworkArcContainer topNetworkArcContainer:topNetworkArcContainerList){
+                Integer arcNumber = topNetworkArcContainer.arc1.index;
+                Integer copyNumber = topNetworkArcContainer.copyNum;
+                String keyForReverseLookUp =  arcNumber.toString() + "-" + copyNumber.toString();
+                String valueForReverseLookUp = nwa.getTailNumber();
+                reverseLookUpForTailNumber.put(keyForReverseLookUp,valueForReverseLookUp);
+                //this is storing the arc's copy belongs to which tail number's nwa
+            }
+
+        }
+
+        for(Map.Entry<Integer, Integer>entry0:counterMap.entrySet()){
+            Integer numOfCopy=entry0.getValue();
+            if(maxCopyNum<=numOfCopy)
+            {
+                maxCopyNum = numOfCopy;
+            }
+        }
+
+        for(String type:typeTailMap.keySet()) { //for each aircraft type
+            String airType = type;
+            Set<String> tailSet = typeTailMap.get(type); //get the set of tailnumbers for this aircraft type
+            //List<TopNetworkArc> topNetworkArcList = typeFlightMap.get(type); //get the list of arcs for this aircraft type
+            if(airType.contains("B752"))
+                for(String tail:tailSet) {
+                    logger.debug("type: " + airType + " " + tailSet);
+                }
+        }
+        return 1;
     }
+
 
 }
