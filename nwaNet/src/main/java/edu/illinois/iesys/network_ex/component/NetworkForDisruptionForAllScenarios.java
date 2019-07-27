@@ -385,9 +385,9 @@ public class NetworkForDisruptionForAllScenarios {
 
                 if (((Integer.parseInt(configMap.get("start_time"))< f_leg.dept_t) && (f_leg.dept_t<= Integer.parseInt(configMap.get("end_time"))) )) {
                     boolean created = NetworkUtils.copyFlightLeg(f_leg, tempArc, fpMap, number_of_flightlegs);
-                    indexForArcNumMap.put(tempArc.arcnumber, number_of_flightlegs);
+                    indexForArcNumMap.put(tempArc.index, number_of_flightlegs);
                     number_of_flightlegs++; // increase the flight leg count that will increment the index of the arc
-                    arcs.put(f_leg.FlightLinkID, tempArc); //add to the list
+                    arcs.put(tempArc.index, tempArc); //add to the list
                     if ( maxOriginalArcNumber < f_leg.FlightLinkID) {
                         maxOriginalArcNumber = f_leg.FlightLinkID;
                     }
@@ -447,7 +447,7 @@ public class NetworkForDisruptionForAllScenarios {
 
         //initialize of copy number in counterMap
         for(TopNetworkArc f:arcs.values()) {
-            counterMap.put(f.originalArcNumber, 0);
+            counterMap.put(f.index, 0);
         }
 
 
@@ -478,7 +478,7 @@ public class NetworkForDisruptionForAllScenarios {
             NWa nwa = entry.getValue();
             List<TopNetworkArcContainer> topNetworkArcContainerList = nwa.getTopNetworkArcContainerList();
             for(TopNetworkArcContainer topNetworkArcContainer:topNetworkArcContainerList){
-                Integer arcNumber = topNetworkArcContainer.arc1.originalArcNumber;
+                Integer arcNumber = topNetworkArcContainer.arc1.index;
                 Integer copyNumber = topNetworkArcContainer.copyNum;
                 String keyForReverseLookUp =  arcNumber.toString() + "-" + copyNumber.toString();
                 String valueForReverseLookUp = nwa.getTailNumber();
