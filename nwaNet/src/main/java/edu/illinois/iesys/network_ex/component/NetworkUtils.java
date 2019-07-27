@@ -95,7 +95,7 @@ public class NetworkUtils {
 
             if(topNetworkArc.origTimeOfOriginalArc > interTime1)
             {
-                maxWindow=interMaxwin;
+                //maxWindow=interMaxwin; //diff max windows will not work in the current implementation
             }
 
             //This for loop is added to create arc copy for block intervals from the zero shifting of interval
@@ -223,13 +223,13 @@ public class NetworkUtils {
 
     public static void populateNodes(List<Node> nodeList,
                                      List<TopNetworkArcContainer> arcContainers,
-                                     Map<String, Integer> lastArcBeforeT1,
-                                     Map<String, Integer> firstArcAfterT1){
+                                     Map<String, Integer> lastArcsBeforeT1,
+                                     Map<String, Integer> firstArcsAfterT1, Integer firstArcAfterT1){
         for (int i = 0; i < arcContainers.size(); ++i){
             TopNetworkArc t = arcContainers.get(i).arc1;
             Node origin = new Node();
 
-            origin.arcNumber = t.originalArcNumber; //added for ease of coding in cplex modeling assign index
+            origin.arcNumber = t.index; //added for ease of coding in cplex modeling assign index
             origin.copyNumber =arcContainers.get(i).copyNum; //added for ease of coding in cplex modeling
             origin.loc = t.orig_ASQP;
             origin.time = t.orig_time;
@@ -243,7 +243,7 @@ public class NetworkUtils {
 
             Node destination = new Node();
             destination.copyNumber = arcContainers.get(i).copyNum; //added for ease of coding in cplex modeling
-            destination.arcNumber = t.originalArcNumber; //added for ease of coding in cplex modeling
+            destination.arcNumber = t.index; //added for ease of coding in cplex modeling
             destination.loc = t.dest_ASQP;
             destination.time = t.dest_time;
 
@@ -253,14 +253,30 @@ public class NetworkUtils {
             destination.tailNumber = t.tailNum; // getting the tail number of arc to node
             destination.flagSn = 3; // it's not a supply nor demand node
 
-            if (lastArcBeforeT1.get(arcContainers.get(i).arc1.tailNum) != null
-                    && destination.copyNumber == lastArcBeforeT1.get(arcContainers.get(i).arc1.tailNum)) {
-                destination.isLastBeforeT1 = true;
+            String key = arcContainers.get(i).arc1.tailNum + "," + origin.loc + "org";
+            //System.out.println(key + " " + (1000000*origin.arcNumber+origin.copyNumber));
+            if (lastArcsBeforeT1.get(key) != null
+                    && 1000000*origin.arcNumber+origin.copyNumber == lastArcsBeforeT1.get(key)) {
+                origin.isLastBeforeT1 = true;
             }
-            if (firstArcAfterT1.get(arcContainers.get(i).arc1.tailNum) != null &&
-                    origin.copyNumber == firstArcAfterT1.get(arcContainers.get(i).arc1.tailNum)) {
+
+            if (firstArcsAfterT1.get(key) != null
+                    && 1000000*origin.arcNumber+origin.copyNumber == firstArcsAfterT1.get(key)) {
                 origin.isFirstAfterT1 = true;
             }
+
+            if (1000000*origin.arcNumber+origin.copyNumber == firstArcAfterT1) {
+                origin.isFirstAfterT1Unique = true;
+            }
+
+            /*if (lastArcBeforeT1.get(arcContainers.get(i).arc1.tailNum) != null
+                    && destination.copyNumber == lastArcBeforeT1.get(arcContainers.get(i).arc1.tailNum)) {
+                destination.isLastBeforeT1 = true;
+            }*/
+            /*if (firstArcAfterT1.get(arcContainers.get(i).arc1.tailNum) != null &&
+                    origin.copyNumber == firstArcAfterT1.get(arcContainers.get(i).arc1.tailNum)) {
+                origin.isFirstAfterT1 = true;
+            }*/
             nodeList.add(destination);
         }
 
@@ -269,7 +285,7 @@ public class NetworkUtils {
     public static void populateNodesDest(List<Node> nodeList, List<TopNetworkArc> dnArcs, String tailNumber, Set<String> originSet) {
         for (TopNetworkArc arc: dnArcs) {
             Node dn = new Node();
-            dn.arcNumber = arc.originalArcNumber;
+            dn.arcNumber = arc.index;
             dn.nodenum = 0;
             dn.loc = arc.dest_ASQP;
             dn.time = 80000000;
@@ -330,9 +346,27 @@ public class NetworkUtils {
 */
 
     //ground arcs
-    public static int populateConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
+    public static int populateConnectionArcsNewFor6(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
         for (int i = 0; i < nodesList.size()-1; i++) {
             Node nodeOrigin = nodesList.get(i);
+            for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
+            {
+                Node nodeDest = nodesList.get(j);
+                if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
+                    int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
+                    break;
+                }
+            }
+        }
+        return 1;
+    }
+
+    public static int populateConnectionArcsNewFor78(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
+        for (int i = 0; i < nodesList.size()-1; i++) {
+            Node nodeOrigin = nodesList.get(i);
+            if (nodeOrigin.isLastBeforeT1) {
+                continue; //no outgoing ground arcs from this node
+            }
             for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
             {
                 Node nodeDest = nodesList.get(j);
@@ -355,7 +389,7 @@ public class NetworkUtils {
                 for (int j = 0; j < nodesList.size(); j++)// check only these because topologically sorted
                 {
                     Node secondNode = nodesList.get(j);
-                    if (secondNode.isFirstAfterT1 == true && secondNode.time >= firstNode.time) {
+                    if (secondNode.isFirstAfterT1Unique == true && secondNode.time >= firstNode.time) {
                         int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
                     }
                 }
