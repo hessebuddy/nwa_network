@@ -295,7 +295,7 @@ public class OptimizationAllScenario {
                     if (j == 0) {
                         IloLinearNumExpr sumOfxw = cplex.linearNumExpr();
                         sumOfxw.addTerm(1, x[i][j][scenarioIndex]);
-                        //cplex.addEq(sumOfxw, w[i][j][scenarioIndex]).setName("sumxw8_w"+i);
+                        cplex.addEq(sumOfxw, w[i][j][scenarioIndex]).setName("sumxw8_w"+i);
                     } else {
                         IloLinearNumExpr sumOfxw = cplex.linearNumExpr();
                         sumOfxw.addTerm(1, x[i][j][scenarioIndex]);
