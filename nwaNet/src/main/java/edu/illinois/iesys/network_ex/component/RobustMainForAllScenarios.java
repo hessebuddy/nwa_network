@@ -89,8 +89,10 @@ public class RobustMainForAllScenarios {
         int reacItPassengerDelayOnOrignalShiftedFlights = 0;
         int reacItDelayOnOrignalShiftedFlights = 0;
 
-        int reacItOnOrignalFlights = 0;
-        int reacItPassengersOnOrignalFlights = 0;
+        int reacItOnOrignalFlightsDelayed = 0;
+        int reacItOnOrignalFlightsNotDelayed = 0;
+        int reacItPassengersOnOrignalFlightsDelayed = 0;
+        int reacItPassengersOnOrignalFlightsNotDelayed = 0;
         int reacItPassengerDelayOnOrignalFlights = 0;
         int reacItDelayOnOrignalFlights = 0;
 
@@ -386,11 +388,16 @@ public class RobustMainForAllScenarios {
                             reacItDelayOnOrignalShiftedFlights += optimizationAllScenario.passengerDelays[i][j];
                         } else {
                             // original delays
-                            reacItOnOrignalFlights++;
-                            reacItPassengersOnOrignalFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
-                            reacItPassengerDelayOnOrignalFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
-                                    * optimizationAllScenario.passengerDelays[i][j];
-                            reacItDelayOnOrignalFlights += optimizationAllScenario.passengerDelays[i][j];
+                            if (optimizationAllScenario.passengerDelays[i][j] > 0) {
+                                reacItOnOrignalFlightsDelayed++;
+                                reacItPassengersOnOrignalFlightsDelayed += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
+                                reacItPassengerDelayOnOrignalFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
+                                        * optimizationAllScenario.passengerDelays[i][j];
+                                reacItDelayOnOrignalFlights += optimizationAllScenario.passengerDelays[i][j];
+                            } else {
+                                reacItOnOrignalFlightsNotDelayed++;
+                                reacItPassengersOnOrignalFlightsNotDelayed += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
+                            }
                         }
                     }
                 }
@@ -409,9 +416,9 @@ public class RobustMainForAllScenarios {
                 + ",it_delay_on_shifted," + reacItDelayOnOrignalShiftedFlights
                 + ",num_passengers_on_shifted," + reacItPassengersOnOrignalShiftedFlights
                 + ",total_pass_delay_on_shifted," + reacItPassengerDelayOnOrignalShiftedFlights
-                + ",num_it_on_org," + reacItOnOrignalFlights
+                + ",num_it_on_org," + reacItOnOrignalFlightsDelayed // these are delayed ones
                 + ",it_delay_on_org," + reacItDelayOnOrignalFlights
-                + ",num_passengers_on_org," + reacItPassengersOnOrignalFlights
+                + ",num_passengers_on_org," + reacItPassengersOnOrignalFlightsDelayed
                 + ",total_pass_delay_on_org," + reacItPassengerDelayOnOrignalFlights
                 + ",num_it_on_other_flight," + reacItOnOtherFlights
                 + ",it_delay_on_other_flight," + reacItDelayOnOtherFlights
@@ -419,7 +426,9 @@ public class RobustMainForAllScenarios {
                 + ",total_pass_delay_on_other_flight," + reacItPassengersDelayOnOtherFlights
                 + ",itinerary_that_took_outside_airline," + otherAirlinesIt
                 + ",passengers_that_took_outside_airline," + otherAirlinesItPass
-                + ",total_reacco_cost_outside_airline," + reaccomodationCostOther+ "\n");
+                + ",total_reacco_cost_outside_airline," + reaccomodationCostOther
+                + ",num_it_on_org_no_delay," + reacItOnOrignalFlightsNotDelayed // these are not delayed
+                + ",num_passengers_on_org_no_delay," + reacItPassengersOnOrignalFlightsNotDelayed + "\n");
         bfos.flush();
         bfos.close();
     }
