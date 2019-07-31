@@ -99,7 +99,11 @@ public class OptimizationAllScenario {
             if (currentNetwork.counterMap.get(i) == null) {
                 continue;
             }
-            z[i] = cplex.boolVarArray(numScenario);
+            String nameZ[] = new String[numScenario];
+            for (int n = 0; n < numScenario; n++) {
+                nameZ[n] = "z_"+i+"_"+n;
+            }
+            z[i] = cplex.boolVarArray(numScenario, nameZ);
             z_planned[i] = cplex.boolVarArray(numScenario);
             cost_cancel[i] = new int[numScenario];
         }
@@ -131,7 +135,11 @@ public class OptimizationAllScenario {
             w[i] = new IloNumVar[numCopies][]; // initialize w
             w_planned[i] = new IloNumVar[numCopies][]; // initialize w
             for (int col = 0; col < numCopies; col++) {
-                x[i][col] = cplex.boolVarArray(numScenario);
+                String nameX[] = new String[numScenario];
+                for (int n = 0; n < numScenario; n++) {
+                    nameX[n] = "x_"+currentNetwork.mappingOrgArcIndex.get(i)+"_"+col+"_"+n;
+                }
+                x[i][col] = cplex.boolVarArray(numScenario, nameX);
                 x_planned[i][col] = cplex.boolVarArray(numScenario);
                 w[i][col] = cplex.boolVarArray(numScenario);
                 w_planned[i][col] = cplex.boolVarArray(numScenario);
@@ -286,7 +294,7 @@ public class OptimizationAllScenario {
                     sumOfxz.addTerm(1, x[i][j][0]);
                 }
                 sumOfxz.addTerm(1, z[i][scenarioIndex]);
-                cplex.addEq(sumOfxz, 1).setName("firest_"+scenarioIndex+"_"+i);
+                cplex.addEq(sumOfxz, 1).setName("first_"+scenarioIndex+"_"+i);
             } else if (equationNumber == 8 &&
                     (network.arcs.get(i).origTimeOfOriginalArc > interTime1)) {
                 logger.info("Adding new constraints for w's");
@@ -330,12 +338,14 @@ public class OptimizationAllScenario {
                         sumOfxz.addTerm(-1 * LARGE_NUMBER, w[i][j][scenarioIndex]);
                         sumOfxz.addTerm(-1 * LARGE_NUMBER, z[i - 1][scenarioIndex]);
                         //sumOfxz.addTerm(origTime, w[i][j][scenarioIndex]);
-                        cplex.addLe(sumOfxz, -1 * origTime - 0.1).setName("xww8_"+i);
+                        cplex.addLe(sumOfxz, -1 * origTime - 0.1).setName("xww8_"
+                                +network.mappingOrgArcIndex.get(i)+"_"+j+ "_" + scenarioIndex);
 
 
                         sumOfxz1.addTerm(LARGE_NUMBER, w[i][j][scenarioIndex]);
                         //sumOfxz1.addTerm(-1*origTime,x[i][j][scenarioIndex]);
-                        cplex.addLe(sumOfxz1, LARGE_NUMBER + origTime).setName("xw8_"+i);
+                        cplex.addLe(sumOfxz1, LARGE_NUMBER + origTime).setName("xw8_"
+                                +network.mappingOrgArcIndex.get(i)+"_"+j);
 
                     } else {
                         int snTime = 0;
@@ -535,12 +545,17 @@ public class OptimizationAllScenario {
                         for (int index : index1) { //outgoing
                             sumOfyx.addTerm(-1, y[index][scenarioIndex]);
                         }
+                        if (index1.size() == 0) {
+                            System.out.println("Why!!");
+                            throw new RuntimeException();
+                        }
                         /*if((realScenario==0) || (realScenario==2)){
                         IloNumVar sn = cplex.intVar(-1,0);
                         cplex.addEq(sumOfyx,sn);
                         }*/
 
-                        cplex.addEq(sumOfyx, -1).setName("sn"+scenarioIndex+"_"+node.arcNumber);
+                        cplex.addEq(sumOfyx, -1).setName("sn_"+scenarioIndex+"_"
+                                +node.arcNumber+"_"+node.tailNumber); // the arc number of Sn and Dn nodes are original
                     } else if (node.flagSn == 2) { //incoming
                         for (int index : index2) {
                             sumOfyx.addTerm(1, y[index][scenarioIndex]);
@@ -617,14 +632,18 @@ public class OptimizationAllScenario {
                         if ((equationNumber == 7 || equationNumber == 8)) {
                             if (!addedOutGoing) {
                                 IloNumVar ub = cplex.intVar(0, 1);
-                                cplex.addEq(sumOfyx, ub).setName("in_out_ub_"+equationNumber+"_"+node.arcNumber);
+                                cplex.addEq(sumOfyx, ub).setName("in_out_ub_"
+                                        +equationNumber+"_"+network.mappingOrgArcIndex.get(node.arcNumber));
                                 iloNumVarList.add(ub);
                             } else {
-                                cplex.addEq(sumOfyx, 0).setName("in_out"+equationNumber+"_"+node.arcNumber);
+                                cplex.addEq(sumOfyx, 0).setName("in_out"
+                                        + equationNumber +"_"+network.mappingOrgArcIndex.get(node.arcNumber)
+                                        + "_" + node.loc+"_" +node.time+"_"+node.flight_tail+"_"+node.tailNumber);
                             }
                         } else {
-                            cplex.addEq(sumOfyx, 0).setName("in_6_out_"+node.arcNumber);
-                        }
+                            cplex.addEq(sumOfyx, 0).setName("in_out"
+                                    + equationNumber +"_"+network.mappingOrgArcIndex.get(node.arcNumber)
+                                    + "_" + node.loc+"_" +node.time+"_"+node.flight_tail+"_"+node.tailNumber);                        }
 
                     }
                 }
@@ -766,7 +785,7 @@ public class OptimizationAllScenario {
         logger.info("Going to solve the model now");
         cplex.addMinimize(objectiveFunction);
         long start = System.currentTimeMillis();
-        //cplex.exportModel("lpex1.lp");
+        cplex.exportModel("lpex1.lp");
         logger.info("Total number of columns" + cplex.getNcols());
         logger.info("Total number of rows" + cplex.getNrows());
         //logger.info("Wrote the lp output file");
