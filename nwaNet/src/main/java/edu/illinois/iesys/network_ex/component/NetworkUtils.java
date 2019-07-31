@@ -375,18 +375,29 @@ public class NetworkUtils {
             {
                 Node nodeDest = nodesList.get(j);
                 if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
-                    if (!nodeOrigin.tailNumber.equals(nodeDest.tailNumber) && (nodeOrigin.flagSn ==3 && nodeDest.flagSn == 3 )
-                            && (nodeOrigin.nodeOfSameTailAfterT1 == false && nodeDest.nodeOfSameTailAfterT1 == true)) {
-                        System.out.println("DFDFDFf " + nodeOrigin.time
-                                + " " + nodeOrigin.loc + " " + nodeDest.time + " " + nodeDest.loc);
-                        //continue;
+                    if (!nodeOrigin.tailNumber.equals(nodeDest.tailNumber) // tail number not same
+                            && (nodeOrigin.flagSn ==3 && nodeDest.flagSn == 3 ) // both are intermediate nodes
+                            && (nodeOrigin.nodeOfSameTailAfterT1 == false //first is before T1
+                            && nodeDest.nodeOfSameTailAfterT1 == true)
+                            && (nodeOrigin.nodeOfSameTailAfterT1 == true //second is before T1
+                            && nodeDest.nodeOfSameTailAfterT1 == false)) { //first is after T1
+                        logger.debug("DFDFDFf " + nodeOrigin.time
+                                + " " + nodeOrigin.loc + " " + nodeOrigin.tailNumber + " "
+                                + nodeDest.time + " " + nodeDest.loc + " " + nodeDest.tailNumber);
+                        continue;
                     }
 
                     if ((nodeOrigin.flagSn == 1)
                             && (nodeOrigin.time > interTime1) && !(nodeDest.tailNumber.equals(nodeOrigin.tailNumber))) {
                            formedConnectionSn = false;
-                        System.out.println("DFDFDFHHHHHH " + nodeOrigin.time + " " + nodeOrigin.loc);
+                        logger.debug("DFDFDFHHHHHH " + nodeOrigin.time + " " + nodeOrigin.loc);
                         break;
+                    }
+
+                    if (nodeOrigin.time == 42300) {
+                        logger.debug("DFDFDFfddfdfdfdfd " + nodeOrigin.time
+                                + " " + nodeOrigin.loc + " " + nodeOrigin.tailNumber + " "
+                                + nodeDest.time + " " + nodeDest.loc + " " + nodeDest.tailNumber);
                     }
 
                     formedConnectionSn = true;
@@ -421,10 +432,15 @@ public class NetworkUtils {
         for (int i = 0; i < nodesList.size(); i++) {
             Node firstNode = nodesList.get(i);
             if (firstNode.isLastAtThisLocationBeforeT1 == true) {
-                for (int j = 0; j < nodesList.size(); j++)// check only these because topologically sorted
+                for (int j = i+1; j < nodesList.size(); j++)// check only these because topologically sorted
                 {
                     Node secondNode = nodesList.get(j);
-                    if (secondNode.isFirstAfterT1Unique == true && secondNode.time >= firstNode.time) {
+                    if (secondNode.isFirstAfterT1Unique == true
+                            && secondNode.time >= firstNode.time
+                            && !firstNode.tailNumber.equals(secondNode.tailNumber)) {
+                        System.out.println("FORMING "
+                                + firstNode.tailNumber + " " + firstNode.time + " " + firstNode.loc + " " + secondNode.loc
+                                + " " + secondNode.time + " " + secondNode.tailNumber);
                         int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
                     }
                 }
