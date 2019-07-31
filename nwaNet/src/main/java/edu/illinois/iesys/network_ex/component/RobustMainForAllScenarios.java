@@ -281,7 +281,7 @@ public class RobustMainForAllScenarios {
                 costTotal += optimizationAllScenario.cost_cancel[ii][scenarioIndex] *
                         optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][scenarioIndex]);
                 if (optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][scenarioIndex]) == 1) {
-                    System.out.println("cancelled " + ii);
+                    System.out.println("cancelled " + ii + " " + scenarioIndex);
                 }
             }
 
