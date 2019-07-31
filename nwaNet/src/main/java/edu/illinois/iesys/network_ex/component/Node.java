@@ -15,9 +15,9 @@ public class Node implements Comparator<Node>, Comparable<Node>{
     int flagSn; // if supply node 1, demand node 2, intermediate node 3
     boolean isSnNeighbor = false;
     boolean isDnNeighbor = false;
-    boolean isLastBeforeT1 = false; // is last node before t1
-    boolean isFirstAfterT1 = false; // is first node after t1
+    boolean isLastAtThisLocationBeforeT1 = false;
     boolean isFirstAfterT1Unique = false; // is first node after t1
+    boolean nodeOfSameTailAfterT1 = false;
 
     public Node(){
     }
