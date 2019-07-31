@@ -223,8 +223,8 @@ public class NetworkUtils {
 
     public static void populateNodes(List<Node> nodeList,
                                      List<TopNetworkArcContainer> arcContainers,
-                                     Map<String, Integer> lastArcsBeforeT1,
-                                     Map<String, Integer> firstArcsAfterT1, Integer firstArcAfterT1){
+                                     Map<String, Integer> lastArcsAtEachLocationBeforeT1,
+                                     Integer firstArcAfterT1Time){
         for (int i = 0; i < arcContainers.size(); ++i){
             TopNetworkArc t = arcContainers.get(i).arc1;
             Node origin = new Node();
@@ -253,21 +253,26 @@ public class NetworkUtils {
             destination.tailNumber = t.tailNum; // getting the tail number of arc to node
             destination.flagSn = 3; // it's not a supply nor demand node
 
-            String key = arcContainers.get(i).arc1.tailNum + "," + origin.loc + "org";
-            //System.out.println(key + " " + (1000000*origin.arcNumber+origin.copyNumber));
-            if (lastArcsBeforeT1.get(key) != null
-                    && 1000000*origin.arcNumber+origin.copyNumber == lastArcsBeforeT1.get(key)) {
-                origin.isLastBeforeT1 = true;
+
+            if (lastArcsAtEachLocationBeforeT1.get(origin.loc) != null
+                    && origin.time == lastArcsAtEachLocationBeforeT1.get(origin.loc)) {
+                origin.isLastAtThisLocationBeforeT1 = true;
             }
 
-            if (firstArcsAfterT1.get(key) != null
-                    && 1000000*origin.arcNumber+origin.copyNumber == firstArcsAfterT1.get(key)) {
-                origin.isFirstAfterT1 = true;
+            if (lastArcsAtEachLocationBeforeT1.get(destination.loc) != null
+                    && destination.time == lastArcsAtEachLocationBeforeT1.get(destination.loc)) {
+                destination.isLastAtThisLocationBeforeT1 = true;
             }
 
-            if (1000000*origin.arcNumber+origin.copyNumber == firstArcAfterT1) {
+            if (origin.time == firstArcAfterT1Time) {
                 origin.isFirstAfterT1Unique = true;
             }
+
+            if (arcContainers.get(i).isSpecificToThisNWAAfterT1) {
+                origin.nodeOfSameTailAfterT1 = true;
+                destination.nodeOfSameTailAfterT1 = true;
+            }
+
 
             /*if (lastArcBeforeT1.get(arcContainers.get(i).arc1.tailNum) != null
                     && destination.copyNumber == lastArcBeforeT1.get(arcContainers.get(i).arc1.tailNum)) {
@@ -361,19 +366,49 @@ public class NetworkUtils {
         return 1;
     }
 
-    public static int populateConnectionArcsNewFor78(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
+    public static int populateConnectionArcsNewFor78(List<Node> nodesList,
+                                                     List<TopConnectionArc> connectionArcList, Integer interTime1, int eqnNumber) {
         for (int i = 0; i < nodesList.size()-1; i++) {
             Node nodeOrigin = nodesList.get(i);
-            if (nodeOrigin.isLastBeforeT1) {
-                continue; //no outgoing ground arcs from this node
-            }
+            boolean formedConnectionSn = false;
             for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
             {
                 Node nodeDest = nodesList.get(j);
                 if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
+                    if (!nodeOrigin.tailNumber.equals(nodeDest.tailNumber) && (nodeOrigin.flagSn ==3 && nodeDest.flagSn == 3 )
+                            && (nodeOrigin.nodeOfSameTailAfterT1 == false && nodeDest.nodeOfSameTailAfterT1 == true)) {
+                        System.out.println("DFDFDFf " + nodeOrigin.time
+                                + " " + nodeOrigin.loc + " " + nodeDest.time + " " + nodeDest.loc);
+                        //continue;
+                    }
+
+                    if ((nodeOrigin.flagSn == 1)
+                            && (nodeOrigin.time > interTime1) && !(nodeDest.tailNumber.equals(nodeOrigin.tailNumber))) {
+                           formedConnectionSn = false;
+                        System.out.println("DFDFDFHHHHHH " + nodeOrigin.time + " " + nodeOrigin.loc);
+                        break;
+                    }
+
+                    formedConnectionSn = true;
                     int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
                     break;
                 }
+            }
+            if (nodeOrigin.flagSn == 1 && nodeOrigin.time > interTime1 && !formedConnectionSn) {
+                for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
+                {
+                    Node nodeDest = nodesList.get(j);
+                    if ( (nodeDest.loc.equals(nodeOrigin.loc)) && nodeDest.tailNumber.equals(nodeOrigin.tailNumber)) {
+                        int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
+                        formedConnectionSn = true;
+                        break;
+                    }
+                }
+
+            }
+            if (!formedConnectionSn && nodeOrigin.flagSn == 1) {
+                System.out.println("ilad " + nodeOrigin.loc + nodeOrigin.flagSn + " " + nodeOrigin.tailNumber);
+                throw new RuntimeException();
             }
         }
 
@@ -385,7 +420,7 @@ public class NetworkUtils {
     public static int populateSpecialConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
         for (int i = 0; i < nodesList.size(); i++) {
             Node firstNode = nodesList.get(i);
-            if (firstNode.isLastBeforeT1 == true) {
+            if (firstNode.isLastAtThisLocationBeforeT1 == true) {
                 for (int j = 0; j < nodesList.size(); j++)// check only these because topologically sorted
                 {
                     Node secondNode = nodesList.get(j);
