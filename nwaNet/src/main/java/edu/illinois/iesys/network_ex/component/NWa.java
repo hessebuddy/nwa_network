@@ -117,14 +117,14 @@ public class NWa {
                 topNetworkArcContainer.arc1 = topNetworkArc;
                 topNetworkArcContainer.copyNum = 0;
                 topNetworkArcContainerList.add(topNetworkArcContainer);
+                if (topNetworkArc.origTimeOfOriginalArc > interTime1 && equationNumber > 6) {
+                    topNetworkArcContainer.isSpecificToThisNWAAfterT1 = true;
+                }
             }
         }
 
-        Map<String, Integer> lastArcsBeforeT1 = new HashMap<>(); //Map of all the last arcs at all locations before T1
-        Map<String, Integer> firstArcsAfterT1 = new HashMap<>(); // All first arcs after T1 at all locations
-        Map<String, Integer> firstArcsAfterT1Time = new HashMap<>(); // Map of times used for calculation only
-        Map<String, Integer> lastArcsBeforeT1Time = new HashMap<>(); // Map of times used for calculation only
-        Integer firstArcAfterT1 = 0, firstArcAfterT1Time = 0; // the first arc of this tail after T1 and time
+        Map<String, Integer> lastArcBeforeT1AtEachLocTime = new HashMap<>(); // Map of times used for calculation only
+        Integer firstArcAfterT1Time = 0; // the first arc of this tail after T1 and time
 
         //counting the number of copies for each original arc and put it in the counterMap value field
         for(TopNetworkArcContainer arcContainer : topNetworkArcContainerList) {
@@ -132,42 +132,29 @@ public class NWa {
             arcContainer.copyNum = copyNumberSofar;
 
             if (arcContainer.arc1.origTimeOfOriginalArc <= interTime1 && equationNumber > 6) {
-                String key = arcContainer.arc1.tailNum + "," + arcContainer.arc1.orig_ASQP + "org";
-                if (lastArcsBeforeT1.get(key) == null) {
-                    lastArcsBeforeT1.put(key,
-                            1000000 * arcContainer.arc1.index + arcContainer.copyNum);
-                    lastArcsBeforeT1Time.put(key, arcContainer.arc1.orig_time);
-                } else if (lastArcsBeforeT1Time.get(key) <= arcContainer.arc1.orig_time) {
-                    lastArcsBeforeT1.put(key,
-                            1000000 * arcContainer.arc1.index + arcContainer.copyNum);
-                    lastArcsBeforeT1Time.put(key, arcContainer.arc1.orig_time);
+                String key = arcContainer.arc1.orig_ASQP;
+                if (lastArcBeforeT1AtEachLocTime.get(key) == null) {
+                    lastArcBeforeT1AtEachLocTime.put(key, arcContainer.arc1.orig_time);
+                } else if (arcContainer.arc1.orig_time > lastArcBeforeT1AtEachLocTime.get(key)) {
+                    lastArcBeforeT1AtEachLocTime.put(key, arcContainer.arc1.orig_time);
                     //System.out.println("Adding " + key + " " + (1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum));
                 }
-            }
 
-            if (arcContainer.arc1.origTimeOfOriginalArc > interTime1 && equationNumber > 6) {
-                String key = arcContainer.arc1.tailNum + "," + arcContainer.arc1.orig_ASQP + "org";
-                if (firstArcsAfterT1.get(key) == null) {
-                    firstArcsAfterT1.put(key,
-                            1000000 * arcContainer.arc1.index + arcContainer.copyNum);
-                    firstArcsAfterT1Time.put(key, arcContainer.arc1.orig_time);
-                } else if (arcContainer.arc1.orig_time < firstArcsAfterT1Time.get(key)) {
-                    firstArcsAfterT1.put(key,
-                            1000000 * arcContainer.arc1.index + arcContainer.copyNum);
-                    firstArcsAfterT1Time.put(key, arcContainer.arc1.orig_time);
+                key = arcContainer.arc1.dest_ASQP;
+
+                if (lastArcBeforeT1AtEachLocTime.get(key) == null) {
+                    lastArcBeforeT1AtEachLocTime.put(key, arcContainer.arc1.dest_time);
+                } else if (arcContainer.arc1.dest_time > lastArcBeforeT1AtEachLocTime.get(key)) {
+                    lastArcBeforeT1AtEachLocTime.put(key, arcContainer.arc1.dest_time);
                     //System.out.println("Adding " + key + " " + (1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum));
                 }
             }
 
 
             if (arcContainer.arc1.origTimeOfOriginalArc > interTime1 && equationNumber > 6) {
-                if (firstArcAfterT1 == 0) {
-                    firstArcAfterT1 =
-                            1000000 * arcContainer.arc1.index + arcContainer.copyNum;
+                if (firstArcAfterT1Time == 0) {
                     firstArcAfterT1Time = arcContainer.arc1.orig_time;
                 } else if (arcContainer.arc1.orig_time < firstArcAfterT1Time) {
-                    firstArcAfterT1 =
-                            1000000 * arcContainer.arc1.index + arcContainer.copyNum;
                     firstArcAfterT1Time = arcContainer.arc1.orig_time;
                 }
             }
@@ -184,8 +171,7 @@ public class NWa {
 
 
         //populate nodes
-        NetworkUtils.populateNodes(nodeList, topNetworkArcContainerList,
-                lastArcsBeforeT1, firstArcsAfterT1, firstArcAfterT1);
+        NetworkUtils.populateNodes(nodeList, topNetworkArcContainerList, lastArcBeforeT1AtEachLocTime, firstArcAfterT1Time);
 
 
         //populateSn
@@ -212,7 +198,7 @@ public class NWa {
         }
 
         if (equationNumber > 6) {
-            NetworkUtils.populateConnectionArcsNewFor78(nodeList, connectionArcList1);
+            NetworkUtils.populateConnectionArcsNewFor78(nodeList, connectionArcList1, interTime1, equationNumber);
             NetworkUtils.populateSpecialConnectionArcsNew(nodeList, connectionArcList1);
         } else {
             NetworkUtils.populateConnectionArcsNewFor6(nodeList, connectionArcList1);
