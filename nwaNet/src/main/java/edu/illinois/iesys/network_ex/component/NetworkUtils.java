@@ -438,7 +438,7 @@ public class NetworkUtils {
                     if (secondNode.isFirstAfterT1Unique == true
                             && secondNode.time >= firstNode.time
                             && !firstNode.tailNumber.equals(secondNode.tailNumber)) {
-                        System.out.println("FORMING "
+                        logger.debug("FORMING "
                                 + firstNode.tailNumber + " " + firstNode.time + " " + firstNode.loc + " " + secondNode.loc
                                 + " " + secondNode.time + " " + secondNode.tailNumber);
                         int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
