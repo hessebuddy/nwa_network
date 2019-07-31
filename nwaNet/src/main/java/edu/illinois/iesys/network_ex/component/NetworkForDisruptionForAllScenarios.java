@@ -283,14 +283,14 @@ public class NetworkForDisruptionForAllScenarios {
                 int delay_idx = timeList.get(0);
                 if(equationNumber == 6) {
                     f_leg.delay1 = Double.parseDouble(splitValues[14 + currentScenario]);
-                    logger.info(f_leg.tail_num +" f_leg's delay:" + f_leg.delay1 + " " + equationNumber);
+                    logger.debug(f_leg.tail_num +" f_leg's delay:" + f_leg.delay1 + " " + equationNumber);
                 } else if(equationNumber > 6 && (Integer.parseInt(configMap.get("start_time")) < f_leg.dept_t) &&
                         (f_leg.dept_t <= interTime1)) {
                     f_leg.delay1 = Double.parseDouble(splitValues[14 + currentScenario]);
-                    logger.info(f_leg.tail_num +" f_leg's delay:" + f_leg.delay1 + " " + equationNumber);
+                    logger.debug(f_leg.tail_num +" f_leg's delay:" + f_leg.delay1 + " " + equationNumber);
                 } else if ( equationNumber > 6 && (interTime1 < f_leg.dept_t)) {
                     f_leg.delay1 = Double.parseDouble(splitValues[14 + averagingScenario]);
-                    logger.info(f_leg.tail_num +" f_leg's delay:" + f_leg.delay1 + " " + equationNumber);
+                    logger.debug(f_leg.tail_num +" f_leg's delay:" + f_leg.delay1 + " " + equationNumber);
                     /*if (f_leg.dept_t <= interList.get(scenario)+3600) {
                         f_leg.delay1 = Double.parseDouble(splitValues[14 + Integer.parseInt(configMap.get("current_scenario"))]);
                     }
@@ -386,6 +386,7 @@ public class NetworkForDisruptionForAllScenarios {
                 TopNetworkArc tempArc = new TopNetworkArc();
 
                 if (((Integer.parseInt(configMap.get("start_time"))< f_leg.dept_t) && (f_leg.dept_t<= Integer.parseInt(configMap.get("end_time"))) )) {
+                    logger.info(f_leg.tail_num +" f_leg's delay:" + f_leg.delay1 + " " + equationNumber);
                     boolean created = NetworkUtils.copyFlightLeg(f_leg, tempArc, fpMap, number_of_flightlegs);
                     mappingOrgArcIndex.put(tempArc.index, tempArc.originalArcNumber);
                     indexForArcNumMap.put(tempArc.index, number_of_flightlegs);
