@@ -6,4 +6,5 @@ package edu.illinois.iesys.network_ex.component;
 public class TopNetworkArcContainer {
     TopNetworkArc arc1;
     int copyNum;
+    boolean isSpecificToThisNWAAfterT1;
 }
