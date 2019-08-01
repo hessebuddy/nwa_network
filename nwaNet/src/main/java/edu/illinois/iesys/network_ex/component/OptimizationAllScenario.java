@@ -297,7 +297,7 @@ public class OptimizationAllScenario {
                 cplex.addEq(sumOfxz, 1).setName("first_"+scenarioIndex+"_"+i);
             } else if (equationNumber == 8 &&
                     (network.arcs.get(i).origTimeOfOriginalArc > interTime1)) {
-                logger.info("Adding new constraints for w's");
+                logger.debug("Adding new constraints for w's");
                 int numCopies = network.counterMap.get(i);
                 for (int j = 0; j < numCopies; j++) {
                     if (j == 0) {
@@ -360,7 +360,6 @@ public class OptimizationAllScenario {
                             }
                         }
                         IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
-                        System.out.println("sn time " + snTime + " " + origTime);
 
                         sumOfxz.addTerm(-1 * LARGE_NUMBER, w[i][j][scenarioIndex]);
                         cplex.addLe(sumOfxz, snTime - 1 - origTime).setName("snEq8_"+i);
@@ -373,8 +372,8 @@ public class OptimizationAllScenario {
                 cplex.addEq(sumOfxz, 1).setName("endzw8_"+i);
             } else if (equationNumber == 7 &&
                     (network.arcs.get(i).origTimeOfOriginalArc > interTime1)) {
-                logger.info("Adding scenario 2");
-                logger.info("Adding new constraints for w's");
+                logger.debug("Adding scenario 2");
+                logger.debug("Adding new constraints for w's");
                 IloLinearNumExpr zPlannedLess = cplex.linearNumExpr();
                 zPlannedLess.addTerm(1, z_planned[i][scenarioIndex]);
                 zPlannedLess.addTerm(-1, z[i][scenarioIndex]);
@@ -462,7 +461,6 @@ public class OptimizationAllScenario {
                             }
                         }
                         IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
-                        System.out.println("sn time " + snTime + " " + origTime);
 
                         sumOfxz.addTerm(-1 * LARGE_NUMBER, w_planned[i][j][scenarioIndex]);
                         cplex.addLe(sumOfxz, snTime - 1 - origTime).setName("sn7_"+i);
@@ -594,7 +592,7 @@ public class OptimizationAllScenario {
                                 }
                                 ywConstraint.addTerm(-1, w[node.arcNumber][node.copyNumber][scenarioIndex]);
                                 //ywConstraint.addTerm(-1,w[index3][index4][scenarioIndex]);
-                                cplex.addLe(ywConstraint, 0).setName("yw_8"+node.arcNumber);
+                                cplex.addLe(ywConstraint, 0).setName("yw_8_"+node.arcNumber);
                             }
                             if ((node.flight_tail==1) && (equationNumber == 7) && (interTime1 < network.arcs.get(index3).origTimeOfOriginalArc)) {
                                 IloLinearNumExpr yw7Constraint = cplex.linearNumExpr();
@@ -603,7 +601,7 @@ public class OptimizationAllScenario {
                                 }
                                 yw7Constraint.addTerm(-1, w[node.arcNumber][node.copyNumber][scenarioIndex]);
                                 //ywConstraint.addTerm(-1,w[index3][index4][scenarioIndex]);
-                                cplex.addLe(yw7Constraint, 0).setName("yw_7"+node.arcNumber);
+                                cplex.addLe(yw7Constraint, 0).setName("yw_7_"+node.arcNumber);
                             }
 
                         } else {
@@ -631,6 +629,8 @@ public class OptimizationAllScenario {
                         //if ((equationNumber == 7 || equationNumber == 8) && node.flight_tail == 0) {
                         if ((equationNumber == 7 || equationNumber == 8)) {
                             if (!addedOutGoing) {
+                                logger.debug("The last arc " + node.tailNWA + " " + node.time + " "
+                                        + node.loc + " " + node.tailNumber + " " +equationNumber);
                                 IloNumVar ub = cplex.intVar(0, 1);
                                 cplex.addEq(sumOfyx, ub).setName("in_out_ub_"
                                         +equationNumber+"_"+network.mappingOrgArcIndex.get(node.arcNumber));
@@ -792,6 +792,13 @@ public class OptimizationAllScenario {
         //program exits after this
         //exit(1);
         boolean res = cplex.solve();
+        for (int i = 0 ; i < network.arcs.size(); i++) {
+            for (int j = 0; j< network.counterMap.get(i); j++) {
+                try {
+                    //System.out.println("w_" + i + "_" + j + "_" + cplex.getValue(w[i][j][2]));
+                } catch (Exception e) { }
+            }
+        }
         long end = System.currentTimeMillis();
         logger.info("Total time taken for solve : " + (end - start) / (1000) + " secs");
 
