@@ -224,7 +224,7 @@ public class NetworkUtils {
     public static void populateNodes(List<Node> nodeList,
                                      List<TopNetworkArcContainer> arcContainers,
                                      Map<String, Integer> lastArcsAtEachLocationBeforeT1,
-                                     Integer firstArcAfterT1Time){
+                                     Integer firstArcAfterT1Time, String nwaTail){
         for (int i = 0; i < arcContainers.size(); ++i){
             TopNetworkArc t = arcContainers.get(i).arc1;
             Node origin = new Node();
@@ -239,6 +239,7 @@ public class NetworkUtils {
             origin.aircraftTypeNode = t.airType; // getting aircraft type of arc to node
             origin.tailNumber = t.tailNum; // getting the tail number of arc to node
             origin.flagSn = 3; // it's not a supply nor demand node
+            origin.tailNWA = nwaTail;
             nodeList.add(origin);
 
             Node destination = new Node();
@@ -246,6 +247,7 @@ public class NetworkUtils {
             destination.arcNumber = t.index; //added for ease of coding in cplex modeling
             destination.loc = t.dest_ASQP;
             destination.time = t.dest_time;
+            destination.tailNWA = nwaTail;
 
             destination.flight_tail = 0; // destination is a head node
             destination.nodenum = t.dest_top_number;
@@ -375,17 +377,21 @@ public class NetworkUtils {
             {
                 Node nodeDest = nodesList.get(j);
                 if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
-                    if (!nodeOrigin.tailNumber.equals(nodeDest.tailNumber) // tail number not same
-                            && (nodeOrigin.flagSn ==3 && nodeDest.flagSn == 3 ) // both are intermediate nodes
-                            && (nodeOrigin.nodeOfSameTailAfterT1 == false //first is before T1
+                    if (!nodeDest.tailNumber.equals(nodeOrigin.tailNumber) && (nodeOrigin.flagSn ==3 && nodeDest.flagSn == 3 ) // both are intermediate nodes
+                            && ((nodeOrigin.nodeOfSameTailAfterT1 == false //first is before T1
                             && nodeDest.nodeOfSameTailAfterT1 == true)
-                            && (nodeOrigin.nodeOfSameTailAfterT1 == true //second is before T1
-                            && nodeDest.nodeOfSameTailAfterT1 == false)) { //first is after T1
+                            || (nodeOrigin.nodeOfSameTailAfterT1 == true //second is before T1
+                            && nodeDest.nodeOfSameTailAfterT1 == false))) { //first is after T1
                         logger.debug("DFDFDFf " + nodeOrigin.time
                                 + " " + nodeOrigin.loc + " " + nodeOrigin.tailNumber + " "
                                 + nodeDest.time + " " + nodeDest.loc + " " + nodeDest.tailNumber);
                         continue;
                     }
+                    if (nodeOrigin.loc.equals("BWI"))
+                        logger.info("Creating connection " + nodeOrigin.tailNWA + " "  + nodeOrigin.time
+                                + " " + nodeOrigin.loc + " " + nodeOrigin.tailNumber + " " + nodeOrigin.nodeOfSameTailAfterT1
+                                + nodeDest.nodeOfSameTailAfterT1 + " " + nodeDest.time + " " + nodeDest.loc + " "
+                                + nodeDest.tailNumber + " " + nodeOrigin.flagSn + " " + " " + nodeDest.flagSn);
 
                     if ((nodeOrigin.flagSn == 1)
                             && (nodeOrigin.time > interTime1) && !(nodeDest.tailNumber.equals(nodeOrigin.tailNumber))) {
@@ -394,11 +400,6 @@ public class NetworkUtils {
                         break;
                     }
 
-                    if (nodeOrigin.time == 42300) {
-                        logger.debug("DFDFDFfddfdfdfdfd " + nodeOrigin.time
-                                + " " + nodeOrigin.loc + " " + nodeOrigin.tailNumber + " "
-                                + nodeDest.time + " " + nodeDest.loc + " " + nodeDest.tailNumber);
-                    }
 
                     formedConnectionSn = true;
                     int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
@@ -418,7 +419,7 @@ public class NetworkUtils {
 
             }
             if (!formedConnectionSn && nodeOrigin.flagSn == 1) {
-                System.out.println("ilad " + nodeOrigin.loc + nodeOrigin.flagSn + " " + nodeOrigin.tailNumber);
+                System.out.println("no no " + nodeOrigin.loc + nodeOrigin.flagSn + " " + nodeOrigin.tailNumber);
                 throw new RuntimeException();
             }
         }
@@ -428,20 +429,25 @@ public class NetworkUtils {
 
 
     //special ground arcs
-    public static int populateSpecialConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
+    public static int populateSpecialConnectionArcsNew(List<Node> nodesList,
+                                                       List<TopConnectionArc> connectionArcList,
+                                                       String nwaTail) {
         for (int i = 0; i < nodesList.size(); i++) {
             Node firstNode = nodesList.get(i);
             if (firstNode.isLastAtThisLocationBeforeT1 == true) {
+                boolean formedCon = false;
                 for (int j = i+1; j < nodesList.size(); j++)// check only these because topologically sorted
                 {
                     Node secondNode = nodesList.get(j);
                     if (secondNode.isFirstAfterT1Unique == true
                             && secondNode.time >= firstNode.time
-                            && !firstNode.tailNumber.equals(secondNode.tailNumber)) {
-                        logger.debug("FORMING "
+                            && !(firstNode.tailNumber.equals(secondNode.tailNumber))) {
+                        logger.debug("FORMING " + nwaTail + " "
                                 + firstNode.tailNumber + " " + firstNode.time + " " + firstNode.loc + " " + secondNode.loc
                                 + " " + secondNode.time + " " + secondNode.tailNumber);
                         int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
+                        formedCon = true;
+                        break;
                     }
                 }
             }
