@@ -171,7 +171,8 @@ public class NWa {
 
 
         //populate nodes
-        NetworkUtils.populateNodes(nodeList, topNetworkArcContainerList, lastArcBeforeT1AtEachLocTime, firstArcAfterT1Time);
+        NetworkUtils.populateNodes(nodeList, topNetworkArcContainerList,
+                lastArcBeforeT1AtEachLocTime, firstArcAfterT1Time, tailNumber);
 
 
         //populateSn
@@ -199,7 +200,7 @@ public class NWa {
 
         if (equationNumber > 6) {
             NetworkUtils.populateConnectionArcsNewFor78(nodeList, connectionArcList1, interTime1, equationNumber);
-            NetworkUtils.populateSpecialConnectionArcsNew(nodeList, connectionArcList1);
+            NetworkUtils.populateSpecialConnectionArcsNew(nodeList, connectionArcList1, tailNumber);
         } else {
             NetworkUtils.populateConnectionArcsNewFor6(nodeList, connectionArcList1);
         }
