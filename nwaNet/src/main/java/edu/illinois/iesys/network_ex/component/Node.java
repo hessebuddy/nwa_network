@@ -19,7 +19,7 @@ public class Node implements Comparator<Node>, Comparable<Node>{
     boolean isFirstAfterT1Unique = false; // is first node after t1
     boolean nodeOfSameTailAfterT1 = false;
     String tailNWA; // which NWA this node belongs to
-
+    boolean canPutDn = true;
     public Node(){
     }
 
