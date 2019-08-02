@@ -4,6 +4,10 @@ import org.apache.log4j.*;
 
 import java.io.*;
 import java.util.*;
+import org.jgrapht.*;
+import org.jgrapht.graph.*;
+
+import javax.swing.*;
 
 /**
  * Created by Jane on 12/3/2015.
@@ -68,6 +72,17 @@ public class NWa {
         this.connectionArcList1 = connectionArcList1;
     }
 
+    public void showGraph (ListenableGraph<Vertex, DefaultEdge> g) {
+        JGraphDemo applet = new JGraphDemo(g);
+        applet.init();
+
+        JFrame frame = new JFrame();
+        frame.getContentPane().add(applet);
+        frame.setTitle("JGraphT Adapter to JGraphX Demo");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.pack();
+        frame.setVisible(true);
+    }
     /**
      *
      * @param tailNumber The tail number of the flight
@@ -196,10 +211,13 @@ public class NWa {
             }
         }
 
+        // create a JGraphT graph
+        ListenableGraph<Vertex, DefaultEdge> g =
+                new DefaultListenableGraph<>(new DefaultDirectedGraph<>(DefaultEdge.class));
 
         //populate nodes
         NetworkUtils.populateNodes(nodeList, topNetworkArcContainerList,
-                lastArcBeforeT1AtEachLocTime, firstArcAfterT1Time, tailNumber, lastArcBeforeT1ForAllTail);
+                lastArcBeforeT1AtEachLocTime, firstArcAfterT1Time, tailNumber, lastArcBeforeT1ForAllTail, g);
 
 
         //populateSn
@@ -231,10 +249,14 @@ public class NWa {
         } else {
             NetworkUtils.populateConnectionArcsNewFor6(nodeList, connectionArcList1);
         }
+
         for(TopConnectionArc carc : connectionArcList1) {
             carc.arcnumber = connectionArcNumber;
             connectionArcNumber++;
         }
+
+        showGraph(g);
+
 
         BufferedWriter bw1 = null;
 
