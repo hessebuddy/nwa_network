@@ -309,12 +309,12 @@ public class OptimizationAllScenario {
                         sumOfxw.addTerm(1, x[i][j][scenarioIndex]);
                         sumOfxw.addTerm(-1, w[i][j][scenarioIndex]);
                         sumOfxw.addTerm(1, w[i][j - 1][scenarioIndex]);
-                        cplex.addEq(sumOfxw, 0).setName("sumxw1_8 "+network.mappingOrgArcIndex.get(i));
+                        cplex.addEq(sumOfxw, 0).setName("sumxw1_8_"+network.mappingOrgArcIndex.get(i));
 
                         sumOfxw = cplex.linearNumExpr();
                         sumOfxw.addTerm(1, w[i][j - 1][scenarioIndex]);
                         sumOfxw.addTerm(-1, w[i][j][scenarioIndex]);
-                        cplex.addLe(sumOfxw, 0).setName("sumxw2_8"+i);
+                        cplex.addLe(sumOfxw, 0).setName("sumxw2_8_"+network.mappingOrgArcIndex.get(i));
                     }
                     int origTime = network.topNetworkArcContainerMap.get(network.arcs.get(i).index).get(j).arc1.orig_time;
 
@@ -628,22 +628,29 @@ public class OptimizationAllScenario {
                         }
                         //if ((equationNumber == 7 || equationNumber == 8) && node.flight_tail == 0) {
                         if ((equationNumber == 7 || equationNumber == 8)) {
-                            if (!addedOutGoing) {
+                            if (!addedOutGoing && node.canPutDn) { // we can put a Dn node here
                                 logger.debug("The last arc " + node.tailNWA + " " + node.time + " "
                                         + node.loc + " " + node.tailNumber + " " +equationNumber);
                                 IloNumVar ub = cplex.intVar(0, 1);
                                 cplex.addEq(sumOfyx, ub).setName("in_out_ub_"
                                         +equationNumber+"_"+network.mappingOrgArcIndex.get(node.arcNumber));
                                 iloNumVarList.add(ub);
+                                logger.debug("Last arc " + node.tailNWA + " " + node.time + " "
+                                        + node.loc + " " + node.tailNumber + " " +equationNumber);
                             } else {
+                                logger.debug("Not last arc " + node.tailNWA + " " + node.time + " "
+                                        + node.loc + " " + node.tailNumber + " " +equationNumber);
                                 cplex.addEq(sumOfyx, 0).setName("in_out"
                                         + equationNumber +"_"+network.mappingOrgArcIndex.get(node.arcNumber)
                                         + "_" + node.loc+"_" +node.time+"_"+node.flight_tail+"_"+node.tailNumber);
                             }
                         } else {
+                            logger.debug("Arc " + node.tailNWA + " " + node.time + " "
+                                    + node.loc + " " + node.tailNumber + " " +equationNumber);
                             cplex.addEq(sumOfyx, 0).setName("in_out"
                                     + equationNumber +"_"+network.mappingOrgArcIndex.get(node.arcNumber)
-                                    + "_" + node.loc+"_" +node.time+"_"+node.flight_tail+"_"+node.tailNumber);                        }
+                                    + "_" + node.loc+"_" +node.time+"_"+node.flight_tail+"_"+node.tailNumber);
+                        }
 
                     }
                 }
