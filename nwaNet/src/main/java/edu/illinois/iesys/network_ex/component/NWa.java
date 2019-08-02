@@ -125,6 +125,9 @@ public class NWa {
 
         Map<String, Integer> lastArcBeforeT1AtEachLocTime = new HashMap<>(); // Map of times used for calculation only
         Integer firstArcAfterT1Time = 0; // the first arc of this tail after T1 and time
+        Map<String, Integer> lastArcBeforeT1ForAllTail = new HashMap<>(); // Map of times used for calculation only
+        Map<String, Integer> lastArcBeforeT1ForAllTailTime = new HashMap<>(); // Map of times used for calculation only
+
 
         //counting the number of copies for each original arc and put it in the counterMap value field
         for(TopNetworkArcContainer arcContainer : topNetworkArcContainerList) {
@@ -148,6 +151,30 @@ public class NWa {
                     lastArcBeforeT1AtEachLocTime.put(key, arcContainer.arc1.dest_time);
                     //System.out.println("Adding " + key + " " + (1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum));
                 }
+
+                key = arcContainer.arc1.dest_ASQP + "-" + arcContainer.arc1.tailNum;
+
+                if (arcContainer.arc1.origTimeOfOriginalArc <= interTime1 && lastArcBeforeT1ForAllTail.get(key) == null) {
+                    lastArcBeforeT1ForAllTail.put(key, arcContainer.arc1.index);
+                    lastArcBeforeT1ForAllTailTime.put(key, arcContainer.arc1.origTimeOfOriginalArc);
+                } else if (arcContainer.arc1.origTimeOfOriginalArc > lastArcBeforeT1ForAllTailTime.get(key)) {
+                    lastArcBeforeT1ForAllTail.put(key, arcContainer.arc1.index);
+                    lastArcBeforeT1ForAllTailTime.put(key, arcContainer.arc1.origTimeOfOriginalArc);
+                    //System.out.println("Adding " + key + " " + (1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum));
+                }
+
+
+                key = arcContainer.arc1.orig_ASQP + "-" + arcContainer.arc1.tailNum;
+
+                if (arcContainer.arc1.origTimeOfOriginalArc <= interTime1 && lastArcBeforeT1ForAllTail.get(key) == null) {
+                    lastArcBeforeT1ForAllTail.put(key, arcContainer.arc1.index);
+                    lastArcBeforeT1ForAllTailTime.put(key, arcContainer.arc1.origTimeOfOriginalArc);
+                } else if (arcContainer.arc1.origTimeOfOriginalArc > lastArcBeforeT1ForAllTailTime.get(key)) {
+                    lastArcBeforeT1ForAllTail.put(key, arcContainer.arc1.index);
+                    lastArcBeforeT1ForAllTailTime.put(key, arcContainer.arc1.origTimeOfOriginalArc);
+                    //System.out.println("Adding " + key + " " + (1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum));
+                }
+
             }
 
 
@@ -172,7 +199,7 @@ public class NWa {
 
         //populate nodes
         NetworkUtils.populateNodes(nodeList, topNetworkArcContainerList,
-                lastArcBeforeT1AtEachLocTime, firstArcAfterT1Time, tailNumber);
+                lastArcBeforeT1AtEachLocTime, firstArcAfterT1Time, tailNumber, lastArcBeforeT1ForAllTail);
 
 
         //populateSn
@@ -199,7 +226,7 @@ public class NWa {
         }
 
         if (equationNumber > 6) {
-            NetworkUtils.populateConnectionArcsNewFor78(nodeList, connectionArcList1, interTime1, equationNumber);
+            NetworkUtils.populateConnectionArcsNewFor78(nodeList, connectionArcList1, interTime1, tailNumber);
             NetworkUtils.populateSpecialConnectionArcsNew(nodeList, connectionArcList1, tailNumber);
         } else {
             NetworkUtils.populateConnectionArcsNewFor6(nodeList, connectionArcList1);
