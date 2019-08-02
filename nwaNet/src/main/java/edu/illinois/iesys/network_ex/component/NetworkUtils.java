@@ -1,6 +1,8 @@
 package edu.illinois.iesys.network_ex.component;
 
 import org.apache.log4j.Logger;
+import org.jgrapht.Graph;
+import org.jgrapht.graph.DefaultEdge;
 
 import java.io.*;
 import java.util.*;
@@ -225,7 +227,7 @@ public class NetworkUtils {
                                      List<TopNetworkArcContainer> arcContainers,
                                      Map<String, Integer> lastArcsAtEachLocationBeforeT1,
                                      Integer firstArcAfterT1Time,
-                                     String nwaTail, Map<String, Integer> lastArcBeforeT1ForAllTail){
+                                     String nwaTail, Map<String, Integer> lastArcBeforeT1ForAllTail, Graph<Vertex, DefaultEdge> g){
         for (int i = 0; i < arcContainers.size(); ++i){
             TopNetworkArc t = arcContainers.get(i).arc1;
             Node origin = new Node();
@@ -255,6 +257,13 @@ public class NetworkUtils {
             destination.aircraftTypeNode = t.airType; // getting aircraft type of arc to node
             destination.tailNumber = t.tailNum; // getting the tail number of arc to node
             destination.flagSn = 3; // it's not a supply nor demand node
+
+            Vertex org = new Vertex(origin.loc, origin.time);
+            Vertex dst = new Vertex(destination.loc, destination.time);
+            g.addVertex(org);
+            g.addVertex(dst);
+
+            g.addEdge(org,dst);
 
 
             if (lastArcsAtEachLocationBeforeT1.get(origin.loc) != null
