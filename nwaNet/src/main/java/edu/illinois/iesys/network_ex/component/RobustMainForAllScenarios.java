@@ -40,7 +40,6 @@ public class RobustMainForAllScenarios {
         //listOfAveragingScenarios = new String[0];
         List<Integer> listOfAllScenarios = new ArrayList();
         listOfAllScenarios.add(Integer.parseInt(config.get("current_scenario"))); //first add the current
-        Integer interMaxwin = Integer.parseInt(config.get("inter_maxWindow"));
 
         List<Integer> listOfAllEq = new ArrayList();
         listOfAllEq.add(6);
@@ -85,7 +84,7 @@ public class RobustMainForAllScenarios {
                 //the maximum we are willing to hold
                 NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config,
                         listOfAllScenarios.get(0), listOfAllScenarios.get(0), max_holding, intv_holding);
-                orgNetwork.readTopSortedNetwork(listOfAllEq.get(0), 0, interList.get(0), interList2.get(0),interMaxwin);
+                orgNetwork.readTopSortedNetwork(listOfAllEq.get(0), 0, interList.get(0));
                 globalArcCount += orgNetwork.totalNumberOfArcsIncludingCopies;
 
                 //to check num of connection arcs for each scenario
@@ -95,7 +94,7 @@ public class RobustMainForAllScenarios {
 
                 OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
                         orgNetwork, newNumScenario, networkForDisruptionForAllScenariosMap);
-                optimizationAllScenario.addObjCon(6, config,
+                optimizationAllScenario.addObjCon(listOfAllEq.get(0), config,
                         orgNetwork, 0, interList.get(0), interList2.get(0), listOfAveragingScenarios.length);
                 //sceanrio as a key and corresponding network as a value
                 Map<Integer, NetworkForDisruptionForAllScenarios> networkMap =
@@ -107,7 +106,7 @@ public class RobustMainForAllScenarios {
                     int scenarioIndex = i;
                     network1 = new NetworkForDisruptionForAllScenarios(config,
                             listOfAllScenarios.get(i), listOfAllScenarios.get(0), max_holding, intv_holding);
-                    network1.readTopSortedNetwork(listOfAllEq.get(i), i, interList.get(i), interList2.get(i),interMaxwin);
+                    network1.readTopSortedNetwork(listOfAllEq.get(i), i, interList.get(i));
                     globalArcCount += orgNetwork.totalNumberOfArcsIncludingCopies;
                     //to check num of connection arcs for each scenario
                     int numOfConnectionArcs = network1.getTotalNumConnArcs();
@@ -281,7 +280,7 @@ public class RobustMainForAllScenarios {
                 costTotal += optimizationAllScenario.cost_cancel[ii][scenarioIndex] *
                         optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][scenarioIndex]);
                 if (optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii][scenarioIndex]) == 1) {
-                    System.out.println("cancelled " + network.arcs.get(ii).originalArcNumber + " " + scenarioIndex);
+                    System.out.println("cancelled " + network.arcs.get(ii).tailNum + " " + scenarioIndex);
                 }
             }
 
