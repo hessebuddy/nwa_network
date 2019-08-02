@@ -99,6 +99,8 @@ public class OptimizationAllScenario {
     int SWAP_COST_INTER_FLEET = 1000;
     int recommodationParameterOtherAirline = 20318; //cancellation
     public static int FIXED_REACCO_COST = 400;
+    
+    Map<Integer, IloNumVar> mapOfBoolVar;
 
 
     /**
@@ -169,6 +171,7 @@ public class OptimizationAllScenario {
         costDelay = new int[f][];
         costSwap = new int[f][];
         costCancel = new int[f];
+        mapOfBoolVar = new HashMap<>();
         costReaccommodation = new int[maxOriginalItinerary][];
         passengerDelays = new int[maxOriginalItinerary][];
         cplex = new IloCplex();
@@ -496,6 +499,7 @@ public class OptimizationAllScenario {
                         sumOfyx.addTerm(-1, tempBoolVar); // we add a new bool variable
                         //Adding to the cost if intermediate node becomes the dn
                         objectiveFunction.addTerm(Integer.parseInt(configMap.get("cancel_cost"))*1.5,tempBoolVar);
+                        mapOfBoolVar.put(node.arcNumber, tempBoolVar);
                         cplex.addEq(sumOfyx, 0).setName("balance"+index3);
                     }
                 }
@@ -885,6 +889,7 @@ public class OptimizationAllScenario {
             double sumCurrentTotalCost =0;
             double FinalTotal=0;
             int total_cancel=0;
+            int aircraftAtDifferentLocation = 0;
 
             for (int forIter = 0; forIter < f; forIter++) {
                 int numCopies = network.counterMap.get(forIter);
@@ -892,6 +897,9 @@ public class OptimizationAllScenario {
                 boolean flagCurrent = false;
                 if (start_time < network.arcs.get(forIter).origTimeOfOriginalArc && network.arcs.get(forIter).origTimeOfOriginalArc <= inter_time) {
                     flagCurrent = true;
+                    if (cplex.getValue(mapOfBoolVar.get(forIter)) > 0) {
+                        aircraftAtDifferentLocation++;
+                    }
                 }
                 for (int j = 0; j < numCopies; j++) {
                     //double[] finalConst = cplex.getValues(x[forIter][j]);//verify
@@ -990,7 +998,8 @@ public class OptimizationAllScenario {
             bw2.write("total current cost:"+ FinalTotal +" " +"total dep delay_long:" + sum_depDelay_long + "  " + "total dep delay_med:" + sum_depDelay_med + "  " +"total dep delay_shrt:" + sum_depDelay_sht + "  "
                     + "total arrival delay_long:" + sum_arrDelay_long + " " + "total arrival delay_med:" + sum_arrDelay_med + " " + "total arrival delay_shrt:" + sum_arrDelay_sht+" " + "total fuel burn:"
                     + sum_fuel + "  " + "total swap:" + sum_swap + "  " + "total num cancellation:" + total_cancel  + " total_ci_change:" +  sum_ci_changed
-                    + " Num longHaul:" + sum_longHaul + " " + "Num medHaul:" + sum_medHaul + " " + "Num shortHaul:" + sum_shortHaul + " "+ "sum_delay:" +sum_delay);
+                    + " Num longHaul:" + sum_longHaul + " " + "Num medHaul:" + sum_medHaul + " " 
+                    + "Num shortHaul:" + sum_shortHaul + " "+ "sum_delay:" +sum_delay + " aircraft_different_loc:"+aircraftAtDifferentLocation);
             bw2.close();
             bwResult.close();
 
