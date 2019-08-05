@@ -2,6 +2,7 @@ package edu.illinois.iesys.network_ex.component;
 
 import org.apache.log4j.Logger;
 import org.jgrapht.Graph;
+import org.jgrapht.ListenableGraph;
 import org.jgrapht.graph.DefaultEdge;
 
 import java.io.*;
@@ -9,6 +10,73 @@ import java.util.*;
 
 public class NetworkUtils {
     private static Logger logger = Logger.getLogger(NetworkUtils.class);
+
+    static class ArcEdge
+            extends
+            DefaultEdge
+    {
+        private String label;
+
+        /**
+         * Constructs a relationship edge
+         *
+         * @param label the label of the new edge.
+         *
+         */
+        public ArcEdge(String label)
+        {
+            this.label = label;
+        }
+
+        /**
+         * Gets the label associated with this edge.
+         *
+         * @return edge label
+         */
+        public String getLabel()
+        {
+            return label;
+        }
+
+        @Override
+        public String toString()
+        {
+            return "";
+        }
+    }
+    static class ConnectionEdge
+            extends
+            DefaultEdge
+    {
+        private String label;
+
+        /**
+         * Constructs a relationship edge
+         *
+         * @param label the label of the new edge.
+         *
+         */
+        public ConnectionEdge(String label)
+        {
+            this.label = label;
+        }
+
+        /**
+         * Gets the label associated with this edge.
+         *
+         * @return edge label
+         */
+        public String getLabel()
+        {
+            return label;
+        }
+
+        @Override
+        public String toString()
+        {
+            return "c";
+        }
+    }
 
     /*
      * This function takes in source Flight leg as first parameter and arc as
@@ -225,9 +293,9 @@ public class NetworkUtils {
 
     public static void populateNodes(List<Node> nodeList,
                                      List<TopNetworkArcContainer> arcContainers,
-                                     Map<String, Integer> lastArcsAtEachLocationBeforeT1,
-                                     Integer firstArcAfterT1Time,
-                                     String nwaTail, Map<String, Integer> lastArcBeforeT1ForAllTail, Graph<Vertex, DefaultEdge> g){
+                                     Integer firstArcAfterT1Number,
+                                     String nwaTail, Map<String, Integer> lastArcBeforeT1ForAllTail,
+                                     Graph<Vertex, DefaultEdge> g){
         for (int i = 0; i < arcContainers.size(); ++i){
             TopNetworkArc t = arcContainers.get(i).arc1;
             Node origin = new Node();
@@ -258,37 +326,26 @@ public class NetworkUtils {
             destination.tailNumber = t.tailNum; // getting the tail number of arc to node
             destination.flagSn = 3; // it's not a supply nor demand node
 
-            Vertex org = new Vertex(origin.loc, origin.time);
-            Vertex dst = new Vertex(destination.loc, destination.time);
+            Vertex org = new Vertex(origin.time, origin.loc, origin.tailNumber, origin.flagSn);
+            Vertex dst = new Vertex(destination.time, destination.loc, destination.tailNumber, destination.flagSn);
             g.addVertex(org);
             g.addVertex(dst);
 
-            g.addEdge(org,dst);
-
-
-            if (lastArcsAtEachLocationBeforeT1.get(origin.loc) != null
-                    && origin.time == lastArcsAtEachLocationBeforeT1.get(origin.loc)) {
-                origin.isLastAtThisLocationBeforeT1 = true;
-            }
-
-            if (lastArcsAtEachLocationBeforeT1.get(destination.loc) != null
-                    && destination.time == lastArcsAtEachLocationBeforeT1.get(destination.loc)) {
-                destination.isLastAtThisLocationBeforeT1 = true;
-            }
+            g.addEdge(org,dst, new ArcEdge(""));
 
 
             if (lastArcBeforeT1ForAllTail.get(origin.loc+"-"+origin.tailNumber) != null
-                    && origin.arcNumber == lastArcBeforeT1ForAllTail.get(origin.loc+"-"+origin.tailNumber)) {
+                    && t.index == lastArcBeforeT1ForAllTail.get(origin.loc+"-"+origin.tailNumber)) {
                 origin.isLastAtThisLocationBeforeT1 = true;
             }
 
 
             if (lastArcBeforeT1ForAllTail.get(destination.loc+"-"+destination.tailNumber) != null
-                    && destination.arcNumber == lastArcBeforeT1ForAllTail.get(destination.loc+"-"+destination.tailNumber)) {
+                    && t.index == lastArcBeforeT1ForAllTail.get(destination.loc+"-"+destination.tailNumber)) {
                 destination.isLastAtThisLocationBeforeT1 = true;
             }
 
-            if (origin.time == firstArcAfterT1Time) {
+            if (t.index == firstArcAfterT1Number) {
                 origin.isFirstAfterT1Unique = true;
             }
 
@@ -375,7 +432,8 @@ public class NetworkUtils {
 */
 
     //ground arcs
-    public static int populateConnectionArcsNewFor6(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
+    public static int populateConnectionArcsNewFor6(List<Node> nodesList,
+                                                    List<TopConnectionArc> connectionArcList, ListenableGraph<Vertex, DefaultEdge> g) {
         for (int i = 0; i < nodesList.size()-1; i++) {
             Node nodeOrigin = nodesList.get(i);
             for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
@@ -383,6 +441,12 @@ public class NetworkUtils {
                 Node nodeDest = nodesList.get(j);
                 if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
                     int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
+                    Vertex org = new Vertex(nodeOrigin.time, nodeOrigin.loc, nodeOrigin.tailNumber, nodeOrigin.flagSn);
+                    Vertex dst = new Vertex(nodeDest.time, nodeDest.loc, nodeDest.tailNumber, nodeDest.flagSn);
+                    g.addVertex(org);
+                    g.addVertex(dst);
+
+                    g.addEdge(org,dst, new ConnectionEdge(""));
                     break;
                 }
             }
@@ -392,7 +456,7 @@ public class NetworkUtils {
 
     public static int populateConnectionArcsNewFor78(List<Node> nodesList,
                                                      List<TopConnectionArc> connectionArcList,
-                                                     Integer interTime1, String tailNWA) {
+                                                     Integer interTime1, String tailNWA, ListenableGraph<Vertex, DefaultEdge> g) {
         for (int i = 0; i < nodesList.size()-1; i++) {
             Node nodeOrigin = nodesList.get(i);
             boolean formedConnectionSn = false;
@@ -406,7 +470,7 @@ public class NetworkUtils {
                             || (nodeOrigin.nodeOfSameTailAfterT1 == true //second is before T1
                             && nodeDest.nodeOfSameTailAfterT1 == false))) { //first is after T1
                         if(tailNWA.equals("NDALA320041") && nodeOrigin.tailNumber.equals("NDALA320041"))
-                            logger.info("DLLED " + nodeOrigin.arcNumber + " " + nodeOrigin.time
+                            logger.debug("DLLED " + nodeOrigin.arcNumber + " " + nodeOrigin.time
                                 + " " + nodeOrigin.loc + " " + nodeOrigin.tailNumber + " "
                                 + nodeDest.time + " " + nodeDest.loc + " " + + nodeDest.arcNumber + " "
                                 + nodeDest.tailNumber + " "  + nodeOrigin.nodeOfSameTailAfterT1
@@ -415,7 +479,8 @@ public class NetworkUtils {
                     }
 
                     if (nodeOrigin.tailNumber.equals(tailNWA) && nodeOrigin.flagSn ==3 // is intermediate node
-                            && (nodeOrigin.isLastAtThisLocationBeforeT1)) { //last before T1 don't make any connection
+                            && (nodeOrigin.isLastAtThisLocationBeforeT1
+                            && !nodeDest.isLastAtThisLocationBeforeT1)) { //last before T1 don't make any connection
                         logger.debug("DFDFDFf " + nodeOrigin.arcNumber + " " + nodeOrigin.time
                                 + " " + nodeOrigin.loc + " " + nodeOrigin.tailNumber + " "
                                 + nodeDest.time + " " + nodeDest.loc + " " + + nodeDest.arcNumber + " "
@@ -424,7 +489,7 @@ public class NetworkUtils {
                         continue;
                     }
                     if(tailNWA.equals("NDALA320041") && nodeOrigin.tailNumber.equals("NDALA320041"))
-                        logger.info("Creating connection " + nodeOrigin.time
+                        logger.debug("Creating connection " + nodeOrigin.time
                                 + " " + nodeOrigin.loc + " " + nodeOrigin.arcNumber + " " + nodeOrigin.nodeOfSameTailAfterT1
                                 + nodeDest.nodeOfSameTailAfterT1 + " " + nodeDest.time + " " + nodeDest.loc + " "
                                 + nodeDest.arcNumber + " " + nodeOrigin.nodenum + " " + " " + nodeDest.nodenum);
@@ -436,6 +501,12 @@ public class NetworkUtils {
                         break;
                     }
 
+                    Vertex org = new Vertex(nodeOrigin.time, nodeOrigin.loc, nodeOrigin.tailNumber, nodeOrigin.flagSn);
+                    Vertex dst = new Vertex(nodeDest.time, nodeDest.loc, nodeDest.tailNumber, nodeDest.flagSn);
+                    g.addVertex(org);
+                    g.addVertex(dst);
+
+                    g.addEdge(org,dst, new ConnectionEdge(""));
 
                     formedConnectionSn = true;
                     int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
@@ -446,9 +517,14 @@ public class NetworkUtils {
                 for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
                 {
                     Node nodeDest = nodesList.get(j);
-                    if ( (nodeDest.loc.equals(nodeOrigin.loc)) && nodeDest.tailNumber.equals(nodeOrigin.tailNumber)) {
+                    if ((nodeDest.loc.equals(nodeOrigin.loc)) && nodeDest.tailNumber.equals(nodeOrigin.tailNumber)) {
                         int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
                         formedConnectionSn = true;
+                        Vertex org = new Vertex(nodeOrigin.time, nodeOrigin.loc, nodeOrigin.tailNumber, nodeOrigin.flagSn);
+                        Vertex dst = new Vertex(nodeDest.time, nodeDest.loc, nodeDest.tailNumber, nodeDest.flagSn);
+                        g.addVertex(org);
+                        g.addVertex(dst);
+                        g.addEdge(org,dst, new ConnectionEdge(""));
                         break;
                     }
                 }
@@ -467,7 +543,7 @@ public class NetworkUtils {
     //special ground arcs
     public static int populateSpecialConnectionArcsNew(List<Node> nodesList,
                                                        List<TopConnectionArc> connectionArcList,
-                                                       String nwaTail) {
+                                                       String nwaTail, ListenableGraph<Vertex, DefaultEdge> g) {
         for (int i = 0; i < nodesList.size(); i++) {
             Node firstNode = nodesList.get(i);
             if (firstNode.isLastAtThisLocationBeforeT1 == true) {
@@ -477,20 +553,25 @@ public class NetworkUtils {
                     Node secondNode = nodesList.get(j);
                     if (secondNode.isFirstAfterT1Unique == true
                             && secondNode.time >= firstNode.time) {
+                        if (!firstNode.loc.equals(secondNode.loc)
+                                && firstNode.tailNumber.equals(nwaTail)
+                                && secondNode.tailNumber.equals(nwaTail)) {
+                            break;
+                        }
+                        if(nwaTail.equals("NDALA320023") && firstNode.tailNumber.equals("NDALA320023"))
                             logger.info("FORMING " + nwaTail + " "
                                 + firstNode.arcNumber + " " + firstNode.time + " " + firstNode.loc + " " + secondNode.loc
                                 + " " + secondNode.time + " " + secondNode.tailNumber + " " +
                         firstNode.nodenum + " " + secondNode.nodenum);
                         int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
                         formedCon = true;
+                        Vertex org = new Vertex(firstNode.time, firstNode.loc, firstNode.tailNumber, firstNode.flagSn);
+                        Vertex dst = new Vertex(secondNode.time, secondNode.loc, secondNode.tailNumber, secondNode.flagSn);
+                        g.addVertex(org);
+                        g.addVertex(dst);
+                        g.addEdge(org,dst, new ConnectionEdge(""));
                         break;
                     }
-                }
-                if (!formedCon && firstNode.tailNumber.equals(nwaTail)) {
-                    firstNode.canPutDn = false;
-                    if(nwaTail.equals("NDALA320041") && firstNode.tailNumber.equals("NDALA320041"))
-                    logger.info("NOT FORMING " + nwaTail + " "
-                            + firstNode.tailNumber + " " + firstNode.time + " " + firstNode.loc);
                 }
             }
         }
