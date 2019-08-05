@@ -1,126 +1,285 @@
 package edu.illinois.iesys.network_ex.component;
 
-import java.util.Comparator;
+import org.apache.log4j.*;
 
-public class Node implements Comparator<Node>, Comparable<Node>{
+import java.io.*;
+import java.util.*;
+import org.jgrapht.*;
+import org.jgrapht.graph.*;
 
-    int nodenum;         //The number of the node in the topological sort
-    int time;           //The time of the node
-    String loc;          //The location of the node
-    int flight_tail;      //is 1 if it is the tail of a flight node
-    int arcNumber; // arcs that this node belongs to - added for cplex coding 5/20, 2015
-    int copyNumber; // copy of arc that this node belongs to - added for cplex coding 5/20, 2015
-    String aircraftTypeNode; //aircraft type - added to incorporate aircraft info
-    String tailNumber; //tail number of each flight leg
-    int flagSn; // if supply node 1, demand node 2, intermediate node 3
-    boolean isSnNeighbor = false;
-    boolean isDnNeighbor = false;
-    boolean isLastAtThisLocationBeforeT1 = false;
-    boolean isFirstAfterT1Unique = false; // is first node after t1
-    boolean nodeOfSameTailAfterT1 = false;
-    String tailNWA; // which NWA this node belongs to
-    public Node(){
+import javax.swing.*;
+
+/**
+ * Created by Jane on 12/3/2015.
+ * Class representing the Time Space network for each tail number
+ */
+public class NWa {
+    static int connectionArcNumber =0;
+    static int nodeNum=0;
+    static int counterForNWa=0;
+    private List<TopConnectionArc> connectionArcList1;
+    private HashSet<Integer> setOfFlightLegs;
+    private static Logger logger = Logger.getLogger(NWa.class);
+    private String tailNumber;
+    private List<Node> nodeList;
+    private List<TopNetworkArcContainer> topNetworkArcContainerList;
+
+    public Map<Integer, List<TopNetworkArcContainer>> getTopNetworkArcContainerMap() {
+        return topNetworkArcContainerMap;
     }
 
+    private Map<Integer, List<TopNetworkArcContainer>> topNetworkArcContainerMap;
+
+
+    public List<TopNetworkArcContainer> getTopNetworkArcContainerList() {
+        return topNetworkArcContainerList;
+    }
+
+    public void setTopNetworkArcContainerList(List<TopNetworkArcContainer> topNetworkArcContainerList) {
+        this.topNetworkArcContainerList = topNetworkArcContainerList;
+    }
+
+    public String getTailNumber() {
+        return tailNumber;
+    }
+
+    public void setTailNumber(String tailNumber) {
+        this.tailNumber = tailNumber;
+    }
+
+    public List<Node> getNodeList() {
+        return nodeList;
+    }
+
+    public void setNodeList(List<Node> nodeList) {
+        this.nodeList = nodeList;
+    }
+
+
+    public HashSet<Integer> getSetOfFlightLegs() {
+        return setOfFlightLegs;
+    }
+
+    public void setSetOfFlightLegs(HashSet<Integer> setOfFlightLegs) {
+        this.setOfFlightLegs = setOfFlightLegs;
+    }
+
+    public List<TopConnectionArc> getConnectionArcList1() {
+        return connectionArcList1;
+    }
+
+    public void setConnectionArcList1(List<TopConnectionArc> connectionArcList1) {
+        this.connectionArcList1 = connectionArcList1;
+    }
+
+    public void showGraph (ListenableGraph<Vertex, DefaultEdge> g) {
+        JGraphDemo applet = new JGraphDemo(g);
+        applet.init();
+
+        JFrame frame = new JFrame();
+        frame.getContentPane().add(applet);
+        frame.setTitle("JGraphT Adapter to JGraphX Demo");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.pack();
+        frame.setVisible(true);
+    }
     /**
-     * Compares this object with the specified object for order.  Returns a
-     * negative integer, zero, or a positive integer as this object is less
-     * than, equal to, or greater than the specified object.
-     * <p>
-     * <p>The implementor must ensure <tt>sgn(x.compareTo(y)) ==
-     * -sgn(y.compareTo(x))</tt> for all <tt>x</tt> and <tt>y</tt>.  (This
-     * implies that <tt>x.compareTo(y)</tt> must throw an exception iff
-     * <tt>y.compareTo(x)</tt> throws an exception.)
-     * <p>
-     * <p>The implementor must also ensure that the relation is transitive:
-     * <tt>(x.compareTo(y)&gt;0 &amp;&amp; y.compareTo(z)&gt;0)</tt> implies
-     * <tt>x.compareTo(z)&gt;0</tt>.
-     * <p>
-     * <p>Finally, the implementor must ensure that <tt>x.compareTo(y)==0</tt>
-     * implies that <tt>sgn(x.compareTo(z)) == sgn(y.compareTo(z))</tt>, for
-     * all <tt>z</tt>.
-     * <p>
-     * <p>It is strongly recommended, but <i>not</i> strictly required that
-     * <tt>(x.compareTo(y)==0) == (x.equals(y))</tt>.  Generally speaking, any
-     * class that implements the <tt>Comparable</tt> interface and violates
-     * this condition should clearly indicate this fact.  The recommended
-     * language is "Note: this class has a natural ordering that is
-     * inconsistent with equals."
-     * <p>
-     * <p>In the foregoing description, the notation
-     * <tt>sgn(</tt><i>expression</i><tt>)</tt> designates the mathematical
-     * <i>signum</i> function, which is defined to return one of <tt>-1</tt>,
-     * <tt>0</tt>, or <tt>1</tt> according to whether the value of
-     * <i>expression</i> is negative, zero or positive.
      *
-     * @param o the object to be compared.
-     * @return a negative integer, zero, or a positive integer as this object
-     * is less than, equal to, or greater than the specified object.
-     * @throws NullPointerException if the specified object is null
-     * @throws ClassCastException   if the specified object's type prevents it
-     *                              from being compared to this object.
+     * @param tailNumber The tail number of the flight
+     * @param originalArcs list of original arcs
+     * @param originSetMap
+     * @param ciMap
+     * @param fpMap
+     * @param counterMap
+     * @param fileWriterForConnectionArcs
+     * @param dnArcs
+     * @param snFileLines
+     * @param configMap
+     *
+     *  This constructor takes tail number, initial arc list, maximum shifting window and interval, CI map, Flight Plan map, Number of Copies map as arguments
+     *  It contains functions to create NWa for each aircraft
+     *  It will be called in Network1.java inside the loop over each tail number o tailNWa map
      */
-    public int compareTo(Node o) {
-        if (this.time == o.time) {
-            if (this.flagSn ==1 || this.flight_tail == 0) {
-                return -1;
-            }
-            if (o.flagSn == 1 || o.flight_tail == 0) {
-                return 1;
+    public NWa(String tailNumber, List<TopNetworkArc> originalArcs, Map<String, Integer> originSetMap, Map<String, SortedSet<Integer>> ciMap,
+               Map<String, List<Integer>> fpMap, Map<Integer, Integer> counterMap, FileWriter fileWriterForConnectionArcs,
+               List<TopNetworkArc> dnArcs, List<String> snFileLines,
+               Map configMap, int equationNumber,
+               Integer interTime1, Map<Integer, List<TopNetworkArcContainer>> topNetworkArcContainerMap) {
+
+        this.topNetworkArcContainerMap = topNetworkArcContainerMap;
+        for(TopNetworkArc networkArc : originalArcs) {
+            logger.debug("Org Arc " + tailNumber + " " + networkArc.tailNum + " " + networkArc.isOriginOfNWA + " " + networkArc.isDestinationOfNWA);
+        }
+        for(Map.Entry<String, SortedSet<Integer>> entry: ciMap.entrySet()) {
+            logger.debug("This is CI key " + entry.getKey() + " " + entry.getValue());
+        }
+
+        for(Map.Entry<String, List<Integer>> entry: fpMap.entrySet()) {
+            logger.debug("This is FP key " + entry.getKey() + " " + entry.getValue());
+        }
+
+        this.tailNumber = tailNumber;
+        nodeList = new ArrayList<Node>();
+        connectionArcList1 = new ArrayList<TopConnectionArc>();
+        topNetworkArcContainerList = new ArrayList<TopNetworkArcContainer>(); //list of objects of topNetworkArcWrapper class
+
+
+        for(TopNetworkArc topNetworkArc : originalArcs) {
+            if (equationNumber == 6 || (equationNumber > 6
+                    && topNetworkArc.origTimeOfOriginalArc <= interTime1)
+                    || (equationNumber > 6 && tailNumber.equals(topNetworkArc.tailNum))) {
+                TopNetworkArcContainer topNetworkArcContainer = new TopNetworkArcContainer();
+                topNetworkArcContainer.arc1 = topNetworkArc;
+                topNetworkArcContainer.copyNum = 0;
+                topNetworkArcContainerList.add(topNetworkArcContainer);
+                if (topNetworkArc.origTimeOfOriginalArc > interTime1 && equationNumber > 6) {
+                    topNetworkArcContainer.isSpecificToThisNWAAfterT1 = true;
+                }
             }
         }
-        return this.time - o.time;
-    }
 
-    /**
-     * Compares its two arguments for order.  Returns a negative integer,
-     * zero, or a positive integer as the first argument is less than, equal
-     * to, or greater than the second.<p>
-     * <p>
-     * In the foregoing description, the notation
-     * <tt>sgn(</tt><i>expression</i><tt>)</tt> designates the mathematical
-     * <i>signum</i> function, which is defined to return one of <tt>-1</tt>,
-     * <tt>0</tt>, or <tt>1</tt> according to whether the value of
-     * <i>expression</i> is negative, zero or positive.<p>
-     * <p>
-     * The implementor must ensure that <tt>sgn(compare(x, y)) ==
-     * -sgn(compare(y, x))</tt> for all <tt>x</tt> and <tt>y</tt>.  (This
-     * implies that <tt>compare(x, y)</tt> must throw an exception if and only
-     * if <tt>compare(y, x)</tt> throws an exception.)<p>
-     * <p>
-     * The implementor must also ensure that the relation is transitive:
-     * <tt>((compare(x, y)&gt;0) &amp;&amp; (compare(y, z)&gt;0))</tt> implies
-     * <tt>compare(x, z)&gt;0</tt>.<p>
-     * <p>
-     * Finally, the implementor must ensure that <tt>compare(x, y)==0</tt>
-     * implies that <tt>sgn(compare(x, z))==sgn(compare(y, z))</tt> for all
-     * <tt>z</tt>.<p>
-     * <p>
-     * It is generally the case, but <i>not</i> strictly required that
-     * <tt>(compare(x, y)==0) == (x.equals(y))</tt>.  Generally speaking,
-     * any comparator that violates this condition should clearly indicate
-     * this fact.  The recommended language is "Note: this comparator
-     * imposes orderings that are inconsistent with equals."
-     *
-     * @param o1 the first object to be compared.
-     * @param o2 the second object to be compared.
-     * @return a negative integer, zero, or a positive integer as the
-     * first argument is less than, equal to, or greater than the
-     * second.
-     * @throws NullPointerException if an argument is null and this
-     *                              comparator does not permit null arguments
-     * @throws ClassCastException   if the arguments' types prevent them from
-     *                              being compared by this comparator.
-     */
-    public int compare(Node o1, Node o2) {
-        if (o1.time == o2.time) {
-            if (o1.flagSn ==1 || o1.flight_tail == 0) {
-                return -1;
+        Map<String, Integer> lastArcBeforeT1AtEachLocTime = new HashMap<>(); // Map of times used for calculation only
+        Integer firstArcAfterT1Time = 0; // the first arc of this tail after T1 and time
+        Integer firstArcAfterT1Number = 0; // the first arc of this tail after T1
+        Map<String, Integer> lastArcBeforeT1ForAllTail = new HashMap<>(); // Map of times used for calculation only
+        Map<String, Integer> lastArcBeforeT1ForAllTailTime = new HashMap<>(); // Map of times used for calculation only
+
+
+        //counting the number of copies for each original arc and put it in the counterMap value field
+        for(TopNetworkArcContainer arcContainer : topNetworkArcContainerList) {
+            int copyNumberSofar = counterMap.get(arcContainer.arc1.index);
+            arcContainer.copyNum = copyNumberSofar;
+
+            if (arcContainer.arc1.origTimeOfOriginalArc <= interTime1 && equationNumber > 6) {
+                String key = arcContainer.arc1.orig_ASQP;
+                /*if (lastArcBeforeT1AtEachLocTime.get(key) == null) {
+                    lastArcBeforeT1AtEachLocTime.put(key, arcContainer.arc1.orig_time);
+                } else if (arcContainer.arc1.orig_time > lastArcBeforeT1AtEachLocTime.get(key)) {
+                    lastArcBeforeT1AtEachLocTime.put(key, arcContainer.arc1.orig_time);
+                    //System.out.println("Adding " + key + " " + (1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum));
+                }
+
+                key = arcContainer.arc1.dest_ASQP;
+
+                if (lastArcBeforeT1AtEachLocTime.get(key) == null) {
+                    lastArcBeforeT1AtEachLocTime.put(key, arcContainer.arc1.dest_time);
+                } else if (arcContainer.arc1.dest_time > lastArcBeforeT1AtEachLocTime.get(key)) {
+                    lastArcBeforeT1AtEachLocTime.put(key, arcContainer.arc1.dest_time);
+                    //System.out.println("Adding " + key + " " + (1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum));
+                }*/
+
+                key = arcContainer.arc1.dest_ASQP + "-" + arcContainer.arc1.tailNum;
+
+                if (lastArcBeforeT1ForAllTail.get(key) == null) {
+                    lastArcBeforeT1ForAllTail.put(key, arcContainer.arc1.index);
+                    lastArcBeforeT1ForAllTailTime.put(key, arcContainer.arc1.dest_time);
+                } else if (arcContainer.arc1.dest_time > lastArcBeforeT1ForAllTailTime.get(key)) {
+                    lastArcBeforeT1ForAllTail.put(key, arcContainer.arc1.index);
+                    lastArcBeforeT1ForAllTailTime.put(key, arcContainer.arc1.dest_time);
+                    //System.out.println("Adding " + key + " " + (1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum));
+                }
+
+
+                key = arcContainer.arc1.orig_ASQP + "-" + arcContainer.arc1.tailNum;
+
+                if (lastArcBeforeT1ForAllTail.get(key) == null) {
+                    lastArcBeforeT1ForAllTail.put(key, arcContainer.arc1.index);
+                    lastArcBeforeT1ForAllTailTime.put(key, arcContainer.arc1.orig_time);
+                } else if (arcContainer.arc1.orig_time > lastArcBeforeT1ForAllTailTime.get(key)) {
+                    lastArcBeforeT1ForAllTail.put(key, arcContainer.arc1.index);
+                    lastArcBeforeT1ForAllTailTime.put(key, arcContainer.arc1.orig_time);
+                    //System.out.println("Adding " + key + " " + (1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum));
+                }
+
             }
-            if (o2.flagSn == 1 || o2.flight_tail == 0) {
-                return 1;
+
+
+            if (arcContainer.arc1.origTimeOfOriginalArc > interTime1 && equationNumber > 6) {
+                if (firstArcAfterT1Time == 0) {
+                    firstArcAfterT1Time = arcContainer.arc1.origTimeOfOriginalArc;
+                    firstArcAfterT1Number = arcContainer.arc1.index;
+                } else if (arcContainer.arc1.origTimeOfOriginalArc < firstArcAfterT1Time) {
+                    firstArcAfterT1Time = arcContainer.arc1.origTimeOfOriginalArc;
+                    firstArcAfterT1Number = arcContainer.arc1.origTimeOfOriginalArc;
+                }
+            }
+
+            counterMap.put(arcContainer.arc1.index, copyNumberSofar +1);
+            if (equationNumber > 6) {
+                List listOfCopies = topNetworkArcContainerMap.get(arcContainer.arc1.index);
+                if (listOfCopies == null) {
+                    topNetworkArcContainerMap.put(arcContainer.arc1.index, new ArrayList<TopNetworkArcContainer>());
+                }
+                topNetworkArcContainerMap.get(arcContainer.arc1.index).add(arcContainer);
             }
         }
-        return o1.time - o2.time;
+
+        // create a JGraphT graph
+        ListenableGraph<Vertex, DefaultEdge> g =
+                new DefaultListenableGraph<>(new DefaultDirectedGraph<>(DefaultEdge.class));
+
+        //populate nodes
+        NetworkUtils.populateNodes(nodeList, topNetworkArcContainerList, firstArcAfterT1Number, tailNumber, lastArcBeforeT1ForAllTail, g);
+
+
+        //populateSn
+        Set<String> tailSnSet = NetworkUtils.populateNodesOrg(nodeList, tailNumber, snFileLines, originSetMap, configMap);
+
+        //populateDn
+        // Only used for 6
+        if (equationNumber == 6) {
+            NetworkUtils.populateNodesDest(nodeList, dnArcs, tailNumber, tailSnSet);
+        }
+
+        //sort node numbers (top numbers)
+        Collections.sort(nodeList);
+        //'count' variable is the rank of the listofTime after sorting
+        int count=0;
+        for(Node node : nodeList){
+            node.nodenum = count;
+            ++count;
+            nodeNum++;
+        }
+        for(Node n : nodeList) {
+            logger.debug("This is the flagSn value " + n.flagSn + " tail Number of NWA" + tailNumber + " " + n.tailNumber + " is Sn neighbor " + n.isSnNeighbor
+                    + " Dn neighbor" + n.isDnNeighbor + " " + n.nodenum + " time " + n.time + " total size " + nodeList.size());
+        }
+
+        if (equationNumber > 6) {
+            NetworkUtils.populateConnectionArcsNewFor78(nodeList, connectionArcList1, interTime1, tailNumber,g);
+            NetworkUtils.populateSpecialConnectionArcsNew(nodeList, connectionArcList1, tailNumber,g);
+        } else {
+            NetworkUtils.populateConnectionArcsNewFor6(nodeList, connectionArcList1, g);
+        }
+
+        for(TopConnectionArc carc : connectionArcList1) {
+            carc.arcnumber = connectionArcNumber;
+            connectionArcNumber++;
+        }
+
+        if (this.tailNumber.equals("NDALA320015") && equationNumber == 7) {
+            //showGraph(g);
+        }
+
+
+        BufferedWriter bw1 = null;
+
+        bw1 = new BufferedWriter(fileWriterForConnectionArcs);
+
+
+        try {
+            for (TopConnectionArc carc : connectionArcList1) {
+                bw1.write(counterForNWa+","+tailNumber + "," + carc.arcnumber + "," + carc.orig_top_number + "," + carc.dest_top_number);
+                bw1.write("\n");
+            }
+            bw1.flush();
+        }catch (IOException e) {
+            e.printStackTrace();
+        }
+        logger.debug("The number of connection arcs created for NWA " + tailNumber + " is " + connectionArcList1.size() + " for nodes " + nodeList.size());
+        connectionArcList1 = null;
+        counterForNWa=counterForNWa+1;
     }
+
+
 }
