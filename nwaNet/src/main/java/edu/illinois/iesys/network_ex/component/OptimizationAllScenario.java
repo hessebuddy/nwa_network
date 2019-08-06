@@ -321,14 +321,6 @@ public class OptimizationAllScenario {
                     //sumOfxz.addTerm(orig_time, w[i][j][scenarioIndex]);
                     if (network.arcs.get(i - 1) != null && network.arcs.get(i - 1).tailNum.equals(network.arcs.get(i).tailNum)) {
 
-                        IloLinearNumExpr sumOfx = cplex.linearNumExpr();
-
-                        for (int cp = 0; cp < numCopies; cp++) {
-                            sumOfx.addTerm(1, x[i][cp][scenarioIndex]);
-                        }
-                        sumOfx.addTerm(1, z[i-1][scenarioIndex]);
-                        cplex.addLe(sumOfx, 1.5).setName("first_sp"+scenarioIndex+"_"+network.mappingOrgArcIndex.get(i));
-
                         IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
                         IloLinearNumExpr sumOfxz1 = cplex.linearNumExpr();
 
@@ -425,14 +417,6 @@ public class OptimizationAllScenario {
 
                     //sumOfxz.addTerm(orig_time, w[i][j][scenarioIndex]);
                     if (network.arcs.get(i - 1) != null && network.arcs.get(i - 1).tailNum.equals(network.arcs.get(i).tailNum)) {
-                        IloLinearNumExpr sumOfx = cplex.linearNumExpr();
-
-                        for (int cp = 0; cp < numCopies; cp++) {
-                            sumOfx.addTerm(1, x[i][cp][scenarioIndex]);
-                        }
-                        sumOfx.addTerm(1, z[i-1][scenarioIndex]);
-                        cplex.addLe(sumOfx, 1.5).setName("first_sp"+scenarioIndex+"_"+network.mappingOrgArcIndex.get(i));
-
                         IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
                         IloLinearNumExpr sumOfxz1 = cplex.linearNumExpr();
 
@@ -645,9 +629,11 @@ public class OptimizationAllScenario {
                         //if ((equationNumber == 7 || equationNumber == 8) && node.flight_tail == 0) {
                         if ((equationNumber == 7 || equationNumber == 8)) {
                             if (!addedOutGoing) { // we can put a Dn node here
-                                logger.debug("The last arc " + node.tailNWA + " " + node.time + " "
-                                        + node.loc + " " + node.tailNumber + " " +equationNumber);
-                                IloNumVar ub = cplex.intVar(0, 1);
+                                if (node.loc.equals("SLC"))
+                                logger.info("The last arc " + node.tailNWA + " " + node.time + " "
+                                        + network.mappingOrgArcIndex.get(node.arcNumber)
+                                        + " " + node.tailNumber + " " +equationNumber + " " + node.flight_tail);
+                                IloNumVar ub = cplex.boolVar();
                                 ub.setName("ub_"+network.mappingOrgArcIndex.get(node.arcNumber));
                                 cplex.addEq(sumOfyx, ub).setName("in_out_ub_" + node.loc+"_"
                                         + equationNumber + "_" + network.mappingOrgArcIndex.get(node.arcNumber));
@@ -723,7 +709,7 @@ public class OptimizationAllScenario {
                     for (IloNumVar v1 : iloNumVarList) {
                         // objectiveFunction.addTerm(Integer.parseInt(configMap.get("cancel_cost")), v1);
                     }
-                } else if (equationNumber == 8) { //8_t
+                } else if (equationNumber == 9) { //8_t
                     objectiveFunction.addTerm(-1.0 * (1.0 / totalAveragingScenarios) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                     for (IloNumVar v1 : iloNumVarList) {
                         //objectiveFunction.addTerm(Integer.parseInt(configMap.get("cancel_cost")), v1);
@@ -742,7 +728,7 @@ public class OptimizationAllScenario {
                     objectiveFunction.addTerm((cost_fuel[ii][j][0] + cost_delay[ii][j][0] + cost_swap[ii][j][0]), x[ii][j][0]);
 
                 } else if (interTime1 < network.arcs.get(ii).origTimeOfOriginalArc) { // flights >t_1
-                    if (equationNumber == 6) { //6_t
+                    if (equationNumber == 9) { //6_t
                         objectiveFunction.addTerm( (cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
                                 + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
                     } else if (equationNumber == 8) { //8_t
