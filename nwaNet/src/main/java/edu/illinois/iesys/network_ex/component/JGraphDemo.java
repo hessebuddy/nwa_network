@@ -84,7 +84,7 @@ public class JGraphDemo
         // position vertices nicely within JGraph component
 
         for (Vertex v: g.vertexSet()) {
-            positionVertexAt(v, (v.time/60)%1530, v.location.hashCode()%320);
+            positionVertexAt(v, (v.time/80)%1530, v.location.hashCode()%320);
         }
     }
 }
