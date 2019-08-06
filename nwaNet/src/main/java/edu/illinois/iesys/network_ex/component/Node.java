@@ -6,6 +6,7 @@ public class Node implements Comparator<Node>, Comparable<Node>{
 
     int nodenum;         //The number of the node in the topological sort
     int time;           //The time of the node
+    boolean isAfterT1 = false;
     String loc;          //The location of the node
     int flight_tail;      //is 1 if it is the tail of a flight node
     int arcNumber; // arcs that this node belongs to - added for cplex coding 5/20, 2015
@@ -18,6 +19,7 @@ public class Node implements Comparator<Node>, Comparable<Node>{
     boolean isLastAtThisLocationBeforeT1 = false;
     boolean isFirstAfterT1Unique = false; // is first node after t1
     boolean nodeOfSameTailAfterT1 = false;
+    boolean canplaceDn = true; // we can set Dn here..
     String tailNWA; // which NWA this node belongs to
     public Node(){
     }
