@@ -41,40 +41,7 @@ public class NetworkUtils {
         @Override
         public String toString()
         {
-            return "";
-        }
-    }
-    static class ConnectionEdge
-            extends
-            DefaultEdge
-    {
-        private String label;
-
-        /**
-         * Constructs a relationship edge
-         *
-         * @param label the label of the new edge.
-         *
-         */
-        public ConnectionEdge(String label)
-        {
-            this.label = label;
-        }
-
-        /**
-         * Gets the label associated with this edge.
-         *
-         * @return edge label
-         */
-        public String getLabel()
-        {
             return label;
-        }
-
-        @Override
-        public String toString()
-        {
-            return "c";
         }
     }
 
@@ -285,6 +252,22 @@ public class NetworkUtils {
         return copyArc;
 
     }
+
+
+    public static void addToGraph(Graph<Vertex, DefaultEdge> g, Node origin, Node destination, String label) {
+
+        if (origin.arcNumber >2  || !origin.tailNumber.equals("NDALA320023")) {
+            return;
+        }
+        Vertex org = new Vertex(origin.time, origin.loc, origin.tailNumber, origin.flagSn);
+        Vertex dst = new Vertex(destination.time, destination.loc, destination.tailNumber, destination.flagSn);
+        g.addVertex(org);
+        g.addVertex(dst);
+
+        g.addEdge(org,dst, new ArcEdge(label));
+
+    }
+
     //NEW CHANGE: March/26/2015
     /*
      * Rewritten populateNodes function that add nodes in nodeArray, which are end nodes of each arc in arcArrayList
@@ -295,7 +278,7 @@ public class NetworkUtils {
                                      List<TopNetworkArcContainer> arcContainers,
                                      Integer firstArcAfterT1Number,
                                      String nwaTail, Map<String, Integer> lastArcBeforeT1ForAllTail,
-                                     Graph<Vertex, DefaultEdge> g){
+                                     Graph<Vertex, DefaultEdge> g, int interTime1){
         for (int i = 0; i < arcContainers.size(); ++i){
             TopNetworkArc t = arcContainers.get(i).arc1;
             Node origin = new Node();
@@ -326,22 +309,23 @@ public class NetworkUtils {
             destination.tailNumber = t.tailNum; // getting the tail number of arc to node
             destination.flagSn = 3; // it's not a supply nor demand node
 
-            Vertex org = new Vertex(origin.time, origin.loc, origin.tailNumber, origin.flagSn);
-            Vertex dst = new Vertex(destination.time, destination.loc, destination.tailNumber, destination.flagSn);
-            g.addVertex(org);
-            g.addVertex(dst);
+            if (t.origTimeOfOriginalArc > interTime1) {
+                origin.isAfterT1 = true;
+                destination.isAfterT1 = true;
+            }
 
-            g.addEdge(org,dst, new ArcEdge(""));
+            addToGraph(g,origin,destination,"");
 
 
-            if (lastArcBeforeT1ForAllTail.get(origin.loc+"-"+origin.tailNumber) != null
-                    && t.index == lastArcBeforeT1ForAllTail.get(origin.loc+"-"+origin.tailNumber)) {
+
+            if (lastArcBeforeT1ForAllTail.get(origin.loc + "-" + origin.tailNumber) != null
+                    && t.index == lastArcBeforeT1ForAllTail.get(origin.loc + "-" + origin.tailNumber)) {
                 origin.isLastAtThisLocationBeforeT1 = true;
             }
 
 
-            if (lastArcBeforeT1ForAllTail.get(destination.loc+"-"+destination.tailNumber) != null
-                    && t.index == lastArcBeforeT1ForAllTail.get(destination.loc+"-"+destination.tailNumber)) {
+            if (lastArcBeforeT1ForAllTail.get(destination.loc + "-" + destination.tailNumber) != null
+                    && t.index == lastArcBeforeT1ForAllTail.get(destination.loc + "-" + destination.tailNumber)) {
                 destination.isLastAtThisLocationBeforeT1 = true;
             }
 
@@ -441,12 +425,7 @@ public class NetworkUtils {
                 Node nodeDest = nodesList.get(j);
                 if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
                     int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
-                    Vertex org = new Vertex(nodeOrigin.time, nodeOrigin.loc, nodeOrigin.tailNumber, nodeOrigin.flagSn);
-                    Vertex dst = new Vertex(nodeDest.time, nodeDest.loc, nodeDest.tailNumber, nodeDest.flagSn);
-                    g.addVertex(org);
-                    g.addVertex(dst);
-
-                    g.addEdge(org,dst, new ConnectionEdge(""));
+                    addToGraph(g, nodeOrigin, nodeDest, "c");
                     break;
                 }
             }
@@ -478,9 +457,10 @@ public class NetworkUtils {
                         continue;
                     }
 
-                    if (nodeOrigin.tailNumber.equals(tailNWA) && nodeOrigin.flagSn ==3 // is intermediate node
-                            && (nodeOrigin.isLastAtThisLocationBeforeT1
-                            && !nodeDest.isLastAtThisLocationBeforeT1)) { //last before T1 don't make any connection
+                    if (nodeOrigin.flagSn ==3 // is intermediate node
+                            && (!nodeOrigin.isAfterT1)
+                            && nodeDest.isAfterT1) { //last before T1 don't make any connection
+                        // with anyother
                         logger.debug("DFDFDFf " + nodeOrigin.arcNumber + " " + nodeOrigin.time
                                 + " " + nodeOrigin.loc + " " + nodeOrigin.tailNumber + " "
                                 + nodeDest.time + " " + nodeDest.loc + " " + + nodeDest.arcNumber + " "
@@ -488,6 +468,7 @@ public class NetworkUtils {
                                 + " " + nodeDest.nodeOfSameTailAfterT1 + " " + nodeOrigin.nodenum + " " + nodeDest.nodenum);
                         continue;
                     }
+
                     if(tailNWA.equals("NDALA320041") && nodeOrigin.tailNumber.equals("NDALA320041"))
                         logger.debug("Creating connection " + nodeOrigin.time
                                 + " " + nodeOrigin.loc + " " + nodeOrigin.arcNumber + " " + nodeOrigin.nodeOfSameTailAfterT1
@@ -501,12 +482,7 @@ public class NetworkUtils {
                         break;
                     }
 
-                    Vertex org = new Vertex(nodeOrigin.time, nodeOrigin.loc, nodeOrigin.tailNumber, nodeOrigin.flagSn);
-                    Vertex dst = new Vertex(nodeDest.time, nodeDest.loc, nodeDest.tailNumber, nodeDest.flagSn);
-                    g.addVertex(org);
-                    g.addVertex(dst);
-
-                    g.addEdge(org,dst, new ConnectionEdge(""));
+                    addToGraph(g, nodeOrigin, nodeDest,"c");
 
                     formedConnectionSn = true;
                     int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
@@ -520,11 +496,7 @@ public class NetworkUtils {
                     if ((nodeDest.loc.equals(nodeOrigin.loc)) && nodeDest.tailNumber.equals(nodeOrigin.tailNumber)) {
                         int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
                         formedConnectionSn = true;
-                        Vertex org = new Vertex(nodeOrigin.time, nodeOrigin.loc, nodeOrigin.tailNumber, nodeOrigin.flagSn);
-                        Vertex dst = new Vertex(nodeDest.time, nodeDest.loc, nodeDest.tailNumber, nodeDest.flagSn);
-                        g.addVertex(org);
-                        g.addVertex(dst);
-                        g.addEdge(org,dst, new ConnectionEdge(""));
+                        addToGraph(g, nodeOrigin, nodeDest,"c");
                         break;
                     }
                 }
@@ -546,18 +518,13 @@ public class NetworkUtils {
                                                        String nwaTail, ListenableGraph<Vertex, DefaultEdge> g) {
         for (int i = 0; i < nodesList.size(); i++) {
             Node firstNode = nodesList.get(i);
+            boolean formedCon = false;
             if (firstNode.isLastAtThisLocationBeforeT1 == true) {
-                boolean formedCon = false;
                 for (int j = i+1; j < nodesList.size(); j++)// check only these because topologically sorted
                 {
                     Node secondNode = nodesList.get(j);
                     if (secondNode.isFirstAfterT1Unique == true
                             && secondNode.time >= firstNode.time) {
-                        if (!firstNode.loc.equals(secondNode.loc)
-                                && firstNode.tailNumber.equals(nwaTail)
-                                && secondNode.tailNumber.equals(nwaTail)) {
-                            break;
-                        }
                         if(nwaTail.equals("NDALA320023") && firstNode.tailNumber.equals("NDALA320023"))
                             logger.info("FORMING " + nwaTail + " "
                                 + firstNode.arcNumber + " " + firstNode.time + " " + firstNode.loc + " " + secondNode.loc
@@ -565,14 +532,14 @@ public class NetworkUtils {
                         firstNode.nodenum + " " + secondNode.nodenum);
                         int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
                         formedCon = true;
-                        Vertex org = new Vertex(firstNode.time, firstNode.loc, firstNode.tailNumber, firstNode.flagSn);
-                        Vertex dst = new Vertex(secondNode.time, secondNode.loc, secondNode.tailNumber, secondNode.flagSn);
-                        g.addVertex(org);
-                        g.addVertex(dst);
-                        g.addEdge(org,dst, new ConnectionEdge(""));
+                        addToGraph(g, firstNode, secondNode,"c");
                         break;
                     }
                 }
+            }
+            if (!formedCon && nwaTail.equals(firstNode.tailNumber)) {
+                firstNode.canplaceDn = false; // Do not place dn here as this is not the last node and
+                // we do not want to take this one to go out
             }
         }
 
