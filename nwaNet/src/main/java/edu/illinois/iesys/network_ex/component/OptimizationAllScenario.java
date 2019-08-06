@@ -638,6 +638,9 @@ public class OptimizationAllScenario {
                                 cplex.addEq(sumOfyx, ub).setName("in_out_ub_" + node.loc+"_"
                                         + equationNumber + "_" + network.mappingOrgArcIndex.get(node.arcNumber));
                                 iloNumVarList.add(ub);
+                                if (equationNumber == 8) {
+                                    //objectiveFunction.addTerm(10000000.0, ub);
+                                }
                                 logger.debug("Last arc " + node.tailNWA + " " + node.time + " "
                                         + node.loc + " " + node.tailNumber + " " +equationNumber);
                             } else {
@@ -709,7 +712,7 @@ public class OptimizationAllScenario {
                     for (IloNumVar v1 : iloNumVarList) {
                         // objectiveFunction.addTerm(Integer.parseInt(configMap.get("cancel_cost")), v1);
                     }
-                } else if (equationNumber == 9) { //8_t
+                } else if (equationNumber == 8) { //8_t
                     objectiveFunction.addTerm(-1.0 * (1.0 / totalAveragingScenarios) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
                     for (IloNumVar v1 : iloNumVarList) {
                         //objectiveFunction.addTerm(Integer.parseInt(configMap.get("cancel_cost")), v1);
@@ -728,7 +731,7 @@ public class OptimizationAllScenario {
                     objectiveFunction.addTerm((cost_fuel[ii][j][0] + cost_delay[ii][j][0] + cost_swap[ii][j][0]), x[ii][j][0]);
 
                 } else if (interTime1 < network.arcs.get(ii).origTimeOfOriginalArc) { // flights >t_1
-                    if (equationNumber == 9) { //6_t
+                    if (equationNumber == 6) { //6_t
                         objectiveFunction.addTerm( (cost_fuel[ii][j][scenarioIndex] + cost_delay[ii][j][scenarioIndex]
                                 + cost_swap[ii][j][scenarioIndex]), x[ii][j][scenarioIndex]);
                     } else if (equationNumber == 8) { //8_t
