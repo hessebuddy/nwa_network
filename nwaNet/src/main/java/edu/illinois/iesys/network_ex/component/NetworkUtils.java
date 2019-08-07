@@ -518,11 +518,10 @@ public class NetworkUtils {
             Node firstNode = nodesList.get(i);
             boolean formedCon = false;
             if (firstNode.isLastAtThisLocationBeforeT1 == true) {
-                for (int j = 0; j < nodesList.size(); j++)// check only these because topologically sorted
+                for (int j = i+1; j < nodesList.size(); j++)// check only these because topologically sorted
                 {
                     Node secondNode = nodesList.get(j);
-                    if (secondNode.isFirstAfterT1Unique == true
-                            && ((secondNode.time >= firstNode.time && eqNum == 7) || eqNum==8 ) ) {
+                    if (secondNode.isFirstAfterT1Unique == true) {
                         if(nwaTail.equals("NDALA320023") && firstNode.tailNumber.equals("NDALA320023"))
                             logger.info("FORMING " + nwaTail + " "
                                 + firstNode.arcNumber + " " + firstNode.time + " " + firstNode.loc + " " + secondNode.loc
@@ -534,10 +533,25 @@ public class NetworkUtils {
                         break;
                     }
                 }
-            }
-            if (!formedCon && nwaTail.equals(firstNode.tailNumber)) {
-                firstNode.canplaceDn = false; // Do not place dn here as this is not the last node and
-                // we do not want to take this one to go out
+                if (!formedCon && eqNum == 8) {
+                    // now form the back edge as no forward edge could be made for 8
+                    for (int j = 0; j < nodesList.size(); j++)// check only these because topologically sorted
+                    {
+                        Node secondNode = nodesList.get(j);
+                        if (secondNode.isFirstAfterT1Unique == true) {
+                            if (nwaTail.equals("NDALA320023") && firstNode.tailNumber.equals("NDALA320023"))
+                                logger.info("FORMING " + nwaTail + " "
+                                        + firstNode.arcNumber + " " + firstNode.time + " " + firstNode.loc + " " + secondNode.loc
+                                        + " " + secondNode.time + " " + secondNode.tailNumber + " " +
+                                        firstNode.nodenum + " " + secondNode.nodenum);
+                            int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
+                            formedCon = true;
+                            addToGraph(g, firstNode, secondNode, "g");
+                            break;
+                        }
+                    }
+
+                }
             }
         }
 
