@@ -256,9 +256,6 @@ public class NetworkUtils {
 
     public static void addToGraph(Graph<Vertex, DefaultEdge> g, Node origin, Node destination, String label) {
 
-        if (origin.arcNumber >2  || !origin.tailNumber.equals("NDALA320023")) {
-            return;
-        }
         Vertex org = new Vertex(origin.time, origin.loc, origin.tailNumber, origin.flagSn);
         Vertex dst = new Vertex(destination.time, destination.loc, destination.tailNumber, destination.flagSn);
         g.addVertex(org);
@@ -515,16 +512,17 @@ public class NetworkUtils {
     //special ground arcs
     public static int populateSpecialConnectionArcsNew(List<Node> nodesList,
                                                        List<TopConnectionArc> connectionArcList,
-                                                       String nwaTail, ListenableGraph<Vertex, DefaultEdge> g) {
+                                                       String nwaTail,
+                                                       ListenableGraph<Vertex, DefaultEdge> g, int eqNum) {
         for (int i = 0; i < nodesList.size(); i++) {
             Node firstNode = nodesList.get(i);
             boolean formedCon = false;
             if (firstNode.isLastAtThisLocationBeforeT1 == true) {
-                for (int j = i+1; j < nodesList.size(); j++)// check only these because topologically sorted
+                for (int j = 0; j < nodesList.size(); j++)// check only these because topologically sorted
                 {
                     Node secondNode = nodesList.get(j);
                     if (secondNode.isFirstAfterT1Unique == true
-                            && secondNode.time >= firstNode.time) {
+                            && ((secondNode.time >= firstNode.time && eqNum == 7) || eqNum==8 ) ) {
                         if(nwaTail.equals("NDALA320023") && firstNode.tailNumber.equals("NDALA320023"))
                             logger.info("FORMING " + nwaTail + " "
                                 + firstNode.arcNumber + " " + firstNode.time + " " + firstNode.loc + " " + secondNode.loc
@@ -532,7 +530,7 @@ public class NetworkUtils {
                         firstNode.nodenum + " " + secondNode.nodenum);
                         int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList); //should return new arc number, updated (5/20/2015)
                         formedCon = true;
-                        addToGraph(g, firstNode, secondNode,"c");
+                        addToGraph(g, firstNode, secondNode,"g");
                         break;
                     }
                 }
