@@ -344,8 +344,8 @@ public class OptimizationAllScenario {
 
                         sumOfxz1.addTerm(LARGE_NUMBER, w[i][j][scenarioIndex]);
                         //sumOfxz1.addTerm(-1*origTime,x[i][j][scenarioIndex]);
-                        cplex.addLe(sumOfxz1, LARGE_NUMBER + origTime).setName("xw8_"
-                                +network.mappingOrgArcIndex.get(i)+"_"+j);
+                        //xxx cplex.addLe(sumOfxz1, LARGE_NUMBER + origTime).setName("xw8_"
+                               // +network.mappingOrgArcIndex.get(i)+"_"+j);
 
                     } else {
                         int snTime = 0;
@@ -567,7 +567,6 @@ public class OptimizationAllScenario {
                             cplex.addEq(sumOfyx, 1).setName("dn"+node.arcNumber);
                         }
 
-
                     } else if (node.flagSn == 3) {
                         logger.trace("Node number is " + node.nodenum);
                         if (node.flight_tail == 1) {
@@ -630,7 +629,7 @@ public class OptimizationAllScenario {
                         if ((equationNumber == 7 || equationNumber == 8)) {
                             if (!addedOutGoing) { // we can put a Dn node here
                                 if (node.loc.equals("SLC"))
-                                logger.info("The last arc " + node.tailNWA + " " + node.time + " "
+                                logger.debug("The last arc " + node.tailNWA + " " + node.time + " "
                                         + network.mappingOrgArcIndex.get(node.arcNumber)
                                         + " " + node.tailNumber + " " +equationNumber + " " + node.flight_tail);
                                 IloNumVar ub = cplex.boolVar();
@@ -646,8 +645,8 @@ public class OptimizationAllScenario {
                             } else {
                                 logger.debug("Not last arc " + node.tailNWA + " " + node.time + " "
                                         + node.loc + " " + node.tailNumber + " " +equationNumber);
-                                cplex.addEq(sumOfyx, 0).setName("in_out"
-                                        + equationNumber +"_"+network.mappingOrgArcIndex.get(node.arcNumber)
+                                cplex.addEq(sumOfyx, 0).setName("in_out_"
+                                        + equationNumber + "_" + node.tailNWA +"_"+network.mappingOrgArcIndex.get(node.arcNumber)
                                         + "_" + node.loc+"_" +node.time+"_"+node.flight_tail+"_"+node.tailNumber);
                             }
                         } else {
