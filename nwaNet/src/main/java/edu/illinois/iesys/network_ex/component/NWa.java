@@ -72,13 +72,13 @@ public class NWa {
         this.connectionArcList1 = connectionArcList1;
     }
 
-    public void showGraph (ListenableGraph<Vertex, DefaultEdge> g) {
+    public void showGraph (ListenableGraph<Vertex, DefaultEdge> g, String nwa) {
         JGraphDemo applet = new JGraphDemo(g);
         applet.init();
 
         JFrame frame = new JFrame();
         frame.getContentPane().add(applet);
-        frame.setTitle("JGraphT Adapter to JGraphX Demo");
+        frame.setTitle("NWA of " + nwa);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.pack();
         frame.setVisible(true);
@@ -140,7 +140,7 @@ public class NWa {
 
         Map<String, Integer> lastArcBeforeT1AtEachLocTime = new HashMap<>(); // Map of times used for calculation only
         Integer firstArcAfterT1Time = 0; // the first arc of this tail after T1 and time
-        Integer firstArcAfterT1Number = 0; // the first arc of this tail after T1
+        Integer firstArcAfterT1Number = -1; // the first arc of this tail after T1
         Map<String, Integer> lastArcBeforeT1ForAllTail = new HashMap<>(); // Map of times used for calculation only
         Map<String, Integer> lastArcBeforeT1ForAllTailTime = new HashMap<>(); // Map of times used for calculation only
 
@@ -173,6 +173,7 @@ public class NWa {
                 if (lastArcBeforeT1ForAllTail.get(key) == null) {
                     lastArcBeforeT1ForAllTail.put(key, arcContainer.arc1.index);
                     lastArcBeforeT1ForAllTailTime.put(key, arcContainer.arc1.origTimeOfOriginalArc);
+                    //System.out.println("Adding " + key + " " + (1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum));
                 } else if (arcContainer.arc1.origTimeOfOriginalArc > lastArcBeforeT1ForAllTailTime.get(key)) {
                     lastArcBeforeT1ForAllTail.put(key, arcContainer.arc1.index);
                     lastArcBeforeT1ForAllTailTime.put(key, arcContainer.arc1.origTimeOfOriginalArc);
@@ -248,7 +249,7 @@ public class NWa {
 
         if (equationNumber > 6) {
             NetworkUtils.populateConnectionArcsNewFor78(nodeList, connectionArcList1, interTime1, tailNumber,g);
-            NetworkUtils.populateSpecialConnectionArcsNew(nodeList, connectionArcList1, tailNumber,g);
+            NetworkUtils.populateSpecialConnectionArcsNew(nodeList, connectionArcList1, tailNumber,g, equationNumber);
         } else {
             NetworkUtils.populateConnectionArcsNewFor6(nodeList, connectionArcList1, g);
         }
@@ -258,8 +259,8 @@ public class NWa {
             connectionArcNumber++;
         }
 
-        if (this.tailNumber.equals("NDALA320023") && equationNumber == 7) {
-           // showGraph(g);
+        if (this.tailNumber.equals("NDALA320041") && equationNumber == 8) {
+            //showGraph(g, tailNumber);
         }
 
 
