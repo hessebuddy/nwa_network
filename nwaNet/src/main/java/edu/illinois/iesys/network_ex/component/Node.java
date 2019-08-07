@@ -19,7 +19,6 @@ public class Node implements Comparator<Node>, Comparable<Node>{
     boolean isLastAtThisLocationBeforeT1 = false;
     boolean isFirstAfterT1Unique = false; // is first node after t1
     boolean nodeOfSameTailAfterT1 = false;
-    boolean canplaceDn = true; // we can set Dn here..
     String tailNWA; // which NWA this node belongs to
     public Node(){
     }
