@@ -97,6 +97,7 @@ public class NetworkUtils {
         String fpKey = arc.orig_ASQP.trim() + arc.dest_ASQP.trim() + arc.airType.trim() + "CI"+arc.CI;
         List<Integer> fpVal = fpMap.get(fpKey);
         arc.delay = (int) F1.delay1;  //if we put arc.delay = 0; then only departure holding will be counted as delay cost, not the initial delay
+        arc.arrDelay = (int) F1.delay1;
         if (fpVal == null) {
             arc.fuelBurn = 0;
             return false;
@@ -247,6 +248,7 @@ public class NetworkUtils {
         copyArc.origTimeOfOriginalArc = originalArc.origTimeOfOriginalArc;
         copyArc.destTimeofOriginalArc = originalArc.destTimeofOriginalArc;
         copyArc.delay = originalArc.delay;
+        copyArc.arrDelay = originalArc.arrDelay;
         originalArc.numberOfCopies = originalArc.numberOfCopies + 1; //we need to keep track current number of copies
 
         return copyArc;
@@ -451,6 +453,19 @@ public class NetworkUtils {
                                 + nodeDest.time + " " + nodeDest.loc + " " + + nodeDest.arcNumber + " "
                                 + nodeDest.tailNumber + " "  + nodeOrigin.nodeOfSameTailAfterT1
                         + " " + nodeDest.nodeOfSameTailAfterT1 + " " + nodeOrigin.nodenum + " " + nodeDest.nodenum);
+                        continue;
+                    }
+
+                    if (nodeOrigin.flagSn ==3 // is intermediate node
+                            && (nodeOrigin.isLastAtThisLocationBeforeT1)
+                            && nodeDest.isLastAtThisLocationBeforeT1
+                            && nodeDest.tailNumber.equals(nodeOrigin.tailNumber)) { //last before T1 don't make any connection
+                        // with anyother
+                        logger.debug("DFDFDFf " + nodeOrigin.arcNumber + " " + nodeOrigin.time
+                                + " " + nodeOrigin.loc + " " + nodeOrigin.tailNumber + " "
+                                + nodeDest.time + " " + nodeDest.loc + " " + + nodeDest.arcNumber + " "
+                                + nodeDest.tailNumber + " "  + nodeOrigin.nodeOfSameTailAfterT1
+                                + " " + nodeDest.nodeOfSameTailAfterT1 + " " + nodeOrigin.nodenum + " " + nodeDest.nodenum);
                         continue;
                     }
 
