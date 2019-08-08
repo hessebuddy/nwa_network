@@ -116,11 +116,11 @@ public class OptimizationAllScenario {
         // itinerary example: {[10,1], [11,200]}
         if (itinerary.size() == 2 && (itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc)
                 && (itinerary.get(1)[0] == itineraryDetailsMap.get(p).secondArc)) {
-            return itineraryDetailsMap.get(p).pathDelays.get(r)/60;
+            return (int) 1.09*itineraryDetailsMap.get(p).pathDelays.get(r)/60;
         } else if (itinerary.size() == 1 && itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc ) {
-            return itineraryDetailsMap.get(p).pathDelays.get(r)/60;
+            return (int) 1.09*itineraryDetailsMap.get(p).pathDelays.get(r)/60 ;
         }else{
-            re_accomo_parameter = FIXED_REACCO_COST + (int) itineraryDetailsMap.get(p).pathDelays.get(r)/60;
+            re_accomo_parameter = FIXED_REACCO_COST + (int) 1.09* itineraryDetailsMap.get(p).pathDelays.get(r)/60;
         }
         return re_accomo_parameter;
     }
