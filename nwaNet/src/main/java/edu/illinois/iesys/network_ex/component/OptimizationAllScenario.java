@@ -84,7 +84,7 @@ public class OptimizationAllScenario {
     int[][] costDelay;
     int[][] costSwap;
     int[] costCancel;
-    int[][] costReaccommodation;
+    double[][] costReaccommodation;
     int[][] passengerDelays;
     final int maxOriginalItinerary;
     Map<Integer, ItineraryDetails> itineraryDetailsMap; //itineraryDetailsMap that contains passeger Num
@@ -110,19 +110,19 @@ public class OptimizationAllScenario {
      * @param r the alternate itinerary
      * @return
      */
-    public int getReaccomodationConst(NetworkForDisruptionForAllScenarios inputNetwork, int p, int r ){
+    public double getReaccomodationConst(NetworkForDisruptionForAllScenarios inputNetwork, int p, int r ){
         Map<Integer, ItineraryDetails> itineraryDetailsMap = inputNetwork.itineraryDetailsMap;
         List<List<int[]>> paths = itineraryDetailsMap.get(p).paths; //list of itineraries
         List<int[]> itinerary = paths.get(r);
-        int re_accomo_parameter;
+        double re_accomo_parameter;
         // itinerary example: {[10,1], [11,200]}
         if (itinerary.size() == 2 && (itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc)
                 && (itinerary.get(1)[0] == itineraryDetailsMap.get(p).secondArc)) {
-            return (int) 1.09*itineraryDetailsMap.get(p).pathDelays.get(r)/60;
+            return 1.09*itineraryDetailsMap.get(p).pathDelays.get(r)/60;
         } else if (itinerary.size() == 1 && itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc ) {
-            return (int) 1.09*itineraryDetailsMap.get(p).pathDelays.get(r)/60 ;
+            return 1.09*itineraryDetailsMap.get(p).pathDelays.get(r)/60 ;
         }else{
-            re_accomo_parameter = FIXED_REACCO_COST + (int) 1.09* itineraryDetailsMap.get(p).pathDelays.get(r)/60;
+            re_accomo_parameter = FIXED_REACCO_COST + 1.09* itineraryDetailsMap.get(p).pathDelays.get(r)/60;
         }
         return re_accomo_parameter;
     }
@@ -172,7 +172,7 @@ public class OptimizationAllScenario {
         costSwap = new int[f][];
         costCancel = new int[f];
         mapOfBoolVar = new HashMap<>();
-        costReaccommodation = new int[maxOriginalItinerary][];
+        costReaccommodation = new double[maxOriginalItinerary][];
         passengerDelays = new int[maxOriginalItinerary][];
         cplex = new IloCplex();
         objectiveFunction = cplex.linearNumExpr();
@@ -233,7 +233,7 @@ public class OptimizationAllScenario {
             int maxItineraries = currentNetwork.itineraryDetailsMap.get(i).paths.size() + 1;
             v[i] = cplex.intVarArray(maxItineraries, 0, 500);//Creates and returns a new array of n integer variables with the specified bounds.
             w[i] = cplex.boolVarArray(maxItineraries);
-            costReaccommodation[i] = new int[maxItineraries];
+            costReaccommodation[i] = new double[maxItineraries];
             passengerDelays[i] = new int[maxItineraries];
             for (int col = 0; col < maxItineraries-1; col++) {
                 costReaccommodation[i][col] = getReaccomodationConst(currentNetwork, i, col); //re-accommodation cost
