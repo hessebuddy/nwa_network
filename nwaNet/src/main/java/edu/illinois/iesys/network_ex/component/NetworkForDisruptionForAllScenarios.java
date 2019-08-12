@@ -115,8 +115,10 @@ public class NetworkForDisruptionForAllScenarios {
     int maxCopyNum;
     String passengerHeader = null;
     List<TopNetworkArc> arcs;
+    Map<Integer, TopNetworkArc> allArcs;
     int max_window;
     int interv;
+    public static int DELAY_ALLOWED = 3600*2;
     Map<String, SortedSet<Integer>> ciMap; //map for Cost Index with different origin + destination + aircraft type
     Map<String, List<Integer>> fpMap; // map for flight plan including fuel burn and flight time
     Map<String,List<TopNetworkArc>> typeFlightMap; //map for flight legs : key is aircraft type and value is list of original arcs(flight legs)
@@ -158,6 +160,7 @@ public class NetworkForDisruptionForAllScenarios {
 
     public NetworkForDisruptionForAllScenarios(Map<String, String> config, int maxHolding, int intervalHolding) {
         mapOfListOfCopiesAcrossNWAs = new HashMap<>();
+        allArcs = new HashMap<>();
         tailToFleetType = new HashMap<>();
         mapOfAllDelayCopies = new HashMap<>();
         itineraryNumberMapping = new HashMap<>();
@@ -249,6 +252,11 @@ public class NetworkForDisruptionForAllScenarios {
                 String numPassgr = splitValues[5];
                 String arc1Str = splitValues[6];
                 String arc2Str = splitValues[7]; // If its missing it is "na"
+                String intermediateLoc = null;
+                if (splitValues.length > 8) {
+                    intermediateLoc = splitValues[8];
+                    System.out.println("Intermediate used " + intermediateLoc);
+                }
                 int arc1 = Integer.parseInt(arc1Str)-1;
                 int arc2 = -1; //arc2 is -1 if there is no arc2
                 Integer itiNumReal = Integer.parseInt(pID);
@@ -277,21 +285,29 @@ public class NetworkForDisruptionForAllScenarios {
                         arc2Found = true;
                     }
                 }
-                if (!itiRealized) {
-                    itineraryToBeSkipped.put(itiNumReal,line);
-                    continue;
-                }
+
                 if (!arc2Found) {
                     arc2 = -1;
                 }
+
+                boolean firstArcEarlierThanStart = false;
 
                 if (!arc1Found && Integer.parseInt(srcT) < Integer.parseInt(configMap.get("start_time"))) {
                     // if the itinerary arc is in the past then we consider it again
                     arc1Found = true; //make it found
                     arc1 = -1;
+                    firstArcEarlierThanStart = true;
+                    itineraryToBeSolvedCount.put(itiNumReal, 2);
                     itineraryToBeRealizedCount.put(itiNumReal, 2); // 2 means complete .. we assume that it is complete
+                    itiRealized = true;
                 }
 
+                if (!itiRealized) {
+                    itineraryToBeRealizedCount.put(itiNumReal, 0);
+                    itineraryToBeSkipped.put(itiNumReal,line);
+                    itineraryToBeSolvedCount.put(itiNumReal, 0);
+                    continue;
+                }
 
                 Node source = new Node();
                 Node destination = new Node();
@@ -312,10 +328,18 @@ public class NetworkForDisruptionForAllScenarios {
                     itineraryToBeRealizedCount.put(itiNumReal, 1); // here we see that it is not complete so we set it to
                 }
 
-                if (arc1Found && !arc2Found && !arc2Str.equals("na")) {
+                if (arc1Found && !arc2Found && !arc2Str.equals("na")) { //there is arc1 and arc2 is outside the window
                     itineraryToBeSolvedCount.put(itiNumReal, 1);
-                    destination.loc = firstArc.dest_ASQP;
-                    destination.time = firstArc.dest_time+3600;
+                    if (firstArcEarlierThanStart) {
+                        if (intermediateLoc == null) {
+                            intermediateLoc = allArcs.get(Integer.parseInt(arc2Str)).orig_ASQP;
+                        }
+                        destination.loc = intermediateLoc;
+                        destination.time = Integer.parseInt(destT);
+                    } else {
+                        destination.loc = firstArc.dest_ASQP;
+                        destination.time = firstArc.dest_time + DELAY_ALLOWED;
+                    }
                     destination.arcNumber = random.nextInt();
                     destination.copyNumber = random.nextInt();
                 }
@@ -568,6 +592,12 @@ public class NetworkForDisruptionForAllScenarios {
                     logger.debug(dnInputMap.get(tempArc.tailNum).dest_time+" "+dnInputMap.get(tempArc.tailNum).dest_ASQP);
 
                     leg_count = leg_count + 1;
+                }
+                TopNetworkArc tempArcE = new TopNetworkArc();
+
+                if (f_leg.dept_t <= Integer.parseInt(configMap.get("end_time"))) {
+                    boolean created = NetworkUtils.copyFlightLeg(f_leg, tempArcE, fpMap, 0);
+                    allArcs.put(Integer.parseInt(splitValues[0]), tempArcE);
                 }
 
             }
