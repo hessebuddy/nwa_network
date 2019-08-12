@@ -343,15 +343,13 @@ public class RobustMainForAllScenarios {
                                 String arc1Str = splitValues[6];
                                 String arc2Str = splitValues[7]; // If its missing it is "na"
                                 String DELIMITER = ",";
-                                String toBeWritten = pID + DELIMITER + src + DELIMITER + srcT
-                                        + dst + DELIMITER + destT
-                                        + DELIMITER + destT + DELIMITER + numPassengers + DELIMITER
+                                String toBeWritten = pID + DELIMITER + src + DELIMITER + srcT + DELIMITER
+                                        + dst + DELIMITER + destT + DELIMITER + numPassengers + DELIMITER
                                         + arc1Str + DELIMITER + arc2Str;
 
                                 bwNextRound.write("\n");
-                                bwNextRound.write(toBeWritten);
-                                bwNextRound.write("\n");
-                                bwNextRound.write(line);
+                                //bwNextRound.write(toBeWritten);
+                                bwNextRound.write(line); //write the whole line.. no need to write the new pid
                             } else if (realizedArcs.size() == 1 && unrealizedArcs.size() == 0) {
                                 //nothing to do as two arc itinerary is replaced by one and solved
                             } else if (realizedArcs.size() == 1 && unrealizedArcs.size() == 1) { //one is realized and one not
