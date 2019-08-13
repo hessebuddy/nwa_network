@@ -367,8 +367,10 @@ public class RobustMainForAllScenarios {
                     }
                     System.out.print("\n");
                     newPathStringRealizedAllPaths+=newPathStringRealized;
-                    if (realizedArcs.size() != 0 && !(newPathStringRealized.equals("") 
-                            || newPathStringRealized.equals(oldPathStringRealized)) && !newPathStringRealized.contains("other")) {
+                    if (realizedArcs.size() != 0 && !newPathStringRealized.equals("")
+                            && (!newPathStringRealized.equals(oldPathStringRealized)
+                            ||  network.itineraryDetailsMap.get(i).inPast)
+                            && !newPathStringRealized.contains("other")) {
                         //not the shifted arc as original
                         reacItOnOtherFlights++;
                         reacItPassengersOnOtherFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
@@ -400,8 +402,9 @@ public class RobustMainForAllScenarios {
                     }
                 }
             }
-            if (realizedArcs.size() != 0 && !(newPathStringRealizedAllPaths.equals("")
-                    || newPathStringRealizedAllPaths.equals(oldPathStringRealized))) {
+            if (realizedArcs.size() != 0 && !newPathStringRealizedAllPaths.equals("")
+                    && (!newPathStringRealizedAllPaths.equals(oldPathStringRealized)
+                    || network.itineraryDetailsMap.get(i).inPast)) {
                 System.out.println("Doesn't match " + oldPathStringRealized + " " + newPathStringRealizedAllPaths);
                 reacIt++;
             }
