@@ -121,7 +121,9 @@ public class OptimizationAllScenario {
             return 1.09*itineraryDetailsMap.get(p).pathDelays.get(r)/60;
         } else if (itinerary.size() == 1 && itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc ) {
             return 1.09*itineraryDetailsMap.get(p).pathDelays.get(r)/60 ;
-        }else{
+        } else if (itineraryDetailsMap.get(p).firstArc == -1) { //itinerary where the first arc is in the past
+            return FIXED_REACCO_COST + 1.09*itineraryDetailsMap.get(p).pathDelays.get(r)/60;
+        } else {
             re_accomo_parameter = FIXED_REACCO_COST + 1.09* itineraryDetailsMap.get(p).pathDelays.get(r)/60;
         }
         return re_accomo_parameter;
