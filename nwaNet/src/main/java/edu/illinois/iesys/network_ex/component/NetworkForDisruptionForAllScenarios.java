@@ -17,6 +17,7 @@ class ItineraryDetails {
     int numberOfPassengersInOriginalIt;
     int originalIndex;
     int orgNumInFile;
+    boolean inPast = false;
     int originalArrivalTime = 0;
     List<List<int[]>> paths; // (1) int[]: original arc number , copy number; (2) List of (1) means a itinerary;
     List <Integer> pathDelays;
@@ -26,6 +27,9 @@ class ItineraryDetails {
                             List<List<int[]>> pathsInput, NetworkForDisruptionForAllScenarios network, int orgEndTimeOfItinerary) {
         pathDelays = new ArrayList<>();
         firstArc = first; //arc1
+        if (first == -1) {
+            inPast = true;
+        }
         secondArc = second; //arc2
         orgNumInFile = orgItNumInFile; // the original it number in input file
         originalArrivalTime = orgEndTimeOfItinerary;
