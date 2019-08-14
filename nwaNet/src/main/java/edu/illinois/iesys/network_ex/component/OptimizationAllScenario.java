@@ -586,7 +586,7 @@ public class OptimizationAllScenario {
                 IloLinearNumExpr ws = cplex.linearNumExpr();
                 ws.addTerm(v[i][j],1);
                 ws.addTerm(w[i][j],n_p);
-                cplex.addLe(ws, n_p).setName("vpr <= np"+i+" "+j);
+                //cplex.addLe(ws, n_p).setName("vpr <= np"+i+" "+j);
             }
 
         }
@@ -598,7 +598,7 @@ public class OptimizationAllScenario {
             IloLinearNumExpr ws = cplex.linearNumExpr();
             ws.addTerm(w[i][itineraryDetailsMap.get(i).originalIndex], n_p);
             ws.addTerm(v[i][itineraryDetailsMap.get(i).originalIndex], 1);
-            cplex.addEq(ws, n_p).setName("np(1-wp)"+i);
+            //cplex.addEq(ws, n_p).setName("np(1-wp)" + i);
         }
 
         logger.info("Adding constraints for capacity - eq(7) and eq (9) and another amazing constraint");
@@ -619,7 +619,7 @@ public class OptimizationAllScenario {
                     //        + " " + Arrays.toString(itineraryDetailsMap.get(itiNum).paths.get(itiVal).get(1)));
                     ws8.addTerm(z[i], 1);
                     ws8.addTerm(w[itiNum][itiVal], -1);
-                    cplex.addLe(ws8, 0).setName("WpGreaterZf"+i);
+                    //cplex.addLe(ws8, 0).setName("WpGreaterZf"+i);
                 }
             }
             int numCopies = network.counterMap.get(i);
