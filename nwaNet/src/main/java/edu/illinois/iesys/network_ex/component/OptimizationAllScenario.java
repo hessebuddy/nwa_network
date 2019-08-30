@@ -541,14 +541,13 @@ public class OptimizationAllScenario {
                     //Here we first add the negative slack constraint
                     int firstArcIndex = itineraryDetailsMap.get(i).paths.get(j).get(0)[0]; //get the index of first arc
                     int secondArcIndex = itineraryDetailsMap.get(i).paths.get(j).get(1)[0]; // get the index of sec arc
-                    if (setOfAlreadyAdded.get(firstArcIndex+"-"+secondArcIndex) != null) {
-                        continue;
-                    }
                     IloLinearNumExpr negSlack = cplex.linearNumExpr();
 
                     logger.info("Adding constraints for " + firstArcIndex + " " + secondArcIndex);
                     for (TopNetworkArc firstArc : network.mapOfSetofCopiesWithSameDelay.get(firstArcIndex)) {
-
+                        if (setOfAlreadyAdded.get(firstArc.arcnumber+"-"+firstArcIndex+"-"+secondArcIndex) != null) {
+                            continue;
+                        }
                         for (Integer cp : network.mapOfListOfCopiesWithSameDelayAcrossNWAs.get(firstArc.arcnumber).keySet()) {
                             negSlack.addTerm(1.0, x[firstArcIndex][cp]);
                         }
@@ -564,7 +563,7 @@ public class OptimizationAllScenario {
 
                         IloNumVar temp = cplex.boolVar();
                         cplex.addEq(negSlack, temp).setName("nT"+i+"_"+j);
-                        setOfAlreadyAdded.put(firstArcIndex+"-"+secondArcIndex, temp);
+                        setOfAlreadyAdded.put(firstArc.arcnumber+"-"+firstArcIndex+"-"+secondArcIndex, temp);
                     }
                 }
             }
@@ -579,12 +578,13 @@ public class OptimizationAllScenario {
                     //Here we first add the negative slack constraint
                     int firstArcIndex = itineraryDetailsMap.get(i).paths.get(j).get(0)[0]; //get the index of first arc
                     int secondArcIndex = itineraryDetailsMap.get(i).paths.get(j).get(1)[0]; // get the index of sec arc
-                    IloNumVar temp =  setOfAlreadyAdded.get(firstArcIndex+"-"+secondArcIndex);
-                    IloLinearNumExpr negSlack = cplex.linearNumExpr();
-                    negSlack.addTerm(1.0,temp);
-                    negSlack.addTerm(-1.0, w[i][j]);
-                    cplex.addLe(negSlack, 1.0).setName("nS"+firstArcIndex+"_"+secondArcIndex);
-
+                    for (TopNetworkArc firstArc : network.mapOfSetofCopiesWithSameDelay.get(firstArcIndex)) {
+                        IloNumVar temp = setOfAlreadyAdded.get(firstArc.arcnumber + "-" + firstArcIndex + "-" + secondArcIndex);
+                        IloLinearNumExpr negSlack = cplex.linearNumExpr();
+                        negSlack.addTerm(1.0, temp);
+                        negSlack.addTerm(-1.0, w[i][j]);
+                        cplex.addLe(negSlack, 1.0).setName("nS" + firstArc.arcnumber + "_"+firstArcIndex + "_" + secondArcIndex);
+                    }
                     // Here we add the constraint v_(pr) <= n_p(1-w_r)
                     IloLinearNumExpr ws = cplex.linearNumExpr();
                     ws.addTerm(v[i][j], 1);
