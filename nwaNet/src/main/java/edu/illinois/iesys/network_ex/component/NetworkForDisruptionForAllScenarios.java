@@ -134,7 +134,6 @@ public class NetworkForDisruptionForAllScenarios {
     Map<String, Set<String>> tailNumberCiMap; //map for tail Number and set of  different origin + destination + aircraft type
     Map<String, String> reverseLookUpForTailNumber; //map to get tail number from arc number and copy number
     Map<String, Integer> turnTimeMap; //map to get turn time for each fleet type
-    Map<Integer, Integer> indexForArcNumMap; //map between index and original arc number
     Map<String, String> configMap;
     Map<String, TopNetworkArc> dnInputMap;
     List<String> snFileLines;
@@ -154,16 +153,23 @@ public class NetworkForDisruptionForAllScenarios {
     // going to get solved (start to end time) 1 means incomplete 2 means complete
     Map<Integer, String> itineraryToBeSolved; // stores the itinearies that are going to be solved in the current run
     Map<Integer, String> itineraryToBeSkipped; // stores itineraries that are not at all considered in the current run
-    Map<Integer, Map<Integer, String>> mapOfListOfCopiesAcrossNWAs;//This is a map that maps the arc copies
-    // to the tailNWA it belongs to. This is populated in NWA. key is arc number and value is a map of copies of that arc and the
-    // tail of the NWA that copy belongs to (copyNum is key and tailNum is value)
+    Map<Integer, Map<Integer, String>> mapOfListOfCopiesWithSameDelayAcrossNWAs;//This is a map that maps the arc copies
+    // with same delays across NWAs. This is populated in NWA. key is
+    // arc number and value is a map of copies of that
+    // have the same arrival delay as keys and the tail of the NWA that copy belongs to as value (j --> k)
+    Map<Integer, Set<TopNetworkArc>> mapOfSetofCopiesWithSameDelay;//This is a map that maps the arc copies
+    // with same delays across NWAs for each arc index. This is populated in NWA. key is arc index and value
+    // is a set of copies of that arc across NWAs. One arc index can i can have multiple arc numbers 'j' (i --> j).
     Map<Integer, Map<Integer, Map<String, TopNetworkArcContainer>>> mapOfAllDelayCopies; // This map is used to get the value of
     //copy num for populating the initial solution.
     boolean passengerFlag = true;
     Map<String, String> tailToFleetType;
+    List<TopNetworkArc> orginalArcsAllFleetTypes; // list that contains all the arcs and copies for all fleets
 
     public NetworkForDisruptionForAllScenarios(Map<String, String> config, int maxHolding, int intervalHolding) {
-        mapOfListOfCopiesAcrossNWAs = new HashMap<>();
+        mapOfListOfCopiesWithSameDelayAcrossNWAs = new HashMap<>();
+        orginalArcsAllFleetTypes = new ArrayList<>();
+        mapOfSetofCopiesWithSameDelay = new HashMap<>();
         allArcs = new HashMap<>();
         tailToFleetType = new HashMap<>();
         mapOfAllDelayCopies = new HashMap<>();
@@ -175,7 +181,6 @@ public class NetworkForDisruptionForAllScenarios {
         configMap = config;
         dnInputMap = new HashMap<>();
         flightLegOriginsMap = new HashMap<>();
-        indexForArcNumMap = new HashMap<Integer, Integer>();
         counterMap = new HashMap<Integer, Integer>();
         tailNWaMap = new HashMap<String, NWa>();
         ciMap = new HashMap<String, SortedSet<Integer>>();
@@ -585,7 +590,6 @@ public class NetworkForDisruptionForAllScenarios {
 
                 if ((Integer.parseInt(configMap.get("start_time"))< f_leg.dept_t) && (f_leg.dept_t<= Integer.parseInt(configMap.get("end_time"))) ) {
                     boolean created = NetworkUtils.copyFlightLeg(f_leg, tempArc, fpMap, number_of_flightlegs);
-                    indexForArcNumMap.put(tempArc.arcnumber, number_of_flightlegs);
                     number_of_flightlegs++; // increase the flight leg count that will increment the index of the arc
                     arcs.add(tempArc); //add to the list
                     // get the dn map
@@ -653,7 +657,6 @@ public class NetworkForDisruptionForAllScenarios {
             counterMap.put(f.index, 0);
         }
 
-        List<TopNetworkArc> orginalArcsAllFleetTypes = new ArrayList<>();
         orginalArcsAllFleetTypes.addAll(arcs);
         NetworkUtils.createNewArcs(orginalArcsAllFleetTypes, max_window, interv, ciMap, fpMap);
 
@@ -664,7 +667,10 @@ public class NetworkForDisruptionForAllScenarios {
                 NWa newNWa = new NWa(tail, orginalArcsAllFleetTypes , flightLegOriginsMap, ciMap, fpMap,
                         counterMap,fileWriterForConnectionArcs, new ArrayList<TopNetworkArc>(dnInputMap.values()),
                         snFileLines, configMap, fleetNonAvailabilityMap, type,
-                        distanceMap, fleetCapacityMap, fleetReducedCapacity, mapOfListOfCopiesAcrossNWAs, mapOfAllDelayCopies,tailUsedForFindingPaths);
+                        distanceMap, fleetCapacityMap, fleetReducedCapacity,
+                        mapOfListOfCopiesWithSameDelayAcrossNWAs,
+                        mapOfSetofCopiesWithSameDelay,
+                        mapOfAllDelayCopies,tailUsedForFindingPaths);
                 tailNWaMap.put(tail, newNWa);
                 if (tailUsedForFindingPaths == null) {
                     tailUsedForFindingPaths = tail;
