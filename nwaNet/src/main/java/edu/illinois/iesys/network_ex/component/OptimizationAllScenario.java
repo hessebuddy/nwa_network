@@ -546,7 +546,7 @@ public class OptimizationAllScenario {
                     logger.info("Adding constraints for " + firstArcIndex + " " + secondArcIndex);
                     for (TopNetworkArc firstArc : network.mapOfSetofCopiesWithSameDelay.get(firstArcIndex)) {
                         if (setOfAlreadyAdded.get(firstArc.arcnumber+"-"+firstArcIndex+"-"+secondArcIndex) != null) {
-                            continue;
+                            break; // if the key exists then we have already added these pairs
                         }
                         for (Integer cp : network.mapOfListOfCopiesWithSameDelayAcrossNWAs.get(firstArc.arcnumber).keySet()) {
                             negSlack.addTerm(1.0, x[firstArcIndex][cp]);
