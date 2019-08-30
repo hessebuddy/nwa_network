@@ -76,7 +76,8 @@ public class NWa {
                List<TopNetworkArc> dnArcs, List<String> snFileLines, Map configMap, Map<String, Map<String,NavigableMap<Integer,Integer>>> nonAvailMap, String fleetType,
                Map<String, Integer> distanceMap, Map<String, NavigableMap<Integer,String>> fleetCapacityMap,
                Map<String, NavigableMap<Integer,Double>> fleetReducedCapacityMap,
-               Map<Integer, Map<Integer, String>> mapOfListOfCopiesAcrossNWAs,
+               Map<Integer, Map<Integer, String>> mapOfListOfCopiesWithSameDelayAcrossNWAs,
+               Map<Integer, Set<TopNetworkArc>> mapOfSetofCopiesWithSameDelay,
                Map<Integer, Map<Integer, Map<String, TopNetworkArcContainer>>> mapOfDifferentDelayCopyMap,
                String tailUsedForFindingPath) {
 
@@ -232,12 +233,21 @@ public class NWa {
             }
 
             counterMap.put(arcContainer.arc1.index, copyNumberSofar +1);
-            Map<Integer, String> mapOfTails =  mapOfListOfCopiesAcrossNWAs.get(arcContainer.arc1.arcnumber);
+            Map<Integer, String> mapOfTails =  mapOfListOfCopiesWithSameDelayAcrossNWAs.get(arcContainer.arc1.arcnumber);
             if (mapOfTails == null) {
                 mapOfTails = new HashMap<>();
             }
             mapOfTails.put(copyNumberSofar, tailNumber);
-            mapOfListOfCopiesAcrossNWAs.put(arcContainer.arc1.arcnumber, mapOfTails);
+            mapOfListOfCopiesWithSameDelayAcrossNWAs.put(arcContainer.arc1.arcnumber, mapOfTails);
+
+            //Now add to the set of copies
+
+            Set<TopNetworkArc> setOfCopies =  mapOfSetofCopiesWithSameDelay.get(arcContainer.arc1.index);
+            if (setOfCopies == null) {
+                setOfCopies = new HashSet<>();
+            }
+            setOfCopies.add(arcContainer.arc1);
+            mapOfSetofCopiesWithSameDelay.put(arcContainer.arc1.index, setOfCopies);
         }
 
         //populate nodes
