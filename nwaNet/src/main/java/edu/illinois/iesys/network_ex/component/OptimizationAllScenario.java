@@ -342,52 +342,6 @@ public class OptimizationAllScenario {
             //cplex.setParam(IloCplex.DoubleParam.ProbeTime, 600);
             //cplex.addMIPStart(x[i],starts, IloCplex.MIPStartEffort.SolveMIP);
         }
-/*
-        NWa nWa = network.tailNWaMap.get(network.tailUsedForFindingPaths);
-        IntervalTree<IntervalImpl> tree = new IntervalTree<>();
-        //First we create the interval tree
-        for (TopNetworkArcContainer topNetworkArcContainer: nWa.getTopNetworkArcContainerList()) {
-            tree.insert(new IntervalImpl(topNetworkArcContainer.arc1.orig_time,
-                    topNetworkArcContainer.arc1.dest_time,
-                    topNetworkArcContainer.arc1.index, topNetworkArcContainer.arc1.arcnumber));
-        }
-
-        System.out.println("Adding Mutual Exclusivity Constraints");
-        //Now we will go through the interval tree to create the constraints for overlapping intervals
-        for (TopNetworkArcContainer topNetworkArcContainer: nWa.getTopNetworkArcContainerList()) {
-            int rand = new Random().nextInt() % 100;
-            if (rand >= 2) {
-                continue;
-            }
-            Integer listOfCopiesSize= network.tailNWaMap.size();
-            List<IloNumVar>[] iloLinearNumExprs = new List[listOfCopiesSize];
-            for (int i = 0; i < listOfCopiesSize; i+=20) {
-                iloLinearNumExprs[i] = new ArrayList<>();
-                iloLinearNumExprs[i].add(x[topNetworkArcContainer.arc1.index]
-                                [network.mapOfListOfCopiesAcrossNWAs.get(topNetworkArcContainer.arc1.arcnumber).get(i)]);
-            }
-            Iterator<IntervalImpl> intervalIterator = tree.overlappers(new IntervalImpl(topNetworkArcContainer.arc1.orig_time,
-                    topNetworkArcContainer.arc1.dest_time,
-                    topNetworkArcContainer.arc1.index, topNetworkArcContainer.arc1.arcnumber));
-            while (intervalIterator.hasNext()) {
-                IntervalImpl interval = intervalIterator.next();
-                for (int i = 0; i < listOfCopiesSize; i+=20) {
-                    iloLinearNumExprs[i].add(x[interval.index][network.mapOfListOfCopiesAcrossNWAs.get(interval.arcNum).get(i)]);
-                }
-            }
-            for (int i = 0; i < listOfCopiesSize; i+=20) {
-                IloNumVar[] startVar = new IloNumVar[iloLinearNumExprs[i].size()];
-                double weights[] = new double[iloLinearNumExprs[i].size()];
-                for (int j = 0; j < iloLinearNumExprs[i].size(); j++) {
-                    weights[j] = j;
-                    startVar[j] = iloLinearNumExprs[i].get(j);
-                }
-                cplex.addSOS1(startVar,weights);
-            }
-        }
-        tree = null;
-
-        System.out.println("Done Adding Mutual Exclusivity Constraints");*/
 
         ///Read from file and create lists: nodenumber list, connection arc list for each NWa
         try {
@@ -573,33 +527,85 @@ public class OptimizationAllScenario {
      */
     public void addConstraintsPassenger(NetworkForDisruptionForAllScenarios network) throws IloException{
         final int f = network.number_of_flightlegs; //# of flight legs
-        logger.info("Adding constraints for vpr<=np(1-wr) - eq(5)");
+        logger.info("Adding constraints for vpr<=np(1-wr) and negative slack");
         /**
-         * This constraint says that the number of passengers of p on itinerary r is zero if that
-         * itinerary is disrupted i.e. 1-w_r = 0 as w_r >= z and if the flight gets cancelled then
+         * These constraint says that the number of passengers of p on itinerary r is zero if that
+         * itinerary is disrupted i.e. w_p = 1 as w_r >= z and if the flight gets cancelled then
          * w_r becomes 1. For hypothetical we have the same constraint but there won't be a z_i for
          * hypothetical itinerary so it will effectively say that vpr <= np for hypothetical
          */
+        Map<String, IloNumVar> setOfAlreadyAdded = new HashMap<>();
         for(int i = 0; i < maxOriginalItinerary; i++) {
-            int n_p = itineraryDetailsMap.get(i).numberOfPassengersInOriginalIt; //get the passenger Num from itineraryDetailsMap
-            for(int j =0; j < itineraryDetailsMap.get(i).paths.size()+1; j++) { //add one for hypothetical itinerary
-                IloLinearNumExpr ws = cplex.linearNumExpr();
-                ws.addTerm(v[i][j],1);
-                ws.addTerm(w[i][j],n_p);
-                //cplex.addLe(ws, n_p).setName("vpr <= np"+i+" "+j);
+            for(int j =0; j < itineraryDetailsMap.get(i).paths.size(); j++) { //add one for hypothetical itinerary
+                if (itineraryDetailsMap.get(i).paths.get(j).size() == 2) {
+                    //Here we first add the negative slack constraint
+                    int firstArcIndex = itineraryDetailsMap.get(i).paths.get(j).get(0)[0]; //get the index of first arc
+                    int secondArcIndex = itineraryDetailsMap.get(i).paths.get(j).get(1)[0]; // get the index of sec arc
+                    if (setOfAlreadyAdded.get(firstArcIndex+"-"+secondArcIndex) != null) {
+                        continue;
+                    }
+                    IloLinearNumExpr negSlack = cplex.linearNumExpr();
+
+                    logger.info("Adding constraints for " + firstArcIndex + " " + secondArcIndex);
+                    for (TopNetworkArc firstArc : network.mapOfSetofCopiesWithSameDelay.get(firstArcIndex)) {
+
+                        for (Integer cp : network.mapOfListOfCopiesWithSameDelayAcrossNWAs.get(firstArc.arcnumber).keySet()) {
+                            negSlack.addTerm(1.0, x[firstArcIndex][cp]);
+                        }
+
+                        for (NWa nWa: network.tailNWaMap.values()) {
+                            for (TopNetworkArcContainer topNetworkArcContainer: nWa.getTopNetworkArcContainerList()) {
+                                if (topNetworkArcContainer.arc1.index == secondArcIndex
+                                        && topNetworkArcContainer.arc1.orig_time < firstArc.dest_time) {
+                                    negSlack.addTerm(1.0, x[secondArcIndex][topNetworkArcContainer.copyNum]);
+                                }
+                            }
+                        }
+
+                        IloNumVar temp = cplex.boolVar();
+                        cplex.addEq(negSlack, temp).setName("nT"+i+"_"+j);
+                        setOfAlreadyAdded.put(firstArcIndex+"-"+secondArcIndex, temp);
+                    }
+                }
             }
 
         }
 
 
-        logger.info("Adding constraints for np(1-wp)=vpp - eq(6) .. n(p) will be zero for not original iti");
+        for(int i = 0; i < maxOriginalItinerary; i++) {
+            int n_p = itineraryDetailsMap.get(i).numberOfPassengersInOriginalIt; //get the passenger Num from itineraryDetailsMap
+            for(int j =0; j < itineraryDetailsMap.get(i).paths.size(); j++) { //add one for hypothetical itinerary
+                if (itineraryDetailsMap.get(i).paths.get(j).size() == 2) {
+                    //Here we first add the negative slack constraint
+                    int firstArcIndex = itineraryDetailsMap.get(i).paths.get(j).get(0)[0]; //get the index of first arc
+                    int secondArcIndex = itineraryDetailsMap.get(i).paths.get(j).get(1)[0]; // get the index of sec arc
+                    IloNumVar temp =  setOfAlreadyAdded.get(firstArcIndex+"-"+secondArcIndex);
+                    IloLinearNumExpr negSlack = cplex.linearNumExpr();
+                    negSlack.addTerm(1.0,temp);
+                    negSlack.addTerm(-1.0, w[i][j]);
+                    cplex.addLe(negSlack, 1.0).setName("nS"+firstArcIndex+"_"+secondArcIndex);
+
+                    // Here we add the constraint v_(pr) <= n_p(1-w_r)
+                    IloLinearNumExpr ws = cplex.linearNumExpr();
+                    ws.addTerm(v[i][j], 1);
+                    ws.addTerm(w[i][j], n_p);
+                    cplex.addLe(ws, n_p).setName("vpr<=" + i + " " + j);
+                }
+            }
+
+        }
+
+
+
+        /*logger.info("Adding constraints for np(1-wp)=vpp - eq(6) .. n(p) will be zero for not original iti");
+        // Not useful
         for(int i = 0; i < maxOriginalItinerary; i++) {
             int n_p = itineraryDetailsMap.get(i).numberOfPassengersInOriginalIt;
             IloLinearNumExpr ws = cplex.linearNumExpr();
             ws.addTerm(w[i][itineraryDetailsMap.get(i).originalIndex], n_p);
             ws.addTerm(v[i][itineraryDetailsMap.get(i).originalIndex], 1);
-            //cplex.addEq(ws, n_p).setName("np(1-wp)" + i);
-        }
+            cplex.addEq(ws, n_p).setName("np(1-wp)" + i);
+        }*/
 
         logger.info("Adding constraints for capacity - eq(7) and eq (9) and another amazing constraint");
         for(int i = 0; i < f; i++) {
