@@ -15,8 +15,6 @@ class Path{
 
 public class FindPaths {
 
-    static int count = 0;
-
     public static void addPath(List<List<int[]>> pathList, Node dest) {
 
         Stack<Node> nodeStack = new Stack<>();
@@ -32,7 +30,7 @@ public class FindPaths {
                 //path.add(node.arcNumber +"-" + node.copyNumber);
                 int[] tempPath = new int[2];
                 tempPath[0] = node.arcNumber;
-                tempPath[1] = node.copyNumber;
+                tempPath[1] = node.arcN;
                 path.add(tempPath);
             }
         }
@@ -40,56 +38,6 @@ public class FindPaths {
         pathList.add(path);
     }
 
-
-    /**
-     * Genius implementation of finding all paths using non recursive BFS with stack.
-     */
-    public static void findPathsUsingQueue(Map<Node, List<Node>> graphMap, Node start, Node end, Path path,
-                                           List<List<int[]>> pathList, int pathSizeLimit) {
-        Queue<Node> queue = new PriorityQueue<>();
-        start.parent = null;
-        queue.add(start);
-
-        while(!queue.isEmpty()) {
-            // get the node from the head
-            Node node = queue.poll();
-
-            if (end.loc.equals(node.loc)) {
-                addPath(pathList, node);
-                if(pathList.size() > pathSizeLimit) {
-                    return;
-                }
-                continue;
-            }
-
-            if (node.pathLength == 2) {
-                continue;
-            }
-
-
-            // Get all adjacent vertices of the popped vertex s
-            // If a adjacent has not been visited, then push it
-            // to the queue.
-            List<Node> nodeList = graphMap.get(node);
-
-            if (nodeList != null) {
-                for (Node v : nodeList) {
-                    v.parent = node;
-                    queue.add(v);
-                    if (node.arcNumber == v.arcNumber
-                            && node.copyNumber == v.copyNumber) {
-                        v.pathLength = node.pathLength + 1;
-                    } else {
-                        v.pathLength = node.pathLength;
-                    }
-                }
-            }
-            //System.out.println("coming here");
-
-
-        }
-
-    }
 
     public static void clearNodeValues(Map<Node, List<Node>> graph1) {
         //Reset the values for nodes
@@ -217,53 +165,4 @@ public class FindPaths {
         clearNodeValues(graph1);
         return itList;
     }
-
-
-    public static void findPaths(Map<Node, List<Node>> graphMap, Node start, Node end, Path path,
-                                 List<List<int[]>> pathList) {
-
-        if (path.nodeList.isEmpty()) {
-            path.nodeList.add(start);
-
-        }
-
-        if (start.loc.equals(end.loc)) {
-            List<int[]> tempList = new ArrayList<>();
-            tempList.addAll(path.arcList);
-            pathList.add(tempList);
-            return;
-        }
-        // If we already have two arcs we dont go any further
-        if (path.numOfArcs == 2) {
-            return;
-        }
-        if (null != graphMap.get(start)) {
-            for (Node nextNode : graphMap.get(start)) {
-                int arc[] = new int[2];
-                if (path.nodeList.get(path.nodeList.size() - 1).arcNumber == nextNode.arcNumber
-                        && path.nodeList.get(path.nodeList.size() - 1).copyNumber == nextNode.copyNumber) {
-                    path.numOfArcs++;
-                    arc[0] = nextNode.arcNumber;
-                    arc[1] = nextNode.copyNumber;
-                    //arc = nextNode.arcNumber +"-" + nextNode.copyNumber; // Create the arc object to add
-                    path.arcList.add(arc);
-                }
-                path.nodeList.add(nextNode);
-                System.out.println(path.nodeList.size());
-                findPaths(graphMap, nextNode, end, path, pathList);
-
-                path.nodeList.remove(nextNode);
-                if (path.nodeList.get(path.nodeList.size() - 1).arcNumber == nextNode.arcNumber
-                        && path.nodeList.get(path.nodeList.size() - 1).copyNumber == nextNode.copyNumber) {
-                    path.numOfArcs--;
-                    path.arcList.remove(arc); // we remove the same object that was added. SAME OBJECT is important
-                }
-            }
-        } else {
-            System.out.println(start.loc);
-            System.out.println(start.tailNumber + " " + start.arcNumber);
-            System.out.println(start.time);
-        }
-    }
-
 }
