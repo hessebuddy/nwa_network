@@ -342,52 +342,7 @@ public class OptimizationAllScenario {
             //cplex.setParam(IloCplex.DoubleParam.ProbeTime, 600);
             //cplex.addMIPStart(x[i],starts, IloCplex.MIPStartEffort.SolveMIP);
         }
-/*
-        NWa nWa = network.tailNWaMap.get(network.tailUsedForFindingPaths);
-        IntervalTree<IntervalImpl> tree = new IntervalTree<>();
-        //First we create the interval tree
-        for (TopNetworkArcContainer topNetworkArcContainer: nWa.getTopNetworkArcContainerList()) {
-            tree.insert(new IntervalImpl(topNetworkArcContainer.arc1.orig_time,
-                    topNetworkArcContainer.arc1.dest_time,
-                    topNetworkArcContainer.arc1.index, topNetworkArcContainer.arc1.arcnumber));
-        }
 
-        System.out.println("Adding Mutual Exclusivity Constraints");
-        //Now we will go through the interval tree to create the constraints for overlapping intervals
-        for (TopNetworkArcContainer topNetworkArcContainer: nWa.getTopNetworkArcContainerList()) {
-            int rand = new Random().nextInt() % 100;
-            if (rand >= 2) {
-                continue;
-            }
-            Integer listOfCopiesSize= network.tailNWaMap.size();
-            List<IloNumVar>[] iloLinearNumExprs = new List[listOfCopiesSize];
-            for (int i = 0; i < listOfCopiesSize; i+=20) {
-                iloLinearNumExprs[i] = new ArrayList<>();
-                iloLinearNumExprs[i].add(x[topNetworkArcContainer.arc1.index]
-                                [network.mapOfListOfCopiesAcrossNWAs.get(topNetworkArcContainer.arc1.arcnumber).get(i)]);
-            }
-            Iterator<IntervalImpl> intervalIterator = tree.overlappers(new IntervalImpl(topNetworkArcContainer.arc1.orig_time,
-                    topNetworkArcContainer.arc1.dest_time,
-                    topNetworkArcContainer.arc1.index, topNetworkArcContainer.arc1.arcnumber));
-            while (intervalIterator.hasNext()) {
-                IntervalImpl interval = intervalIterator.next();
-                for (int i = 0; i < listOfCopiesSize; i+=20) {
-                    iloLinearNumExprs[i].add(x[interval.index][network.mapOfListOfCopiesAcrossNWAs.get(interval.arcNum).get(i)]);
-                }
-            }
-            for (int i = 0; i < listOfCopiesSize; i+=20) {
-                IloNumVar[] startVar = new IloNumVar[iloLinearNumExprs[i].size()];
-                double weights[] = new double[iloLinearNumExprs[i].size()];
-                for (int j = 0; j < iloLinearNumExprs[i].size(); j++) {
-                    weights[j] = j;
-                    startVar[j] = iloLinearNumExprs[i].get(j);
-                }
-                cplex.addSOS1(startVar,weights);
-            }
-        }
-        tree = null;
-
-        System.out.println("Done Adding Mutual Exclusivity Constraints");*/
 
         ///Read from file and create lists: nodenumber list, connection arc list for each NWa
         try {
@@ -601,34 +556,34 @@ public class OptimizationAllScenario {
             //cplex.addEq(ws, n_p).setName("np(1-wp)" + i);
         }
 
-        logger.info("Adding constraints for capacity - eq(7) and eq (9) and another amazing constraint");
-        for(int i = 0; i < f; i++) {
-            IloLinearNumExpr ws = cplex.linearNumExpr();
-            Map<Integer, List<Integer>> itinenaryIndexMap = network.thetaDetailsMap.get(i);
-            if (itinenaryIndexMap == null) {
-                continue;
-            }
-            for (Map.Entry<Integer, List<Integer>> entry: itinenaryIndexMap.entrySet()) {
-                Integer itiNum = entry.getKey();
-
-                for(Integer itiVal : entry.getValue()) {
-                    ws.addTerm(v[itiNum][itiVal],1); //for capacity
-
-                    IloLinearNumExpr ws8 = cplex.linearNumExpr(); //constraint 8
-                    //System.out.println(i + " used " + Arrays.toString(itineraryDetailsMap.get(itiNum).paths.get(itiVal).get(0))
-                    //        + " " + Arrays.toString(itineraryDetailsMap.get(itiNum).paths.get(itiVal).get(1)));
-                    ws8.addTerm(z[i], 1);
-                    ws8.addTerm(w[itiNum][itiVal], -1);
-                    //cplex.addLe(ws8, 0).setName("WpGreaterZf"+i);
-                }
-            }
+        logger.info("Adding constraints for theta times v_pr is less than capacity times x_ij");
+        logger.info("Creating xIJ < Capacity constraints");
+        for (int i = 0; i < f; i++) {
             int numCopies = network.counterMap.get(i);
-            for (int j = 0; j < numCopies;j++) {
-                ws.addTerm(x[i][j], -1*getCapacity(network, i, j));
-                //This constraint ensures that x[i][j] is zero if capacity is zero so that cannot be picked
-                cplex.addLe(x[i][j], getCapacity(network,i,j)).setName("XijLessThanCap"+i+" "+j);
+            for (TopNetworkArc topNetworkArc : network.mapOfSetofCopiesWithSameDelay.get(i)) {
+                Integer arcNum = topNetworkArc.arcnumber;
+                Map<Integer, List<Integer>> itinenaryIndexMap = network.thetaDetailsMap.get(i + "-" + arcNum);
+                if (itinenaryIndexMap == null) {
+                    continue;
+                }
+                IloLinearNumExpr ws = cplex.linearNumExpr();
+                for (Map.Entry<Integer, List<Integer>> entry : itinenaryIndexMap.entrySet()) {
+                    Integer itiNum = entry.getKey();
+                    for (Integer itiVal : entry.getValue()) {
+                        ws.addTerm(v[itiNum][itiVal], 1); //for capacity
+                    }
+                }
+                // here we all copies with same arrival and departure time across all NWAs
+                for (Integer j : network.mapOfListOfCopiesWithSameDelayAcrossNWAs.get(arcNum).keySet()) {
+                    ws.addTerm(x[i][j], -1 * getCapacity(network, i, j));
+                }
+                cplex.addLe(ws, 0).setName("CapacityVij" + i); //capacity constraint
             }
-            cplex.addLe(ws, 0).setName("CapacityVij"+i); //capacity constraint
+
+            for (int j = 0 ; j < numCopies; j++) {
+                //This constraint ensures that x[i][j] is zero if capacity is zero so that cannot be picked
+                cplex.addLe(x[i][j], getCapacity(network, i, j)).setName("XijLessThanCap" + i + " " + j);
+            }
         }
         logger.info("Creating vpr=np - eq(8) constraints");
 
