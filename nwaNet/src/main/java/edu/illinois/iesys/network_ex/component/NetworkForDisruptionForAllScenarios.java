@@ -38,13 +38,13 @@ class ItineraryDetails {
         List<TopNetworkArcContainer> topNetworkArcContainerList = network.tailNWaMap.get(network.tailUsedForFindingPaths).getTopNetworkArcContainerList();
         for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
             if (topNetworkArcContainer.arc1.index == firstArc && topNetworkArcContainer.arc1.isOriginal) {
-                orgCopyNumFirst = topNetworkArcContainer.copyNum;
+                orgCopyNumFirst = topNetworkArcContainer.arc1.arcnumber;
             }
         }
         if(secondArc != -1) {
             for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
                 if (topNetworkArcContainer.arc1.index == secondArc && topNetworkArcContainer.arc1.isOriginal) {
-                    orgCopyNumSecond = topNetworkArcContainer.copyNum;
+                    orgCopyNumSecond = topNetworkArcContainer.arc1.arcnumber;
                 }
             }
         }
@@ -81,20 +81,22 @@ class ItineraryDetails {
 
         logger.info("Populating path delays");
         for (int i = 0; i < paths.size(); i++) {
+            boolean addedPathDelay = false;
             for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
                 if (paths.get(i).size() == 1) {
                     if (topNetworkArcContainer.arc1.index == paths.get(i).get(0)[0]
-                            && topNetworkArcContainer.copyNum == paths.get(i).get(0)[1]) {
+                            && topNetworkArcContainer.arc1.arcnumber == paths.get(i).get(0)[1]) {
                         int delay = topNetworkArcContainer.arc1.dest_time - originalArrivalTime;
                         if (delay < 0) {
                             delay = 0;
                         }
                         pathDelays.add(delay);
+                        addedPathDelay = true;
                         break;
                     }
                 } else { // this itinerary has two legs
                     if (topNetworkArcContainer.arc1.index == paths.get(i).get(1)[0]
-                            && topNetworkArcContainer.copyNum == paths.get(i).get(1)[1] ) {
+                            && topNetworkArcContainer.arc1.arcnumber == paths.get(i).get(1)[1] ) {
                         int delay = topNetworkArcContainer.arc1.dest_time - originalArrivalTime;
                         if (delay < 0) {
                             delay = 0;
@@ -102,9 +104,13 @@ class ItineraryDetails {
                         //System.out.println(topNetworkArcContainer.arc1.dest_time + " "
                         //+ originalArrivalTime + " des tee");
                         pathDelays.add(delay);
+                        addedPathDelay = true;
                         break;
                     }
                 }
+            }
+            if (!addedPathDelay) {
+                throw new RuntimeException();
             }
         }
         logger.info("Populating path delays " + pathDelays.size());
@@ -141,7 +147,7 @@ public class NetworkForDisruptionForAllScenarios {
     Map<String, Integer> flightLegOriginsMap;
     Map<Integer, ItineraryDetails> itineraryDetailsMap = new HashMap<>(); // stores ItineraryDetails for each original itinerary p
     //thetaDetailsMap the key is arc number and values is a map . the internal map has key itinerary number and value the position in path
-    Map<Integer, Map<Integer, List<Integer>>> thetaDetailsMap = new HashMap<>(); //hashmap for storing theta
+    Map<String, Map<Integer, List<Integer>>> thetaDetailsMap = new HashMap<>(); //hashmap for storing theta
     Map<String, Map<String,NavigableMap<Integer,Integer>>> fleetNonAvailabilityMap;
     Map<String, NavigableMap<Integer,String>> fleetCapacityMap;
     Map<String, NavigableMap<Integer,Double>> fleetReducedCapacity; //stores the reduced capacities
@@ -154,16 +160,21 @@ public class NetworkForDisruptionForAllScenarios {
     // going to get solved (start to end time) 1 means incomplete 2 means complete
     Map<Integer, String> itineraryToBeSolved; // stores the itinearies that are going to be solved in the current run
     Map<Integer, String> itineraryToBeSkipped; // stores itineraries that are not at all considered in the current run
-    Map<Integer, Map<Integer, String>> mapOfListOfCopiesAcrossNWAs;//This is a map that maps the arc copies
-    // to the tailNWA it belongs to. This is populated in NWA. key is arc number and value is a map of copies of that arc and the
-    // tail of the NWA that copy belongs to (copyNum is key and tailNum is value)
+    Map<Integer, Map<Integer, String>> mapOfListOfCopiesWithSameDelayAcrossNWAs;//This is a map that maps the arc copies
+    // with same delays across NWAs. This is populated in NWA. key is
+    // arc number and value is a map of copies of that
+    // have the same arrival delay as keys and the tail of the NWA that copy belongs to as value (j --> k)
+    Map<Integer, Set<TopNetworkArc>> mapOfSetofCopiesWithSameDelay;//This is a map that maps the arc copies
+    // with same delays across NWAs for each arc index. This is populated in NWA. key is arc index and value
+    // is a set of copies of that arc across NWAs. One arc index can i can have multiple arc numbers 'j' (i --> j)
     Map<Integer, Map<Integer, Map<String, TopNetworkArcContainer>>> mapOfAllDelayCopies; // This map is used to get the value of
     //copy num for populating the initial solution.
     boolean passengerFlag = true;
     Map<String, String> tailToFleetType;
 
     public NetworkForDisruptionForAllScenarios(Map<String, String> config, int maxHolding, int intervalHolding) {
-        mapOfListOfCopiesAcrossNWAs = new HashMap<>();
+        mapOfListOfCopiesWithSameDelayAcrossNWAs = new HashMap<>();
+        mapOfSetofCopiesWithSameDelay = new HashMap<>();
         allArcs = new HashMap<>();
         tailToFleetType = new HashMap<>();
         mapOfAllDelayCopies = new HashMap<>();
@@ -259,7 +270,7 @@ public class NetworkForDisruptionForAllScenarios {
                 String intermediateLoc = null;
                 if (splitValues.length > 8) {
                     intermediateLoc = splitValues[8];
-                    System.out.println("Intermediate used " + intermediateLoc);
+                    //System.out.println("Intermediate used " + intermediateLoc);
                 }
                 int arc1 = Integer.parseInt(arc1Str)-1;
                 int arc2 = -1; //arc2 is -1 if there is no arc2
@@ -372,11 +383,12 @@ public class NetworkForDisruptionForAllScenarios {
                     List<int[]> path = paths.get(i);
                     for (int j = 0; j < path.size(); j++) {
                         int[] arcnumber_copynumber = path.get(j);
-                        Map<Integer, List<Integer>> hashMapForItinerary = thetaDetailsMap.get(arcnumber_copynumber[0]);
+                        Map<Integer, List<Integer>> hashMapForItinerary
+                                = thetaDetailsMap.get(arcnumber_copynumber[0]+"-"+arcnumber_copynumber[1]);
                         if( hashMapForItinerary == null) {
-                            logger.info("Adding map for " + arcnumber_copynumber[0]);
+                            logger.info("Adding map for " + arcnumber_copynumber[0]+"-"+arcnumber_copynumber[1]);
                             hashMapForItinerary = new HashMap();
-                            thetaDetailsMap.put(arcnumber_copynumber[0], hashMapForItinerary);
+                            thetaDetailsMap.put(arcnumber_copynumber[0]+"-"+arcnumber_copynumber[1], hashMapForItinerary);
                         }
                         List<Integer> itiNumIndexList = hashMapForItinerary.get(itineraryNumberUsed);
                         if (itiNumIndexList == null) {
@@ -664,7 +676,10 @@ public class NetworkForDisruptionForAllScenarios {
                 NWa newNWa = new NWa(tail, orginalArcsAllFleetTypes , flightLegOriginsMap, ciMap, fpMap,
                         counterMap,fileWriterForConnectionArcs, new ArrayList<TopNetworkArc>(dnInputMap.values()),
                         snFileLines, configMap, fleetNonAvailabilityMap, type,
-                        distanceMap, fleetCapacityMap, fleetReducedCapacity, mapOfListOfCopiesAcrossNWAs, mapOfAllDelayCopies,tailUsedForFindingPaths);
+                        distanceMap, fleetCapacityMap, fleetReducedCapacity,
+                        mapOfListOfCopiesWithSameDelayAcrossNWAs,
+                        mapOfSetofCopiesWithSameDelay,
+                        mapOfAllDelayCopies,tailUsedForFindingPaths);
                 tailNWaMap.put(tail, newNWa);
                 if (tailUsedForFindingPaths == null) {
                     tailUsedForFindingPaths = tail;
