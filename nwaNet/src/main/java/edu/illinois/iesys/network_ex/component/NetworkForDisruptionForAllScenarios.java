@@ -668,6 +668,9 @@ public class NetworkForDisruptionForAllScenarios {
         List<TopNetworkArc> orginalArcsAllFleetTypes = new ArrayList<>();
         orginalArcsAllFleetTypes.addAll(arcs);
         NetworkUtils.createNewArcs(orginalArcsAllFleetTypes, max_window, interv, ciMap, fpMap);
+        for (int i = 0; i < orginalArcsAllFleetTypes.size(); i++) {
+            orginalArcsAllFleetTypes.get(i).arcnumber = i; //assign unique arc numbers
+        }
 
         for(String type:typeTailMap.keySet()) { //for each aircraft type
             Set<String> tailSet = typeTailMap.get(type); //get the set of tailnumbers for this aircraft type
