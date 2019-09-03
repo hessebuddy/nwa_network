@@ -195,6 +195,7 @@ public class OptimizationAllScenario {
         //cplex.setParam(IloCplex.Param.MIPList.MIPCutList.Covers,2);
         //cplex.getNcuts(IloCplex.CutType.CliqueCover);
         cplex.setParam(IloCplex.IntParam.Threads, 16);
+        cplex.setParam(IloCplex.Param.TimeLimit,14400);
         //cplex.setParam(IloCplex.IntParam.RootAlg, 3);
         //cplex.setParam(IloCplex.BooleanParam.Parallel, -1);
         //cplex.setParam(IloCplex.IntParam.VarSel, 4); //Branch based on pseudo reduced costs
