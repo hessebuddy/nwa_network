@@ -583,9 +583,30 @@ public class OptimizationAllScenario {
 
             for (int j = 0 ; j < numCopies; j++) {
                 //This constraint ensures that x[i][j] is zero if capacity is zero so that cannot be picked
-                cplex.addLe(x[i][j], getCapacity(network, i, j)).setName("XijLessThanCap" + i + " " + j);
+                if (getCapacity(network, i, j) <= 0) {
+                    cplex.addLe(x[i][j], getCapacity(network, i, j)).setName("XijLessThanCap" + i + " " + j);
+                }
             }
         }
+
+        for(int i = 0; i < maxOriginalItinerary; i++) {
+            Map<String, List<Integer>> itinenaryIndexMap = itineraryDetailsMap.get(i).mapForSoS;
+            if (itinenaryIndexMap == null) {
+                continue;
+            }
+            for (Map.Entry<String, List<Integer>> entry : itinenaryIndexMap.entrySet()) {
+                IloNumVar[] iloNumVars = new IloNumVar[entry.getValue().size()];
+                double [] weights = new double[entry.getValue().size()];
+                int j = 0;
+                for (Integer itiVal : entry.getValue()) {
+                    iloNumVars[j] = v[i][itiVal];
+                    weights[j] = j*0.001+itineraryDetailsMap.get(i).mapForSoSDelay.get(entry.getKey()).get(j);
+                    j++;
+                }
+                cplex.addSOS1(iloNumVars, weights);
+            }
+        }
+
         logger.info("Creating vpr=np - eq(8) constraints");
 
         //Adding constraints for vpr=np - eq(7)
