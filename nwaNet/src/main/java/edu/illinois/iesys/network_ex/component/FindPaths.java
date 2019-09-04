@@ -163,6 +163,20 @@ public class FindPaths {
         //findPathsUsingQueue(graph1, source, demand, itinerary, itList, pathSizeLimit); //BFS
         //findPaths(graph1, source, demand, itinerary, itList);
         clearNodeValues(graph1);
-        return itList;
+
+        // Now we only keep the unique paths by using a hashset
+        Set<String> forDeDuping = new HashSet<>();
+        List<List<int[]>> itListForReturn= new ArrayList<>(); //list of itineraries to be returned
+        String pathString = "";
+        for (List<int[]> path: itList) {
+            for (int[] arcCopy: path) {
+                pathString += arcCopy[0]+"-"+arcCopy[1]+"-";
+            }
+            if (!forDeDuping.contains(pathString)) {
+                forDeDuping.add(pathString);
+                itListForReturn.add(path);
+            }
+        }
+        return itListForReturn;
     }
 }
