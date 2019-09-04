@@ -195,7 +195,6 @@ public class OptimizationAllScenario {
         //cplex.setParam(IloCplex.Param.MIPList.MIPCutList.Covers,2);
         //cplex.getNcuts(IloCplex.CutType.CliqueCover);
         cplex.setParam(IloCplex.IntParam.Threads, 16);
-        cplex.setParam(IloCplex.Param.TimeLimit,14400);
         //cplex.setParam(IloCplex.IntParam.RootAlg, 3);
         //cplex.setParam(IloCplex.BooleanParam.Parallel, -1);
         //cplex.setParam(IloCplex.IntParam.VarSel, 4); //Branch based on pseudo reduced costs
@@ -324,15 +323,24 @@ public class OptimizationAllScenario {
                 }
             }*/
 
+            int maxDelay = 0;
+            int sumDelay = 0;
+            for (int j = 0; j < numCopies; j++) {
+                if (network.allArcCopyDelays.get(i).get(j) > maxDelay) {
+                    maxDelay = network.allArcCopyDelays.get(i).get(j);
+                }
+                sumDelay+=maxDelay;
+            }
+
             IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
             for (int j = 0; j < numCopies; j++) {
-                weights[j] = j;
+                weights[j] = (maxDelay-network.allArcCopyDelays.get(i).get(j) + 0.0001 * j)/sumDelay;
                 //  priors[j] = 0;
                 if ((start_time < network.arcs.get(i).origTimeOfOriginalArc)) {
                     sumOfxz.addTerm(1, x[i][j]);
                 }
-                if (getCapacity(network,i, j) == 0) {
-                    cplex.addEq(x[i][j],0).setName("makeZero"); // make these x_ij zero
+                if (getCapacity(network, i, j) == 0) {
+                    cplex.addEq(x[i][j], 0).setName("makeZero"); // make these x_ij zero
                 }
             }
             sumOfxz.addTerm(1, z[i]);
@@ -390,6 +398,9 @@ public class OptimizationAllScenario {
                 Map nodeToIncomingArcMap = nodeToIncomingArc(connectionArcList);
                 Map nodeToOutgoingArcMap = nodeToOutgoingArc(connectionArcList);
                 for (Node node : nodesList) { //and going through for each node
+                    if (!node.considerNode) {
+                        continue;
+                    }
                     IloLinearNumExpr sumOfyx = cplex.linearNumExpr();
                     List<Integer> index1 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToOutgoingArcMap); // ground arc which this node is origin
                     List<Integer> index2 = NetworkUtils.getConnectionArcIndexFromMap(node, nodeToIncomingArcMap); // node is destination
@@ -579,13 +590,6 @@ public class OptimizationAllScenario {
                     ws.addTerm(x[i][j], -1 * getCapacity(network, i, j));
                 }
                 cplex.addLe(ws, 0).setName("CapacityVij" + i); //capacity constraint
-            }
-
-            for (int j = 0 ; j < numCopies; j++) {
-                //This constraint ensures that x[i][j] is zero if capacity is zero so that cannot be picked
-                if (getCapacity(network, i, j) <= 0) {
-                    cplex.addLe(x[i][j], getCapacity(network, i, j)).setName("XijLessThanCap" + i + " " + j);
-                }
             }
         }
 
