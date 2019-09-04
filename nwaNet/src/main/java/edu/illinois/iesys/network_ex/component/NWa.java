@@ -79,7 +79,7 @@ public class NWa {
                Map<Integer, Map<Integer, String>> mapOfListOfCopiesWithSameDelayAcrossNWAs,
                Map<Integer, Set<TopNetworkArc>> mapOfSetofCopiesWithSameDelay,
                Map<Integer, Map<Integer, Map<String, TopNetworkArcContainer>>> mapOfDifferentDelayCopyMap,
-               String tailUsedForFindingPath) {
+               String tailUsedForFindingPath, Map <Integer, Map<Integer, Integer>> mapOfDelays) {
 
 
         for(TopNetworkArc networkArc : originalArcs) {
@@ -209,6 +209,8 @@ public class NWa {
             if (capacity >= 0) {
                 topNetworkArcContainer.capacity = capacity;
                 topNetworkArcContainerList.add(topNetworkArcContainer);
+            } else {
+                System.out.println(" Not adding Index " + topNetworkArcContainer.arc1.index);
             }
         }
 
@@ -216,6 +218,14 @@ public class NWa {
         for(TopNetworkArcContainer arcContainer : topNetworkArcContainerList) {
             int copyNumberSofar = counterMap.get(arcContainer.arc1.index);
             arcContainer.copyNum = copyNumberSofar;
+
+            //Add the delay to the delay list
+            Map<Integer, Integer> delayMap = mapOfDelays.get(arcContainer.arc1.index);
+            if (delayMap == null){
+                delayMap = new HashMap<>();
+                mapOfDelays.put(arcContainer.arc1.index, delayMap);
+            }
+            delayMap.put(copyNumberSofar, arcContainer.arc1.delay);
 
             if (arcContainer.arc1.arrDelay == arcContainer.arc1.delay) {
                 Map<Integer, Map <String, TopNetworkArcContainer>> mapOfOriginalCopyMap =
