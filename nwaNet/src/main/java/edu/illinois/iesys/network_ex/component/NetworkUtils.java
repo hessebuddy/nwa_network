@@ -380,6 +380,10 @@ public class NetworkUtils {
             {
                 Node nodeDest = nodesList.get(j);
                 if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
+                    if (nodeOrigin.flight_tail == 1 && nodeOrigin.time != nodeDest.time && nodeOrigin.arcNumber == nodeDest.arcNumber) {
+                        nodeDest.considerNode = false;
+                        continue;
+                    }
                     int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList, nodeOrigin, nodeDest); //should return new arc number, updated (5/20/2015)
                     break;
                 }
