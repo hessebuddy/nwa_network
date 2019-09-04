@@ -173,6 +173,7 @@ public class NetworkForDisruptionForAllScenarios {
     String passengerHeader = null;
     List<TopNetworkArc> arcs;
     Map<Integer, TopNetworkArc> allArcs;
+    Map<Integer, Map<Integer, Integer>> allArcCopyDelays;
     int max_window;
     int interv;
     public static int DELAY_ALLOWED = 3600*2;
@@ -223,6 +224,7 @@ public class NetworkForDisruptionForAllScenarios {
         mapOfListOfCopiesWithSameDelayAcrossNWAs = new HashMap<>();
         mapOfSetofCopiesWithSameDelay = new HashMap<>();
         allArcs = new HashMap<>();
+        allArcCopyDelays = new HashMap<>();
         tailToFleetType = new HashMap<>();
         mapOfAllDelayCopies = new HashMap<>();
         itineraryNumberMapping = new HashMap<>();
@@ -729,7 +731,7 @@ public class NetworkForDisruptionForAllScenarios {
                         distanceMap, fleetCapacityMap, fleetReducedCapacity,
                         mapOfListOfCopiesWithSameDelayAcrossNWAs,
                         mapOfSetofCopiesWithSameDelay,
-                        mapOfAllDelayCopies,tailUsedForFindingPaths);
+                        mapOfAllDelayCopies,tailUsedForFindingPaths, allArcCopyDelays);
                 tailNWaMap.put(tail, newNWa);
                 if (tailUsedForFindingPaths == null) {
                     tailUsedForFindingPaths = tail;
