@@ -20,6 +20,7 @@ public class Node implements Comparator<Node>, Comparable<Node>{
     int pathLength; // The path length
     boolean isOnlyForFindingPathEnd = false;
     boolean isOnlyForFindingPathStart = false;
+    boolean considerNode = true;
 
     public Node(){
     }
