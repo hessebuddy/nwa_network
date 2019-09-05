@@ -334,7 +334,7 @@ public class OptimizationAllScenario {
 
             IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
             for (int j = 0; j < numCopies; j++) {
-                weights[j] = (maxDelay-network.allArcCopyDelays.get(i).get(j) + 0.0001 * j)/sumDelay;
+                weights[j] = (maxDelay-network.allArcCopyDelays.get(i).get(j))/sumDelay + 0.0001 * j;
                 //  priors[j] = 0;
                 if ((start_time < network.arcs.get(i).origTimeOfOriginalArc)) {
                     sumOfxz.addTerm(1, x[i][j]);
