@@ -188,7 +188,7 @@ public class OptimizationAllScenario {
         /* IloCplex.Param.RootAlgorithm : 0 let CPLEX choose; default, 1   Primal simplex, 2  Dual simplex, 3 Network simplex, 4 Barrier, 5 Sifting,
         6 Concurrent (Dual, Barrier, and Primal in opportunistic parallel mode; Dual and Barrier in deterministic parallel mode)*/
         cplex.setParam(IloCplex.IntParam.RootAlg,IloCplex.Algorithm.Concurrent);
-        cplex.setParam(IloCplex.Param.TimeLimit,14400);
+        cplex.setParam(IloCplex.IntParam.TimeLimit,14400);
         //cplex.setParam(IloCplex.Param.MIP.Strategy.NodeSelect, 0);
         //cplex.setParam(IloCplex.Param.MIP.Strategy.Branch, 1);
         //cplex.setParam(IloCplex.Param.MIP.Strategy.File.NodeFileInd,3);
@@ -325,12 +325,12 @@ public class OptimizationAllScenario {
             }*/
 
             int maxDelay = 0;
-            int sumDelay = 0;
+            int sumDelay = 1;
             for (int j = 0; j < numCopies; j++) {
                 if (network.allArcCopyDelays.get(i).get(j) > maxDelay) {
                     maxDelay = network.allArcCopyDelays.get(i).get(j);
                 }
-                sumDelay+=maxDelay;
+                sumDelay+=network.allArcCopyDelays.get(i).get(j);
             }
 
             IloLinearNumExpr sumOfxz = cplex.linearNumExpr();
