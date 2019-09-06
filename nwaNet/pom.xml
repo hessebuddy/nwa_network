@@ -20,12 +20,12 @@
             <version>1.2.15</version>
         </dependency>
     </dependencies>
-    <resources>
-        <resource>
-            <directory>src/main/resources</directory>
-        </resource>
-    </resources>
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+        </resources>
         <finalName>nwa_network</finalName>
         <plugins>
             <!-- any other plugins -->
