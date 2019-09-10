@@ -167,8 +167,8 @@ public class FindPaths {
         // Now we only keep the unique paths by using a hashset
         Set<String> forDeDuping = new HashSet<>();
         List<List<int[]>> itListForReturn= new ArrayList<>(); //list of itineraries to be returned
-        String pathString = "";
         for (List<int[]> path: itList) {
+            String pathString = "";
             for (int[] arcCopy: path) {
                 pathString += arcCopy[0]+"-"+arcCopy[1]+"-";
             }
