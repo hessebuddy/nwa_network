@@ -546,7 +546,6 @@ public class OptimizationAllScenario {
         logger.info("Adding constraints for theta times v_pr is less than capacity times x_ij");
         logger.info("Creating xIJ < Capacity constraints");
         for (int i = 0; i < f; i++) {
-            int numCopies = network.counterMap.get(i);
             for (TopNetworkArc topNetworkArc : network.mapOfSetofCopiesWithSameDelay.get(i)) {
                 Integer arcNum = topNetworkArc.arcnumber;
                 Map<Integer, List<Integer>> itinenaryIndexMap = network.thetaDetailsMap.get(i + "-" + arcNum);
@@ -568,23 +567,6 @@ public class OptimizationAllScenario {
             }
         }
 
-        for(int i = 0; i < maxOriginalItinerary; i++) {
-            Map<String, List<Integer>> itinenaryIndexMap = itineraryDetailsMap.get(i).mapForSoS;
-            if (itinenaryIndexMap == null) {
-                continue;
-            }
-            for (Map.Entry<String, List<Integer>> entry : itinenaryIndexMap.entrySet()) {
-                IloNumVar[] iloNumVars = new IloNumVar[entry.getValue().size()];
-                double [] weights = new double[entry.getValue().size()];
-                int j = 0;
-                for (Integer itiVal : entry.getValue()) {
-                    iloNumVars[j] = v[i][itiVal];
-                    weights[j] = j*0.001+itineraryDetailsMap.get(i).mapForSoSDelay.get(entry.getKey()).get(j);
-                    j++;
-                }
-                cplex.addSOS1(iloNumVars, weights);
-            }
-        }
 
         logger.info("Creating vpr=np - eq(8) constraints");
 
