@@ -19,8 +19,6 @@ class ItineraryDetails {
     int orgNumInFile;
     boolean inPast = false;
     int originalArrivalTime = 0;
-    Map<String, List<Integer>> mapForSoS;
-    Map<String, List<Integer>> mapForSoSDelay;
     List<List<int[]>> paths; // (1) int[]: original arc number , copy number; (2) List of (1) means a itinerary;
     List <Integer> pathDelays;
     // (3) List of (2) means all possible such (2)
@@ -28,8 +26,6 @@ class ItineraryDetails {
     public ItineraryDetails(int orgItNumInFile, int first, int second, int numP,
                             List<List<int[]>> pathsInput, NetworkForDisruptionForAllScenarios network, int orgEndTimeOfItinerary) {
         pathDelays = new ArrayList<>();
-        mapForSoS = new HashMap<>();
-        mapForSoSDelay = new HashMap<>();
         firstArc = first; //arc1
         if (first == -1) {
             inPast = true;
@@ -123,42 +119,6 @@ class ItineraryDetails {
             }
             if (!addedPathDelay) {
                 throw new RuntimeException();
-            }
-        }
-
-        // FOR SOS
-
-        for (int i = 0; i < paths.size(); i++) {
-            if (paths.get(i).size() == 1) {
-                String key = "one" + paths.get(i).get(0)[0];
-                List values = mapForSoS.get(key);
-                if (values == null) {
-                    values = new ArrayList();
-                }
-                values.add(i);
-                mapForSoS.put(key, values);
-
-                values = mapForSoSDelay.get(key);
-                if (values == null) {
-                    values = new ArrayList();
-                }
-                values.add(maxD - pathDelays.get(i));
-                mapForSoSDelay.put(key, values);
-            } else if (paths.get(i).size() == 2) {
-                String key = "two" + paths.get(i).get(0)[0] +"-"+ paths.get(i).get(1)[0];
-                List values = mapForSoS.get(key);
-                if (values == null) {
-                    values = new ArrayList();
-                }
-                values.add(i);
-                mapForSoS.put(key, values);
-
-                values = mapForSoSDelay.get(key);
-                if (values == null) {
-                    values = new ArrayList();
-                }
-                values.add(maxD - pathDelays.get(i));
-                mapForSoSDelay.put(key, values);
             }
         }
     }
