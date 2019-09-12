@@ -567,6 +567,30 @@ public class OptimizationAllScenario {
             }
         }
 
+        //Now add the constraint for consolidated itineraries
+        for (int i = 0; i < f; i++) {
+            if (!network.arcsThatHaveItineraryConsolidation.contains(i)) {
+                continue;
+            }
+            int numCopies = network.counterMap.get(i);
+            Map<Integer, List<Integer>> itineraryIndexMap = network.thetaDetailsMapOnlyArc.get(i);
+            if (itineraryIndexMap == null) {
+                continue;
+            }
+            IloLinearNumExpr ws = cplex.linearNumExpr();
+            for (Map.Entry<Integer, List<Integer>> entry : itineraryIndexMap.entrySet()) {
+                Integer itiNum = entry.getKey();
+                for (Integer itiVal : entry.getValue()) {
+                    ws.addTerm(v[itiNum][itiVal], 1); //for capacity
+                }
+            }
+            // here we add all copies across all NWAs for this arc index i
+            for (int j = 0; j < numCopies; j++) {
+                ws.addTerm(x[i][j], -1 * getCapacity(network, i, j));
+            }
+            cplex.addLe(ws, 0).setName("CapacityVij" + i); //capacity constraint
+        }
+
 
         logger.info("Creating vpr=np - eq(8) constraints");
 
