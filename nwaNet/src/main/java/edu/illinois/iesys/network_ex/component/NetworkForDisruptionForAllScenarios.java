@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 
 class ItineraryDetails {
     private static Logger logger = Logger.getLogger(ItineraryDetails.class);
+    public static int IMAGINARY_ARCNUM = 1000000;
     int firstArc;
     int secondArc;
     int numberOfPassengersInOriginalIt;
@@ -51,6 +52,74 @@ class ItineraryDetails {
         numberOfPassengersInOriginalIt = numP;
         this.paths = pathsInput; //list of r including p
         logger.info("creating itinerary for " + firstArc + " " + secondArc + " " + paths.size());
+
+        Set<String> setComp = new HashSet<>();
+        Set<String> setOut = new HashSet<>();
+        for (int i = 0; i < paths.size(); i++) {
+            if (paths.get(i).size() == 2) {
+                setComp.add(paths.get(i).get(0)[0] + "-" + paths.get(i).get(1)[0] + "-" + paths.get(i).get(1)[1]);
+            }
+        }
+        String s[] = new String[setComp.size()];
+        setComp.toArray(s);
+        for (int i = 0; i < setComp.size(); i++) {
+            int fst = Integer.parseInt(s[i].split("-")[0]);
+            int sec = Integer.parseInt(s[i].split("-")[1]);
+            int secArcNum = Integer.parseInt(s[i].split("-")[2]);
+            int arrivalFirst = 0;
+            int depSecond = 100000000;
+            for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
+                if (topNetworkArcContainer.arc1.index == fst
+                        && topNetworkArcContainer.arc1.dest_time > arrivalFirst) {
+                    arrivalFirst = topNetworkArcContainer.arc1.dest_time;
+                }
+                if (topNetworkArcContainer.arc1.index == sec && topNetworkArcContainer.arc1.arcnumber == secArcNum
+                        && topNetworkArcContainer.arc1.orig_time < depSecond) {
+                    depSecond = topNetworkArcContainer.arc1.orig_time;
+                }
+            }
+            if (arrivalFirst < depSecond){
+                // This is a candidate for reducing the number of itineraries
+                //System.out.println("A candidate for reducing the copies");
+                setOut.add(s[i]);
+            }
+        }
+
+        // Now we will take these paths where the times do not overlap and merge them into a new path
+        //first we remove all the paths that are in the set as they can be merged
+        for (int i = 0; i < paths.size(); i++) {
+            if (paths.get(i).size() == 1) {
+                continue;
+            }
+            String key = paths.get(i).get(0)[0] + "-" + paths.get(i).get(1)[0] + "-" + paths.get(i).get(1)[1];
+            if (setOut.contains(key)) {
+                paths.remove(i);
+            }
+        }
+
+        // Now we add the paths in the set as new paths to the path list
+        for (String newPath: setOut) {
+            int fst = Integer.parseInt(newPath.split("-")[0]);
+            int fstArcNum = IMAGINARY_ARCNUM;
+            int sec = Integer.parseInt(newPath.split("-")[1]);
+            int secArcNum = Integer.parseInt(newPath.split("-")[2]);
+            List<int[]> path = new ArrayList<>();
+            int[] temp = new int[2];
+            temp[0] = fst;
+            temp[1] = fstArcNum;
+            path.add(temp);
+            temp = new int[2];
+            temp[0] = sec;
+            temp[1] = secArcNum;
+            // set it to original so that it can be found next when assigning orgIndex
+            if (sec == secondArc) {
+                temp[1] = orgCopyNumSecond;
+            }
+            path.add(temp);
+            paths.add(path);
+            network.arcsThatHaveItineraryConsolidation.add(fst);
+        }
+
         boolean orgSet = false;
         for (int i = 0; i < paths.size(); i++) {
             if (paths.get(i).size() == 1 && secondArc == -1 && paths.get(i).get(0)[0] == firstArc && paths.get(i).get(0)[1] == orgCopyNumFirst) {
@@ -79,6 +148,9 @@ class ItineraryDetails {
             }
             paths.add(pathOrg);
         }
+
+        // Now we calculate the delays add add it to delay list
+
         int maxD = 0;
 
         logger.info("Populating path delays");
@@ -118,6 +190,7 @@ class ItineraryDetails {
                 }
             }
             if (!addedPathDelay) {
+                System.out.println("This not found " + paths.get(i).get(0)[0] + " " + paths.get(i).get(1)[0]);
                 throw new RuntimeException();
             }
         }
@@ -156,6 +229,10 @@ public class NetworkForDisruptionForAllScenarios {
     Map<Integer, ItineraryDetails> itineraryDetailsMap = new HashMap<>(); // stores ItineraryDetails for each original itinerary p
     //thetaDetailsMap the key is arc number and values is a map . the internal map has key itinerary number and value the position in path
     Map<String, Map<Integer, List<Integer>>> thetaDetailsMap = new HashMap<>(); //hashmap for storing theta
+    Map<String, Map<Integer, List<Integer>>> thetaDetailsMapOnlyArc = new HashMap<>(); //hashmap for storing theta
+
+    Set<Integer> arcsThatHaveItineraryConsolidation = new HashSet<>();
+
     Map<String, Map<String,NavigableMap<Integer,Integer>>> fleetNonAvailabilityMap;
     Map<String, NavigableMap<Integer,String>> fleetCapacityMap;
     Map<String, NavigableMap<Integer,Double>> fleetReducedCapacity; //stores the reduced capacities
@@ -405,8 +482,25 @@ public class NetworkForDisruptionForAllScenarios {
                             hashMapForItinerary.put(itineraryNumberUsed, itiNumIndexList);
                         }
                         itiNumIndexList.add(i);
+
+                        // Adding for only arcs
+
+                        Map<Integer, List<Integer>> hashMapForItineraryOnlyArc
+                                = thetaDetailsMapOnlyArc.get(arcnumber_copynumber[0]);
+                        if( hashMapForItineraryOnlyArc == null) {
+                            hashMapForItineraryOnlyArc = new HashMap();
+                            thetaDetailsMapOnlyArc.put(String.valueOf(arcnumber_copynumber[0]), hashMapForItineraryOnlyArc);
+                        }
+                        List<Integer> itiNumIndexListOnlyArc = hashMapForItinerary.get(itineraryNumberUsed);
+                        if (itiNumIndexListOnlyArc == null) {
+                            itiNumIndexListOnlyArc = new ArrayList<>();
+                            hashMapForItineraryOnlyArc.put(itineraryNumberUsed, itiNumIndexListOnlyArc);
+                        }
+                        itiNumIndexListOnlyArc.add(i);
                     }
                 }
+
+
                 itineraryNumberUsed++; //increment the itineraryNumberUsed by one
             }
         } catch (IOException e) {
