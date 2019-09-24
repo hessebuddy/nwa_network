@@ -395,7 +395,7 @@ public class NetworkForDisruptionForAllScenarios {
                         Map<Integer, List<Integer>> hashMapForItinerary
                                 = thetaDetailsMap.get(arcnumber_copynumber[0]+"-"+arcnumber_copynumber[1]);
                         if( hashMapForItinerary == null) {
-                            logger.info("Adding map for " + arcnumber_copynumber[0]+"-"+arcnumber_copynumber[1]);
+                            logger.debug("Adding map for " + arcnumber_copynumber[0]+"-"+arcnumber_copynumber[1]);
                             hashMapForItinerary = new HashMap();
                             thetaDetailsMap.put(arcnumber_copynumber[0]+"-"+arcnumber_copynumber[1], hashMapForItinerary);
                         }
