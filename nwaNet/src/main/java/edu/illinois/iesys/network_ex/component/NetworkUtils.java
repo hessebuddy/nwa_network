@@ -374,13 +374,17 @@ public class NetworkUtils {
 
     //ground arcs
     public static int populateConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
-        Map<Integer, Integer> doNotConsiderArcs = new HashMap<>();
+        Integer doNotConsiderArcNumber = 0;
+        Integer doNotConsiderArcTime = 0;
+        boolean doNotConsiderFlag = false;
         for (int i = 0; i < nodesList.size()-1; i++) {
             Node nodeOrigin = nodesList.get(i);
-            Integer timeToCheck = doNotConsiderArcs.get(nodeOrigin.arcNumber);
-            if (timeToCheck != null && nodeOrigin.time > timeToCheck) {
+            if (doNotConsiderFlag && doNotConsiderArcNumber == nodeOrigin.arcNumber
+                    && nodeOrigin.flight_tail == 1 && nodeOrigin.time > doNotConsiderArcTime) {
                 nodeOrigin.considerNode = false;
                 continue;
+            } else {
+                doNotConsiderFlag = false;
             }
             for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
             {
@@ -388,7 +392,9 @@ public class NetworkUtils {
                 if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
                     if (nodeOrigin.flight_tail == 1 && nodeOrigin.time != nodeDest.time && nodeOrigin.arcNumber == nodeDest.arcNumber) {
                         nodeDest.considerNode = false;
-                        doNotConsiderArcs.put(nodeOrigin.arcNumber, nodeOrigin.time);
+                        doNotConsiderArcNumber = nodeOrigin.arcNumber;
+                        doNotConsiderArcTime = nodeOrigin.time;
+                        doNotConsiderFlag = true;
                         continue;
                     }
                     int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList, nodeOrigin, nodeDest); //should return new arc number, updated (5/20/2015)
