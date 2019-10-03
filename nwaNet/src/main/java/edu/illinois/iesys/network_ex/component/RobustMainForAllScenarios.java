@@ -180,7 +180,7 @@ public class RobustMainForAllScenarios {
             List<TopNetworkArcContainer> unrealizedArcs = new ArrayList<>();
             for(int j = 0; j < network.itineraryDetailsMap.get(i).paths.size()+1; j++) {
                 String newPathStringRealized = "";
-                if (optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]) > 0) {
+                if (optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]) > 0.5) {
                     // Generate unique pID
                     String pID;
                     if (network.itineraryNumberMapping.get(i) < 1000000) {
