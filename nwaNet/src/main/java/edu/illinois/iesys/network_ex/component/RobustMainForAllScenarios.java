@@ -109,7 +109,7 @@ public class RobustMainForAllScenarios {
             }
             if (Integer.parseInt(network.configMap.get("start_time")) < network.arcs.get(ii).origTimeOfOriginalArc) {
                 costTotal += optimizationAllScenario.costCancel[ii] *
-                        optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii]);
+                        Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii]));
             }
 
 
@@ -119,7 +119,7 @@ public class RobustMainForAllScenarios {
                     costTotal += (optimizationAllScenario.costFuel[ii][j]
                             + optimizationAllScenario.costDelay[ii][j]
                             + optimizationAllScenario.costSwap[ii][j])
-                            * optimizationAllScenario.cplex.getValue(optimizationAllScenario.x[ii][j]);
+                            * Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.x[ii][j]));
                 }
             }
         }
@@ -180,7 +180,7 @@ public class RobustMainForAllScenarios {
             List<TopNetworkArcContainer> unrealizedArcs = new ArrayList<>();
             for(int j = 0; j < network.itineraryDetailsMap.get(i).paths.size()+1; j++) {
                 String newPathStringRealized = "";
-                if (optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]) > 0.5) {
+                if (Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])) > 0) {
                     // Generate unique pID
                     String pID;
                     if (network.itineraryNumberMapping.get(i) < 1000000) {
@@ -189,18 +189,18 @@ public class RobustMainForAllScenarios {
                         pID = new Integer(new Random().nextInt() & Integer.MAX_VALUE).toString(); // if it is an already created one then create
                         // one which is random
                     }
-                    Integer numPassengers = (int)optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
+                    Integer numPassengers = (int)Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]));
                     bwRealized.write("New Path \n");
                     System.out.print("\n New Path \n");
                     if (j == network.itineraryDetailsMap.get(i).paths.size()) {
                         newPathStringRealized += "other";
                         otherAirlinesIt++;
-                        otherAirlinesItPass += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
+                        otherAirlinesItPass += Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]));
                         System.out.println("hypothetical "
                                 + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]));
                         bwRealized.write("hypothetical,other_airline,N/A,N/A,N/A,N/A,"
                                 + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])+ "\n");
-                        reaccomodationCostOther+= optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
+                        reaccomodationCostOther+= Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]))
                                 * optimizationAllScenario.costReaccommodation[i][j];
                     } else {
                         TopNetworkArcContainer resultArcNew = null;
@@ -212,7 +212,7 @@ public class RobustMainForAllScenarios {
                             int copyUsed = 0;
                             System.out.print(s[0] + "-" + s[1] + "-" + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])+ " ");
                             for (int cp = 0; cp < numCopies; cp++) {
-                                if (optimizationAllScenario.cplex.getValue(optimizationAllScenario.x[arcUsed][cp]) == 1) {
+                                if (Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.x[arcUsed][cp])) == 1) {
                                     copyUsed = cp;
                                     break;
                                 }
@@ -234,10 +234,10 @@ public class RobustMainForAllScenarios {
                                         resultArcNew = container;
                                         realizedArcs.add(container);
                                         if (!alreadyCounted && (network.itineraryDetailsMap.get(i).originalIndex != j)) {
-                                            totalReaccomodationCost += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
+                                            totalReaccomodationCost += Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]))
                                                     * optimizationAllScenario.costReaccommodation[i][j];
-                                            totalReaccomodatedPassengers += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
-                                            totalReaccomodationDelay += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
+                                            totalReaccomodatedPassengers += Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]));
+                                            totalReaccomodationDelay += Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]))
                                                     * optimizationAllScenario.passengerDelays[i][j];
                                             alreadyCounted = true;
                                         }
@@ -371,8 +371,8 @@ public class RobustMainForAllScenarios {
                             && !newPathStringRealized.contains("other")) {
                         //not the shifted arc as original
                         reacItOnOtherFlights++;
-                        reacItPassengersOnOtherFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
-                        reacItPassengersDelayOnOtherFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
+                        reacItPassengersOnOtherFlights += Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]));
+                        reacItPassengersDelayOnOtherFlights += Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]))
                                 * optimizationAllScenario.passengerDelays[i][j];
                         reacItDelayOnOtherFlights += optimizationAllScenario.passengerDelays[i][j];
                     } else if (realizedArcs.size() != 0 &&
@@ -380,21 +380,21 @@ public class RobustMainForAllScenarios {
                         if (network.itineraryDetailsMap.get(i).originalIndex != j) {
                             //if this is not the original itnearary
                             reacItOnOrignalShiftedFlights++;
-                            reacItPassengersOnOrignalShiftedFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
-                            reacItPassengerDelayOnOrignalShiftedFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
+                            reacItPassengersOnOrignalShiftedFlights += Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]));
+                            reacItPassengerDelayOnOrignalShiftedFlights += Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]))
                                     * optimizationAllScenario.passengerDelays[i][j];
                             reacItDelayOnOrignalShiftedFlights += optimizationAllScenario.passengerDelays[i][j];
                         } else {
                             // original delays
                             if (optimizationAllScenario.passengerDelays[i][j] > 0) {
                                 reacItOnOrignalFlightsDelayed++;
-                                reacItPassengersOnOrignalFlightsDelayed += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
-                                reacItPassengerDelayOnOrignalFlights += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
+                                reacItPassengersOnOrignalFlightsDelayed += Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]));
+                                reacItPassengerDelayOnOrignalFlights += Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]))
                                         * optimizationAllScenario.passengerDelays[i][j];
                                 reacItDelayOnOrignalFlights += optimizationAllScenario.passengerDelays[i][j];
                             } else {
                                 reacItOnOrignalFlightsNotDelayed++;
-                                reacItPassengersOnOrignalFlightsNotDelayed += optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]);
+                                reacItPassengersOnOrignalFlightsNotDelayed += Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]));
                             }
                         }
                     }
