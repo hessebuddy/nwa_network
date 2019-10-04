@@ -837,14 +837,14 @@ public class OptimizationAllScenario {
                 boolean flagCurrent = false;
                 if (start_time < network.arcs.get(forIter).origTimeOfOriginalArc && network.arcs.get(forIter).origTimeOfOriginalArc <= inter_time) {
                     flagCurrent = true;
-                    if (cplex.getValue(mapOfBoolVar.get(forIter)) > 0) {
+                    if (Math.round(cplex.getValue(mapOfBoolVar.get(forIter))) > 0) {
                         aircraftAtDifferentLocation++;
                     }
                 }
                 for (int j = 0; j < numCopies; j++) {
                     //double[] finalConst = cplex.getValues(x[forIter][j]);//verify
                     //if (finalConst[scenarioIndex] > 0) {
-                    if (cplex.getValue(x[forIter][j]) > 0 ) {
+                    if (Math.round(cplex.getValue(x[forIter][j])) > 0 ) {
                         flagSelected = true;
                         String key = forIter + "-" + j;
                         String tailUsed = network.reverseLookUpForTailNumber.get(key); // which nwa this belongs to
