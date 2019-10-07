@@ -201,16 +201,17 @@ public class NWa {
                                 System.out.println("Getting null " + key + " " + topNetworkArcContainer.arc1.distance);
                             }
                             capacity = (int)(capacity * capEntry.getValue());
+                            logger.debug("The capacity is " + capacity + " " + tailNumber);
                         }
                     }
                 }
             }
 
-            if (capacity >= 0) {
+            if (capacity > 0 || tailUsedForFindingPath == null) {
                 topNetworkArcContainer.capacity = capacity;
                 topNetworkArcContainerList.add(topNetworkArcContainer);
             } else {
-                System.out.println(" Not adding Index " + topNetworkArcContainer.arc1.index);
+                logger.debug(" Not adding Index " + topNetworkArcContainer.arc1.index + " " + tailNumber);
             }
         }
 
