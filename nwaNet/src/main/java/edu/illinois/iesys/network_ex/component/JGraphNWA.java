@@ -19,11 +19,11 @@ import org.jgrapht.graph.DefaultEdge;
 import org.jgrapht.graph.ListenableDirectedGraph;
 
 /**
- * A demo applet that shows how to use JGraphX to visualize JGraphT graphs. Applet based on
+ * A applet to visualize the NWA. Applet based on
  * JGraphAdapterDemo.
  *
  */
-public class JGraphDemo
+public class JGraphNWA
         extends
         JApplet
 {
@@ -34,7 +34,7 @@ public class JGraphDemo
     private JGraphModelAdapter<Vertex, DefaultEdge> jgxAdapter;
     ListenableGraph<Vertex, DefaultEdge> g;
 
-    public JGraphDemo(ListenableGraph<Vertex, DefaultEdge> g) throws HeadlessException {
+    public JGraphNWA(ListenableGraph<Vertex, DefaultEdge> g) throws HeadlessException {
         this.g = g;
     }
 
