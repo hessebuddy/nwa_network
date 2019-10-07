@@ -168,12 +168,19 @@ public class RobustMainForAllScenarios {
                         break;
                     }
                 }
-                System.out.print( s[0]+"-"+s[1] + " orgArc " + (resultArcOrg.originalArcNumber+1) + ", ");
-                oldPathStringRealized += s[0];
-                bwRealized.write(resultArcOrg.airType + " , "+ resultArcOrg.tailNum + " , " + resultArcOrg.orig_ASQP + " , " + resultArcOrg.dest_ASQP+ " , "
-                        + resultArcOrg.orig_time + " , "
-                        + resultArcOrg.dest_time + " , "
-                        + originalPassengers+ "\n");
+                if (resultArcOrg != null) {
+                    System.out.print(s[0] + "-" + s[1] + " orgArc " + (resultArcOrg.originalArcNumber + 1) + ", ");
+                    oldPathStringRealized += s[0];
+                    bwRealized.write(resultArcOrg.airType + " , " + resultArcOrg.tailNum + " , " + resultArcOrg.orig_ASQP + " , " + resultArcOrg.dest_ASQP + " , "
+                            + resultArcOrg.orig_time + " , "
+                            + resultArcOrg.dest_time + " , "
+                            + originalPassengers + "\n");
+                } else {
+                    System.out.print(s[0] + "-" + s[1] + " orgArc -100 , ");
+                    oldPathStringRealized += s[0];
+                    bwRealized.write( s[0] + "-" + s[1] + " orgArc -100 , "
+                            + originalPassengers + "\n");
+                }
             }
             String newPathStringRealizedAllPaths = "";
             List<TopNetworkArcContainer> realizedArcs = new ArrayList<>();
