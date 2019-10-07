@@ -259,7 +259,7 @@ public class NetworkUtils {
             dn.tailNumber = arc.tailNum;
             dn.flagSn = 2;
             if (dn.tailNumber.equals(tailNumber) && originSet.contains(tailNumber)) {
-                logger.info("Creating destination node for " + dn.loc + " for time " + dn.time + " for tail " + dn.tailNumber);
+                logger.debug("Creating destination node for " + dn.loc + " for time " + dn.time + " for tail " + dn.tailNumber);
                 nodeList.add(dn);
             }
         }
