@@ -73,7 +73,7 @@ public class NWa {
     }
 
     public void showGraph (ListenableGraph<Vertex, DefaultEdge> g, String nwa) {
-        JGraphDemo applet = new JGraphDemo(g);
+        JGraphNWA applet = new JGraphNWA(g);
         applet.init();
 
         JFrame frame = new JFrame();
