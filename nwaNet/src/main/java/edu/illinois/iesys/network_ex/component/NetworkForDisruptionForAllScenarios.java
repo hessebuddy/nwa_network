@@ -117,8 +117,9 @@ class ItineraryDetails {
                     }
                 }
             }
-            if (!addedPathDelay) {
-                throw new RuntimeException();
+            if (!addedPathDelay) { // this path cannot be found so add a large delay
+                System.out.println(paths.size() + " path size ");
+                pathDelays.add(10000000);
             }
         }
     }
@@ -136,7 +137,6 @@ public class NetworkForDisruptionForAllScenarios {
     Map<Integer, Map<Integer, Integer>> allArcCopyDelays;
     int max_window;
     int interv;
-    public static int DELAY_ALLOWED = 3600*2;
     Map<String, SortedSet<Integer>> ciMap; //map for Cost Index with different origin + destination + aircraft type
     Map<String, List<Integer>> fpMap; // map for flight plan including fuel burn and flight time
     Map<String,List<TopNetworkArc>> typeFlightMap; //map for flight legs : key is aircraft type and value is list of original arcs(flight legs)
@@ -362,7 +362,7 @@ public class NetworkForDisruptionForAllScenarios {
                         destination.time = Integer.parseInt(destT);
                     } else {
                         destination.loc = firstArc.dest_ASQP;
-                        destination.time = firstArc.dest_time + DELAY_ALLOWED;
+                        destination.time = Integer.parseInt(configMap.get("end_time"));
                     }
                     destination.arcNumber = random.nextInt();
                     destination.copyNumber = random.nextInt();
@@ -378,14 +378,20 @@ public class NetworkForDisruptionForAllScenarios {
                 logger.info("OTHER FLAGS " + arc1Found + " second " + arc1Found + " "+ paths.size());
 
                 if (paths.size() == 0) {
-                    logger.info("There is no original feasible itinerary.. need atleast one " + src + " " + dest);
-                    continue;
+                    logger.warn("There is no original feasible itinerary.. need atleast one "
+                            + src + " " + dest + " " + arc1);
                 }
                 itineraryNumberMapping.put(itineraryNumberUsed, itiNumReal);
                 System.out.println("This is the real it number " + itiNumReal);
-                itineraryDetailsMap.put(itineraryNumberUsed,
-                        new ItineraryDetails(itiNumReal, arc1, arc2,
-                                Integer.parseInt(numPassgr), paths, this, Integer.parseInt(destT)));
+                if (paths.size() > 0) {
+                    itineraryDetailsMap.put(itineraryNumberUsed,
+                            new ItineraryDetails(itiNumReal, arc1, arc2,
+                                    Integer.parseInt(numPassgr), paths, this, Integer.parseInt(destT)));
+                } else {
+                    itineraryDetailsMap.put(itineraryNumberUsed,
+                            new ItineraryDetails(itiNumReal, -100, -100,
+                                    Integer.parseInt(numPassgr), paths, this, Integer.parseInt(destT)));
+                }
                 itineraryToBeSolved.put(itiNumReal, line);
 
                 for (int i = 0; i < paths.size(); i++) {
@@ -578,7 +584,7 @@ public class NetworkForDisruptionForAllScenarios {
                 }
 
 
-                logger.debug("delay:" +f_leg.delay1);
+                logger.debug("delay:" +f_leg.delay1 + " " + f_leg.org);
 
                 // add to tail fleet map
 
@@ -830,7 +836,7 @@ public class NetworkForDisruptionForAllScenarios {
                 String distanceOne = temp[4].trim();
                 String capacityRate = temp[5].trim();
                 String key = fleetType+"-"+airport+"-"+startTime;
-                logger.info("putting in reduced cap map " + key);
+                logger.debug("putting in reduced cap map " + key);
                 NavigableMap<Integer, Double> capacityMap = readFleetCapacityMap.get(key);
                 if (capacityMap == null) {
                     capacityMap = new TreeMap<>();
@@ -868,7 +874,7 @@ public class NetworkForDisruptionForAllScenarios {
                 String slope = temp[2].trim();
                 String intercept = temp[3].trim();
                 String value = slope+";"+intercept;
-                logger.info("putting in capacity map " + fleetType + " " + Integer.parseInt(distanceOne) + " " + value);
+                logger.debug("putting in capacity map " + fleetType + " " + Integer.parseInt(distanceOne) + " " + value);
                 NavigableMap<Integer, String> capacityMap = readFleetCapacityMap.get(fleetType);
                 if (capacityMap == null) {
                     capacityMap = new TreeMap<>();
