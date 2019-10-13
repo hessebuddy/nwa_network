@@ -28,4 +28,5 @@ public class TopNetworkArc   {
     int origTimeOfOriginalArc;
     int destTimeofOriginalArc;
     boolean isOriginal;
+    int orginalCapacity; // the original capacity as calculated from the initial state
 }
