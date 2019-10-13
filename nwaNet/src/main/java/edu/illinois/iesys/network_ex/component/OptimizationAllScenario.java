@@ -268,13 +268,16 @@ public class OptimizationAllScenario {
         //swap cost getting assigned here
         for(Map.Entry<String,NWa>entry1:tailNWaMap.entrySet()){
             String tailNum= entry1.getKey();
-            List<TopNetworkArcContainer> arc=entry1.getValue().getTopNetworkArcContainerList();
-            for(int i=0; i<arc.size();i++) {
-                if(tailNum.equals(arc.get(i).arc1.tailNum)) {
-                    costSwap[arc.get(i).arc1.index][arc.get(i).copyNum] =0;
+            List<TopNetworkArcContainer> topNetworkArcContainerList=entry1.getValue().getTopNetworkArcContainerList();
+            for(int i=0; i<topNetworkArcContainerList.size();i++) {
+                if(tailNum.equals(topNetworkArcContainerList.get(i).arc1.tailNum)) {
+                    costSwap[topNetworkArcContainerList.get(i).arc1.index][topNetworkArcContainerList.get(i).copyNum] =0;
                 }
-                if (!currentNetwork.tailToFleetType.get(tailNum).equals(arc.get(i).arc1.airType)) {
-                    costSwap[arc.get(i).arc1.index][arc.get(i).copyNum] = SWAP_COST_INTER_FLEET; //make it larger
+                if (!currentNetwork.tailToFleetType.get(tailNum).equals(topNetworkArcContainerList.get(i).arc1.airType)) {
+                    costSwap[topNetworkArcContainerList.get(i).arc1.index][topNetworkArcContainerList.get(i).copyNum]
+                            = SWAP_COST_INTER_FLEET
+                            + (int)(0.5 * (topNetworkArcContainerList.get(i).capacity
+                            - topNetworkArcContainerList.get(i).arc1.orginalCapacity)); //make it a function of capacity
                 }
             }
         }
