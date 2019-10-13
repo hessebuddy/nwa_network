@@ -175,6 +175,28 @@ public class NWa {
                 //System.out.println("***2:CAPACITY100 - PRINTING FOR FLEETS NOT GIVEN"+" "+capacity);
             }
 
+            /**** This part is done only for getting the original capacity
+             * only done one first time when tail used for finding path is  null
+             * we set the original capacity for all original arcs
+             * */
+
+            if (tailUsedForFindingPath == null) {
+                capMap = fleetCapacityMap.get(topNetworkArc.airType);
+                if (capMap != null) {
+                    Map.Entry<Integer, String> entry = capMap.ceilingEntry(distance);
+                    if (entry != null) {
+                        String value = entry.getValue();
+                        float slope = Float.parseFloat(value.split(";")[0]);
+                        float intercept = Float.parseFloat(value.split(";")[1]);
+                        topNetworkArc.orginalCapacity = (int) (intercept + distance * slope) / 220;
+                    } else {
+                        topNetworkArc.orginalCapacity = 0;
+                    }
+                } else {
+                    topNetworkArc.orginalCapacity = 100;
+                }
+            }
+            /**** end of getting original capacity */
 
             //Now we add the special logic for the PHX airport
             // We will not add any flights to this aircraft's NWA if this aircraft is not available
