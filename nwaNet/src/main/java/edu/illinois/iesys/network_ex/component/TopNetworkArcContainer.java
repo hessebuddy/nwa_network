@@ -7,6 +7,7 @@ public class TopNetworkArcContainer {
     TopNetworkArc arc1;
     int copyNum;
     int capacity = 0;
+    int orgCapacity = 0; // the original capacity before global warming
     Node origin;
     Node destination;
     String fleetType;
