@@ -175,6 +175,8 @@ public class NWa {
                 //System.out.println("***2:CAPACITY100 - PRINTING FOR FLEETS NOT GIVEN"+" "+capacity);
             }
 
+            topNetworkArcContainer.orgCapacity = capacity; // assign the capacity before global warming consideration
+
             /**** This part is done only for getting the original capacity
              * only done one first time when tail used for finding path is  null
              * we set the original capacity for all original arcs
