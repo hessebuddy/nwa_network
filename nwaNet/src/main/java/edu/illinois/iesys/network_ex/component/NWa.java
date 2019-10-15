@@ -165,10 +165,11 @@ public class NWa {
                     String value = entry.getValue();
                     float slope = Float.parseFloat(value.split(";")[0]);
                     float intercept = Float.parseFloat(value.split(";")[1]);
-                    capacity = (int) (intercept + distance*slope)/220;
+                    capacity = (int) Math.round((intercept + distance*slope)/220);
                 } else {
                     capacity = 0;
-                    //System.out.println("***1:CAPACITY10 - PRINTING FOR FLEETS NOT GIVEN"+" "+capacity);
+                    System.out.println("***1:PRINTING FOR FLEETS NOT GIVEN 0 CAP"+" "+capacity+" "
+                            + lookupKey + " " + distance + " " + fleetType);
                 }
             } else {
                 capacity = 100;
@@ -190,7 +191,7 @@ public class NWa {
                         String value = entry.getValue();
                         float slope = Float.parseFloat(value.split(";")[0]);
                         float intercept = Float.parseFloat(value.split(";")[1]);
-                        topNetworkArc.orginalCapacity = (int) (intercept + distance * slope) / 220;
+                        topNetworkArc.orginalCapacity = (int) Math.round((intercept + distance * slope) / 220);
                     } else {
                         topNetworkArc.orginalCapacity = 0;
                     }
@@ -224,7 +225,8 @@ public class NWa {
                                 capEntry = map.floorEntry(topNetworkArcContainer.arc1.distance);
                                 System.out.println("Getting null " + key + " " + topNetworkArcContainer.arc1.distance);
                             }
-                            capacity = (int)(capacity * capEntry.getValue());
+                            logger.debug(key + " Old " + capacity + " new " + (int)Math.round((capacity * capEntry.getValue())));
+                            capacity = (int)Math.round((capacity * capEntry.getValue()));
                             logger.debug("The capacity is " + capacity + " " + tailNumber);
                         }
                     }
