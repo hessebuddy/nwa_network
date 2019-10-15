@@ -276,7 +276,7 @@ public class OptimizationAllScenario {
                 if (!currentNetwork.tailToFleetType.get(tailNum).equals(topNetworkArcContainerList.get(i).arc1.airType)) {
                     costSwap[topNetworkArcContainerList.get(i).arc1.index][topNetworkArcContainerList.get(i).copyNum]
                             = SWAP_COST_INTER_FLEET
-                            + (int)(0.5 * (topNetworkArcContainerList.get(i).orgCapacity
+                            + (int)Math.round(0.5 * (topNetworkArcContainerList.get(i).orgCapacity
                             - topNetworkArcContainerList.get(i).arc1.orginalCapacity)); //make it a function of capacity
                 }
             }
