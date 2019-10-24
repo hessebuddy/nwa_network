@@ -64,7 +64,7 @@ class ItineraryDetails {
         }
 
 
-        if (!orgSet && firstArc != -1) {
+        if (!orgSet) {
             originalIndex = paths.size();
             List<int[]> pathOrg = new ArrayList<>();
             int[] firstLeg = new int[2];
