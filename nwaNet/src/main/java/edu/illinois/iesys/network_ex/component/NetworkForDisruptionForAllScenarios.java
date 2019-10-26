@@ -99,9 +99,9 @@ class ItineraryDetails {
                         addedPathDelay = true;
                         break;
                     }
-                } else { // this itinerary has two legs
-                    if (topNetworkArcContainer.arc1.index == paths.get(i).get(1)[0]
-                            && topNetworkArcContainer.arc1.arcnumber == paths.get(i).get(1)[1] ) {
+                } else { // this itinerary has two legs and first is not -1 (the original we create)
+                    if (paths.get(i).get(0)[0] != -1 && (topNetworkArcContainer.arc1.index == paths.get(i).get(1)[0]
+                            && topNetworkArcContainer.arc1.arcnumber == paths.get(i).get(1)[1])) {
                         int delay = topNetworkArcContainer.arc1.dest_time - originalArrivalTime;
                         if (delay < 0) {
                             delay = 0;
