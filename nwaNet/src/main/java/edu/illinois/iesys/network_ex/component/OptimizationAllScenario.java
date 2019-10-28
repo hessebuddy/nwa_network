@@ -92,8 +92,6 @@ public class OptimizationAllScenario {
     IloNumVar[][] x;
     IloNumVar[] z;
     IloNumVar[][] v;
-    IloNumVar[][] w;
-
     int delayParameter = 10;
     int swapParameter = 500;
     int SWAP_COST_INTER_FLEET = 1000;
@@ -116,17 +114,17 @@ public class OptimizationAllScenario {
         List<int[]> itinerary = paths.get(r);
         double re_accomo_parameter;
         // itinerary example: {[10,1], [11,200]}
-        if (itinerary.size() == 2 && (itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc)
+        if (itineraryDetailsMap.get(p).firstArc <= -1) { //itinerary with -1 or -100 i.e. in past or no path available
+            return FIXED_REACCO_COST + 1.09*itineraryDetailsMap.get(p).pathDelays.get(r)/60;
+        } else if (itinerary.size() == 2 && (itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc)
                 && (itinerary.get(1)[0] == itineraryDetailsMap.get(p).secondArc)) {
             return 1.09*itineraryDetailsMap.get(p).pathDelays.get(r)/60;
         } else if (itinerary.size() == 1 && itinerary.get(0)[0] == itineraryDetailsMap.get(p).firstArc ) {
             return 1.09*itineraryDetailsMap.get(p).pathDelays.get(r)/60 ;
-        } else if (itineraryDetailsMap.get(p).firstArc == -1) { //itinerary where the first arc is in the past
-            return FIXED_REACCO_COST + 1.09*itineraryDetailsMap.get(p).pathDelays.get(r)/60;
         } else {
-            re_accomo_parameter = FIXED_REACCO_COST + 1.09* itineraryDetailsMap.get(p).pathDelays.get(r)/60;
+            return FIXED_REACCO_COST + 1.09*itineraryDetailsMap.get(p).pathDelays.get(r)/60;
         }
-        return re_accomo_parameter;
+        //return re_accomo_parameter;
     }
 
     /**
@@ -209,8 +207,6 @@ public class OptimizationAllScenario {
         //z_f binary variable
         z = new IloNumVar[f];
         z = cplex.boolVarArray(f);
-        w = new IloNumVar[maxOriginalItinerary][]; // w implemented as two dimensional array
-
         //y_g binary variable
         logger.info("Allocating y[i]");
 
@@ -235,7 +231,6 @@ public class OptimizationAllScenario {
             // add one for the hypothetical itinerary. the last is hypothetical indicating other airlines
             int maxItineraries = currentNetwork.itineraryDetailsMap.get(i).paths.size() + 1;
             v[i] = cplex.intVarArray(maxItineraries, 0, 500);//Creates and returns a new array of n integer variables with the specified bounds.
-            w[i] = cplex.boolVarArray(maxItineraries);
             costReaccommodation[i] = new double[maxItineraries];
             passengerDelays[i] = new int[maxItineraries];
             for (int col = 0; col < maxItineraries-1; col++) {
