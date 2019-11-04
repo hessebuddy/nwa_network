@@ -73,36 +73,48 @@ public class RobustMainForAllScenarios {
         }
     }
 
+    /**
+     * This function writes out the realized itinerary and the itinerary state input for next round.
+     * @param network the current network
+     * @param optimizationAllScenario the optimization object that contains the result
+     * @param bwRealized the outfile handler for realized iti
+     * @param bwNextRound the outfile handler for next round state
+     * @throws IloException
+     * @throws IOException
+     */
+
     public static void printItinerary(NetworkForDisruptionForAllScenarios network,
                                       OptimizationAllScenario optimizationAllScenario,
                                       BufferedWriter bwRealized,
                                       BufferedWriter bwNextRound) throws IloException, IOException {
-        final int f = network.number_of_flightlegs;
+        final int f = network.number_of_flightlegs; // total number of flights
 
-        int totalReaccomodationCost = 0;
-        int totalReaccomodatedPassengers = 0;
-        int totalReaccomodationDelay = 0;
-        double costTotal = 0.0;
-        int reacIt = 0;
-        int reacItOnOrignalShiftedFlights = 0;
-        int reacItPassengersOnOrignalShiftedFlights = 0;
-        int reacItPassengerDelayOnOrignalShiftedFlights = 0;
-        int reacItDelayOnOrignalShiftedFlights = 0;
+        int totalReaccomodationCost = 0; //The total reaccommodated cost in network
+        int totalReaccomodatedPassengers = 0; // the total number of passengers reaccomodated in network
+        int totalReaccomodationDelay = 0; // The total delay of reaccommodated passengers in network
+        double costTotal = 0.0; // The total airline cost for current and lookahead
+        int reacIt = 0; // Number of reaccommodated IT
+        int reacItOnOrignalShiftedFlights = 0; // IT reaccommodated on shifted
+        int reacItPassengersOnOrignalShiftedFlights = 0; // passengers reaccommodated on shifted
+        int reacItPassengerDelayOnOrignalShiftedFlights = 0; // total delay (reacItDelayOnOrignalShiftedFlights * num_passenger) of reaccomodated on shifted flights
+        int reacItDelayOnOrignalShiftedFlights = 0; // total aircraft delay for reaccommodated passengers on shifted
 
-        int reacItOnOrignalFlightsDelayed = 0;
-        int reacItOnOrignalFlightsNotDelayed = 0;
-        int reacItPassengersOnOrignalFlightsDelayed = 0;
-        int reacItPassengersOnOrignalFlightsNotDelayed = 0;
-        int reacItPassengerDelayOnOrignalFlights = 0;
-        int reacItDelayOnOrignalFlights = 0;
+        int reacItOnOrignalFlightsDelayed = 0; // ITs on original with delay
+        int reacItOnOrignalFlightsNotDelayed = 0; // ITs not delayed
+        int reacItPassengersOnOrignalFlightsDelayed = 0; // passengers delayed on original
+        int reacItPassengersOnOrignalFlightsNotDelayed = 0; // passengers on time
+        int reacItPassengerDelayOnOrignalFlights = 0; // total passenger delay on original IT
+        int reacItDelayOnOrignalFlights = 0; // total delay on original IT
 
-        int reacItOnOtherFlights = 0;
-        int reacItPassengersOnOtherFlights = 0;
-        int reacItPassengersDelayOnOtherFlights = 0;
-        int reacItDelayOnOtherFlights = 0;
-        int reaccomodationCostOther = 0;
-        int otherAirlinesIt = 0;
-        int otherAirlinesItPass = 0;
+        int reacItOnOtherFlights = 0; // IT taking another tailNum  in network
+        int reacItPassengersOnOtherFlights = 0; // Passengers moving out of network
+        int reacItDelayOnOtherFlights = 0; // total delay for IT
+        int reacItPassengersDelayOnOtherFlights = 0; // total delay for passengers
+        int reaccomodationCostOutside = 0; // the reaccomodation cost for outside network
+        int outsideAirlinesIt = 0; // IT on outside network
+        int outsideAirlinesItPass = 0; // passengers on outside network
+
+        // Below we just compute the total airlines cost of current and lookahead
         for (int ii = 0; ii < f; ii++) {
             if (network.counterMap.get(ii) == null) {
                 continue;
@@ -127,11 +139,18 @@ public class RobustMainForAllScenarios {
                 + "]," + costTotal);
         bwRealized.write("\n");
 
+        //End of calculation of total cost for airlines current and lookahead
+
+
+        // For the itineraries that were not considered (see itineraryToBeSkipped definition)
+        // we just write them out as they are
         for (String value: network.itineraryToBeSkipped.values()) {
             //write the line as it is for all itinerary not considered
             bwNextRound.write("\n");
             bwNextRound.write(value);
         }
+
+        // Open the v_ij file for writing which is used as initial solution input later
 
         File fileOut = new File(network.configMap.get("input_dir")
                 + "vij_"
@@ -144,7 +163,10 @@ public class RobustMainForAllScenarios {
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }
+
+        // Now the main loop to go over all the itineraries that we considered
         for(int i = 0; i < network.itineraryDetailsMap.size(); i++) {
+            // if there is nothing to be realized continue
             if (network.itineraryToBeRealizedCount.get(network.itineraryNumberMapping.get(i)) == null) {
                 continue;
             }
@@ -159,6 +181,7 @@ public class RobustMainForAllScenarios {
             bwRealized.write("\n Old Path "+ originalPassengers +" \n");
             System.out.println("Old Path");
             String oldPathStringRealized = "";
+            //Printing the old path here
             for (int[] s : (network.itineraryDetailsMap.get(i).paths.get(originalIndex))) {
                 //String[] parts = s.split("-");
                 TopNetworkArc resultArcOrg = null;
@@ -168,23 +191,26 @@ public class RobustMainForAllScenarios {
                         break;
                     }
                 }
+                // if we found the result arc
                 if (resultArcOrg != null) {
+                    // we add +1 as originalArcNumber is one less when we read in to start from 0
                     System.out.print(s[0] + "-" + s[1] + " orgArc " + (resultArcOrg.originalArcNumber + 1) + ", ");
                     oldPathStringRealized += s[0];
                     bwRealized.write(resultArcOrg.airType + " , " + resultArcOrg.tailNum + " , " + resultArcOrg.orig_ASQP + " , " + resultArcOrg.dest_ASQP + " , "
                             + resultArcOrg.orig_time + " , "
                             + resultArcOrg.dest_time + " , "
                             + originalPassengers + "\n");
-                } else {
+                } else { // we didn't find it so it must be in the past (-1) or no feasible path exists (-100)
                     System.out.print(s[0] + "-" + s[1] + " orgArc -100 , ");
                     oldPathStringRealized += s[0];
                     bwRealized.write( s[0] + "-" + s[1] + " orgArc -100 , "
                             + originalPassengers + "\n");
                 }
             }
+            //Now we print the new realized path strings
             String newPathStringRealizedAllPaths = "";
-            List<TopNetworkArcContainer> realizedArcs = new ArrayList<>();
-            List<TopNetworkArcContainer> unrealizedArcs = new ArrayList<>();
+            List<TopNetworkArcContainer> realizedArcs = new ArrayList<>(); //list of realized arcs
+            List<TopNetworkArcContainer> unrealizedArcs = new ArrayList<>(); // list of arcs that can't be realized
             for(int j = 0; j < network.itineraryDetailsMap.get(i).paths.size()+1; j++) {
                 String newPathStringRealized = "";
                 if (Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])) > 0) {
@@ -199,17 +225,17 @@ public class RobustMainForAllScenarios {
                     Integer numPassengers = (int)Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]));
                     bwRealized.write("New Path \n");
                     System.out.print("\n New Path \n");
-                    if (j == network.itineraryDetailsMap.get(i).paths.size()) {
+                    if (j == network.itineraryDetailsMap.get(i).paths.size()) { // if this is the last index then its hypothetical
                         newPathStringRealized += "other";
-                        otherAirlinesIt++;
-                        otherAirlinesItPass += Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]));
+                        outsideAirlinesIt++;
+                        outsideAirlinesItPass += Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]));
                         System.out.println("hypothetical "
                                 + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]));
                         bwRealized.write("hypothetical,other_airline,N/A,N/A,N/A,N/A,"
                                 + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])+ "\n");
-                        reaccomodationCostOther+= Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]))
+                        reaccomodationCostOutside+= Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]))
                                 * optimizationAllScenario.costReaccommodation[i][j];
-                    } else {
+                    } else { // it is not the last so we must have some arcs assigned to it. We find that path
                         TopNetworkArcContainer resultArcNew = null;
                         boolean alreadyCounted = false;
                         for (int[] s : (network.itineraryDetailsMap.get(i).paths.get(j))) {
@@ -221,6 +247,7 @@ public class RobustMainForAllScenarios {
                             for (int cp = 0; cp < numCopies; cp++) {
                                 if (Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.x[arcUsed][cp])) == 1) {
                                     copyUsed = cp;
+                                    logger.info("Copy found for arc " + arcUsed + " is " + copyUsed);
                                     break;
                                 }
 
@@ -430,9 +457,9 @@ public class RobustMainForAllScenarios {
                 + ",it_delay_on_other_flight," + reacItDelayOnOtherFlights
                 + ",num_passengers_on_other_flight," + reacItPassengersOnOtherFlights
                 + ",total_pass_delay_on_other_flight," + reacItPassengersDelayOnOtherFlights
-                + ",itinerary_that_took_outside_airline," + otherAirlinesIt
-                + ",passengers_that_took_outside_airline," + otherAirlinesItPass
-                + ",total_reacco_cost_outside_airline," + reaccomodationCostOther
+                + ",itinerary_that_took_outside_airline," + outsideAirlinesIt
+                + ",passengers_that_took_outside_airline," + outsideAirlinesItPass
+                + ",total_reacco_cost_outside_airline," + reaccomodationCostOutside
                 + ",num_it_on_org_no_delay," + reacItOnOrignalFlightsNotDelayed // these are not delayed
                 + ",num_passengers_on_org_no_delay," + reacItPassengersOnOrignalFlightsNotDelayed + "\n");
         bfos.flush();
