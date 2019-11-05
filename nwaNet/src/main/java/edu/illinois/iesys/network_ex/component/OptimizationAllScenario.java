@@ -812,6 +812,7 @@ public class OptimizationAllScenario {
             bw2.write("\n---\n");
             int sum_fuel = 0;
             int sum_swap = 0;
+            int sum_swap_cost = 0;
             int sum_ci_changed = 0;
             int sum_delay = 0;
             int sum_depDelay_sht = 0;
@@ -872,6 +873,7 @@ public class OptimizationAllScenario {
                         if (!network.arcs.get(forIter).tailNum.equals(tailUsed)) {
                             swapHappened = 1;
                             sum_swap = sum_swap + swapHappened;
+                            sum_swap_cost = sum_swap_cost + costSwap[forIter][j];
                         }
                         if (flagCurrent) {
 
@@ -919,7 +921,7 @@ public class OptimizationAllScenario {
                     bw2.write("  " + "not cancelled: " + cplex.getValue(z[forIter]));
                     bw2.write("\n");
                     if (flagCurrent) {
-                        sumCurrentTotalCost = sum_fuel * Double.parseDouble(configMap.get("fuel_weight")) + sum_delay * delayParameter + sum_swap * swapParameter;
+                        sumCurrentTotalCost = sum_fuel * Double.parseDouble(configMap.get("fuel_weight")) + sum_delay * delayParameter + sum_swap_cost;
                     }
                 } else {
                     bw2.write((network.arcs.get(forIter).index) + " " + (network.arcs.get(forIter).originalArcNumber + 1) + " " + network.arcs.get(forIter).tailNum + " " + "cancelled: " + cplex.getValue(z[forIter]));
