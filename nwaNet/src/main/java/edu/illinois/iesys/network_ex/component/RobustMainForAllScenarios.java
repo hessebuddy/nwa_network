@@ -247,7 +247,6 @@ public class RobustMainForAllScenarios {
                             for (int cp = 0; cp < numCopies; cp++) {
                                 if (Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.x[arcUsed][cp])) == 1) {
                                     copyUsed = cp;
-                                    logger.info("Copy found for arc " + arcUsed + " is " + copyUsed);
                                     break;
                                 }
 
