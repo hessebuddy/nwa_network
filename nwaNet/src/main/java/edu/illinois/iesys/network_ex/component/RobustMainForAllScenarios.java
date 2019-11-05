@@ -92,7 +92,10 @@ public class RobustMainForAllScenarios {
         int totalReaccomodationCost = 0; //The total reaccommodated cost in network
         int totalReaccomodatedPassengers = 0; // the total number of passengers reaccomodated in network
         int totalReaccomodationDelay = 0; // The total delay of reaccommodated passengers in network
-        double costTotal = 0.0; // The total airline cost for current and lookahead
+        double costTotal = 0.0; // The total airline cost for current
+        double costTotalSwap = 0.0; // The total airline swap cost for current
+        double costTotalDelay = 0.0; // The total airline delay cost for current
+        double costTotalCancel = 0.0; // Total cancellation cost
         int reacIt = 0; // Number of reaccommodated IT
         int reacItOnOrignalShiftedFlights = 0; // IT reaccommodated on shifted
         int reacItPassengersOnOrignalShiftedFlights = 0; // passengers reaccommodated on shifted
@@ -123,6 +126,8 @@ public class RobustMainForAllScenarios {
                     && (network.arcs.get(ii).origTimeOfOriginalArc <= Integer.parseInt(network.configMap.get("inter_time")))) {
                 costTotal += optimizationAllScenario.costCancel[ii] *
                         Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii]));
+                costTotalCancel += optimizationAllScenario.costCancel[ii] *
+                        Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.z[ii]));
             }
 
 
@@ -134,11 +139,16 @@ public class RobustMainForAllScenarios {
                             + optimizationAllScenario.costDelay[ii][j]
                             + optimizationAllScenario.costSwap[ii][j])
                             * Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.x[ii][j]));
+                    costTotalDelay += (optimizationAllScenario.costDelay[ii][j])
+                            * Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.x[ii][j]));
+                    costTotalSwap += (optimizationAllScenario.costSwap[ii][j])
+                            * Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.x[ii][j]));
                 }
             }
         }
         bwRealized.write("["+ network.configMap.get("start_time") +"-"+ network.configMap.get("inter_time")
-                + "]," + costTotal);
+                + "]totalCost " + costTotal + " delayCost " + costTotalDelay + " swapCost "
+                + costTotalSwap + " cancellationCost " + costTotalCancel);
         bwRealized.write("\n");
 
         //End of calculation of total cost for airlines current and lookahead
