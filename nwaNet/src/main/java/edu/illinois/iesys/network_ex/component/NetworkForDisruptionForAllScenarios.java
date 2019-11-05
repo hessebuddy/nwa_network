@@ -279,6 +279,7 @@ public class NetworkForDisruptionForAllScenarios {
 
                 logger.debug(" line:"+line);
                 int delay_idx = timeList.get(0);
+                //up to t1, we have all the same disruptions. but from t1, (7) and (8) has different disruptions
                 if(equationNumber == 6) {
                     f_leg.delay1 = Double.parseDouble(splitValues[14 + currentScenario]);
                     logger.info(f_leg.tail_num +" f_leg's delay:" + f_leg.delay1 + " " + equationNumber);
@@ -474,6 +475,7 @@ public class NetworkForDisruptionForAllScenarios {
         this.setTotalNumConnArcs(NWa.connectionArcNumber);
 
         //populating reverseLookUpForTailNumber Map
+        // keep track of tail number for each arc container ( to figure out each i,j is belonging to which tail number)
         for(Map.Entry <String, NWa> entry:tailNWaMap.entrySet()) {
             NWa nwa = entry.getValue();
             List<TopNetworkArcContainer> topNetworkArcContainerList = nwa.getTopNetworkArcContainerList();

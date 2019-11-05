@@ -110,6 +110,7 @@ public class NWa {
 
 
         for(TopNetworkArc topNetworkArc : originalArcs) {
+            //after t1, (7) and (8) will have the copies that has the same tail number only to avoid the swap
             if (equationNumber == 6 || (equationNumber > 6
                     && topNetworkArc.origTimeOfOriginalArc <= interTime1)
                     || (equationNumber > 6 && tailNumber.equals(topNetworkArc.tailNum))) {
@@ -154,7 +155,7 @@ public class NWa {
         Set<String> tailSnSet = NetworkUtils.populateNodesOrg(nodeList, tailNumber, snFileLines, originSetMap, configMap);
 
         //populateDn
-        // Only used for 6
+        // Only used for 6 as (7) and (8) can end any interlocation
         if (equationNumber == 6) {
             NetworkUtils.populateNodesDest(nodeList, dnArcs, tailNumber, tailSnSet);
         }

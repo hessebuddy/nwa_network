@@ -83,6 +83,7 @@ public class RobustMainForAllScenarios {
                 int max_holding = Integer.parseInt(config.get("max_holdingTime"));
                 int intv_holding = Integer.parseInt(config.get("holding_interval"));
                 //the maximum we are willing to hold
+                // create network for (6)
                 NetworkForDisruptionForAllScenarios orgNetwork = new NetworkForDisruptionForAllScenarios(config,
                         listOfAllScenarios.get(0), listOfAllScenarios.get(0), max_holding, intv_holding);
                 orgNetwork.readTopSortedNetwork(listOfAllEq.get(0), 0, interList.get(0), interList2.get(0),interMaxwin);
@@ -92,7 +93,7 @@ public class RobustMainForAllScenarios {
                 int numOfConnectionArcs0 = orgNetwork.getTotalNumConnArcs();
                 logger.info("numConnArcsRobust0=" + numOfConnectionArcs0);
                 int newNumScenario = listOfAllScenarios.size();
-
+                // adding obj and constration for (6)
                 OptimizationAllScenario optimizationAllScenario = new OptimizationAllScenario(config,
                         orgNetwork, newNumScenario, networkForDisruptionForAllScenariosMap);
                 optimizationAllScenario.addObjCon(6, config,
@@ -103,6 +104,7 @@ public class RobustMainForAllScenarios {
 
                 NetworkForDisruptionForAllScenarios network1;
                 System.out.println("new network size " + newNumScenario);
+                //for loop for (7) and (8)
                 for (int i = 1; i < newNumScenario; i++) {
                     int scenarioIndex = i;
                     network1 = new NetworkForDisruptionForAllScenarios(config,
