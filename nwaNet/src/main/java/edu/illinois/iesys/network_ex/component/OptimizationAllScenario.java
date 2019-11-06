@@ -872,11 +872,10 @@ public class OptimizationAllScenario {
                         int swapHappened = 0;
                         if (!network.arcs.get(forIter).tailNum.equals(tailUsed)) {
                             swapHappened = 1;
-                            sum_swap = sum_swap + swapHappened;
-                            sum_swap_cost = sum_swap_cost + costSwap[forIter][j];
                         }
                         if (flagCurrent) {
-
+                            sum_swap = sum_swap + swapHappened;
+                            sum_swap_cost = sum_swap_cost + costSwap[forIter][j];
 
                             sum_delay = sum_delay + resultDelay;
                             if (resultArc.arc1.haulType == 3) {
