@@ -255,7 +255,6 @@ public class RobustMainForAllScenarios {
                             int arcUsed = s[0];
                             int numCopies = network.counterMap.get(arcUsed);
                             int copyUsed = 0;
-                            System.out.print(s[0] + "-" + s[1] + "-" + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])+ " ");
                             for (int cp = 0; cp < numCopies; cp++) {
                                 if (Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.x[arcUsed][cp])) == 1) {
                                     copyUsed = cp;
@@ -273,6 +272,7 @@ public class RobustMainForAllScenarios {
                             boolean considered = false;
                             for (TopNetworkArcContainer container : containerList) {
                                 if (container.copyNum == copyUsed && container.arc1.index == arcUsed) {
+                                    System.out.print(s[0] + "-" + s[1] +" Org " + (container.arc1.originalArcNumber +1)+ "-" + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])+ " ");
                                     newPathStringRealized += arcUsed;
                                     if (container.arc1.origTimeOfOriginalArc <= Integer.parseInt(network.configMap.get("inter_time"))) {
                                         considered = true;
