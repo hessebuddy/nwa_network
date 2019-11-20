@@ -6,31 +6,42 @@ import org.apache.log4j.Logger;
 import java.io.*;
 import java.util.*;
 
+/**
+ * The main class to build and run the model
+ */
 public class RobustMainForAllScenarios {
+    //The logger to log messages
     private static Logger logger = Logger.getLogger(RobustMainForAllScenarios.class);
 
     public static void main(String[] args) throws IOException, IloException {
-        boolean flagSolve = true;
-        boolean keepRunning = true;
-        int maxIteration = 2;
-        Map<String, String> config = null;
+        boolean flagSolve = true; // flag to tell to solve or stop. true then solve, false then stop
+        boolean keepRunning = true; // flag to tell to keep running or stop, true run, false stop
+        int maxIteration = 2; // The number of times the inner loop runs
+        Map<String, String> config = null; // the config map
 
-        int globalcount = 0;
+        int globalcount = 0; //how many times should we run the outerloop
         int count = 0;
-        if (args.length > 0) {
+        if (args.length > 0) { //parse the config file
             config = parseFile(args[0]);
         }
-        Integer initialMaxHolding = Integer.parseInt(config.get("max_holdingTime"));
-        Integer initialHoldingTime = Integer.parseInt(config.get("holding_interval"));
+        Integer initialMaxHolding = Integer.parseInt(config.get("max_holdingTime")); // the initial max holding
+        Integer initialHoldingTime = Integer.parseInt(config.get("holding_interval")); // the interval
         // the count variable goes upto maxIteration -1
+        // this is the maximum holding window we will have
         config.put("max_of_max_holdingTime", new Integer((maxIteration-1)*initialMaxHolding).toString());
 
         System.out.println("max of max:" + Integer.parseInt(config.get("max_of_max_holdingTime")));
+        //The logic is simple. Two loops. The outerloop runs twice atmost. For the first time the inner loop tries to 
+        // solve the cplex model by increasing the max holding window. If it reaches the max_of_max_holdingTime without
+        //finding the feasible solution, the outerloop runs the second time by removing the 
+        // infeasible arc (c.f. removeTail). This logic can be removed depending on the model .
+        // The outerloop never runs for the second time for passenger model as we always find the feasible solution in 
+        // the first run. The outerloop twice was only used when coding for SDRFP initially
         while(keepRunning && globalcount < 1) {
             while (flagSolve && count < maxIteration) {
                 long startall = System.currentTimeMillis();
-
-                config.put("start_time", args[1]);
+                // parse the values from command line and put those in the config map
+                config.put("start_time", args[1]); 
                 config.put("inter_time", args[2]);
                 config.put("end_time", args[3]);
                 if (args.length == 6) {
@@ -49,17 +60,15 @@ public class RobustMainForAllScenarios {
                     //intv_holding = 40;
                 }
 
-                int solveResult = runModel(config, max_holding, intv_holding);
+                int solveResult = runModel(config, max_holding, intv_holding); //solve the model
 
-                if (solveResult == 0) {
+                if (solveResult == 0) { //if solved exit
                     flagSolve = false;
                     keepRunning = false;
-                } else {
+                } else { //unsolved try again by increasing max holding
                     count = count + 1;
                     Integer newMax = initialMaxHolding * count;
                     config.put("max_holdingTime", newMax.toString());
-                    Integer newIntv = initialHoldingTime * count;
-                    //config.put("holding_interval", newIntv.toString());
                 }
 
                 long endall = System.currentTimeMillis();
@@ -539,6 +548,11 @@ public class RobustMainForAllScenarios {
         return solveResult;
     }
 
+    /**
+     * Function to parse the config file, reads the input to create a map of config
+     * @param fileLocation the file location
+     * @return
+     */
     public static Map<String, String> parseFile(String fileLocation) {
         Map < String, String > mapOfConfig = new HashMap<String, String>();
         FileReader fp = null; //local
