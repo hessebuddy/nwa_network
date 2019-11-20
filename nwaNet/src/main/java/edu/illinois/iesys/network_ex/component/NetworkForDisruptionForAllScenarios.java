@@ -18,13 +18,17 @@ class ItineraryDetails {
     int originalIndex;
     int orgNumInFile;
     boolean inPast = false;
+    int originalDepartureTime = 0;
     int originalArrivalTime = 0;
     List<List<int[]>> paths; // (1) int[]: original arc number , copy number; (2) List of (1) means a itinerary;
     List <Integer> pathDelays;
     // (3) List of (2) means all possible such (2)
 
     public ItineraryDetails(int orgItNumInFile, int first, int second, int numP,
-                            List<List<int[]>> pathsInput, NetworkForDisruptionForAllScenarios network, int orgEndTimeOfItinerary) {
+                            List<List<int[]>> pathsInput,
+                            NetworkForDisruptionForAllScenarios network,
+                            int orgStartTimeOfItinerary,
+                            int orgEndTimeOfItinerary) {
         pathDelays = new ArrayList<>();
         firstArc = first; //arc1
         if (first == -1) {
@@ -33,6 +37,7 @@ class ItineraryDetails {
         secondArc = second; //arc2
         orgNumInFile = orgItNumInFile; // the original it number in input file
         originalArrivalTime = orgEndTimeOfItinerary;
+        originalDepartureTime = orgStartTimeOfItinerary;
         int orgCopyNumFirst = 0;
         int orgCopyNumSecond = 0;
         List<TopNetworkArcContainer> topNetworkArcContainerList = network.tailNWaMap.get(network.tailUsedForFindingPaths).getTopNetworkArcContainerList();
@@ -84,8 +89,8 @@ class ItineraryDetails {
         logger.info("Populating path delays");
         for (int i = 0; i < paths.size(); i++) {
             boolean addedPathDelay = false;
-            for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
-                if (paths.get(i).size() == 1) {
+            if (paths.get(i).size() == 1) { //if path size is one
+                for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
                     if (topNetworkArcContainer.arc1.index == paths.get(i).get(0)[0]
                             && topNetworkArcContainer.arc1.arcnumber == paths.get(i).get(0)[1]) {
                         int delay = topNetworkArcContainer.arc1.dest_time - originalArrivalTime;
@@ -99,26 +104,42 @@ class ItineraryDetails {
                         addedPathDelay = true;
                         break;
                     }
-                } else { // this itinerary has two legs and first is not -1 (the original we create)
-                    if (paths.get(i).get(0)[0] != -1 && (topNetworkArcContainer.arc1.index == paths.get(i).get(1)[0]
+                }
+            } else { // this itinerary has two legs and first is not -1 (the original we create)
+                int delay = 0;
+                for (TopNetworkArcContainer topNetworkArcContainer: topNetworkArcContainerList) {
+                    if (topNetworkArcContainer.arc1.index == paths.get(i).get(0)[0]
+                            && topNetworkArcContainer.arc1.arcnumber == paths.get(i).get(0)[1]) {
+                        // We add small delay to give preference to earlier departing flights.
+                        if ((topNetworkArcContainer.arc1.orig_time - originalDepartureTime) > 0) {
+                            delay += 0.01*(topNetworkArcContainer.arc1.orig_time - originalDepartureTime);
+                        }
+                        //System.out.println("Adding delay1 of " + i + "  " + 0.01*(topNetworkArcContainer.arc1.orig_time - originalDepartureTime));
+                    }
+                    if (paths.get(i).get(0)[0] != -1 && paths.get(i).get(0)[0] != -100
+                            && (topNetworkArcContainer.arc1.index == paths.get(i).get(1)[0]
                             && topNetworkArcContainer.arc1.arcnumber == paths.get(i).get(1)[1])) {
-                        int delay = topNetworkArcContainer.arc1.dest_time - originalArrivalTime;
-                        if (delay < 0) {
-                            delay = 0;
+                        if (topNetworkArcContainer.arc1.dest_time - originalArrivalTime > 0) {
+                            delay += topNetworkArcContainer.arc1.dest_time - originalArrivalTime;
                         }
-                        //System.out.println(topNetworkArcContainer.arc1.dest_time + " "
-                        //+ originalArrivalTime + " des tee");
-                        pathDelays.add(delay);
-                        if (delay > maxD) {
-                            maxD = delay;
-                        }
+                        //System.out.println("Adding delay2 of "+ i + "  " + delay);
                         addedPathDelay = true;
-                        break;
+                    }
+                }
+                if (delay < 0) {
+                    delay = 0;
+                }
+                //System.out.println(topNetworkArcContainer.arc1.dest_time + " "
+                //+ originalArrivalTime + " des tee");
+                if (addedPathDelay) {
+                    pathDelays.add(delay);
+                    if (delay > maxD) {
+                        maxD = delay;
                     }
                 }
             }
             if (!addedPathDelay) { // this path cannot be found so add a large delay
-                System.out.println(paths.size() + " path size ");
+                System.out.println(paths.size() + " path size before adding large delay");
                 pathDelays.add(10000000);
             }
         }
@@ -386,11 +407,13 @@ public class NetworkForDisruptionForAllScenarios {
                 if (paths.size() > 0) {
                     itineraryDetailsMap.put(itineraryNumberUsed,
                             new ItineraryDetails(itiNumReal, arc1, arc2,
-                                    Integer.parseInt(numPassgr), paths, this, Integer.parseInt(destT)));
+                                    Integer.parseInt(numPassgr), paths, this,
+                                    Integer.parseInt(srcT), Integer.parseInt(destT)));
                 } else {
                     itineraryDetailsMap.put(itineraryNumberUsed,
                             new ItineraryDetails(itiNumReal, -100, -100,
-                                    Integer.parseInt(numPassgr), paths, this, Integer.parseInt(destT)));
+                                    Integer.parseInt(numPassgr), paths, this,
+                                    Integer.parseInt(srcT), Integer.parseInt(destT)));
                 }
                 itineraryToBeSolved.put(itiNumReal, line);
 
