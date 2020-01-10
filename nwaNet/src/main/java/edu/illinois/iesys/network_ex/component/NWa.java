@@ -172,23 +172,11 @@ public class NWa {
 
                 if (lastArcBeforeT1ForAllTail.get(key) == null) {
                     lastArcBeforeT1ForAllTail.put(key, arcContainer.arc1.index);
-                    lastArcBeforeT1ForAllTailTime.put(key, arcContainer.arc1.origTimeOfOriginalArc);
+                    lastArcBeforeT1ForAllTailTime.put(key, arcContainer.arc1.orig_time);
                     //System.out.println("Adding " + key + " " + (1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum));
-                } else if (arcContainer.arc1.origTimeOfOriginalArc > lastArcBeforeT1ForAllTailTime.get(key)) {
+                } else if (arcContainer.arc1.orig_time > lastArcBeforeT1ForAllTailTime.get(key)) {
                     lastArcBeforeT1ForAllTail.put(key, arcContainer.arc1.index);
-                    lastArcBeforeT1ForAllTailTime.put(key, arcContainer.arc1.origTimeOfOriginalArc);
-                    //System.out.println("Adding " + key + " " + (1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum));
-                }
-
-
-                key = arcContainer.arc1.orig_ASQP + "-" + arcContainer.arc1.tailNum;
-
-                if (lastArcBeforeT1ForAllTail.get(key) == null) {
-                    lastArcBeforeT1ForAllTail.put(key, arcContainer.arc1.index);
-                    lastArcBeforeT1ForAllTailTime.put(key, arcContainer.arc1.origTimeOfOriginalArc);
-                } else if (arcContainer.arc1.origTimeOfOriginalArc > lastArcBeforeT1ForAllTailTime.get(key)) {
-                    lastArcBeforeT1ForAllTail.put(key, arcContainer.arc1.index);
-                    lastArcBeforeT1ForAllTailTime.put(key, arcContainer.arc1.origTimeOfOriginalArc);
+                    lastArcBeforeT1ForAllTailTime.put(key, arcContainer.arc1.orig_time);
                     //System.out.println("Adding " + key + " " + (1000000*arcContainer.arc1.originalArcNumber + arcContainer.copyNum));
                 }
 
@@ -197,11 +185,11 @@ public class NWa {
 
             if (arcContainer.arc1.origTimeOfOriginalArc > interTime1 && equationNumber > 6) {
                 if (firstArcAfterT1Time == 0) {
-                    firstArcAfterT1Time = arcContainer.arc1.origTimeOfOriginalArc;
+                    firstArcAfterT1Time = arcContainer.arc1.orig_time;
                     firstArcAfterT1Number = arcContainer.arc1.index;
-                } else if (arcContainer.arc1.origTimeOfOriginalArc < firstArcAfterT1Time) {
-                    firstArcAfterT1Time = arcContainer.arc1.origTimeOfOriginalArc;
-                    firstArcAfterT1Number = arcContainer.arc1.origTimeOfOriginalArc;
+                } else if (arcContainer.arc1.orig_time < firstArcAfterT1Time) {
+                    firstArcAfterT1Time = arcContainer.arc1.orig_time;
+                    firstArcAfterT1Number = arcContainer.arc1.orig_time;
                 }
             }
 
@@ -229,7 +217,7 @@ public class NWa {
 
         //populateDn
         // Only used for 6
-        if (equationNumber == 6) {
+        if (equationNumber >= 6) {
             NetworkUtils.populateNodesDest(nodeList, dnArcs, tailNumber, tailSnSet);
         }
 
@@ -259,8 +247,8 @@ public class NWa {
             connectionArcNumber++;
         }
 
-        if (this.tailNumber.equals("NDALA320041") && equationNumber == 8) {
-            //showGraph(g, tailNumber);
+        if (this.tailNumber.equals(RobustMainForAllScenarios.TAIL) && equationNumber == 8 && RobustMainForAllScenarios.SHOW) {
+            showGraph(g, tailNumber);
         }
 
 
