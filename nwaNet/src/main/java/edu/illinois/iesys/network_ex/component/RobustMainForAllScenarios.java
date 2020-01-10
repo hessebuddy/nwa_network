@@ -1,18 +1,26 @@
 package edu.illinois.iesys.network_ex.component;
 
 import ilog.concert.IloException;
+import ilog.concert.IloNumVar;
 import ilog.cplex.IloCplex;
 import org.apache.log4j.Logger;
 
 import java.io.*;
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class RobustMainForAllScenarios {
     private static Logger logger = Logger.getLogger(RobustMainForAllScenarios.class);
+    static String arr[] = {"NDALA320034", "NDALA320046"};
+    public static Set<String> TAIL_SET = new HashSet<String>(Arrays.asList(arr));
+    public static String TAIL = "NDALA320034";
+    public static Boolean SHOW = false;
 
     public static void main(String[] args) throws IOException, IloException {
         boolean flagSolve = true;
@@ -309,6 +317,15 @@ public class RobustMainForAllScenarios {
                             + optimizationAllScenario.cost_swap[ii][j][scenarioIndex])
                             * optimizationAllScenario.getXValue(ii, j, scenarioIndex);
                 }
+            }
+        }
+        if (eqNum == 7) {
+            for (IloNumVar iloNumVar: optimizationAllScenario.iloNumVarList7) {
+                costTotal += optimizationAllScenario.getValue(iloNumVar)*Integer.parseInt(network.configMap.get("cancel_cost"));
+            }
+        } else if (eqNum == 8) {
+            for (IloNumVar iloNumVar: optimizationAllScenario.iloNumVarList8) {
+                costTotal += optimizationAllScenario.getValue(iloNumVar)*Integer.parseInt(network.configMap.get("cancel_cost"));
             }
         }
 
