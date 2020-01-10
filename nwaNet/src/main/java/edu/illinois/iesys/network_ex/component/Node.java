@@ -16,7 +16,7 @@ public class Node implements Comparator<Node>, Comparable<Node>{
     int flagSn; // if supply node 1, demand node 2, intermediate node 3
     boolean isSnNeighbor = false;
     boolean isDnNeighbor = false;
-    boolean isLastAtThisLocationBeforeT1 = false;
+    boolean isLastAtThisLocationBeforeT1 = false; // If true it is the last node at this location for this tail
     boolean isFirstAfterT1Unique = false; // is first node after t1
     boolean nodeOfSameTailAfterT1 = false;
     String tailNWA; // which NWA this node belongs to
