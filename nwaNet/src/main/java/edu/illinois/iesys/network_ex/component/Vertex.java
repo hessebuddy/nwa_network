@@ -15,7 +15,7 @@ public class Vertex {
 
     public String toString()
     {
-        return location + "-" + time +"-" + flagSn;
+        return location + "-" + time +"-" + flagSn + "-" + tail;
     }
 
     public int hashCode()
