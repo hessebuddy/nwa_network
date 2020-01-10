@@ -30,6 +30,8 @@ public class OptimizationAllScenario {
     IloNumVar[][][] w_planned;
     IloNumVar[][] z;
     IloNumVar[][] z_planned;
+    List<IloNumVar> iloNumVarList7 = new ArrayList<>();
+    List<IloNumVar> iloNumVarList8 = new ArrayList<>();
     Map<Integer, IloLinearNumExpr> mapOfNewConstraints = new HashMap<>();
 
     int delay_parameter = 10;
@@ -377,7 +379,7 @@ public class OptimizationAllScenario {
                 IloLinearNumExpr zPlannedLess = cplex.linearNumExpr();
                 zPlannedLess.addTerm(1, z_planned[i][scenarioIndex]);
                 zPlannedLess.addTerm(-1, z[i][scenarioIndex]);
-                cplex.addEq(zPlannedLess, 0).setName("endzw8_"+i);
+                cplex.addEq(zPlannedLess, 0).setName("zwEqual"+i);
                 int numCopies = network.counterMap.get(i);
                 for (int j = 0; j < numCopies; j++) {
                     if (j == 0) {
@@ -445,8 +447,7 @@ public class OptimizationAllScenario {
 
                         sumOfxz1.addTerm(LARGE_NUMBER, w_planned[i][j][scenarioIndex]);
                         //sumOfxz1.addTerm(-1*origTime,x_planned[i][j][scenarioIndex]);
-                        cplex.addLe(sumOfxz1, LARGE_NUMBER + origTime).setName("sumOfwx_planned_7"+i);
-
+                        cplex.addLe(sumOfxz1, LARGE_NUMBER + origTime).setName("sumOfwx_planned_7_"+network.mappingOrgArcIndex.get(i));
                     } else {
                         int snTime = 0;
                         for (String line1 : network.snFileLines) {
@@ -503,7 +504,6 @@ public class OptimizationAllScenario {
         connectionArcList = new ArrayList<>();
         String tailNum = null;
 
-        List<IloNumVar> iloNumVarList = new ArrayList<>();
         //2nd constraint : updated (5/20/2015) - flow conservation
         logger.info("Creating second constraints");
         while (true && !connection_file_empty) {
@@ -564,7 +564,22 @@ public class OptimizationAllScenario {
                         cplex.addEq(sumOfyx,dn);
                         }*/
                         if (equationNumber == 6) {
-                            cplex.addEq(sumOfyx, 1).setName("dn"+node.arcNumber);
+                            cplex.addEq(sumOfyx, 1).setName("dn"+node.tailNumber);
+                        } else {
+                            IloNumVar ub = cplex.boolVar();
+                            ub.setName("ub_"+network.mappingOrgArcIndex.get(node.arcNumber));
+                            cplex.addEq(sumOfyx, ub).setName("in_out_dn_" + node.loc+"_"
+                                    + equationNumber + "_" + network.mappingOrgArcIndex.get(node.arcNumber));
+                            if (equationNumber == 8) {
+                                iloNumVarList8.add(ub);
+                            }
+                            if (equationNumber == 7) {
+                                iloNumVarList7.add(ub);
+                            }
+                            if (equationNumber == 8 || equationNumber == 7) {
+                                objectiveFunction.addTerm(Integer.parseInt(configMap.get("cancel_cost")), ub);
+                            }
+
                         }
 
                     } else if (node.flagSn == 3) {
@@ -627,18 +642,27 @@ public class OptimizationAllScenario {
                         }
                         //if ((equationNumber == 7 || equationNumber == 8) && node.flight_tail == 0) {
                         if ((equationNumber == 7 || equationNumber == 8)) {
-                            if (!addedOutGoing) { // we can put a Dn node here
+                            if ((equationNumber == 7 && node.isAfterT1) || (!addedOutGoing && node.isAfterT1)) {
+                                // we put the ub node at each location for intermediate nodes for eq 7.
+                                // To facilitate cancellation as planned can be early for a edge which is not the last
+                                // edge and there is another edge after that and hence a ub would not have been placed as
+                                // addedOutgoing would be true.
                                 if (node.loc.equals("SLC"))
                                 logger.debug("The last arc " + node.tailNWA + " " + node.time + " "
                                         + network.mappingOrgArcIndex.get(node.arcNumber)
                                         + " " + node.tailNumber + " " +equationNumber + " " + node.flight_tail);
                                 IloNumVar ub = cplex.boolVar();
                                 ub.setName("ub_"+network.mappingOrgArcIndex.get(node.arcNumber));
-                                cplex.addEq(sumOfyx, ub).setName("in_out_ub_" + node.loc+"_"
+                                cplex.addEq(sumOfyx, ub).setName("in_out_ub_" + node.loc+"_" + node.tailNumber + "_"
                                         + equationNumber + "_" + network.mappingOrgArcIndex.get(node.arcNumber));
-                                iloNumVarList.add(ub);
                                 if (equationNumber == 8) {
-                                    //objectiveFunction.addTerm(10000000.0, ub);
+                                    iloNumVarList8.add(ub);
+                                }
+                                if (equationNumber == 7) {
+                                    iloNumVarList7.add(ub);
+                                }
+                                if (equationNumber == 8 || equationNumber == 7) {
+                                    objectiveFunction.addTerm(Integer.parseInt(configMap.get("cancel_cost")), ub);
                                 }
                                 logger.debug("Last arc " + node.tailNWA + " " + node.time + " "
                                         + node.loc + " " + node.tailNumber + " " +equationNumber);
@@ -708,19 +732,10 @@ public class OptimizationAllScenario {
             } else if (interTime1 < network.arcs.get(ii).origTimeOfOriginalArc) { // flights >t_1
                 if (equationNumber == 6) { //6_t
                     objectiveFunction.addTerm(cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
-                    for (IloNumVar v1 : iloNumVarList) {
-                        // objectiveFunction.addTerm(Integer.parseInt(configMap.get("cancel_cost")), v1);
-                    }
                 } else if (equationNumber == 8) { //8_t
                     objectiveFunction.addTerm(-1.0 * (1.0 / totalAveragingScenarios) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
-                    for (IloNumVar v1 : iloNumVarList) {
-                        //objectiveFunction.addTerm(Integer.parseInt(configMap.get("cancel_cost")), v1);
-                    }
                 } else { //7_t
                     objectiveFunction.addTerm((1.0 / totalAveragingScenarios) * cost_cancel[ii][scenarioIndex], z[ii][scenarioIndex]);
-                    for (IloNumVar v1 : iloNumVarList) {
-                        //objectiveFunction.addTerm(Integer.parseInt(configMap.get("cancel_cost")), v1);
-                    }
                 }
             }
             int numCopies = network.counterMap.get(ii);
@@ -1083,6 +1098,10 @@ public class OptimizationAllScenario {
 
     public double getXValue(int i, int j, int k) throws IloException {
         return cplex.getValue(x[i][j][k]);
+    }
+
+    public double getValue(IloNumVar iloNumVar) throws IloException {
+        return cplex.getValue(iloNumVar);
     }
 
     /**
