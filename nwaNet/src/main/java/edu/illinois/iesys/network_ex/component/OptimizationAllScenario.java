@@ -96,7 +96,7 @@ public class OptimizationAllScenario {
     int swapParameter = 500;
     int SWAP_COST_INTER_FLEET = 1000;
     int recommodationParameterOtherAirline = 20318; //cancellation
-    public static int FIXED_REACCO_COST = 400;
+    final int FIXED_REACCO_COST;
     
     Map<Integer, IloNumVar> mapOfBoolVar;
 
@@ -161,7 +161,7 @@ public class OptimizationAllScenario {
         final int k = currentNetwork.maxCopyNum; //# of flight copies
         final int f = currentNetwork.number_of_flightlegs; //# of flight legs
         itineraryDetailsMap = currentNetwork.itineraryDetailsMap; //itineraryDetailsMap that contains passeger Num
-
+        FIXED_REACCO_COST = Integer.parseInt(configMap.get("recco_cost"));
 
         System.out.println("number_of_flightlegs_considered f = " + f + " max_copies k = " + k);
 
