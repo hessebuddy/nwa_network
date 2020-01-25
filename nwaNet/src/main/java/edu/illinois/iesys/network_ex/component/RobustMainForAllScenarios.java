@@ -283,9 +283,9 @@ public class RobustMainForAllScenarios {
                                 if (container.copyNum == copyUsed && container.arc1.index == arcUsed) {
                                     System.out.print(s[0] + "-" + s[1] +" Org " + (container.arc1.originalArcNumber +1)+ "-" + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])+ " ");
                                     newPathStringRealized += arcUsed;
+                                    resultArcNew = container;
                                     if (container.arc1.origTimeOfOriginalArc <= Integer.parseInt(network.configMap.get("inter_time"))) {
                                         considered = true;
-                                        resultArcNew = container;
                                         realizedArcs.add(container);
                                         if (!alreadyCounted && (network.itineraryDetailsMap.get(i).originalIndex != j)) {
                                             totalReaccomodationCost += Math.round(optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j]))
@@ -307,7 +307,14 @@ public class RobustMainForAllScenarios {
                                         + " , " + resultArcNew.arc1.dest_time +" , "
                                         + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
                                         + "\n");
+                            }  else {
+                                bwRealized.write(resultArcNew.fleetType + " , " + tailUsed + " , " + resultArcNew.origin.loc + " , " + resultArcNew.destination.loc + " , "
+                                        + resultArcNew.arc1.orig_time
+                                        + " , " + resultArcNew.arc1.dest_time +" , "
+                                        + optimizationAllScenario.cplex.getValue(optimizationAllScenario.v[i][j])
+                                        + " not considered\n");
                             }
+
                         }
                         // we break the itinerary and write the leg that is left here if only one is realized
 
