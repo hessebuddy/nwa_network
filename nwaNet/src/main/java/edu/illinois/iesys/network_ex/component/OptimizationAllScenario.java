@@ -271,7 +271,7 @@ public class OptimizationAllScenario {
                 if (!currentNetwork.tailToFleetType.get(tailNum).equals(topNetworkArcContainerList.get(i).arc1.airType)) {
                     costSwap[topNetworkArcContainerList.get(i).arc1.index][topNetworkArcContainerList.get(i).copyNum]
                             = SWAP_COST_INTER_FLEET
-                            + (int)Math.round(0.5 * (topNetworkArcContainerList.get(i).orgCapacity
+                            + (int)Math.round(0.5 * (topNetworkArcContainerList.get(i).containerOrgCapacity
                             - topNetworkArcContainerList.get(i).arc1.orginalCapacity)); //make it a function of capacity
                 }
             }
@@ -355,7 +355,7 @@ public class OptimizationAllScenario {
 
         ///Read from file and create lists: nodenumber list, connection arc list for each NWa
         try {
-            fp = new FileReader("allFleet" + File.separator + configMap.get("output_dir_name")+
+            fp = new FileReader(configMap.get("output_dir_name")+
                     File.separator + "connectionArcs" +File.separator+"connection_arcs.txt");
         } catch (FileNotFoundException e) {
             e.printStackTrace();
@@ -496,8 +496,8 @@ public class OptimizationAllScenario {
             }
         }
 
-        File fileToDelete = new File(("allFleet" + File.separator + configMap.get("output_dir_name")+
-                File.separator + "connectionArcs" +File.separator+"connection_arcs.txt"));
+        File fileToDelete = new File(configMap.get("output_dir_name")+
+                File.separator + "connectionArcs" +File.separator+"connection_arcs.txt");
 
 
 
@@ -505,7 +505,7 @@ public class OptimizationAllScenario {
         //    logger.info("deleted connection arc file " + "connection_arcs.txt");
         //}
 
-        File fdirToDelete = new File("allFleet"+ File.separator + configMap.get("output_dir_name")+
+        File fdirToDelete = new File( configMap.get("output_dir_name")+
                 File.separator + "connectionArcs");
 
         if (fdirToDelete.delete()) {
@@ -612,7 +612,7 @@ public class OptimizationAllScenario {
         }
         if (configMap.get("useStart").equals("true")) {
             try {
-                FileReader fp_it = new FileReader("allFleet" + File.separator + configMap.get("output_dir_name") +
+                FileReader fp_it = new FileReader(configMap.get("output_dir_name") +
                         File.separator + "realizedSchedule" + File.separator + "x_ij_allFleet_"+
                         configMap.get("start_time")+".txt");
 
@@ -768,24 +768,24 @@ public class OptimizationAllScenario {
         long end = System.currentTimeMillis();
         logger.info("Total time taken for solve : " + (end - start) / (1000) + " secs");
 
-        File fdir = new File("allFleet" + File.separator + configMap.get("output_dir_name"));
+        File fdir = new File(configMap.get("output_dir_name"));
         if (!fdir.exists()) {
-            Path path = Paths.get("allFleet" + File.separator + configMap.get("output_dir_name"));
+            Path path = Paths.get(configMap.get("output_dir_name"));
             Files.createDirectories(path);
         }
 
-        File fdir1 = new File("allFleet"+ File.separator + configMap.get("output_dir_name")+
+        File fdir1 = new File(configMap.get("output_dir_name")+
                 File.separator + "realizedSchedule");
         if (!fdir1.exists()) {
-            Path path1 = Paths.get("allFleet"+ File.separator + configMap.get("output_dir_name")+
+            Path path1 = Paths.get( configMap.get("output_dir_name")+
                     File.separator + "realizedSchedule");
             Files.createDirectories(path1);
         }
 
-        File fout2 = new File("allFleet"+ File.separator + configMap.get("output_dir_name")+
+        File fout2 = new File(configMap.get("output_dir_name")+
                 File.separator + "realizedSchedule" +File.separator+"x_ij_"
                 + "allFleet" + "_" + configMap.get("start_time") + ".txt");
-        File foutResult = new File("allFleet"+ File.separator + configMap.get("output_dir_name")+
+        File foutResult = new File(configMap.get("output_dir_name")+
                 File.separator + "realizedSchedule" +File.separator
                 + "realizedSchedule" + "_" + configMap.get("start_time") + "_" + configMap.get("inter_time") + ".txt");
         FileOutputStream fos2 = null;
