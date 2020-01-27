@@ -168,22 +168,22 @@ public class NWa {
                     capacity = (int) Math.round((intercept + distance*slope)/220);
                 } else {
                     capacity = 0;
-                    System.out.println("***1:PRINTING FOR FLEETS NOT GIVEN 0 CAP"+" "+capacity+" "
-                            + lookupKey + " " + distance + " " + fleetType);
+                    //System.out.println("***1:PRINTING FOR FLEETS NOT GIVEN 0 CAP"+" "+capacity+" "
+                      //      + lookupKey + " " + distance + " " + fleetType + " org cap " + topNetworkArcContainer.containerOrgCapacity);
                 }
             } else {
                 capacity = 100;
-                //System.out.println("***2:CAPACITY100 - PRINTING FOR FLEETS NOT GIVEN"+" "+capacity);
+                System.out.println("***2:CAPACITY100 - PRINTING FOR FLEETS NOT GIVEN"
+                        +" "+ capacity  + " org cap " + topNetworkArcContainer.containerOrgCapacity);
             }
 
-            if (!configMap.get("model").equals("base")) {
-                topNetworkArcContainer.orgCapacity = capacity; // assign the capacity before global warming consideration
-            }
+            topNetworkArcContainer.containerOrgCapacity = capacity; // assign the capacity before global warming consideration
 
             /**** This part is done only for getting the original capacity
              * only done one first time when tail used for finding path is  null
              * we set the original capacity for all original arcs
              * */
+
 
             if (tailUsedForFindingPath == null) {
                 capMap = fleetCapacityMap.get(topNetworkArc.airType);
@@ -228,7 +228,9 @@ public class NWa {
                                 System.out.println("Getting null " + key + " " + topNetworkArcContainer.arc1.distance);
                             }
                             logger.debug(key + " Old " + capacity + " new " + (int)Math.round((capacity * capEntry.getValue())));
-                            capacity = (int)Math.round((capacity * capEntry.getValue()));
+                            if (configMap.get("model").equals("full")) {
+                                capacity = (int) Math.round((capacity * capEntry.getValue()));
+                            }
                             logger.debug("The capacity is " + capacity + " " + tailNumber);
                         }
                     }
