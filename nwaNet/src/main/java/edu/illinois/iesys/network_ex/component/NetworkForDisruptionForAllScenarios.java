@@ -476,18 +476,18 @@ public class NetworkForDisruptionForAllScenarios {
             e1.printStackTrace();
         }
 
-        File fdirC = new File("allFleet"+ File.separator + configMap.get("output_dir_name")+
+        File fdirC = new File(configMap.get("output_dir_name")+
                 File.separator + "connectionArcs");
         if (!fdirC.exists()) {
-            Path pathC = Paths.get("allFleet"+ File.separator + configMap.get("output_dir_name")+
+            Path pathC = Paths.get(configMap.get("output_dir_name")+
                     File.separator + "connectionArcs");
             Files.createDirectories(pathC);
         }
 
-        System.out.println("Creating connection arc file " + "allFleet"+ File.separator + configMap.get("output_dir_name") +
-                File.separator + "connectionArcs" +File.separator+"connection_arcs.txt");
-        fileWriterForConnectionArcs = new FileWriter( "allFleet"+ File.separator + configMap.get("output_dir_name") +
-                File.separator + "connectionArcs" +File.separator+"connection_arcs.txt");
+        System.out.println("Creating connection arc file " + configMap.get("output_dir_name") +
+                 "connectionArcs" +File.separator+"connection_arcs.txt");
+        fileWriterForConnectionArcs = new FileWriter(  configMap.get("output_dir_name") +
+                 "connectionArcs" +File.separator+"connection_arcs.txt");
 
         BufferedReader br = new BufferedReader(fp);
         BufferedReader br1 = new BufferedReader(fp1);
