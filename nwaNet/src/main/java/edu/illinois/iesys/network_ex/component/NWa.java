@@ -168,13 +168,13 @@ public class NWa {
                     capacity = (int) Math.round((intercept + distance*slope)/220);
                 } else {
                     capacity = 0;
-                    //System.out.println("***1:PRINTING FOR FLEETS NOT GIVEN 0 CAP"+" "+capacity+" "
-                      //      + lookupKey + " " + distance + " " + fleetType + " org cap " + topNetworkArcContainer.containerOrgCapacity);
+                    System.out.println("***1:PRINTING FOR FLEETS NOT GIVEN 0 CAP"+" "+capacity+" "
+                            + lookupKey + " " + distance + " " + fleetType + " org fleet " + topNetworkArcContainer.arc1.airType);
                 }
             } else {
                 capacity = 100;
-                System.out.println("***2:CAPACITY100 - PRINTING FOR FLEETS NOT GIVEN"
-                        +" "+ capacity  + " org cap " + topNetworkArcContainer.containerOrgCapacity);
+                //System.out.println("***2:CAPACITY100 - PRINTING FOR FLEETS NOT GIVEN"
+                //        +" "+ capacity  + " org cap " + topNetworkArcContainer.containerOrgCapacity);
             }
 
             topNetworkArcContainer.containerOrgCapacity = capacity; // assign the capacity before global warming consideration
@@ -196,10 +196,12 @@ public class NWa {
                         topNetworkArc.orginalCapacity = (int) Math.round((intercept + distance * slope) / 220);
                     } else {
                         topNetworkArc.orginalCapacity = 0;
+                        throw new RuntimeException();
                     }
                 } else {
                     topNetworkArc.orginalCapacity = 100;
                 }
+                System.out.println(" Org capacity " + topNetworkArc.orginalCapacity);
             }
             /**** end of getting original capacity */
 
