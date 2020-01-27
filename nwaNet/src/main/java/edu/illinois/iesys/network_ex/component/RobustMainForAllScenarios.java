@@ -520,8 +520,7 @@ public class RobustMainForAllScenarios {
 
 
         if (solveResult == 0) {//printing results
-            File fileout = new File("allFleet" +
-                    File.separator + orgNetwork.configMap.get("output_dir_name") +
+            File fileout = new File(orgNetwork.configMap.get("output_dir_name") +
                     File.separator + "itinerary_realized_" + orgNetwork.configMap.get("inter_time") + ".csv");
             FileOutputStream fos = null;
             FileOutputStream fosNextRound = null;
