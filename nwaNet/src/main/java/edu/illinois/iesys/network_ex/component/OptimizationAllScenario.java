@@ -760,9 +760,11 @@ public class OptimizationAllScenario {
             for (Iterator sosit = cplex.SOS1iterator(); sosit.hasNext(); ++i) {
                 sos1[i] = (IloSOS1)sosit.next();
             }
-            cplex.use(new SOSbranch(sos1));
-            System.out.println("using SOS branch callback for " +
-                    sos1.length + " SOS1s");
+            if (configMap.get("useSOSBranch") != null && configMap.get("useSOSBranch").equals("true")) {
+                cplex.use(new SOSbranch(sos1));
+                System.out.println("using SOS branch callback for " +
+                        sos1.length + " SOS1s");
+            }
         }
         boolean res = cplex.solve();
         long end = System.currentTimeMillis();
