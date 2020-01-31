@@ -348,9 +348,9 @@ public class NetworkForDisruptionForAllScenarios {
                 }
 
                 if (!itiRealized) {
-                    itineraryToBeRealizedCount.put(itiNumReal, 0);
+                    itineraryToBeRealizedCount.remove(itiNumReal);
                     itineraryToBeSkipped.put(itiNumReal,line);
-                    itineraryToBeSolvedCount.put(itiNumReal, 0);
+                    itineraryToBeSolvedCount.remove(itiNumReal);
                     continue;
                 }
 
@@ -381,9 +381,10 @@ public class NetworkForDisruptionForAllScenarios {
                         }
                         destination.loc = intermediateLoc;
                         destination.time = Integer.parseInt(destT);
+                        logger.info("Setting interloc to " + intermediateLoc);
                     } else {
                         destination.loc = firstArc.dest_ASQP;
-                        destination.time = Integer.parseInt(configMap.get("end_time"));
+                        destination.time = Integer.parseInt(destT);
                     }
                     destination.arcNumber = random.nextInt();
                     destination.copyNumber = random.nextInt();
@@ -396,7 +397,7 @@ public class NetworkForDisruptionForAllScenarios {
                 List<List<int[]>> paths = FindPaths.findPaths(tailNWaMap,  tailUsedForFindingPaths, source, destination, pathSizeLimit);
                 //printPaths(paths);
                 logger.info("This is the size of paths for " + src + " dest " + dest + " "+ paths.size());
-                logger.info("OTHER FLAGS " + arc1Found + " second " + arc1Found + " "+ paths.size());
+                logger.info("OTHER FLAGS " + arc1Found + " second " + arc2Found + " "+ paths.size());
 
                 if (paths.size() == 0) {
                     logger.warn("There is no original feasible itinerary.. need atleast one "
