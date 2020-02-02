@@ -372,7 +372,23 @@ public class NetworkUtils {
     }
 */
 
-    //ground arcs
+    public static int populateConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
+        for (int i = 0; i < nodesList.size()-1; i++) {
+            Node nodeOrigin = nodesList.get(i);
+            for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
+            {
+                Node nodeDest = nodesList.get(j);
+                if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
+                    int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList, nodeOrigin, nodeDest); //should return new arc number, updated (5/20/2015)
+                    break;
+                }
+            }
+        }
+
+        return 1;
+    }
+
+/*    //ground arcs there is a bug when we do this so lets not do this.. there are two arcs solved by same aircraft
     public static int populateConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
         Integer doNotConsiderArcNumber = 0;
         Integer doNotConsiderArcTime = 0;
@@ -404,7 +420,7 @@ public class NetworkUtils {
         }
 
         return 1;
-    }
+    }*/
 
     /**
      * This function reads origin node, destination node, and create arc between these two nodes
