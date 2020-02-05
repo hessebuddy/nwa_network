@@ -380,11 +380,12 @@ public class NetworkForDisruptionForAllScenarios {
                             intermediateLoc = allArcs.get(Integer.parseInt(arc2Str)).orig_ASQP;
                         }
                         destination.loc = intermediateLoc;
-                        destination.time = Integer.parseInt(destT);
+                        destination.time = 800000;
                         logger.info("Setting interloc to " + intermediateLoc);
                     } else {
                         destination.loc = firstArc.dest_ASQP;
-                        destination.time = Integer.parseInt(destT);
+                        System.out.println("arc2 str " + arc2Str);
+                        destination.time = allArcs.get(Integer.parseInt(arc2Str)).orig_time;
                     }
                     destination.arcNumber = random.nextInt();
                     destination.copyNumber = random.nextInt();
@@ -650,10 +651,9 @@ public class NetworkForDisruptionForAllScenarios {
                 }
                 TopNetworkArc tempArcE = new TopNetworkArc();
 
-                if (f_leg.dept_t <= Integer.parseInt(configMap.get("end_time"))) {
-                    boolean created = NetworkUtils.copyFlightLeg(f_leg, tempArcE, fpMap, 0);
-                    allArcs.put(Integer.parseInt(splitValues[0]), tempArcE);
-                }
+                //add all arcs to allArcs
+                boolean created = NetworkUtils.copyFlightLeg(f_leg, tempArcE, fpMap, 0);
+                allArcs.put(Integer.parseInt(splitValues[0]), tempArcE);
 
             }
         } catch (IOException e) {
