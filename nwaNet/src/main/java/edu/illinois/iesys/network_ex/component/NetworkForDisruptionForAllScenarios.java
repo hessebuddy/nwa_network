@@ -305,8 +305,25 @@ public class NetworkForDisruptionForAllScenarios {
                 int arc1 = Integer.parseInt(arc1Str)-1;
                 int arc2 = -1; //arc2 is -1 if there is no arc2
                 Integer itiNumReal = Integer.parseInt(pID);
+
+                Node source = new Node();
+                Node destination = new Node();
+                Random random = new Random();
+
+                source.loc = src;
+                source.time = Integer.parseInt(srcT);
+                source.arcNumber = random.nextInt();
+                source.copyNumber = random.nextInt();
+
+                destination.loc = dest;
+                destination.time = Integer.parseInt(destT)+ 2*Integer.parseInt(configMap.get("max_holdingTime"));
+                destination.arcNumber = random.nextInt();
+                destination.copyNumber = random.nextInt();
+
                 if (!arc2Str.equals("na")) {
                     arc2 = Integer.parseInt(arc2Str)-1;
+                } else { //there is no arc2
+                    destination.time = 800000; //make it very big
                 }
                 boolean arc1Found = false;
                 boolean itiRealized = false;
@@ -333,6 +350,8 @@ public class NetworkForDisruptionForAllScenarios {
 
                 if (!arc2Found) {
                     arc2 = -1;
+                } else { //arc two found so both arcs are getting considered
+                    destination.time = 800000; //make it very big to get all possible itineraries
                 }
 
                 boolean firstArcEarlierThanStart = false;
@@ -354,24 +373,13 @@ public class NetworkForDisruptionForAllScenarios {
                     continue;
                 }
 
-                Node source = new Node();
-                Node destination = new Node();
-                Random random = new Random();
 
-                source.loc = src;
-                source.time = Integer.parseInt(srcT);
-                source.arcNumber = random.nextInt();
-                source.copyNumber = random.nextInt();
-
-                destination.loc = dest;
-                destination.time = Integer.parseInt(destT)+ 2*Integer.parseInt(configMap.get("max_holdingTime"));
-                destination.arcNumber = random.nextInt();
-                destination.copyNumber = random.nextInt();
 
                 if (itineraryToBeRealizedCount.get(itiNumReal) != null
                         && secondArc != null && inter_time < secondArc.orig_time) {
                     itineraryToBeRealizedCount.put(itiNumReal, 1); // here we see that it is not complete so we set it to
                 }
+
 
                 if (arc1Found && !arc2Found && !arc2Str.equals("na")) { //there is arc1 and arc2 is outside the window
                     itineraryToBeSolvedCount.put(itiNumReal, 1);
