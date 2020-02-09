@@ -390,13 +390,26 @@ public class NetworkUtils {
 
     //ground arcs not created with same arcs if there is nothing in between
     public static int populateConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
+        Map<String, Integer> mapOfLocArc = new HashMap<>();
+        Map<String, Integer> mapOfTimeArc = new HashMap<>();
         for (int i = 0; i < nodesList.size()-1; i++) {
             Node nodeOrigin = nodesList.get(i);
+            if (mapOfTimeArc.get(nodeOrigin.loc) != null && mapOfTimeArc.get(nodeOrigin.loc) < nodeOrigin.time) {
+                if (mapOfLocArc.get(nodeOrigin.loc) != null
+                        && mapOfLocArc.get(nodeOrigin.loc) == nodeOrigin.arcNumber) {
+                    continue;
+                } else {
+                    mapOfLocArc.remove(nodeOrigin.loc);
+                    mapOfTimeArc.remove(nodeOrigin.loc);
+                }
+            }
             for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
             {
                 Node nodeDest = nodesList.get(j);
                 if ( (nodeDest.loc.equals(nodeOrigin.loc))) {
                     if (nodeOrigin.flight_tail == 1 && nodeOrigin.time != nodeDest.time && nodeOrigin.arcNumber == nodeDest.arcNumber && nodeDest.flagSn !=2) {
+                        mapOfLocArc.put(nodeOrigin.loc, nodeOrigin.arcNumber);
+                        mapOfTimeArc.put(nodeOrigin.loc, nodeOrigin.time);
                         continue;
                     }
                     int arcNumberOfNewArcCreated = createConnectionArcNew(i, j, connectionArcList, nodeOrigin, nodeDest); //should return new arc number, updated (5/20/2015)
