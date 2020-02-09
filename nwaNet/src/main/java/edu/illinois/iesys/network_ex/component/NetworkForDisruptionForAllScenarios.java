@@ -364,7 +364,7 @@ public class NetworkForDisruptionForAllScenarios {
                 source.copyNumber = random.nextInt();
 
                 destination.loc = dest;
-                destination.time = Integer.parseInt(destT);
+                destination.time = Integer.parseInt(destT)+ 2*Integer.parseInt(configMap.get("max_holdingTime"));
                 destination.arcNumber = random.nextInt();
                 destination.copyNumber = random.nextInt();
 
@@ -375,17 +375,19 @@ public class NetworkForDisruptionForAllScenarios {
 
                 if (arc1Found && !arc2Found && !arc2Str.equals("na")) { //there is arc1 and arc2 is outside the window
                     itineraryToBeSolvedCount.put(itiNumReal, 1);
-                    if (firstArcEarlierThanStart) {
+                    if (firstArcEarlierThanStart) { // the first arc is earlier
                         if (intermediateLoc == null) {
                             intermediateLoc = allArcs.get(Integer.parseInt(arc2Str)).orig_ASQP;
                         }
                         destination.loc = intermediateLoc;
-                        destination.time = 800000;
+                        destination.time = allArcs.get(Integer.parseInt(arc2Str)).orig_time
+                                + Integer.parseInt(configMap.get("max_holdingTime"));
                         logger.info("Setting interloc to " + intermediateLoc);
                     } else {
                         destination.loc = firstArc.dest_ASQP;
                         System.out.println("arc2 str " + arc2Str);
-                        destination.time = allArcs.get(Integer.parseInt(arc2Str)).orig_time;
+                        destination.time = allArcs.get(Integer.parseInt(arc2Str)).orig_time
+                                + Integer.parseInt(configMap.get("max_holdingTime"));
                     }
                     destination.arcNumber = random.nextInt();
                     destination.copyNumber = random.nextInt();
