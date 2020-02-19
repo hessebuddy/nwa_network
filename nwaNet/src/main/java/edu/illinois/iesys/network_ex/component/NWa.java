@@ -231,7 +231,11 @@ public class NWa {
                             }
                             logger.debug(key + " Old " + capacity + " new " + (int)Math.round((capacity * capEntry.getValue())));
                             if (configMap.get("model").equals("full")) {
-                                capacity = (int) Math.round((capacity * capEntry.getValue()));
+                                double drop = capEntry.getValue();
+                                if (capEntry.getValue() < Integer.parseInt((String)configMap.get("drop_threshold"))) {
+                                    drop = 0.0;
+                                }
+                                capacity = (int) Math.round((capacity * drop));
                             }
                             logger.debug("The capacity is " + capacity + " " + tailNumber);
                         }
