@@ -232,7 +232,8 @@ public class NWa {
                             logger.debug(key + " Old " + capacity + " new " + (int)Math.round((capacity * capEntry.getValue())));
                             if (configMap.get("model").equals("full")) {
                                 double drop = capEntry.getValue();
-                                if (capEntry.getValue() < Integer.parseInt((String)configMap.get("drop_threshold"))) {
+                                if (capEntry.getValue() < Double.parseDouble((String)configMap.get("drop_threshold"))) {
+                                    System.out.println(drop);
                                     drop = 0.0;
                                 }
                                 capacity = (int) Math.round((capacity * drop));
