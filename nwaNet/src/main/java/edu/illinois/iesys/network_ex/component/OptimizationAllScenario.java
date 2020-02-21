@@ -187,6 +187,9 @@ public class OptimizationAllScenario {
         6 Concurrent (Dual, Barrier, and Primal in opportunistic parallel mode; Dual and Barrier in deterministic parallel mode)*/
         cplex.setParam(IloCplex.IntParam.RootAlg,IloCplex.Algorithm.Concurrent);
         //cplex.setParam(IloCplex.IntParam.TimeLimit,14400);
+        if (configMap.get("EpGap") != null) {
+            cplex.setParam(IloCplex.DoubleParam.EpGap, Double.parseDouble(configMap.get("EpGap")));
+        }
         //cplex.setParam(IloCplex.Param.MIP.Strategy.NodeSelect, 0);
         //cplex.setParam(IloCplex.Param.MIP.Strategy.Branch, 1);
         //cplex.setParam(IloCplex.Param.MIP.Strategy.File.NodeFileInd,3);
