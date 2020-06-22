@@ -34,7 +34,6 @@ public class NetworkUtils {
         else
             l = 0;
         arc.dest_time = arc.orig_time + (F1.arrv_t-F1.dept_t); //origin time + flight time
-        arc.destTimeofOriginalArc = arc.dest_time;
 
         //classify which haul the flight leg belong to
 
@@ -208,7 +207,6 @@ public class NetworkUtils {
         copyArc.CI = ci;
         copyArc.fuelBurn = fuelBurn;
         copyArc.origTimeOfOriginalArc = originalArc.origTimeOfOriginalArc;
-        copyArc.destTimeofOriginalArc = originalArc.destTimeofOriginalArc;
         copyArc.delay = originalArc.delay;
         originalArc.numberOfCopies = originalArc.numberOfCopies + 1; //we need to keep track current number of copies
 
@@ -580,13 +578,25 @@ public class NetworkUtils {
      * This function will take in a map and an arc and check if the arc tail number is already in the map
      * if it is there then it will update it else it will add a new entry.
      */
-    public static void populateMapForDnInput(Map<String, TopNetworkArc> arcMap, TopNetworkArc arc) {
+    public static void populateMapForDnInput(Map<String, TopNetworkArc> arcMap, Map<String, TopNetworkArc> dnInputMapMapForTest,
+                                             TopNetworkArc arc) {
         String tailNumber = arc.tailNum;
         TopNetworkArc result = arcMap.get(tailNumber);
         if (result == null) {//first time no entry
             arcMap.put(tailNumber, arc);
         } else if (result.dest_time < arc.dest_time) {
             arcMap.put(tailNumber, arc);
+        }
+
+
+        // New calculation
+
+         result = dnInputMapMapForTest.get(tailNumber);
+        if (result == null) {//first time no entry
+            dnInputMapMapForTest.put(tailNumber, arc);
+
+        } else if ((result.dest_time < arc.dest_time) && result.origTimeOfOriginalArc <=arc.origTimeOfOriginalArc ) {
+            dnInputMapMapForTest.put(tailNumber, arc);
         }
     }
 
