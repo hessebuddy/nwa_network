@@ -38,6 +38,7 @@ public class NetworkForDisruptionForAllScenarios {
     Map<Integer, Integer> indexForArcNumMap; //map between index and original arc number
     Map<String, String> configMap;
     Map<String, TopNetworkArc> dnInputMap;
+    Map<String, TopNetworkArc> dnInputMapTest;
     Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMapLGA; // map for scenario number as key and DeptTimeDelayMap as value
     Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMapATL; // map for scenario number as key and DeptTimeDelayMap as value
     Map<Integer, Map<Integer, Double>> scenrioDeptTimeDelayMapDTW; // map for scenario number as key and DeptTimeDelayMap as value
@@ -50,6 +51,7 @@ public class NetworkForDisruptionForAllScenarios {
                                                int maxHolding, int intervalHolding) {
         configMap = config;
         dnInputMap = new HashMap<>();
+        dnInputMapTest = new HashMap<>();
         flightLegOriginsMap = new HashMap<>();
         indexForArcNumMap = new HashMap<Integer, Integer>();
         counterMap = new HashMap<Integer, Integer>();
@@ -393,7 +395,7 @@ public class NetworkForDisruptionForAllScenarios {
                         maxOriginalArcNumber = f_leg.FlightLinkID;
                     }
                     // get the dn map
-                    NetworkUtils.populateMapForDnInput(dnInputMap, tempArc);
+                    NetworkUtils.populateMapForDnInput(dnInputMap, dnInputMapTest, tempArc);
                     // add the origin node to the hashset
                     flightLegOriginsMap.put(tempArc.tailNum + ":" + tempArc.orig_ASQP, tempArc.orig_time);
                     logger.debug(tempArc.tailNum + " " + tempArc.orig_ASQP);
@@ -459,6 +461,11 @@ public class NetworkForDisruptionForAllScenarios {
 
                 //create new arcs of copies
             NetworkUtils.createNewArcs(topNetworkArcList, max_window, interv, ciMap, fpMap, interTime1, equationNumber, interMaxwin);
+            for (String tail: dnInputMap.keySet()) {
+                if (dnInputMap.get(tail).arcnumber != dnInputMapTest.get(tail).arcnumber) {
+                    throw new RuntimeException("The Dn node is at different location");
+                }
+            }
             for(String tail:tailSet) {
                 NWa newNWa = new NWa(tail, topNetworkArcList , flightLegOriginsMap, ciMap, fpMap,
                         counterMap,fileWriterForConnectionArcs, new ArrayList<TopNetworkArc>(dnInputMap.values()),
