@@ -595,7 +595,8 @@ public class NetworkUtils {
         if (result == null) {//first time no entry
             dnInputMapMapForTest.put(tailNumber, arc);
 
-        } else if ((result.dest_time < arc.dest_time) && result.origTimeOfOriginalArc <=arc.origTimeOfOriginalArc ) {
+        } else if (((result.dest_time < arc.dest_time) && result.origTimeOfOriginalArc <=arc.origTimeOfOriginalArc)
+         || (result.origTimeOfOriginalArc < arc.origTimeOfOriginalArc )) {
             dnInputMapMapForTest.put(tailNumber, arc);
         }
     }
