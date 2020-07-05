@@ -155,7 +155,6 @@ public class NWa {
             }
             /**** end of getting original capacity */
 
-            //Now we add the special logic for the PHX airport
             // We will not add any flights to this aircraft's NWA if this aircraft is not available
             //Now check if the capacity is zero
 
