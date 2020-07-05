@@ -738,19 +738,6 @@ public class NetworkForDisruptionForAllScenarios {
         }
 
 
-        /*for(String type:typeTailMap.keySet()) { //for each aircraft type
-            Set<String> tailSet = typeTailMap.get(type); //get the set of tailnumbers for this aircraft type
-            List<TopNetworkArc> topNetworkArcList = typeFlightMap.get(type); //get the list of arcs for this aircraft type
-
-            //create new arcs of copies
-            NetworkUtils.createNewArcs(topNetworkArcList, max_window, interv, ciMap, fpMap);
-            for(String tail:tailSet) {
-                NWa newNWa = new NWa(tail, topNetworkArcList , flightLegOriginsMap, ciMap, fpMap,
-                        counterMap,fileWriterForConnectionArcs, new ArrayList<TopNetworkArc>(dnInputMap.values()),
-                        snFileLines, configMap);
-                tailNWaMap.put(tail, newNWa);
-            }
-        }*/
         try {
             fileWriterForConnectionArcs.close();
         } catch (IOException e) {
