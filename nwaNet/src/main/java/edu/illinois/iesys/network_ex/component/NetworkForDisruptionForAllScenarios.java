@@ -139,7 +139,6 @@ class ItineraryDetails {
                 }
             }
             if (!addedPathDelay) { // this path cannot be found so add a large delay
-                System.out.println(paths.size() + " path size before adding large delay");
                 pathDelays.add(10000000);
             }
         }
@@ -393,7 +392,6 @@ public class NetworkForDisruptionForAllScenarios {
                         logger.info("Setting interloc to " + intermediateLoc);
                     } else {
                         destination.loc = firstArc.dest_ASQP;
-                        System.out.println("arc2 str " + arc2Str);
                         destination.time = allArcs.get(Integer.parseInt(arc2Str)).orig_time
                                 + Integer.parseInt(configMap.get("max_holdingTime"));
                     }
