@@ -122,8 +122,6 @@ public class NWa {
                     capacity = (int) Math.round((intercept + distance*slope)/220);
                 } else {
                     capacity = 0;
-                    System.out.println("***1:PRINTING FOR FLEETS NOT GIVEN 0 CAP"+" "+capacity+" "
-                            + lookupKey + " " + distance + " " + fleetType + " org fleet " + topNetworkArcContainer.arc1.airType);
                 }
             } else {
                 capacity = 100;
@@ -150,12 +148,10 @@ public class NWa {
                         topNetworkArc.orginalCapacity = (int) Math.round((intercept + distance * slope) / 220);
                     } else {
                         topNetworkArc.orginalCapacity = 0;
-                        throw new RuntimeException();
                     }
                 } else {
                     topNetworkArc.orginalCapacity = 100;
                 }
-                System.out.println(" Org capacity " + topNetworkArc.orginalCapacity);
             }
             /**** end of getting original capacity */
 
@@ -174,20 +170,15 @@ public class NWa {
                             //capacity = capacity/2;
                             String key = fleetType + "-" + depAirport + "-" + entry.getKey();
                             NavigableMap map = fleetReducedCapacityMap.get(key);
-                            if (map == null) {
-                                System.out.println(key );
-                            }
                             Map.Entry<Integer, Double> capEntry
                                     = map.ceilingEntry(topNetworkArcContainer.arc1.distance);
                             if (capEntry == null) {
                                 capEntry = map.floorEntry(topNetworkArcContainer.arc1.distance);
-                                System.out.println("Getting null " + key + " " + topNetworkArcContainer.arc1.distance);
                             }
                             logger.debug(key + " Old " + capacity + " new " + (int)Math.round((capacity * capEntry.getValue())));
                             if (configMap.get("model").equals("full")) {
                                 double drop = capEntry.getValue();
                                 if (capEntry.getValue() < Double.parseDouble((String)configMap.get("drop_threshold"))) {
-                                    System.out.println(drop);
                                     drop = 0.0;
                                 }
                                 capacity = (int) Math.round((capacity * drop));
