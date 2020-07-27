@@ -372,7 +372,7 @@ public class NetworkUtils {
     }
 */
 
- /*   public static int populateConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
+    public static int populateConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
         for (int i = 0; i < nodesList.size()-1; i++) {
             Node nodeOrigin = nodesList.get(i);
             for (int j = i + 1; j < nodesList.size(); j++)// check only these because topologically sorted
@@ -386,8 +386,9 @@ public class NetworkUtils {
         }
 
         return 1;
-    } */
-
+    }
+    
+/*
     //ground arcs not created with same arcs if there is nothing in between
     public static int populateConnectionArcsNew(List<Node> nodesList, List<TopConnectionArc> connectionArcList) {
         Map<String, Integer> mapOfLocArc = new HashMap<>();
@@ -419,7 +420,7 @@ public class NetworkUtils {
         }
 
         return 1;
-    }
+    } */
 
     /**
      * This function reads origin node, destination node, and create arc between these two nodes
